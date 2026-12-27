@@ -1,6 +1,7 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/bosses/forest_king.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/bosses/boss_telegraphs.gd" id="2_telegraphs"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_boss"]
 radius = 0.9
@@ -95,4 +96,5 @@ rotation_degrees = Vector3(0, 0, -8)
 mesh = SubResource("BoxMesh_arm")
 
 [node name="Telegraphs" type="Node3D" parent="."]
+script = ExtResource("2_telegraphs")
 top_level = true
