@@ -4,6 +4,7 @@ class_name PermanentUpgradeDefinition
 @export var id: StringName
 @export var display_name: String
 @export var description: String
+@export var icon: Texture2D
 @export var building: StringName
 @export var building_name: String
 @export var stat: StringName

@@ -6,6 +6,8 @@ var _base_offsets: Dictionary = {}
 
 @onready var _hp_box: Control = $HPBox
 @onready var _hp_bar: ProgressBar = $HPBox/HPBar
+@onready var _hp_label: Label = $HPBox/HPBar/HPLabel
+@onready var _timer_panel: Panel = $TimerPanel
 @onready var _timer_label: Label = $TimerLabel
 @onready var _current_wave_label: Label = $CurrentWaveLabel
 @onready var _wave_label: Label = $WaveLabel
@@ -123,6 +125,7 @@ func _on_wave_started(wave: WaveDefinition, _index: int) -> void:
 func _on_health_changed(current: float, maximum: float) -> void:
 	_hp_bar.max_value = maximum
 	_hp_bar.value = current
+	_hp_label.text = "%d / %d" % [ceili(current), ceili(maximum)]
 
 
 func _on_xp_changed(current: float, needed: float) -> void:
@@ -174,6 +177,7 @@ func _on_gold_changed(gold: int) -> void:
 
 func _on_quests_changed() -> void:
 	_quest_label.text = QuestManager.get_tracker_text()
+	_quest_label.visible = not _quest_label.text.is_empty()
 
 
 func _on_pause_pressed() -> void:
@@ -193,6 +197,7 @@ func _apply_safe_area() -> void:
 	var insets := SafeArea.get_insets(get_viewport().get_visible_rect().size)
 	_shift_offsets(_hp_box, insets.x, insets.y)
 	_shift_offsets(_quest_label, insets.x, insets.y)
+	_shift_offsets(_timer_panel, 0.0, insets.y)
 	_shift_offsets(_timer_label, 0.0, insets.y)
 	_shift_offsets(_current_wave_label, 0.0, insets.y)
 	_shift_offsets(_wave_label, 0.0, insets.y)
@@ -208,6 +213,7 @@ func _capture_base_offsets() -> void:
 	for control in [
 		_hp_box,
 		_quest_label,
+		_timer_panel,
 		_timer_label,
 		_current_wave_label,
 		_wave_label,

@@ -1,22 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/game_over_screen.gd" id="1_script"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-content_margin_left = 32.0
-content_margin_top = 28.0
-content_margin_right = 32.0
-content_margin_bottom = 28.0
-bg_color = Color(0.09, 0.06, 0.1, 0.97)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.62, 0.24, 0.32, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
 
 [node name="GameOverScreen" type="CanvasLayer"]
 process_mode = 3
@@ -35,19 +19,18 @@ mouse_filter = 2
 
 [node name="Panel" type="PanelContainer" parent="Center"]
 custom_minimum_size = Vector2(480, 520)
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
 [node name="VBox" type="VBoxContainer" parent="Center/Panel"]
 theme_override_constants/separation = 12
 alignment = 1
 
 [node name="Title" type="Label" parent="Center/Panel/VBox"]
-theme_override_font_sizes/font_size = 34
+theme_type_variation = &"TitleLabel"
 text = "Du bist gefallen"
 horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="Center/Panel/VBox"]
-theme_override_font_sizes/font_size = 18
+theme_type_variation = &"SubtitleLabel"
 text = "Dein Run ist vorbei."
 horizontal_alignment = 1
 
@@ -70,7 +53,7 @@ text = "Level: 1"
 horizontal_alignment = 1
 
 [node name="GoldLabel" type="Label" parent="Center/Panel/VBox/StatsBox"]
-theme_override_font_sizes/font_size = 20
+theme_type_variation = &"GoldLabel"
 text = "Gold: +0"
 horizontal_alignment = 1
 
@@ -88,6 +71,7 @@ vertical_alignment = 1
 autowrap_mode = 2
 
 [node name="NextRunButton" type="Button" parent="Center/Panel/VBox"]
+theme_type_variation = &"PrimaryButton"
 custom_minimum_size = Vector2(260, 48)
 theme_override_font_sizes/font_size = 22
 text = "Nächster Run"
@@ -99,6 +83,6 @@ tooltip_text = "Permanente Verbesserungen in der Heimatbasis kaufen."
 text = "Zur Heimatbasis"
 
 [node name="HomeHint" type="Label" parent="Center/Panel/VBox"]
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"HintLabel"
 text = "Investiere dein Gold in permanente Verbesserungen."
 horizontal_alignment = 1

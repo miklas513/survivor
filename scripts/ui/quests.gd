@@ -72,7 +72,7 @@ func _build_card(definition: QuestDefinition, parent: VBoxContainer) -> void:
 		CardBuilder.create_colored_label(_reward_text(definition), 14, CardBuilder.HINT_COLOR)
 	)
 
-	var card := CardBuilder.create_card(content, CardBuilder.create_slate_style(), 16)
+	var card := CardBuilder.create_card(content)
 	card.name = "Quest_" + String(definition.id)
 	parent.add_child(card)
 
