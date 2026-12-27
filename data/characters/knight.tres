@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CharacterDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/characters/character_definition.gd" id="1_character"]
+
+[resource]
+script = ExtResource("1_character")
+id = &"knight"
+display_name = "Ritter"
+title = "Wächter"
+description = "Ein standhafter Kämpfer, der Schaden einsteckt und austeilt."
+start_weapon = &"sword_slash"
+start_weapon_name = "Schwerthieb"
+health_mult = 1.25
+armor = 0.1
+unlock_kind = &"level"
+unlock_value = 15
+unlock_text = "Erreiche mit dem Magier Level 15."
+sort_order = 20

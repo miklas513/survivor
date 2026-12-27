@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/weapons/weapon_definition.gd" id="1_weapon"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/fireball.tscn" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_weapon")
+id = &"fireball"
+display_name = "Fireball"
+description = "Explodiert beim Aufprall und entzündet Gegner."
+max_level = 5
+base_damage = 18.0
+base_interval = 2.2
+attack_range = 16.0
+projectile_scene = ExtResource("2_projectile")

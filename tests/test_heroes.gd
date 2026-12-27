@@ -1,0 +1,153 @@
+extends Node3D
+## Headless test for character definitions, unlocks, selection and Mage run-start stats.
+
+const TEST_SAVE_PATH := "user://test_heroes_save.cfg"
+const HEROES_SCENE := "res://scenes/heroes/heroes.tscn"
+const GAME_SCENE := "res://scenes/game/game.tscn"
+
+var _heroes: Control = null
+var _failures: int = 0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_delete_test_save()
+	SaveManager.save_path = TEST_SAVE_PATH
+	SaveManager.reset_progress()
+
+	_heroes = load(HEROES_SCENE).instantiate()
+	add_child(_heroes)
+	await get_tree().process_frame
+
+	_verify_catalog_and_locks()
+	_unlock_through_run()
+	await _reload_heroes()
+	_verify_unlocks()
+	await _verify_mage_run()
+
+	RunManager.abort_run()
+	get_tree().paused = false
+	_cleanup()
+	if _failures == 0:
+		print("TEST_HEROES OK characters=4 selected=mage unlocks=3")
+	else:
+		push_error("TEST_HEROES FAILED: %d issue(s)" % _failures)
+
+
+func _verify_catalog_and_locks() -> void:
+	var catalog: CharacterCatalog = _heroes.get_catalog()
+	_check(catalog.get_definitions().size() == 4, "four character definitions")
+	_check(_heroes.get_card_count() == 4, "four character cards")
+	_check(_label("Margin/Root/Header/SelectedLabel") == "Ausgewählt: Magier", "mage header")
+	_check(catalog.get_selected_id() == &"mage", "mage is selected")
+
+	var mage := catalog.get_definition(&"mage")
+	_check(mage != null and mage.playable, "mage is playable")
+	if mage != null:
+		_check(is_equal_approx(mage.damage_mult, 1.2), "mage has +20% damage")
+		_check(is_equal_approx(mage.health_mult, 0.9), "mage has -10% health")
+		_check(catalog.get_stat_summary(mage).contains("+20 % Schaden"), "mage damage summary")
+		_check(catalog.get_stat_summary(mage).contains("-10 % max. HP"), "mage health summary")
+
+	var knight := catalog.get_definition(&"knight")
+	_check(knight != null and is_equal_approx(knight.health_mult, 1.25), "knight health bonus")
+	_check(knight != null and is_equal_approx(knight.armor, 0.1), "knight armor bonus")
+	var rogue := catalog.get_definition(&"rogue")
+	_check(rogue != null and is_equal_approx(rogue.move_speed_mult, 1.2), "rogue speed bonus")
+	_check(rogue != null and is_equal_approx(rogue.critical_chance, 0.1), "rogue crit bonus")
+	var druid := catalog.get_definition(&"druid")
+	_check(druid != null and is_equal_approx(druid.healing_mult, 1.2), "druid healing bonus")
+	_check(druid != null and druid.start_weapon == &"nature_orb", "druid start weapon")
+
+	var mage_button: Button = _heroes.get_select_button(&"mage")
+	_check(mage_button != null and mage_button.disabled, "selected mage button is disabled")
+	_check(mage_button != null and mage_button.text == "Ausgewählt", "selected mage button text")
+
+	for id in [&"knight", &"rogue", &"druid"]:
+		var definition := catalog.get_definition(id)
+		_check(definition != null and not catalog.is_unlocked(definition), String(id) + " starts locked")
+		var status: Label = _heroes.get_status_label(id)
+		_check(status != null and status.text.begins_with("Gesperrt"), String(id) + " shows lock reason")
+		var button: Button = _heroes.get_select_button(id)
+		_check(button != null and button.disabled, String(id) + " button is disabled")
+		_check(button != null and button.text == "Gesperrt", String(id) + " button text")
+
+	_check(not _heroes.select_character(&"knight"), "locked character cannot be selected")
+	_check(SaveManager.get_selected_character() == &"mage", "selection stays on mage")
+
+
+func _unlock_through_run() -> void:
+	SaveManager.complete_run({"time": 600.0, "kills": 500, "level": 15, "gold": 0, "victory": true})
+	_check(SaveManager.get_total_kills() == 500, "run adds 500 lifetime kills")
+	_check(SaveManager.get_highest_level() == 15, "run records level 15")
+	_check(SaveManager.get_boss_victories() == 1, "run records a boss victory")
+	_check(SaveManager.get_gold() == 0, "test run grants no gold")
+
+
+func _reload_heroes() -> void:
+	_heroes.queue_free()
+	await get_tree().process_frame
+	_heroes = load(HEROES_SCENE).instantiate()
+	add_child(_heroes)
+	await get_tree().process_frame
+
+
+func _verify_unlocks() -> void:
+	var catalog: CharacterCatalog = _heroes.get_catalog()
+	for id in [&"knight", &"rogue", &"druid"]:
+		var definition := catalog.get_definition(id)
+		_check(definition != null and catalog.is_unlocked(definition), String(id) + " unlocks after run")
+		_check(not catalog.can_select(id), String(id) + " waits for its weapon")
+		var status: Label = _heroes.get_status_label(id)
+		_check(status != null and status.text == "Freigeschaltet · Startwaffe folgt",
+			String(id) + " shows unlocked weapon status")
+		var button: Button = _heroes.get_select_button(id)
+		_check(button != null and button.disabled, String(id) + " select stays disabled")
+		_check(button != null and button.text == "Waffe folgt", String(id) + " button waits for weapon")
+
+	_check(catalog.get_selected_definition() == catalog.get_definition(&"mage"), "mage stays selected")
+	_check(not _heroes.select_character(&"rogue"), "weapon-less character cannot be selected")
+	_check(SaveManager.get_selected_character() == &"mage", "selection still mage")
+
+
+func _verify_mage_run() -> void:
+	var game = load(GAME_SCENE).instantiate()
+	add_child(game)
+	await get_tree().process_frame
+
+	var player := get_tree().get_first_node_in_group("player")
+	_check(player != null, "game spawns a player")
+	if player != null:
+		_check(is_equal_approx(float(player.get("damage_mult")), 1.2), "mage damage applies at run start")
+		_check(is_equal_approx(float(player.get("max_health")), 90.0), "mage max health applies")
+		_check(is_equal_approx(float(player.get("health")), 90.0), "mage starts at its max health")
+		_check(is_equal_approx(float(player.get("move_speed")), 6.0), "mage keeps base move speed")
+		_check(is_equal_approx(float(player.get("healing_mult")), 1.0), "mage keeps base healing")
+		_check(is_equal_approx(float(player.get("critical_chance")), 0.0), "mage keeps base crit")
+		_check(is_equal_approx(float(player.get("armor")), 0.0), "mage keeps base armor")
+
+	game.queue_free()
+	await get_tree().process_frame
+
+
+func _cleanup() -> void:
+	SaveManager.save_path = SaveManager.DEFAULT_SAVE_PATH
+	SaveManager.load_game()
+	_delete_test_save()
+
+
+func _delete_test_save() -> void:
+	if FileAccess.file_exists(TEST_SAVE_PATH):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE_PATH))
+
+
+func _label(path: String) -> String:
+	var node := _heroes.get_node_or_null(path) as Label
+	return node.text if node != null else ""
+
+
+func _check(condition: bool, message: String) -> void:
+	if condition:
+		return
+	_failures += 1
+	push_error("TEST_HEROES: " + message)

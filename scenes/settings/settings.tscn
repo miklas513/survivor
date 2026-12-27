@@ -1,0 +1,205 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/settings.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 32.0
+content_margin_top = 26.0
+content_margin_right = 32.0
+content_margin_bottom = 26.0
+bg_color = Color(0.09, 0.1, 0.13, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.36, 0.45, 0.55, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[node name="Settings" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.055, 0.06, 0.075, 1)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 32
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 28
+
+[node name="Root" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Header" type="HBoxContainer" parent="Margin/Root"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Title" type="Label" parent="Margin/Root/Header"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Einstellungen"
+
+[node name="Spacer" type="Control" parent="Margin/Root/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BackButton" type="Button" parent="Margin/Root/Header"]
+custom_minimum_size = Vector2(220, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Zurück"
+
+[node name="Subtitle" type="Label" parent="Margin/Root"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.71, 0.75, 0.64, 1)
+theme_override_font_sizes/font_size = 18
+text = "Passe Lautstärke und Audioverhalten an. Änderungen werden automatisch gespeichert."
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/Root"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Content" type="VBoxContainer" parent="Margin/Root/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 16
+
+[node name="AudioPanel" type="PanelContainer" parent="Margin/Root/Scroll/Content"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Audio" type="VBoxContainer" parent="Margin/Root/Scroll/Content/AudioPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SectionTitle" type="Label" parent="Margin/Root/Scroll/Content/AudioPanel/Audio"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Audio"
+
+[node name="MasterRow" type="HBoxContainer" parent="Margin/Root/Scroll/Content/AudioPanel/Audio"]
+layout_mode = 2
+
+[node name="MasterLabel" type="Label" parent="Margin/Root/Scroll/Content/AudioPanel/Audio/MasterRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Gesamtlautstärke"
+
+[node name="Spacer" type="Control" parent="Margin/Root/Scroll/Content/AudioPanel/Audio/MasterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="MasterValueLabel" type="Label" parent="Margin/Root/Scroll/Content/AudioPanel/Audio/MasterRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.83, 0.92, 1)
+theme_override_font_sizes/font_size = 18
+text = "100 %"
+horizontal_alignment = 2
+
+[node name="MasterSlider" type="HSlider" parent="Margin/Root/Scroll/Content/AudioPanel/Audio"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+max_value = 1.0
+step = 0.01
+value = 1.0
+
+[node name="MusicRow" type="HBoxContainer" parent="Margin/Root/Scroll/Content/AudioPanel/Audio"]
+layout_mode = 2
+
+[node name="MusicLabel" type="Label" parent="Margin/Root/Scroll/Content/AudioPanel/Audio/MusicRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Musik"
+
+[node name="Spacer" type="Control" parent="Margin/Root/Scroll/Content/AudioPanel/Audio/MusicRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="MusicValueLabel" type="Label" parent="Margin/Root/Scroll/Content/AudioPanel/Audio/MusicRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.83, 0.92, 1)
+theme_override_font_sizes/font_size = 18
+text = "70 %"
+horizontal_alignment = 2
+
+[node name="MusicSlider" type="HSlider" parent="Margin/Root/Scroll/Content/AudioPanel/Audio"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+max_value = 1.0
+step = 0.01
+value = 0.7
+
+[node name="SfxRow" type="HBoxContainer" parent="Margin/Root/Scroll/Content/AudioPanel/Audio"]
+layout_mode = 2
+
+[node name="SfxLabel" type="Label" parent="Margin/Root/Scroll/Content/AudioPanel/Audio/SfxRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Soundeffekte"
+
+[node name="Spacer" type="Control" parent="Margin/Root/Scroll/Content/AudioPanel/Audio/SfxRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SfxValueLabel" type="Label" parent="Margin/Root/Scroll/Content/AudioPanel/Audio/SfxRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.83, 0.92, 1)
+theme_override_font_sizes/font_size = 18
+text = "100 %"
+horizontal_alignment = 2
+
+[node name="SfxSlider" type="HSlider" parent="Margin/Root/Scroll/Content/AudioPanel/Audio"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+max_value = 1.0
+step = 0.01
+value = 1.0
+
+[node name="MuteCheck" type="CheckButton" parent="Margin/Root/Scroll/Content/AudioPanel/Audio"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Alle Sounds stummschalten"
+
+[node name="HintLabel" type="Label" parent="Margin/Root/Scroll/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.58, 0.6, 0.58, 1)
+theme_override_font_sizes/font_size = 15
+text = "Gilt für Spiel und Menüs. Musik und Soundeffekte werden getrennt geregelt."
+autowrap_mode = 3
+
+[node name="MessageLabel" type="Label" parent="Margin/Root"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.83, 0.92, 1)
+theme_override_font_sizes/font_size = 16
+text = "Einstellungen werden automatisch gespeichert."
+horizontal_alignment = 1
+
+[node name="SaveTimer" type="Timer" parent="."]
+wait_time = 0.3
+one_shot = true

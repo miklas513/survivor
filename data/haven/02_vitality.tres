@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PermanentUpgradeDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/haven/permanent_upgrade_definition.gd" id="1_meta"]
+
+[resource]
+script = ExtResource("1_meta")
+id = &"vitality"
+display_name = "Vitalität"
+description = "+5 maximale Lebenspunkte pro Stufe."
+building = &"training_grounds"
+building_name = "Trainingsplatz"
+stat = &"max_health"
+value_per_level = 5.0
+max_level = 10
+base_cost = 50
+cost_step = 25
+sort_order = 20

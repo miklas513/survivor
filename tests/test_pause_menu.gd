@@ -1,0 +1,109 @@
+extends Node
+
+const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
+const GAME_SCENE := "res://scenes/game/game.tscn"
+
+var _menu: CanvasLayer = null
+var _hud: CanvasLayer = null
+var _touch: CanvasLayer = null
+var _failures: int = 0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	RunManager.start_run()
+
+	var player := Node3D.new()
+	player.name = "DummyPlayer"
+	player.set_script(load("res://tests/helpers/dummy_player.gd"))
+	add_child(player)
+
+	_hud = load("res://scenes/ui/hud.tscn").instantiate()
+	add_child(_hud)
+	_touch = load("res://scenes/ui/touch_controls.tscn").instantiate()
+	_touch.set_process(false)
+	add_child(_touch)
+	_menu = load("res://scenes/ui/pause_menu.tscn").instantiate()
+	add_child(_menu)
+
+	await get_tree().process_frame
+
+	_verify_initial_state()
+	_verify_pause_button()
+	_verify_blocked_while_paused()
+	_verify_buttons()
+
+	_cleanup()
+	if _failures == 0:
+		print("TEST_PAUSE_MENU OK paused=true")
+	else:
+		push_error("TEST_PAUSE_MENU FAILED: %d issue(s)" % _failures)
+
+
+func _verify_initial_state() -> void:
+	_check(_menu.visible == false, "pause menu starts hidden")
+	_check(not get_tree().paused, "tree starts unpaused")
+	_check(RunManager.run_active, "run is active")
+	_check(_menu.is_in_group("pause_menu"), "pause menu is in its group")
+
+
+func _verify_pause_button() -> void:
+	var button := _hud.get_node_or_null("PauseButton") as Button
+	_check(button != null, "HUD pause button exists")
+	_check(button != null and button.text == "II", "HUD pause button label")
+	_check(button != null and button.pressed.get_connections().size() > 0, "HUD pause button is connected")
+	_touch.set("joystick_output", Vector2(1.0, 0.0))
+	if button != null:
+		button.pressed.emit()
+	_check(_menu.visible, "pause button opens the menu")
+	_check(get_tree().paused, "pause button pauses the tree")
+	_check(_touch.get("joystick_output") == Vector2.ZERO, "pause releases the touch joystick")
+
+	_menu.call("toggle")
+	_check(not _menu.visible, "toggle closes the menu")
+	_check(not get_tree().paused, "closing resumes the tree")
+
+
+func _verify_blocked_while_paused() -> void:
+	get_tree().paused = true
+	_menu.call("open")
+	_check(not _menu.visible, "menu does not open while another overlay pauses")
+	_check(get_tree().paused, "blocked open keeps the tree paused")
+	get_tree().paused = false
+
+
+func _verify_buttons() -> void:
+	_menu.call("open")
+	_check(_menu.visible, "menu opens for button checks")
+
+	var resume := _menu.get_node_or_null("Center/Panel/VBox/Buttons/ResumeButton") as Button
+	var restart := _menu.get_node_or_null("Center/Panel/VBox/Buttons/RestartButton") as Button
+	var main_menu := _menu.get_node_or_null("Center/Panel/VBox/Buttons/MainMenuButton") as Button
+	var hint := _menu.get_node_or_null("Center/Panel/VBox/Hint") as Label
+
+	_check(resume != null and resume.text == "Fortsetzen", "resume button label")
+	_check(restart != null and restart.text == "Neustart", "restart button label")
+	_check(main_menu != null and main_menu.text == "Hauptmenü", "main menu button label")
+	_check(resume != null and resume.pressed.get_connections().size() > 0, "resume button is connected")
+	_check(restart != null and restart.pressed.get_connections().size() > 0, "restart button is connected")
+	_check(main_menu != null and main_menu.pressed.get_connections().size() > 0, "main menu button is connected")
+	_check(hint != null and "Fortsetzen" in hint.text, "resume hint exists")
+	_check(ResourceLoader.exists(MAIN_MENU_SCENE), "main menu scene exists")
+	_check(ResourceLoader.exists(GAME_SCENE), "game scene exists")
+
+	_menu.call("close")
+	_check(not _menu.visible, "menu closes")
+	_check(not get_tree().paused, "closing resumes the run")
+
+
+func _cleanup() -> void:
+	get_tree().paused = false
+	RunManager.abort_run()
+	_check(not RunManager.run_active, "abort_run stops the run")
+
+
+func _check(condition: bool, message: String) -> void:
+	if condition:
+		return
+	_failures += 1
+	push_error("TEST_PAUSE_MENU: " + message)

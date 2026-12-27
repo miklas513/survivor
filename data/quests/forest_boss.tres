@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/quests/quest_definition.gd" id="1_quest"]
+
+[resource]
+script = ExtResource("1_quest")
+id = &"forest_boss"
+title = "Der Waldkönig"
+description = "Besiege den Waldkönig und schalte die Vergessene Mine frei."
+category = &"main"
+objective = &"defeat_boss"
+filter = &"forest_king"
+target = 1
+reward_gold = 100
+sort_order = 40

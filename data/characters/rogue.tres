@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CharacterDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/characters/character_definition.gd" id="1_character"]
+
+[resource]
+script = ExtResource("1_character")
+id = &"rogue"
+display_name = "Schurkin"
+title = "Schattenklinge"
+description = "Schnell, tödlich und auf präzise Treffer spezialisiert."
+start_weapon = &"dagger_throw"
+start_weapon_name = "Dolchwurf"
+move_speed_mult = 1.2
+critical_chance = 0.1
+unlock_kind = &"kills"
+unlock_value = 500
+unlock_text = "Besiege insgesamt 500 Gegner."
+sort_order = 30

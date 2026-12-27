@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/quests/quest_definition.gd" id="1_quest"]
+
+[resource]
+script = ExtResource("1_quest")
+id = &"challenge_kills"
+title = "Blutiger Pfad"
+description = "Besiege insgesamt 100 Gegner."
+category = &"challenge"
+objective = &"kill_enemy"
+target = 100
+reward_gold = 30
+sort_order = 100

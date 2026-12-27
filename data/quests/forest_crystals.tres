@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/quests/quest_definition.gd" id="1_quest"]
+
+[resource]
+script = ExtResource("1_quest")
+id = &"forest_crystals"
+title = "Verfluchte Kristalle"
+description = "Sammle drei verfluchte Kristalle im Verfluchten Wald."
+category = &"main"
+objective = &"collect_crystal"
+target = 3
+reward_gold = 25
+sort_order = 30

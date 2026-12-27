@@ -1,0 +1,644 @@
+# Project Survivor — Shared Contracts
+
+Four agents work in parallel on separate file sets. **This file is the contract.** Do not change an API
+here without updating this file first; other agents code against it.
+
+Engine: Godot 4.7.2, GDScript, mobile renderer. Project root: `res://`.
+
+## Parallel work rules
+
+1. **Only touch the files in your own "Owned files" list.** Never edit `project.godot`, `docs/`, `tests/game_smoke.tscn`, or files owned by another agent.
+2. Everyone validates their own work with:
+   ```bash
+   godot --headless --path . --import
+   godot --headless --path . --quit-after 300 res://tests/test_<area>.tscn
+   ```
+   The second command must run 300 frames with **no ERROR lines** (warnings are acceptable, but report them).
+3. No `git commit`, no `git push`, no downloads, no external assets. Godot primitives + StandardMaterial3D only.
+4. When done, write `docs/agents/report-<letter>.md` (what you built, commands run, exit status, open issues, simplifications).
+5. If something in the contract is impossible, implement the smallest compatible workaround and document it in your report — do not silently deviate.
+
+## Global identifiers
+
+- Collision layers: **1** world, **2** player, **3** enemies, **4** player_projectiles, **5** pickups.
+- Groups: `player`, `enemies`, `pickups`, `game`.
+- Project main scene is `scenes/main_menu/main_menu.tscn`; `scenes/game/game.tscn` stays directly runnable and starts its own run.
+- Movement plane is XZ, camera looks down at -50°. Units are meters.
+- UI strings are German; code identifiers and comments are English.
+
+## Autoload: `RunManager` (`res://scripts/managers/run_manager.gd`, owned by Agent D)
+
+```gdscript
+signal xp_changed(current: float, needed: float)
+signal level_changed(level: int)
+signal elapsed_changed(seconds: float)
+signal kills_changed(kills: int)
+signal gold_changed(gold: int)
+signal leveled_up(new_level: int)
+signal run_started
+signal run_ended(stats: Dictionary)   # {time, kills, level, gold, victory, achievements}
+signal run_won(stats: Dictionary)     # same payload, emitted when end_run(true)
+signal run_aborted
+signal achievement_unlocked(title: String)
+
+const RUN_DURATION: float = 600.0   # 10-minute run schedule
+const GOLD_PER_KILL: int = 2
+const GOLD_PER_LEVEL: int = 5         # applied to level - 1
+const GOLD_PER_MINUTE: int = 5
+const GOLD_VICTORY_BONUS: int = 50
+
+var elapsed: float          # seconds since run start
+var level: int              # starts at 1
+var xp: float
+var xp_to_next: float
+var kills: int
+var gold: int               # current run reward (preview until end_run)
+var run_active: bool
+var victory: bool
+var achievements: Array[String]       # display names unlocked during the current run
+
+func start_run() -> void              # resets stats and achievements
+func end_run(victory: bool = false) -> void
+func abort_run() -> void              # clears run state + unpauses, no result signals/rewards
+func add_xp(amount: float) -> void
+func register_kill() -> void
+func calculate_gold_reward(won: bool = false) -> int
+func xp_for_level(lvl: int) -> float   # 5 + 5 * lvl
+func has_pending_level_up() -> bool
+func consume_level_up() -> void
+func time_left() -> float              # max(0, RUN_DURATION - elapsed)
+```
+
+The game scene calls `start_run()` in `game.gd::_ready()`; the autoload no longer starts a run on boot.
+The main menu only switches scenes, and tests call `start_run()` explicitly. The pause menu calls
+`abort_run()` before restarting or returning to the menu: it clears run state and unpauses without
+emitting `run_ended`/`run_won`, awarding gold or updating a best run. When a run was active, `abort_run()`
+emits `run_aborted` so `QuestManager` can flush and stop tracking.
+
+`end_run` freezes the tree, adds `achievements` to the stats payload and emits `run_won` when `victory`
+is true, otherwise `run_ended`. Run achievements are unlocked once per run: Erster Kill, 50 Kills,
+150 Kills, Level 5, Level 10, 5 Minuten überlebt, Waldkönig besiegt. `achievement_unlocked` fires when one
+is added; `start_run` clears the run list. The game-over screen passes the list to `SaveManager.complete_run`,
+which persists unique titles for future meta UI; aborted runs do not persist achievements.
+
+Gold is a run reward, not `kills`: `calculate_gold_reward()` returns
+`kills * 2 + max(0, level - 1) * 5 + full_minutes * 5`, plus `50` when `won` is true. `gold` and
+`gold_changed` expose a live preview during the run (no victory bonus); `end_run` recomputes the final
+reward and puts it into `stats.gold`. The game-over screen grants it once through
+`SaveManager.complete_run(stats)`.
+
+`add_xp` increments `level` (possibly several times), emits `leveled_up` once per level and pauses the
+scene tree (`get_tree().paused = true`). The level-up screen (Agent D) unpauses after a choice and calls
+`consume_level_up()`; if `has_pending_level_up()` is still true it shows again.
+
+## Autoload: `SaveManager` (`res://scripts/managers/save_manager.gd`, owned by Agent D)
+
+Persists meta progression in `user://save.cfg` (ConfigFile, schema version 1). `project.godot` registers
+it after `RunManager`. Missing or older fields are migrated/filled with defaults on load; `mage` is always
+unlocked.
+
+```gdscript
+signal save_loaded
+signal game_saved
+signal audio_settings_changed
+
+const SAVE_VERSION: int = 1
+const DEFAULT_SAVE_PATH := "user://save.cfg"
+const META_SECTION := "meta"
+
+var save_path: String              # tests point this at an isolated user:// file
+var data: Dictionary               # version, gold, permanent_upgrades, unlocked_characters,
+                                   # selected_character, total_kills, highest_level, boss_victories,
+                                   # unlocked_achievements, master_volume, sfx_volume, music_volume, audio_muted,
+                                   # best_run, quests
+
+func reset_progress() -> void
+func has_save_file() -> bool
+func load_game() -> bool
+func save_game() -> bool
+func get_gold() -> int
+func add_gold(amount: int) -> void
+func spend_gold(amount: int) -> bool
+func get_permanent_upgrade(id: StringName) -> int
+func get_permanent_upgrades() -> Dictionary
+func set_permanent_upgrade(id: StringName, level: int) -> void
+func get_unlocked_characters() -> Array[String]
+func is_character_unlocked(id: StringName) -> bool
+func unlock_character(id: StringName) -> void
+func get_selected_character() -> StringName
+func set_selected_character(id: StringName) -> void
+func get_total_kills() -> int
+func get_highest_level() -> int
+func get_boss_victories() -> int
+func get_unlocked_achievements() -> Array[String]
+func is_achievement_unlocked(title: String) -> bool
+func unlock_achievement(title: String) -> bool
+func get_master_volume() -> float
+func get_sfx_volume() -> float
+func get_music_volume() -> float
+func is_audio_muted() -> bool
+func set_audio_settings(master: float, sfx: float, muted: bool, music := -1.0, save := true) -> void
+func get_quest_progress(id: StringName) -> int
+func get_all_quest_progress() -> Dictionary
+func set_quest_progress(id: StringName, value: int, save := true) -> void
+func get_best_run() -> Dictionary
+func record_run(stats: Dictionary) -> void
+func complete_run(stats: Dictionary) -> int   # records best run + grants stats.gold, returns new balance
+```
+
+Gold/upgrade/unlock/character/audio mutations auto-save. `set_audio_settings` clamps volumes to 0–1
+and emits `audio_settings_changed`; a negative `music` leaves the music value unchanged. `AudioManager`
+applies the values live. Missing audio keys migrate to `1.0 / 1.0 / 0.7 / false` (master/SFX/music/mute). `set_quest_progress` also saves by default;
+`save = false` batches progress in memory and the caller must call `save_game()` later. `best_run` stores
+`{time, kills, level, gold, victory}`; `record_run` replaces it only when the candidate is better
+(victory first, then longer time, more kills, higher level) and does not change the gold balance.
+`complete_run` records a better best run, adds `stats.gold`, adds the run's kills to `total_kills`,
+raises `highest_level`, increments `boss_victories` on victory, merges `stats.achievements` into the
+persistent unique `unlocked_achievements` list, saves once and returns the new gold total.
+The game-over screen calls `complete_run(stats)` exactly once per run for defeat and victory, then
+`CharacterCatalog.refresh_unlocks()`. Tests must set `SaveManager.save_path` to a unique
+`user://test_*.cfg` and clean it up so the real save is untouched.
+
+## Autoload: `QuestManager` (`res://scripts/quests/quest_manager.gd`)
+
+Registered after `RunManager` and `SaveManager`. Loads `data/quests/*.tres` (`QuestDefinition`) sorted by
+`sort_order`. Progress is stored in the `SaveManager` `quests` dictionary. Tracking only starts through
+`start_run()` (called by `game.gd`), so tests that start `RunManager` alone do not mutate quest progress.
+
+```gdscript
+signal quests_changed
+signal quest_progressed(id: StringName, current: int, target: int)
+signal quest_completed(id: StringName)
+signal crystals_requested(count: int)
+
+func get_definitions() -> Array[QuestDefinition]
+func get_definition(id: StringName) -> QuestDefinition
+func get_main_quests() -> Array[QuestDefinition]
+func get_challenges() -> Array[QuestDefinition]
+func get_active_main_quest() -> QuestDefinition
+func get_progress(id: StringName) -> int
+func is_completed(definition: QuestDefinition) -> bool
+func is_active(definition: QuestDefinition) -> bool
+func is_mine_unlocked() -> bool
+func start_run() -> void
+func stop_run() -> void
+func register_kill(enemy_id: StringName) -> void
+func register_crystal_collected() -> void
+func register_boss_defeated(boss_id: StringName) -> void
+func register_level(level: int) -> void
+func register_survival(seconds: float) -> void
+func get_progress_text(definition: QuestDefinition) -> String
+func get_status_text(definition: QuestDefinition) -> String
+func get_tracker_text() -> String
+```
+
+`QuestDefinition` fields: `id`, `title`, `description`, `category` (`main`/`challenge`), `objective`
+(`enter_forest`/`kill_enemy`/`collect_crystal`/`defeat_boss`/`reach_level`/`survive_time`), `filter`,
+`target`, `reward_gold`, `sort_order`.
+
+| Id | Category | Objective | Filter | Target | Reward |
+|---|---|---|---|---|---|
+| `forest_enter` | main | `enter_forest` | – | 1 | 0 |
+| `forest_skeletons` | main | `kill_enemy` | `skeleton` | 100 | 25 |
+| `forest_crystals` | main | `collect_crystal` | – | 3 | 25 |
+| `forest_boss` | main | `defeat_boss` | `forest_king` | 1 | 100 |
+| `challenge_kills` | challenge | `kill_enemy` | – | 100 | 30 |
+| `challenge_level` | challenge | `reach_level` | – | 10 | 30 |
+| `challenge_survive` | challenge | `survive_time` | – | 300 | 30 |
+
+Only the first incomplete main quest is active; the three challenges are always active until complete.
+`start_run()` completes `forest_enter`. Kills advance the kill challenge and the active main kill quest
+when the filter matches. Completing `forest_skeletons` emits `crystals_requested(remaining)`. Crystal
+pickups advance `forest_crystals`; defeating `forest_king` completes `forest_boss` and unlocks the mine.
+`register_level`/`register_survival` store a maximum, while kills/crystals increment. Rewards are credited
+immediately with `SaveManager.add_gold()`. Progress uses `set_quest_progress(..., false)` and is flushed on
+completion, reward save, `stop_run()`, `run_ended`/`run_won` or `run_aborted`.
+
+Cursed crystals: `scenes/quests/cursed_crystal.tscn` (Area3D, layer 5, mask 2, groups `cursed_crystals`
+and `pickups`) float and fly toward the player, then call `QuestManager.register_crystal_collected()`.
+`scripts/quests/cursed_crystal_spawner.gd` listens to `crystals_requested` and spawns the remaining
+crystals in a 4–5.5 m ring around group `player`. Test helpers:
+`spawn_crystals(count) -> int`, `get_spawned_count() -> int`, `clear_crystals()`. `game.tscn` has a
+`QuestSpawner` node for it.
+
+## Autoload: `AudioManager` (`res://scripts/managers/audio_manager.gd`)
+
+Registered after `QuestManager`. Loads 11 placeholder SFX WAVs from `assets/audio/sfx/*.wav` into a
+16-player pool with a 45 ms per-id cooldown, plus looping menu/combat music from
+`assets/audio/music/*.wav`. Music uses an `AudioStreamPlayer` on a dedicated `Music` bus.
+
+```gdscript
+func play_sfx(id: StringName, volume_db: float = 0.0, pitch_variation: float = 0.0) -> bool
+func reset_cooldowns() -> void
+func stop_all() -> void
+func set_muted(value: bool) -> void
+func is_muted() -> bool
+func toggle_muted() -> bool
+func get_loaded_sound_ids() -> Array[StringName]
+func get_sound_stream(id: StringName) -> AudioStream
+func get_active_sfx_count() -> int
+func get_last_played_id() -> StringName
+func apply_saved_settings() -> void
+func set_master_volume(value: float) -> void
+func get_master_volume() -> float
+func set_sfx_volume(value: float) -> void
+func get_sfx_volume() -> float
+func set_music_volume(value: float) -> void
+func get_music_volume() -> float
+func play_music(track_id: StringName) -> bool
+func stop_music() -> void
+func get_current_music() -> StringName
+func is_music_playing() -> bool
+func get_loaded_music_ids() -> Array[StringName]
+```
+
+| Id | Wired from |
+|---|---|
+| `player_hit` | Player damage |
+| `enemy_hit` | Enemy base damage |
+| `enemy_die` | Enemy base death |
+| `dash` | Successful player dash |
+| `xp_pickup` | XP crystal pickup |
+| `crystal_pickup` | Cursed crystal pickup |
+| `level_up` | `RunManager.leveled_up` |
+| `quest_complete` | `QuestManager.quest_completed` (skips the immediate `forest_enter` completion) |
+| `boss_die` | Skeleton Warlord and Forest King death |
+| `victory` | `RunManager.run_won` |
+| `defeat` | `RunManager.run_ended` |
+
+All SFX players use a runtime `SFX` bus routed to Master; music uses `Music`. A `Master` hard limiter
+(`ceiling_db = -1`, `release = 0.12`) guards against clipping when many sounds overlap. `apply_saved_settings()`
+reads master/SFX/music volume and mute and is called at startup, on `save_loaded`, and on
+`audio_settings_changed`. The menu track starts at boot, `RunManager.run_started` switches to combat, and
+`run_aborted`/`run_won`/`run_ended` return to menu music. `tests/test_settings.tscn` covers the screen and
+persistence; `tests/test_audio.tscn` covers tracks, cooldowns, mute and hooks. `reset_cooldowns()` runs on
+`RunManager.run_started`. In `--headless` runs (`DisplayServer` name `headless`) playback is simulated:
+ids/cooldowns/last-id/music state work, but no `AudioStreamPlayer` is started, avoiding Dummy-audio leaks
+while keeping tests deterministic.
+
+## Player: `res://scripts/player/player.gd` + `scenes/player/player.tscn` (Agent A)
+
+Node: `CharacterBody3D`, group `player`, layer 2, mask 1|3.
+
+```gdscript
+signal health_changed(current: float, maximum: float)
+signal died
+signal dash_state_changed(ready: bool)
+
+var health: float
+var max_health: float
+var joystick_input: Vector2     # -1..1, written by touch controls each frame
+var damage_mult: float          # 1.0 default, additive fractions
+var attack_speed_mult: float    # 1.0 default
+var pickup_radius_mult: float   # 1.0 default
+var rare_drop_mult: float       # 1.0 default
+var healing_mult: float         # 1.0 default, multiplies heal()
+var critical_chance: float      # 0.0 default, character/upgrade crit fraction
+var armor: float                # 0..0.6 damage reduction fraction
+
+func take_damage(amount: float) -> void   # applies armor, 0.5 s i-frames, ignored while dashing
+func heal(amount: float) -> void          # scales amount by healing_mult
+func try_dash() -> void                   # used by the dash button
+func apply_stat_bonus(stat: StringName, value: float) -> void
+```
+
+`apply_stat_bonus` keys and semantics (all called by the upgrade system):
+
+| stat | effect |
+|---|---|
+| `max_health` | flat +HP, also heals by the same amount |
+| `move_speed` | fraction, `0.08` = +8 % |
+| `damage_mult` | fraction, adds to `damage_mult` |
+| `attack_speed_mult` | fraction, adds to `attack_speed_mult` |
+| `pickup_radius` | fraction, adds to `pickup_radius_mult` |
+| `rare_drop` | fraction, adds to `rare_drop_mult` |
+| `armor` | fraction, adds to `armor`, clamp 0.6 |
+
+The player scene **must** contain a child `WeaponPivot` instancing `res://scenes/weapons/weapon_pivot.tscn`
+at `position = Vector3(0, 1.2, 0)`. It calls `upgrade_weapon()` on it for the "Magic Bolt" upgrade.
+
+Stats: `move_speed = 6.0`, `max_health = 100.0`, `dash_speed = 18.0`, `dash_duration = 0.15`,
+`dash_cooldown = 1.2`. Keyboard: WASD/arrows (`ui_left` etc.). Touch: `joystick_input`.
+
+## Haven: permanent upgrades (Agent D)
+
+`data/haven/permanent_upgrade_definition.gd` (`class_name PermanentUpgradeDefinition`): `id`,
+`display_name`, `description`, `building`, `building_name`, `stat`, `value_per_level`, `max_level`,
+`base_cost`, `cost_step`, `sort_order`. Five `.tres` files live in `data/haven/`:
+
+| id | stat | per level | building | max |
+|---|---|---|---|---|
+| `strength` | `damage_mult` | +2 % | Schmiede | 10 |
+| `vitality` | `max_health` | +5 HP | Trainingsplatz | 10 |
+| `agility` | `move_speed` | +2 % | Portal | 10 |
+| `fortune` | `rare_drop` | +2 % | Arkane Bibliothek | 10 |
+| `magnetism` | `pickup_radius` | +5 % | Abenteurergilde | 10 |
+
+`scripts/progression/permanent_upgrade_catalog.gd` (`class_name PermanentUpgradeCatalog`) loads and sorts
+the definitions. Cost is `base_cost + cost_step * current_level` (50 + 25 × level). `buy(id)` spends gold
+through `SaveManager.spend_gold()` and stores the new level via `SaveManager.set_permanent_upgrade()`;
+both auto-save. `apply_to_player(player)` applies every purchased level with `apply_stat_bonus()`.
+
+`scenes/haven/haven.tscn` + `scripts/ui/haven.gd` is the meta screen (`PROCESS_MODE_ALWAYS`). It shows
+the gold balance, groups upgrades by building, and offers `Kaufen (N Gold)` or `Maximal`. The main menu's
+„Upgrades“ button and the game-over screen's „Zur Heimatbasis“ button open it. `scripts/game/game.gd`
+applies all purchased upgrades after `RunManager.start_run()`, so they affect every new run.
+
+## Characters (M2.6)
+
+`data/characters/character_definition.gd` (`class_name CharacterDefinition`) is the data-driven character
+definition: `id`, `display_name`, `title`, `description`, `start_weapon`, `start_weapon_name`,
+`health_mult`, `move_speed_mult`, `damage_mult`, `attack_speed_mult`, `armor`, `healing_mult`,
+`critical_chance`, `playable`, `unlock_kind` (`default`/`level`/`kills`/`boss`), `unlock_value`,
+`unlock_text` and `sort_order`.
+
+| Id | Name | Start weapon | Modifiers | Unlock |
+|---|---|---|---|---|
+| `mage` | Magier · Arkanist | Magic Bolt | +20 % damage, −10 % max HP | default |
+| `knight` | Ritter · Wächter | Sword Slash | +25 % max HP, +10 % armor | Mage level 15 |
+| `rogue` | Schurkin · Schattenklinge | Dagger Throw | +20 % move speed, +10 % crit | 500 lifetime kills |
+| `druid` | Druidin · Naturhüterin | Nature Orb | +20 % healing | Forest King defeated |
+
+Only the Mage is playable in 0.1 (`playable = true`). The other three can be unlocked and are shown in the
+Heroes screen, but their start weapons are later content.
+
+`scripts/progression/character_catalog.gd` (`class_name CharacterCatalog`) loads and sorts
+`data/characters/*.tres`. `get_selected_definition()` falls back to the Mage when the saved character is
+missing, locked or not playable. `select(id)` persists through `SaveManager.set_selected_character()`.
+`refresh_unlocks()` evaluates lifetime stats and unlocks qualifying characters. `apply_to_player(player)`
+multiplies the player's base stats, sets `health` to the new max and emits `health_changed`.
+
+`scenes/heroes/heroes.tscn` + `scripts/ui/heroes.gd` (`PROCESS_MODE_ALWAYS`) shows one card per character,
+its stats, start weapon, lock reason or „Startwaffe folgt“ state. The main menu's „Helden“ button opens it.
+`scripts/game/game.gd` applies the selected character **before** the Haven upgrades, so the Mage starts at
+90 HP and the permanent Vitality bonus adds on top.
+
+## Weapons (Agent C)
+
+`res://scripts/weapons/weapon_manager.gd`, attached to `scenes/weapons/weapon_pivot.tscn` (Node3D):
+
+```gdscript
+func upgrade_weapon() -> int      # increments weapon level, returns new level
+func get_weapon_level() -> int
+```
+
+Auto-attack: finds the nearest node in group `enemies` within 18 m, aims the pivot at it and fires.
+Bolt count by level: 1 (lv1–2), 2 (lv3–4), 3 (lv5+). Damage scaling per level: `+15 %` per level above 1.
+Reads `damage_mult` / `attack_speed_mult` from the node in group `player` defensively (`"x" in player`).
+
+`res://scripts/weapons/magic_bolt.gd` (Area3D, layer 4, mask 3):
+
+```gdscript
+func setup(direction: Vector3, damage: float, target: Node3D = null) -> void
+```
+
+On `body_entered`: if body is in group `enemies` → `body.take_damage(damage)` + `queue_free()`.
+Frees itself after `lifetime` seconds. Slight homing toward `target` is desired.
+
+### Fireball weapon (M1.2)
+
+`res://data/weapons/weapon_definition.gd` (`class_name WeaponDefinition`): `id`, `display_name`,
+`description`, `max_level`, `base_damage`, `base_interval`, `attack_range`, `projectile_scene`.
+
+`res://scripts/weapons/fireball_weapon.gd`, attached to `scenes/weapons/fireball_weapon.tscn`
+(Node3D child `FireballWeapon` of the player, locked until unlocked):
+
+```gdscript
+func unlock() -> void
+func is_unlocked() -> bool
+func upgrade_weapon() -> int
+func get_weapon_level() -> int
+```
+
+Config lives in `data/weapons/fireball.tres`. Auto-targets the nearest enemy within 16 m. Damage is
+`18 × (1 + 0.2 × (level−1)) × player.damage_mult`; interval `2.2 / attack_speed_mult`. Projectile count
+1/2/3 at lv1/3/5. Blast radius `2.8 + 0.25 × (level−1)`, burn DPS = 20 % of hit damage for 3 s.
+The upgrade system unlocks the weapon on the first `fireball` pick, then calls `upgrade_weapon()`.
+
+`res://scripts/weapons/fireball.gd` (Area3D layer 4, mask 1|3): explodes on the first body impact or
+after 3 s, damages + burns all enemies inside the horizontal blast radius, shows a short expanding sphere,
+then frees itself. `setup(direction, damage, radius, burn_dps, burn_duration, target := null)`.
+
+### Orbit Blades weapon (M1.3)
+
+`res://scripts/weapons/orbit_blades.gd`, attached to `scenes/weapons/orbit_blades.tscn`
+(Node3D child `OrbitBlades` of the player, locked until unlocked):
+
+```gdscript
+func unlock() -> void
+func is_unlocked() -> bool
+func upgrade_weapon() -> int
+func get_weapon_level() -> int
+func get_blade_count() -> int
+```
+
+Config lives in `data/weapons/orbit_blades.tres`. Orbit radius `2.2 + 0.2 × (level−1)`, angular speed
+`2.4 + 0.25 × (level−1)` rad/s, blade count = weapon level (max 5). Blades are runtime-created `Area3D`s
+(layer 4, mask 3) that orbit the player at y = 1.2 and deal contact damage with a per-target cooldown of
+`0.5 / attack_speed_mult` s. Damage is `8 × (1 + 0.15 × (level−1)) × player.damage_mult`. The upgrade
+system unlocks the weapon on the first `orbit_blades` pick, then calls `upgrade_weapon()`.
+
+## Enemies (Agent B)
+
+`res://scripts/enemies/enemy.gd` (CharacterBody3D, group `enemies`, layer 3, mask 1|2):
+
+```gdscript
+signal died
+signal health_changed(current: float, maximum: float)
+
+@export var definition: EnemyDefinition   # optional; overrides exported stats when set
+@export var display_name: String = ""     # filled from definition when empty
+@export var contact_interval: float = 0.8
+
+var health: float
+var damage_reduction: float   # 0..0.9, copied from the definition
+
+func take_damage(amount: float) -> void   # emits health_changed while alive
+func apply_burn(dps: float, duration: float) -> void   # refreshable DoT, ticks every 0.5 s
+func setup(difficulty: float) -> void   # called right after instantiate, scales health
+```
+
+Chase AI: move toward the node in group `player`; contact damage every `contact_interval` within 1.1 m.
+`definition.behavior == &"flyer"` disables world-layer collision so flyers ignore obstacles.
+On death: emit `died`, spawn XP crystal at own position with `definition.xp_value`, `queue_free()`.
+Load `xp_crystal.tscn` via `preload`; do **not** call `RunManager.register_kill()` in the enemy — the
+spawner/game does it on `died` (Agent B wires it in `enemy_spawner.gd`).
+
+### Enemy definitions: `data/enemies/*.tres`
+
+`EnemyDefinition` (`class_name`, Resource): `id`, `display_name`, `max_health`, `move_speed`,
+`contact_damage`, `contact_interval`, `xp_value`, `behavior` (`chaser`/`flyer`), `is_elite`,
+`damage_reduction` (0..0.9 fraction), `unlock_time` (seconds into the run), `spawn_weight`, `scene_path`
+(String, avoids a resource/scene reference cycle).
+
+| Id | HP | Speed | Damage | XP | Behavior | Elite | Armor | Unlock | Weight |
+|---|---|---|---|---|---|---|---|---|---|
+| `skeleton` | 30 | 3.2 | 8 | 1 | chaser | – | 0 | 0 s | 1.0 |
+| `goblin` | 18 | 5.0 | 6 | 1 | chaser | – | 0 | 120 s | 1.0 |
+| `zombie` | 80 | 2.0 | 12 | 2 | chaser | – | 0 | 240 s | 0.7 |
+| `skeleton_champion` | 240 | 2.8 | 18 | 6 | chaser | yes | 30 % | 240 s | 0.25 |
+| `shadow_bat` | 22 | 4.2 | 7 | 1 | flyer | – | 0 | 360 s | 0.8 |
+| `skeleton_warlord` | 700 | 2.6 | 24 | 30 | chaser | yes | 25 % | 480 s | 0.0 |
+
+Scenes: `scenes/enemies/{skeleton,goblin,zombie,skeleton_champion,shadow_bat,skeleton_warlord}.tscn`. The
+shadow bat's collision mask loses layer 1 at runtime (trees/ground), so it can fly through obstacles. The
+champion has a larger body, a golden crown and an aura ring; it drops a 6-XP crystal. The Skeleton Warlord
+is the dedicated 08:00 mini-boss: large armored skeleton with axe, purple aura, its own health bar, groups
+`boss`/`enemies`/`miniboss`, and `spawn_weight = 0.0` so regular spawn selection never picks it. Its
+`health_changed` signal lets the HUD BossBox track it just like the final boss.
+
+XP crystal: `res://scenes/enemies/xp_crystal.tscn`, Area3D, layer 5, mask 2, `@export var value := 1`.
+Magnet radius `3.5 * player.pickup_radius_mult` (if the player has that property); on reach
+`RunManager.add_xp(value)` and `queue_free()`.
+
+Spawner: `res://scenes/enemies/enemy_spawner.tscn` (Node3D) + `scripts/managers/enemy_spawner.gd`, ring
+spawn 16–24 m around player. Uses the active `WaveDefinition` from `WaveManager` for interval, max alive
+and difficulty; falls back to the old 10-min lerp when no wave manager is present. Enemy type comes from
+`data/enemies/*.tres`: definitions whose `unlock_time <= RunManager.elapsed` are weighted by `spawn_weight`.
+During an elite wave (`wave_kind == &"elite"`), elite definitions use `spawn_weight * elite_wave_weight_multiplier`
+(default 3.0). Signal `wave_changed(alive: int)`. Helpers for tests:
+
+```gdscript
+func get_definitions() -> Array[EnemyDefinition]
+func get_available_definitions(seconds: float = -1.0) -> Array[EnemyDefinition]
+func pick_definition_for_time(seconds: float) -> EnemyDefinition
+func get_spawn_weight(definition: EnemyDefinition) -> float
+func get_boss() -> Node3D                # active final boss or null
+func get_miniboss() -> Node3D            # active 08:00 mini-boss or null
+```
+
+`WaveDefinition.enemy_scene` and the spawner's `skeleton_scene` remain as fallbacks when no definitions
+are loaded. On death the spawner calls `QuestManager.register_kill(definition.id)` before
+`RunManager.register_kill()`. On a `miniboss` wave the spawner instantiates the dedicated
+`skeleton_warlord` definition at `player + (0, 0, -10)` and exposes it through `get_miniboss()`; regular
+enemies keep spawning. The warlord has `spawn_weight = 0.0`, so it never enters the regular pool, and its
+death reports `skeleton_warlord` to `QuestManager`. On a `boss` wave the spawner clears the mini-boss,
+pauses regular spawning, instantiates `wave.enemy_scene` (fallback: exported `boss_scene`) at
+`player + (0, 0, -12)`, and exposes it through `get_boss()` until its `boss_died` signal fires; it reports
+`forest_king` kill/boss-defeat progress to `QuestManager`, emits `wave_changed`, then clears the boss. The
+boss itself registers the run kill so standalone boss deaths are counted too.
+
+## Boss: `scripts/bosses/forest_king.gd` + `scenes/bosses/forest_king.tscn`
+
+`ForestKing` is a `CharacterBody3D` in groups `boss` and `enemies` (layer 3, mask 1|2). Stats: 2500 HP,
+2.6 m/s, 20 contact damage every 1.0 s, 15 % damage reduction. `setup(difficulty)` intentionally keeps
+the fixed balance.
+
+```gdscript
+signal health_changed(current: float, maximum: float)
+signal attack_telegraphed(kind: StringName, delay: float)
+signal attack_started(kind: StringName)
+signal boss_died
+
+func is_alive() -> bool
+func is_enraged() -> bool
+func apply_burn(dps: float, duration: float) -> void
+func take_damage(amount: float) -> void
+func force_attack(kind: StringName) -> void   # spikes / charge / summon / rage (tests)
+```
+
+Attacks: **spikes** (red discs, first on the player's position, hit only if the player stays inside),
+**charge** (red line telegraph, one hit, then recovery), **summon** (green disc, three skeletons), and
+**rage** below 40 % HP (orange disc, +30 % speed, +25 % contact damage, +15 % charge speed, faster attack
+interval, aura). Telegraphs are unshaded emissive transparent primitives under a top-level `Telegraphs`
+node. Summoned skeleton deaths report `skeleton` to `QuestManager` and `RunManager`. Death registers the
+boss kill, emits `boss_died` and calls `RunManager.end_run(true)`.
+
+## Waves: `scripts/managers/wave_manager.gd` + `data/waves/*.tres`
+
+`WaveDefinition` (`class_name`, Resource): `id`, `display_name`, `start_time`, `spawn_interval`,
+`max_alive`, `difficulty`, `wave_kind` (`normal`/`elite`/`miniboss`/`boss`), `enemy_scene`.
+
+```gdscript
+signal wave_started(wave: WaveDefinition, index: int)
+
+var waves: Array[WaveDefinition]      # sorted by start_time
+var current_index: int
+var current_wave: WaveDefinition
+
+func refresh() -> void
+func get_wave_index(seconds: float) -> int
+func get_wave_for_time(seconds: float) -> WaveDefinition
+func get_next_wave() -> WaveDefinition          # null on the final wave
+func time_until_next_wave() -> float
+```
+
+Schedule (start times): 0 weak, 120 stronger, 240 elites, 360 denser, 480 mini-boss, 600 boss.
+`05_miniboss.tres` is backed by the dedicated `Skeleton Warlord` (`data/enemies/skeleton_warlord.tres`,
+`scenes/enemies/skeleton_warlord.tscn`), spawned once at 480 s while regular enemies continue.
+`06_boss.tres` points its `enemy_scene` at `scenes/bosses/forest_king.tscn`. Group `wave_manager`; HUD
+reads it for the current wave (`CurrentWaveLabel`, with elite/mini-boss/boss suffix) and the "next wave"
+countdown.
+
+## UI (Agent D)
+
+- `scenes/main_menu/main_menu.tscn` — `Control`, `process_mode = ALWAYS`, project start scene. Shows the
+  saved gold balance and best-run level, offers „Spielen“ (changes to `game.tscn`; the game scene starts
+  the run), „Upgrades“ (Haven), „Helden“ (character select), „Quests“ (quest overview) and
+  „Einstellungen“ (audio settings). Test: `tests/test_main_menu.tscn`.
+- `scenes/ui/hud.tscn` — HP bar (top left), timer (top center), current/next wave, kills + run-gold
+  preview `Gold: +N` (top right), XP bar + level (bottom), plus a hidden `BossBox` (name + HP bar) that
+  binds to the first node in group `boss` and shows while it is alive. `QuestLabel` below the HP box shows
+  `QuestManager.get_tracker_text()` and is empty outside a tracked run. Reads `RunManager` and
+  `QuestManager` signals; finds the player via group `player` and connects defensively
+  (`if player.has_signal("health_changed")`). Top-right `PauseButton` opens the pause menu. HUD rows
+  apply platform safe-area insets (top labels/buttons inward, XP bar/level upward) via `SafeArea`.
+- `scenes/ui/pause_menu.tscn` — `CanvasLayer`, `process_mode = ALWAYS`, layer 15, hidden by default.
+  Opens via the HUD `PauseButton` or `Esc`/`pause` and refuses to open while another overlay already
+  pauses the tree (level-up/game-over) or no run is active. Offers „Fortsetzen“, „Neustart“ and
+  „Hauptmenü“; opening releases the touch joystick, restart/main-menu call `RunManager.abort_run()`.
+  Test: `tests/test_pause_menu.tscn`.
+- `scenes/haven/haven.tscn` — `Control`, `process_mode = ALWAYS`, meta screen. Shows gold and the five
+  buildings; buy buttons call `PermanentUpgradeCatalog.buy()`, which spends gold and persists the level.
+  „Zurück“ returns to the main menu. Test: `tests/test_haven.tscn`.
+- `scenes/ui/level_up_screen.tscn` — `CanvasLayer`, `process_mode = ALWAYS`, hidden by default. On
+  `RunManager.leveled_up` → pause, show 3 offers, apply on click, unpause, handle queued level-ups.
+- `scenes/ui/game_over_screen.tscn` — `CanvasLayer`, `process_mode = ALWAYS`, hidden by default. Listens
+  to `run_ended` (title "Du bist gefallen") and `run_won` (title "Sieg!") and shows time/kills/level, the
+  gold reward (`Gold: +N`), the new balance (`Bestand: N`) and the formatted achievement list. Calls
+  `SaveManager.complete_run(stats)` once per run (best-run history, gold credit, lifetime stats,
+  persistent achievements) and `CharacterCatalog.refresh_unlocks()`, then ignores duplicate result signals. `NextRunButton`
+  ("Nächster Run") unpauses, resets `RunManager` and reloads the current scene; `HomeButton`
+  ("Zur Heimatbasis") calls `RunManager.abort_run()` and opens the Haven.
+- `scenes/heroes/heroes.tscn` — character select (`PROCESS_MODE_ALWAYS`). Shows stats, start weapon and
+  unlock state; only unlocked and playable characters can be selected. The main menu's „Helden“ button
+  opens it.
+- `scenes/quests/quests.tscn` — quest overview (`PROCESS_MODE_ALWAYS`). Lists the main quest chain and
+  challenges with title, description, progress, status, reward and the mine-unlock state; „Zurück“ returns
+  to the main menu. Test: `tests/test_quests.tscn`.
+- `scenes/settings/settings.tscn` — audio settings (`PROCESS_MODE_ALWAYS`). Master/music/SFX sliders with
+  percentage labels, mute CheckButton, autosave debounce and status text; „Zurück“ saves and returns to
+  the main menu. Applies changes live through `SaveManager.set_audio_settings`/`AudioManager`. Test:
+  `tests/test_settings.tscn`.
+- `scripts/progression/upgrade_system.gd` + `data/upgrades/upgrade_definition.gd`
+  (`class_name UpgradeDefinition`) + `data/upgrades/*.tres`.
+- `scenes/ui/touch_controls.tscn` is **Agent A's** (joystick + dash button). HUD must not overlap it.
+  Root node is in group `touch_controls`; `release()` clears the joystick when the pause menu opens.
+  Touches in the left half re-center the joystick, clamped so its base stays fully on screen; drags
+  normalize to `joystick_output`. Test: `tests/test_touch_controls.tscn`. Project uses
+  `window/stretch/aspect="expand"` so anchored UI fills wide phone displays instead of letterboxing.
+  `scripts/ui/safe_area.gd` (`class_name SafeArea`) converts `DisplayServer.get_display_safe_area()` from
+  physical screen pixels to viewport insets with `get_insets(viewport_size)`; `calculate_insets(safe_area,
+  screen_size, viewport_size)` is the pure test hook. Desktop/tests get zero insets.
+
+Upgrades for the slice (id → effect): `magic_bolt` (weapon level +1), `fireball` (unlock at first pick,
+then weapon level +1), `orbit_blades` (unlock at first pick, then weapon level +1), `arcane_power`
+(+15 % damage), `swift_hands` (+12 % attack speed), `vitality`
+(+20 max HP), `quick_feet` (+8 % move speed), `magnetism` (+25 % pickup radius). `max_level = 5` each.
+Offers: 3 random, no duplicates, skip maxed-out.
+
+## Ownership
+
+| Agent | Owned files |
+|---|---|
+| A | `scenes/player/player.tscn`, `scenes/player/camera_rig.tscn`, `scripts/player/player.gd`, `scripts/player/camera_rig.gd`, `scripts/ui/touch_controls.gd`, `scripts/ui/safe_area.gd`, `scenes/ui/touch_controls.tscn`, `tests/test_player.tscn`, `tests/test_touch_controls.tscn` |
+| B | `scenes/enemies/skeleton.tscn`, `scenes/enemies/goblin.tscn`, `scenes/enemies/zombie.tscn`, `scenes/enemies/skeleton_champion.tscn`, `scenes/enemies/shadow_bat.tscn`, `scenes/enemies/skeleton_warlord.tscn`, `scenes/enemies/xp_crystal.tscn`, `scenes/enemies/enemy_spawner.tscn`, `scenes/bosses/forest_king.tscn`, `scripts/enemies/enemy.gd`, `scripts/progression/xp_crystal.gd`, `scripts/managers/enemy_spawner.gd`, `scripts/bosses/forest_king.gd`, `data/enemies/*`, `tests/test_enemies.tscn`, `tests/test_enemy_variety.tscn`, `tests/test_elites.tscn`, `tests/test_boss.tscn`, `tests/test_miniboss.tscn` |
+| C | `scenes/weapons/magic_bolt.tscn`, `scenes/weapons/weapon_pivot.tscn`, `scenes/weapons/fireball.tscn`, `scenes/weapons/fireball_weapon.tscn`, `scenes/weapons/orbit_blades.tscn`, `scripts/weapons/magic_bolt.gd`, `scripts/weapons/weapon_manager.gd`, `scripts/weapons/fireball.gd`, `scripts/weapons/fireball_weapon.gd`, `scripts/weapons/orbit_blades.gd`, `data/weapons/*`, `tests/test_weapons.tscn`, `tests/test_fireball.tscn`, `tests/test_orbit_blades.tscn` |
+| D | `scripts/managers/run_manager.gd`, `scripts/managers/save_manager.gd`, `scripts/progression/upgrade_system.gd`, `scripts/progression/permanent_upgrade_catalog.gd`, `scripts/progression/character_catalog.gd`, `scripts/quests/*`, `scripts/managers/audio_manager.gd`, `data/upgrades/*`, `data/haven/*`, `data/characters/*`, `data/quests/*`, `scenes/main_menu/main_menu.tscn`, `scenes/haven/haven.tscn`, `scenes/heroes/heroes.tscn`, `scenes/quests/*`, `scenes/settings/*`, `scripts/ui/main_menu.gd`, `scripts/ui/haven.gd`, `scripts/ui/heroes.gd`, `scripts/ui/quests.gd`, `scripts/ui/settings.gd`, `scenes/ui/hud.tscn`, `scenes/ui/pause_menu.tscn`, `scenes/ui/level_up_screen.tscn`, `scenes/ui/game_over_screen.tscn`, `scripts/ui/hud.gd`, `scripts/ui/pause_menu.gd`, `scripts/ui/level_up_screen.gd`, `scripts/ui/game_over_screen.gd`, `tests/test_ui.tscn`, `tests/test_pause_menu.tscn`, `tests/test_game_over.tscn`, `tests/test_save_manager.tscn`, `tests/test_gold_rewards.tscn`, `tests/test_main_menu.tscn`, `tests/test_haven.tscn`, `tests/test_heroes.tscn`, `tests/test_quests.tscn`, `tests/test_settings.tscn` |
+| Orchestrator | `project.godot`, `scenes/game/game.tscn`, `scripts/game/game.gd`, `docs/`, `assets/audio/*`, `tests/test_audio.tscn`, `tests/game_smoke.tscn` |
+
+Integration is the orchestrator's job: `game.tscn` instantiates the player, camera rig, spawners, HUD,
+pause menu, level-up screen, touch controls and the upgrade system. The main menu opens the Heroes,
+Quests, Haven and Settings screens. Game start begins a fresh run, starts quest tracking, applies the selected
+character and then the saved permanent upgrades. `AudioManager` reacts to run/quest/level signals and
+gameplay events without its own start call, and applies saved audio settings through `SaveManager`.

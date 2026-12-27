@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PermanentUpgradeDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/haven/permanent_upgrade_definition.gd" id="1_meta"]
+
+[resource]
+script = ExtResource("1_meta")
+id = &"strength"
+display_name = "Stärke"
+description = "+2 % Schaden pro Stufe."
+building = &"blacksmith"
+building_name = "Schmiede"
+stat = &"damage_mult"
+value_per_level = 0.02
+max_level = 10
+base_cost = 50
+cost_step = 25
+sort_order = 10

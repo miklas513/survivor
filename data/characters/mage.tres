@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CharacterDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/characters/character_definition.gd" id="1_character"]
+
+[resource]
+script = ExtResource("1_character")
+id = &"mage"
+display_name = "Magier"
+title = "Arkanist"
+description = "Ein vielseitiger Zauberwirker mit roher magischer Kraft."
+start_weapon = &"magic_bolt"
+start_weapon_name = "Magischer Blitz"
+damage_mult = 1.2
+health_mult = 0.9
+playable = true
+unlock_kind = &"default"
+unlock_text = "Von Beginn an verfügbar."
+sort_order = 10

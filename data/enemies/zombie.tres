@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/enemies/enemy_definition.gd" id="1_enemy"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"zombie"
+display_name = "Zombie"
+max_health = 80.0
+move_speed = 2.0
+contact_damage = 12.0
+contact_interval = 1.0
+xp_value = 2
+behavior = &"chaser"
+unlock_time = 240.0
+spawn_weight = 0.7
+scene_path = "res://scenes/enemies/zombie.tscn"

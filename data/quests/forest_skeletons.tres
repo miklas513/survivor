@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/quests/quest_definition.gd" id="1_quest"]
+
+[resource]
+script = ExtResource("1_quest")
+id = &"forest_skeletons"
+title = "Die Skelettplage"
+description = "Besiege 100 Skelette im Verfluchten Wald."
+category = &"main"
+objective = &"kill_enemy"
+filter = &"skeleton"
+target = 100
+reward_gold = 25
+sort_order = 20

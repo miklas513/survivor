@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/quests/quest_definition.gd" id="1_quest"]
+
+[resource]
+script = ExtResource("1_quest")
+id = &"challenge_survive"
+title = "Zäher Überlebender"
+description = "Überlebe fünf Minuten in einem Run."
+category = &"challenge"
+objective = &"survive_time"
+target = 300
+reward_gold = 30
+sort_order = 120

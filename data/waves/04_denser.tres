@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WaveDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/waves/wave_definition.gd" id="1_wave"]
+
+[resource]
+script = ExtResource("1_wave")
+id = &"wave_denser"
+display_name = "Dichtere Wellen"
+start_time = 360.0
+spawn_interval = 0.9
+max_alive = 70
+difficulty = 2.3
+wave_kind = &"normal"

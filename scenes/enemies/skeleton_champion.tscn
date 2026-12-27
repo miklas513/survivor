@@ -1,0 +1,104 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/enemies/skeleton_champion.tres" id="2_definition"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_champion"]
+radius = 0.55
+height = 2.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bone"]
+albedo_color = Color(0.7412, 0.702, 0.6078, 1)
+roughness = 0.85
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
+radius = 0.5
+height = 1.7
+radial_segments = 12
+rings = 6
+material = SubResource("StandardMaterial3D_bone")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_skull"]
+albedo_color = Color(0.902, 0.8667, 0.7686, 1)
+roughness = 0.8
+
+[sub_resource type="SphereMesh" id="SphereMesh_skull"]
+radius = 0.3
+height = 0.6
+radial_segments = 12
+rings = 6
+material = SubResource("StandardMaterial3D_skull")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_crown"]
+albedo_color = Color(0.95, 0.72, 0.2, 1)
+metallic = 0.85
+roughness = 0.25
+emission_enabled = true
+emission = Color(0.95, 0.55, 0.1, 1)
+emission_energy_multiplier = 0.6
+
+[sub_resource type="TorusMesh" id="TorusMesh_crown"]
+inner_radius = 0.24
+outer_radius = 0.36
+rings = 16
+ring_segments = 8
+material = SubResource("StandardMaterial3D_crown")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aura"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.72, 0.2, 0.28)
+emission_enabled = true
+emission = Color(1, 0.62, 0.12, 1)
+emission_energy_multiplier = 1.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_aura"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.06
+radial_segments = 24
+rings = 1
+material = SubResource("StandardMaterial3D_aura")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_health"]
+albedo_color = Color(0.95, 0.75, 0.2, 1)
+shading_mode = 0
+billboard_mode = 1
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_health"]
+size = Vector2(1.5, 0.14)
+material = SubResource("StandardMaterial3D_health")
+
+[node name="SkeletonChampion" type="CharacterBody3D" groups=["enemies"]]
+collision_layer = 4
+collision_mask = 3
+script = ExtResource("1_script")
+definition = ExtResource("2_definition")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.0, 0)
+shape = SubResource("CapsuleShape3D_champion")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.85, 0)
+mesh = SubResource("CapsuleMesh_body")
+
+[node name="Skull" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.15, 0)
+mesh = SubResource("SphereMesh_skull")
+
+[node name="Crown" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.42, 0)
+mesh = SubResource("TorusMesh_crown")
+
+[node name="Aura" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.04, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_aura")
+
+[node name="HealthBar" type="Node3D" parent="."]
+position = Vector3(0, 2.9, 0)
+
+[node name="Bar" type="MeshInstance3D" parent="HealthBar"]
+mesh = SubResource("QuadMesh_health")

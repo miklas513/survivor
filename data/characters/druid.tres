@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CharacterDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/characters/character_definition.gd" id="1_character"]
+
+[resource]
+script = ExtResource("1_character")
+id = &"druid"
+display_name = "Druidin"
+title = "Naturhüterin"
+description = "Eine Hüterin des Waldes, die Heilung und Naturmagie beherrscht."
+start_weapon = &"nature_orb"
+start_weapon_name = "Naturkugel"
+healing_mult = 1.2
+unlock_kind = &"boss"
+unlock_value = 1
+unlock_text = "Besiege den Waldkönig."
+sort_order = 40

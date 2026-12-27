@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/managers/enemy_spawner.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/skeleton.tscn" id="2_skeleton"]
+
+[node name="EnemySpawner" type="Node3D"]
+script = ExtResource("1_script")
+skeleton_scene = ExtResource("2_skeleton")
