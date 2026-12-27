@@ -81,8 +81,12 @@ func _verify_buttons() -> void:
 	_check(_menu.visible, "menu opens for button checks")
 
 	var resume := _menu.get_node_or_null("Center/Columns/Panel/VBox/Buttons/ResumeButton") as Button
-	var restart := _menu.get_node_or_null("Center/Columns/Panel/VBox/Buttons/RestartButton") as Button
-	var main_menu := _menu.get_node_or_null("Center/Columns/Panel/VBox/Buttons/MainMenuButton") as Button
+	var restart := (
+		_menu.get_node_or_null("Center/Columns/Panel/VBox/Buttons/RestartButton") as Button
+	)
+	var main_menu := (
+		_menu.get_node_or_null("Center/Columns/Panel/VBox/Buttons/MainMenuButton") as Button
+	)
 	var hint := _menu.get_node_or_null("Center/Columns/Panel/VBox/Hint") as Label
 
 	_check(resume != null and resume.text == "Fortsetzen", "resume button label")
