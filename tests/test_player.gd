@@ -33,7 +33,9 @@ func _ready() -> void:
 	for i in 120:
 		await get_tree().physics_frame
 	if not is_equal_approx(float(_player.get("health")), hurt_health + 4.0):
-		push_error("TEST_PLAYER FAILED: two seconds should heal 4, health %.1f" % _player.get("health"))
+		push_error(
+			"TEST_PLAYER FAILED: two seconds should heal 4, health %.1f" % _player.get("health")
+		)
 
 	print("TEST_PLAYER health_events=", _health_events, " dash_events=", _dash_events)
 	if _health_events > 0 and _dash_events > 0:
