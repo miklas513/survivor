@@ -34,6 +34,17 @@ Engine: Godot 4.7.2, GDScript, mobile renderer. Project root: `res://`.
 - The Forest King ignores the difficulty passed to `setup()` and uses fixed balance values.
 - `joystick_input` and `joystick_output` are in screen space, so down is positive.
 
+## Shared helpers
+
+Use these instead of writing the same logic again:
+
+- `ResourceDirectory.load_of_type(directory, type)`: all `.tres` definitions of one type, sorted by file name.
+- `EnemyTargeting`: `is_alive(target)`, `get_living_enemies(tree)`, `find_nearest(origin, max_distance)`.
+- `AutoWeapon`: base class of the three weapons (level, player multipliers, aiming, projectile fan).
+- `CardBuilder`: styled cards, labels and buttons for the menu screens.
+- `TimeFormat.minutes_and_seconds(total_seconds)`: `MM:SS` text.
+- `scripts/bosses/boss_telegraphs.gd`: attack markers and spike effects of the Forest King.
+
 ## Autoload: `RunManager` (`res://scripts/managers/run_manager.gd`, owned by Agent D)
 
 ```gdscript
@@ -147,10 +158,11 @@ func get_music_volume() -> float
 func is_audio_muted() -> bool
 func is_touch_controls_on_desktop() -> bool      # default false
 func set_touch_controls_on_desktop(value: bool) -> void
-func set_audio_settings(master: float, sfx: float, muted: bool, music := -1.0, save := true) -> void
+func set_audio_settings(master: float, sfx: float, muted: bool, music: float) -> void
 func get_quest_progress(id: StringName) -> int
 func get_all_quest_progress() -> Dictionary
-func set_quest_progress(id: StringName, value: int, save := true) -> void
+func set_quest_progress(id: StringName, value: int) -> void
+func stage_quest_progress(id: StringName, value: int) -> void   # updates data without saving
 func get_best_run() -> Dictionary
 func record_run(stats: Dictionary) -> void
 func complete_run(stats: Dictionary) -> int   # records best run + grants stats.gold, returns new balance
@@ -637,6 +649,8 @@ Upgrades for the slice (id → effect): `magic_bolt` (weapon level +1), `firebal
 then weapon level +1), `orbit_blades` (unlock at first pick, then weapon level +1), `arcane_power`
 (+15 % damage), `swift_hands` (+12 % attack speed), `vitality`
 (+20 max HP), `quick_feet` (+8 % move speed), `magnetism` (+25 % pickup radius). `max_level = 5` each.
+Effects live in the `.tres` files: `weapon_node_name` names the player child to unlock or upgrade, `stat` and
+`stat_bonus` go to `apply_stat_bonus()`. A new upgrade needs no script change.
 `magic_bolt` has `start_level = 1` (owned from the start), so it is offered four times.
 Offers: 3 random, no duplicates, skip maxed-out.
 

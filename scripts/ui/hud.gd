@@ -111,11 +111,11 @@ func _on_boss_removed() -> void:
 func _on_wave_started(wave: WaveDefinition, _index: int) -> void:
 	var suffix := ""
 	match wave.wave_kind:
-		&"elite":
+		WaveDefinition.KIND_ELITE:
 			suffix = " — Elite!"
-		&"miniboss":
+		WaveDefinition.KIND_MINIBOSS:
 			suffix = " — Mini-Boss!"
-		&"boss":
+		WaveDefinition.KIND_BOSS:
 			suffix = " — Boss!"
 	_current_wave_label.text = "Aktuelle Welle: %s%s" % [wave.display_name, suffix]
 
@@ -135,8 +135,7 @@ func _on_level_changed(new_level: int) -> void:
 
 
 func _on_elapsed_changed(seconds: float) -> void:
-	var total := int(seconds)
-	_timer_label.text = "%02d:%02d" % [total / 60, total % 60]
+	_timer_label.text = TimeFormat.minutes_and_seconds(int(seconds))
 	_update_wave_label()
 
 
@@ -149,10 +148,9 @@ func _update_wave_label() -> void:
 	var next_wave := wave_manager.call("get_next_wave") as WaveDefinition
 	if next_wave != null:
 		var remaining := int(ceil(float(wave_manager.call("time_until_next_wave"))))
-		_wave_label.text = "Nächste Welle: %s in %02d:%02d" % [
+		_wave_label.text = "Nächste Welle: %s in %s" % [
 			next_wave.display_name,
-			remaining / 60,
-			remaining % 60,
+			TimeFormat.minutes_and_seconds(remaining),
 		]
 		return
 

@@ -1,6 +1,8 @@
 extends Node3D
 
 const CRYSTAL_SCENE_PATH := "res://scenes/quests/cursed_crystal.tscn"
+const CRYSTAL_HEIGHT := 0.6
+const MAX_ANGLE_JITTER := 0.25
 
 @export var crystal_scene: PackedScene
 @export var ring_radius_min: float = 4.0
@@ -28,11 +30,11 @@ func spawn_crystals(count: int) -> int:
 		var crystal := crystal_scene.instantiate() as Node3D
 		if crystal == null:
 			continue
-		var angle := TAU * float(i) / float(count) + randf_range(-0.25, 0.25)
+		var angle := TAU * float(i) / float(count) + randf_range(-MAX_ANGLE_JITTER, MAX_ANGLE_JITTER)
 		var radius := randf_range(ring_radius_min, ring_radius_max)
 		add_child(crystal)
 		crystal.global_position = player.global_position + Vector3(
-			cos(angle) * radius, 0.6, sin(angle) * radius
+			cos(angle) * radius, CRYSTAL_HEIGHT, sin(angle) * radius
 		)
 		_spawned.append(crystal)
 		spawned += 1
