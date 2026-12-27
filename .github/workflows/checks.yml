@@ -1,0 +1,69 @@
+name: Checks
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit to check, empty for the commit that started the workflow
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - run: pip install --quiet --requirement tools/requirements.txt
+      - name: Formatting
+        if: ${{ !cancelled() }}
+        run: gdformat --check data scripts tests
+      - name: GDScript rules
+        if: ${{ !cancelled() }}
+        run: gdlint data scripts tests
+      - name: No comments in code
+        if: ${{ !cancelled() }}
+        run: tools/check_no_comments.sh
+      - name: Shell scripts
+        if: ${{ !cancelled() }}
+        run: git ls-files -z '*.sh' | xargs -0 shellcheck
+      - name: Workflows
+        if: ${{ !cancelled() }}
+        run: actionlint
+
+  test:
+    name: Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup-godot
+      - run: tools/run_tests.sh
+
+  exported-build:
+    name: Exported build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup-godot
+        with:
+          export-templates: "true"
+      - run: tools/export_game.sh Linux build/linux/survivor.x86_64
+      - run: tools/smoke_test_export.sh build/linux/survivor.x86_64

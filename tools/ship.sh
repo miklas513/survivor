@@ -36,6 +36,27 @@ open_pull_request() {
 	fi
 }
 
+wait_for_ci() {
+	local run_id="" attempt
+	for ((attempt = 0; attempt < MERGE_STATE_ATTEMPTS && ${#run_id} == 0; attempt++)); do
+		[ "$attempt" -eq 0 ] || sleep "$MERGE_STATE_DELAY_SECONDS"
+		run_id=$("$GH" run list --workflow ci.yml --event pull_request --commit "$TESTED_COMMIT" \
+			--limit 1 --json databaseId --jq '.[0].databaseId // empty')
+	done
+	[ -n "$run_id" ] || stop "CI did not start for pull request $PR_NUMBER"
+	"$GH" run watch "$run_id" --exit-status --interval 10 >/dev/null ||
+		stop "CI failed, see: gh run view $run_id --log-failed"
+}
+
+adopt_automatic_fixes() {
+	git fetch --quiet origin "$BRANCH"
+	[ "$(git rev-parse FETCH_HEAD)" != "$TESTED_COMMIT" ] || return 0
+	echo "CI pushed formatting fixes, testing them locally"
+	git merge --quiet --ff-only FETCH_HEAD
+	TESTED_COMMIT=$(git rev-parse HEAD)
+	tools/run_tests.sh || stop "tests failed after the automatic fixes"
+}
+
 wait_until_clean() {
 	local state=UNKNOWN attempt
 	for ((attempt = 0; attempt < MERGE_STATE_ATTEMPTS; attempt++)); do
@@ -82,6 +103,8 @@ require_ready_branch
 TESTED_COMMIT=$(git rev-parse HEAD)
 tools/run_tests.sh || stop "tests failed"
 open_pull_request
+wait_for_ci
+adopt_automatic_fixes
 wait_until_clean
 require_no_open_review
 merge_and_clean_up

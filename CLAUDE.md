@@ -105,10 +105,18 @@ When rules compete: tests pass, then no duplication, then clear intent, then few
 
 - **Never work on `master` directly.** Create a new branch for every change, named `feat/`, `fix/`, `chore/` or `docs/` plus a short topic.
 - **Open a pull request for every branch** once the work is done.
-- **Merge it automatically if it is clean:** all test scenes pass, the import and smoke test show no errors, there are no conflicts with `master` and no open review comments. Otherwise leave it open and say what blocks it.
+- **Merge it automatically if it is clean:** all test scenes and the CI pipeline pass, there are no conflicts with `master` and no open review comments. Otherwise leave it open and say what blocks it.
 - Delete the branch after the merge.
-- **Use `tools/ship.sh "<title>" "<description>"`** for all of this once the work is committed. It runs the tests, pushes, opens the pull request, merges it if clean and deletes the branch. If it prints `NOT MERGED`, fix the reason and run it again.
+- **Use `tools/ship.sh "<title>" "<description>"`** for all of this once the work is committed. It runs the tests, pushes, opens the pull request, waits for CI, takes over its formatting fixes, merges if clean and deletes the branch. If it prints `NOT MERGED`, fix the reason and run it again.
 - It needs the GitHub CLI: `winget install GitHub.cli`, then `gh auth login` once.
+
+## Pipelines
+
+- **Every pull request** (`ci.yml`): formats the code with `gdformat` and commits the fix to the branch, then runs `gdlint`, the no-comments check, `shellcheck`, `actionlint`, all test scenes, and starts a real exported Linux build.
+- **Every merge to `master`** (`build.yml`): repeats the checks and builds Android, Windows and Linux versions. They are on the workflow run page for 30 days.
+- **Every `v*` tag**: publishes the three builds as a GitHub release. Only create a tag when the owner asks for a release.
+- The Android build is signed with a new test key each time, so uninstall the old version before installing a new one. It cannot go to the Play Store.
+- Tool versions are pinned in `tools/requirements.txt` and the workflows; Dependabot proposes updates monthly.
 
 ## Project rules
 
