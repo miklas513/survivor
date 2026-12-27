@@ -3,6 +3,7 @@ extends Node
 const MAX_PLACEMENT_ATTEMPTS := 24
 const MIN_RUNNING_SPEED := 1.0
 const AHEAD_SPREAD := PI / 3.0
+const VIEW_MARGIN := 2.0
 
 @export var player: Node3D
 @export var leash_distance: float = 28.0
@@ -32,7 +33,10 @@ func _pick_hidden_position(height: float) -> Vector3:
 
 func _is_hidden(candidate: Vector3) -> bool:
 	var camera := get_viewport().get_camera_3d()
-	return camera == null or not camera.is_position_in_frustum(candidate)
+	if camera == null:
+		return true
+	var nearer := candidate.move_toward(player.global_position, VIEW_MARGIN)
+	return not (camera.is_position_in_frustum(candidate) or camera.is_position_in_frustum(nearer))
 
 
 func _random_position_ahead(height: float, spread: float) -> Vector3:
