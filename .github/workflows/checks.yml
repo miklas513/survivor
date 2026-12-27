@@ -65,5 +65,4 @@ jobs:
       - uses: ./.github/actions/setup-godot
         with:
           export-templates: "true"
-      - run: tools/export_game.sh Linux build/linux/survivor.x86_64
-      - run: tools/smoke_test_export.sh build/linux/survivor.x86_64
+      - run: tools/smoke_test_export.sh

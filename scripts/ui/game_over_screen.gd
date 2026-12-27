@@ -2,6 +2,8 @@ extends CanvasLayer
 
 const HAVEN_SCENE := "res://scenes/haven/haven.tscn"
 
+var _result_shown: bool = false
+
 @onready var _title: Label = $Center/Panel/VBox/Title
 @onready var _subtitle: Label = $Center/Panel/VBox/Subtitle
 @onready var _time_label: Label = $Center/Panel/VBox/StatsBox/TimeLabel
@@ -12,8 +14,6 @@ const HAVEN_SCENE := "res://scenes/haven/haven.tscn"
 @onready var _achievements_label: Label = $Center/Panel/VBox/StatsBox/AchievementsLabel
 @onready var _next_run_button: Button = $Center/Panel/VBox/NextRunButton
 @onready var _home_button: Button = $Center/Panel/VBox/HomeButton
-
-var _result_shown: bool = false
 
 
 func _ready() -> void:

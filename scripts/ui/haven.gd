@@ -3,14 +3,14 @@ extends Control
 const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
 const BUY_BUTTON_SIZE := Vector2(250.0, 52.0)
 
+var _catalog := PermanentUpgradeCatalog.new()
+var _buy_buttons: Dictionary = {}
+var _level_labels: Dictionary = {}
+
 @onready var _buildings: VBoxContainer = $Margin/Root/Scroll/Buildings
 @onready var _gold_label: Label = $Margin/Root/Header/GoldLabel
 @onready var _back_button: Button = $Margin/Root/Header/BackButton
 @onready var _message_label: Label = $Margin/Root/MessageLabel
-
-var _catalog := PermanentUpgradeCatalog.new()
-var _buy_buttons: Dictionary = {}
-var _level_labels: Dictionary = {}
 
 
 func _ready() -> void:

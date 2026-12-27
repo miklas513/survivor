@@ -1,9 +1,5 @@
 extends Area3D
 
-@export var value: int = 1
-@export var base_magnet_radius: float = 3.5
-@export var lifetime: float = 60.0
-
 const RARE_COLOR := Color(1.0, 0.75, 0.2)
 const RARE_SCALE := 1.5
 const BOB_SPEED := 3.0
@@ -13,6 +9,10 @@ const PICKUP_DISTANCE := 0.6
 const MAGNET_ACCELERATION := 24.0
 const MAX_MAGNET_SPEED := 24.0
 const MIN_MAGNET_MULTIPLIER := 0.1
+
+@export var value: int = 1
+@export var base_magnet_radius: float = 3.5
+@export var lifetime: float = 60.0
 
 var is_rare: bool = false
 

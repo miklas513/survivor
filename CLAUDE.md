@@ -112,7 +112,7 @@ When rules compete: tests pass, then no duplication, then clear intent, then few
 
 ## Pipelines
 
-- **Every pull request** (`ci.yml`): formats the code with `gdformat` and commits the fix to the branch, then runs `gdlint`, the no-comments check, `shellcheck`, `actionlint`, all test scenes, and starts a real exported Linux build.
+- **Every pull request** (`ci.yml`): formats the code with `gdformat` and commits the fix to the branch, after all tests pass on the formatted code (`gdformat` can break code, for example around `== not is_x`), then runs `gdlint`, the no-comments check, `shellcheck`, `actionlint`, all test scenes, and starts a real exported Linux build.
 - **Every merge to `master`** (`build.yml`): repeats the checks and builds Android, Windows and Linux versions. They are on the workflow run page for 30 days.
 - **Every `v*` tag**: publishes the three builds as a GitHub release. Only create a tag when the owner asks for a release.
 - The Android build is signed with a new test key each time, so uninstall the old version before installing a new one. It cannot go to the Play Store.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 
 TEST_TIMEOUT_SECONDS=60
 IMPORT_TIMEOUT_SECONDS=180
@@ -13,7 +13,7 @@ find_godot() {
 	elif command -v godot >/dev/null; then
 		command -v godot
 	else
-		ls "${LOCALAPPDATA:-}"/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_*/*console*.exe 2>/dev/null | head -1
+		compgen -G "${LOCALAPPDATA:-}/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_*/*console*.exe" | head -1
 	fi
 }
 

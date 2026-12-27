@@ -16,7 +16,7 @@ jobs:
     name: Fix formatting
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       contents: write
     outputs:
@@ -30,12 +30,21 @@ jobs:
           python-version: "3.13"
       - run: pip install --quiet --requirement tools/requirements.txt
       - run: gdformat data scripts tests
+      - name: Look for changes
+        id: format
+        run: git diff --quiet || echo "changed=true" >> "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/setup-godot
+        if: steps.format.outputs.changed
+      - name: Test the formatted code before pushing it
+        if: steps.format.outputs.changed
+        run: tools/run_tests.sh
       - name: Push the fixes
         id: push
         env:
           BRANCH: ${{ github.head_ref }}
+          CHANGED: ${{ steps.format.outputs.changed }}
         run: |
-          if ! git diff --quiet; then
+          if [ -n "$CHANGED" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git commit --all --message "Format code automatically"

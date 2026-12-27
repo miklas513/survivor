@@ -4,14 +4,14 @@ const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
 const SELECT_BUTTON_SIZE := Vector2(250.0, 50.0)
 const LOCKED_COLOR := Color(0.82, 0.5, 0.42)
 
+var _catalog := CharacterCatalog.new()
+var _select_buttons: Dictionary = {}
+var _status_labels: Dictionary = {}
+
 @onready var _characters: VBoxContainer = $Margin/Root/Scroll/Characters
 @onready var _selected_label: Label = $Margin/Root/Header/SelectedLabel
 @onready var _back_button: Button = $Margin/Root/Header/BackButton
 @onready var _message_label: Label = $Margin/Root/MessageLabel
-
-var _catalog := CharacterCatalog.new()
-var _select_buttons: Dictionary = {}
-var _status_labels: Dictionary = {}
 
 
 func _ready() -> void:

@@ -1,11 +1,13 @@
 extends Node
 
+const TOUCH_CONTROLS_SCENE := preload("res://scenes/ui/touch_controls.tscn")
+
 var _controls: CanvasLayer = null
 
 
 func _ready() -> void:
 	SaveManager.data["touch_controls_on_desktop"] = false
-	add_child(load("res://scenes/ui/touch_controls.tscn").instantiate())
+	add_child(TOUCH_CONTROLS_SCENE.instantiate())
 	await get_tree().process_frame
 	await get_tree().process_frame
 
@@ -21,7 +23,7 @@ func _ready() -> void:
 	)
 
 	SaveManager.data["touch_controls_on_desktop"] = true
-	var enabled: CanvasLayer = load("res://scenes/ui/touch_controls.tscn").instantiate()
+	var enabled: CanvasLayer = TOUCH_CONTROLS_SCENE.instantiate()
 	add_child(enabled)
 	_check(enabled.visible, "setting shows the overlay on desktop")
 	_check(enabled.is_processing_unhandled_input(), "setting enables overlay input on desktop")

@@ -92,8 +92,11 @@ func _verify_definition(definition: EnemyDefinition) -> void:
 	)
 	_check(int(enemy.get("xp_value")) == definition.xp_value, "%s xp_value" % definition.id)
 
-	var is_flyer := definition.behavior == &"flyer"
-	_check(enemy.get_collision_mask_value(1) == not is _flyer, "%s world collision" % definition.id)
+	var collides_with_world := definition.behavior != EnemyDefinition.BEHAVIOR_FLYER
+	_check(
+		enemy.get_collision_mask_value(1) == collides_with_world,
+		"%s world collision" % definition.id
+	)
 
 	var start_distance := enemy.global_position.distance_to(_player.global_position)
 	for i in 30:

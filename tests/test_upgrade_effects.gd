@@ -1,5 +1,7 @@
 extends Node3D
 
+const UPGRADE_SYSTEM_SCRIPT := preload("res://scripts/progression/upgrade_system.gd")
+const SKELETON_SCENE := preload("res://scenes/enemies/skeleton.tscn")
 const EXPECTED_PASSIVE_BONUSES := {
 	"arcane_power": [&"damage_mult", 0.15],
 	"swift_hands": [&"attack_speed_mult", 0.12],
@@ -32,7 +34,7 @@ func _verify_magic_bolt(player: Node) -> void:
 	pivot.name = "WeaponPivot"
 	player.add_child(pivot)
 	var system := Node.new()
-	system.set_script(load("res://scripts/progression/upgrade_system.gd"))
+	system.set_script(UPGRADE_SYSTEM_SCRIPT)
 	add_child(system)
 
 	var bolt: UpgradeDefinition = load("res://data/upgrades/magic_bolt.tres")
@@ -50,7 +52,7 @@ func _verify_magic_bolt(player: Node) -> void:
 
 func _verify_passive_bonuses(player: Node) -> void:
 	var system := Node.new()
-	system.set_script(load("res://scripts/progression/upgrade_system.gd"))
+	system.set_script(UPGRADE_SYSTEM_SCRIPT)
 	add_child(system)
 
 	var bonuses: Array = player.get("bonuses")
@@ -67,7 +69,7 @@ func _verify_rare_drops(player: Node) -> void:
 	enemy = await _kill_enemy(player, 0.0, 2.0)
 	_check(enemy.is_rare and enemy.value == 3, "fortune bonus makes the drop rare and worth triple")
 
-	var probe: Node = load("res://scenes/enemies/skeleton.tscn").instantiate()
+	var probe: Node = SKELETON_SCENE.instantiate()
 	add_child(probe)
 	player.set("rare_drop_mult", 1.0)
 	_check(is_equal_approx(probe.call("_rare_drop_chance"), 0.02), "base chance is 2 %")
@@ -78,7 +80,7 @@ func _verify_rare_drops(player: Node) -> void:
 
 func _kill_enemy(player: Node, chance: float, mult: float) -> Node:
 	player.set("rare_drop_mult", mult)
-	var enemy: Node3D = load("res://scenes/enemies/skeleton.tscn").instantiate()
+	var enemy: Node3D = SKELETON_SCENE.instantiate()
 	add_child(enemy)
 	enemy.global_position = Vector3(30.0, 0.0, 0.0)
 	enemy.set("xp_value", 1)

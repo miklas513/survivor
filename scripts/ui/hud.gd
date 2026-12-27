@@ -1,5 +1,9 @@
 extends CanvasLayer
 
+var _player: Node = null
+var _boss: Node = null
+var _base_offsets: Dictionary = {}
+
 @onready var _hp_box: Control = $HPBox
 @onready var _hp_bar: ProgressBar = $HPBox/HPBar
 @onready var _timer_label: Label = $TimerLabel
@@ -14,10 +18,6 @@ extends CanvasLayer
 @onready var _boss_name: Label = $BossBox/BossName
 @onready var _boss_bar: ProgressBar = $BossBox/BossBar
 @onready var _quest_label: Label = $QuestLabel
-
-var _player: Node = null
-var _boss: Node = null
-var _base_offsets: Dictionary = {}
 
 
 func _ready() -> void:
