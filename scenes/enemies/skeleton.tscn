@@ -23,6 +23,7 @@ material = SubResource("StandardMaterial3D_health")
 [node name="Skeleton" type="CharacterBody3D" groups=["enemies"]]
 collision_layer = 4
 collision_mask = 3
+wall_min_slide_angle = 0.0
 script = ExtResource("1_script")
 definition = ExtResource("2_definition")
 

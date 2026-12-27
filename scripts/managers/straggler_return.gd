@@ -22,7 +22,8 @@ func _pick_hidden_position(height: float) -> Vector3:
 	var camera := get_viewport().get_camera_3d()
 	var candidate := _random_position_around_player(height)
 	for attempt in MAX_PLACEMENT_ATTEMPTS:
-		if camera == null or not camera.is_position_in_frustum(candidate):
+		var is_hidden := camera == null or not camera.is_position_in_frustum(candidate)
+		if is_hidden and Obstacles.is_free(player.get_world_3d(), candidate):
 			break
 		candidate = _random_position_around_player(height)
 	return candidate
