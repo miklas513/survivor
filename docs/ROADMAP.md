@@ -238,8 +238,8 @@ Test: `tests/test_quests.tscn`.
 
 ## Offene Design-Entscheidungen
 
-- **Waffen-Max-Level:** GDD nennt für Magic Bolt Level 8; Engine kappt aktuell bei 5. Für 0.1 bei 5
-  bleiben oder auf 8 erweitern (inkl. Explosion auf Lv8)?
+- **Waffen-Max-Level:** entschieden am 27.12.2026: Für 0.1 bleibt es bei Level 5. Das im GDD
+  genannte Level 8 für Magic Bolt (inkl. Explosion) ist nicht Teil von 0.1.
 - **Gold-Ökonomie:** Run-Formel für 0.1 festgelegt (2/Kill, 5/Level über Lv1, 5/Minute, +50 Sieg).
   Haven-Preise: `50 + 25 × aktuelle Stufe`, maximale Stufe 10.
 - **Run-Dauer:** exakt 600 s inkl. Boss, oder Boss-Spawn bei 10:00 mit Sieg erst nach Boss-Tod?
@@ -253,4 +253,4 @@ Test: `tests/test_quests.tscn`.
 
 1. **0.1-Polish** — Balance-Feintuning, realer Android-Gerätetest, subjektiver Audio-Mix und Bugfixes aus dem Vertical Slice.
 2. **Erfolgs-Meta-UI (optional)** — persistierte Erfolge im Menü auflisten; Speicherung steht bereits.
-3. **Offene Design-Entscheidungen** — Waffen-Max-Level, Run-/Sieg-Flow und restliche Balance klären.
+3. **Offene Design-Entscheidungen** — Run-/Sieg-Flow und restliche Balance klären.
