@@ -131,7 +131,9 @@ func _verify_upgrade_overview() -> void:
 	var rows := overview.get_row_texts(UpgradeDefinition.PASSIVE)
 	var weapons := overview.get_row_texts(UpgradeDefinition.WEAPON)
 	_check(overview.is_visible_in_tree(), "overview is visible in the pause menu")
-	_check(rows.size() + weapons.size() == system.definitions.size(), "every upgrade is listed once")
+	_check(
+		rows.size() + weapons.size() == system.definitions.size(), "every upgrade is listed once"
+	)
 	_check(rows[0] == "Vitality | Stufe 5/5 | Maximum", "full upgrade first: %s" % rows[0])
 	_check(rows[1] == "Arcane Power | Stufe 2/5 | noch 3", "picked upgrade next: %s" % rows[1])
 	_check("Stufe 0/5 | noch 5" in rows[2], "open upgrades last: %s" % rows[2])

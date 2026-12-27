@@ -44,7 +44,9 @@ func show_upgrades(system: Node) -> void:
 	for category: String in SECTION_NAMES:
 		_sections.add_child(_create_section(system, category))
 	var levels: Dictionary = system.get_levels()
-	var picked: int = levels.values().reduce(func(sum: int, level: int) -> int: return sum + level, 0)
+	var picked: int = levels.values().reduce(
+		func(sum: int, level: int) -> int: return sum + level, 0
+	)
 	_summary.text = "%d gewählt · noch %d wählbar" % [picked, system.get_remaining_picks()]
 
 
