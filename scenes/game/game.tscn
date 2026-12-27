@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/skeleton.tscn" id="2_skeleton"]
@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://scripts/quests/cursed_crystal_spawner.gd" id="13_quest_spawner"]
 [ext_resource type="PackedScene" path="res://scenes/game/tree.tscn" id="14_tree"]
 [ext_resource type="Script" path="res://scripts/game/endless_map.gd" id="15_map"]
+[ext_resource type="Script" path="res://scripts/managers/straggler_return.gd" id="16_stragglers"]
 
 [sub_resource type="Environment" id="Environment_game"]
 background_mode = 1
@@ -160,6 +161,10 @@ script = ExtResource("10_waves")
 [node name="EnemySpawner" type="Node3D" parent="."]
 script = ExtResource("6_spawner")
 skeleton_scene = ExtResource("2_skeleton")
+
+[node name="StragglerReturn" type="Node" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("16_stragglers")
+player = NodePath("../Player")
 
 [node name="QuestSpawner" type="Node3D" parent="."]
 script = ExtResource("13_quest_spawner")
