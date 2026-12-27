@@ -27,6 +27,7 @@ func _ready() -> void:
 	_verify_catalog_and_locks()
 	_unlock_through_run()
 	await _reload_heroes()
+	_verify_purchases()
 	_verify_unlocks()
 	await _verify_mage_run()
 	await _verify_hero_runs()
@@ -65,6 +66,12 @@ func _verify_catalog_and_locks() -> void:
 	_check(druid != null and is_equal_approx(druid.healing_mult, 1.2), "druid healing bonus")
 	_check(druid != null and druid.start_weapon == &"nature_orb", "druid start weapon")
 
+	var hidden_card := _heroes.find_child("Character_druid", true, false)
+	var texts := hidden_card.find_children("*", "Label", true, false).map(
+		func(label: Label) -> String: return label.text
+	)
+	_check("???" in texts, "a hidden hero has no name")
+	_check(not "Druidin" in " ".join(texts), "a hidden hero keeps the secret")
 	var mage_button: Button = _heroes.get_select_button(&"mage")
 	_check(mage_button != null and mage_button.disabled, "selected mage button is disabled")
 	_check(mage_button != null and mage_button.text == "Ausgewählt", "selected mage button text")
@@ -72,13 +79,11 @@ func _verify_catalog_and_locks() -> void:
 	for id in [&"knight", &"rogue", &"druid"]:
 		var definition := catalog.get_definition(id)
 		_check(
-			definition != null and not catalog.is_unlocked(definition),
-			String(id) + " starts locked"
+			definition != null and not catalog.is_owned(definition), String(id) + " starts locked"
 		)
 		var status: Label = _heroes.get_status_label(id)
 		_check(
-			status != null and status.text.begins_with("Gesperrt"),
-			String(id) + " shows lock reason"
+			status != null and status.text.begins_with("Ziel: "), String(id) + " shows lock reason"
 		)
 		var button: Button = _heroes.get_select_button(id)
 		_check(button != null and button.disabled, String(id) + " button is disabled")
@@ -104,13 +109,28 @@ func _reload_heroes() -> void:
 	await get_tree().process_frame
 
 
+func _verify_purchases() -> void:
+	var catalog: CharacterCatalog = _heroes.get_catalog()
+	var knight_button: Button = _heroes.get_select_button(&"knight")
+	_check(not catalog.can_select(&"knight"), "a discovered hero is not owned yet")
+	_check(knight_button.text == "Kaufen (500 Gold)", "discovered hero shows the price")
+	_check(knight_button.disabled, "no purchase without gold")
+	_check(not catalog.buy(catalog.get_definition(&"knight")), "buying needs gold")
+
+	SaveManager.add_gold(3000)
+	_heroes.call("_refresh")
+	for id in [&"knight", &"rogue", &"druid"]:
+		_heroes.get_select_button(id).pressed.emit()
+	_check(SaveManager.get_gold() == 0, "the heroes cost 500, 1000 and 1500 gold")
+
+
 func _verify_unlocks() -> void:
 	var catalog: CharacterCatalog = _heroes.get_catalog()
 	for id in [&"knight", &"rogue", &"druid"]:
 		var definition := catalog.get_definition(id)
 		_check(
-			definition != null and catalog.is_unlocked(definition),
-			String(id) + " unlocks after run"
+			definition != null and catalog.is_owned(definition),
+			String(id) + " belongs to the player"
 		)
 		_check(catalog.can_select(id), String(id) + " can be selected")
 		var button: Button = _heroes.get_select_button(id)

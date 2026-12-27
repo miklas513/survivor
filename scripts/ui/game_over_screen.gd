@@ -45,7 +45,6 @@ func _show_result(stats: Dictionary, victory: bool) -> void:
 
 	var reward := int(stats.get("gold", 0))
 	var total_gold := SaveManager.complete_run(stats)
-	CharacterCatalog.new().refresh_unlocks()
 	_title.text = "Sieg!" if victory else "Du bist gefallen"
 	_subtitle.text = RunManager.map.victory_text if victory else "Dein Run ist vorbei."
 	_time_label.text = "Zeit: " + TimeFormat.minutes_and_seconds(int(stats.get("time", 0.0)))

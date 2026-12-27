@@ -1,6 +1,7 @@
 [gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="1_touch"]
+[ext_resource type="Script" path="res://scripts/ui/dash_indicator.gd" id="2_dash"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_joystick"]
 bg_color = Color(0.05, 0.047, 0.075, 0.45)
@@ -72,3 +73,9 @@ focus_mode = 0
 modulate = Color(1, 1, 1, 0.85)
 theme_override_font_sizes/font_size = 22
 text = "DASH"
+
+[node name="DashIndicator" type="Control" parent="Root/DashButton"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2_dash")

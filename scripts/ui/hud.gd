@@ -21,6 +21,7 @@ var _base_offsets: Dictionary = {}
 @onready var _boss_name: Label = $BossBox/BossName
 @onready var _boss_bar: ProgressBar = $BossBox/BossBar
 @onready var _quest_label: Label = $QuestLabel
+@onready var _dash_indicator: DashIndicator = $DashIndicator
 
 
 func _ready() -> void:
@@ -44,6 +45,12 @@ func _ready() -> void:
 	_on_quests_changed()
 	get_viewport().size_changed.connect(_on_viewport_size_changed)
 	call_deferred("_apply_safe_area")
+	_hide_dash_with_touch_controls.call_deferred()
+
+
+func _hide_dash_with_touch_controls() -> void:
+	var controls := get_tree().get_first_node_in_group("touch_controls") as CanvasLayer
+	_dash_indicator.visible = controls == null or not controls.visible
 
 
 func _process(_delta: float) -> void:
@@ -209,6 +216,7 @@ func _apply_safe_area() -> void:
 	_shift_offsets(_minimap, -insets.z, insets.y)
 	_shift_offsets(_xp_bar, 0.0, -insets.w)
 	_shift_offsets(_level_label, 0.0, -insets.w)
+	_shift_offsets(_dash_indicator, -insets.z, -insets.w)
 
 
 func _capture_base_offsets() -> void:
@@ -226,6 +234,7 @@ func _capture_base_offsets() -> void:
 		_minimap,
 		_xp_bar,
 		_level_label,
+		_dash_indicator,
 	]:
 		_base_offsets[control] = Vector4(
 			control.offset_left,

@@ -232,6 +232,7 @@ Test: `tests/test_quests.tscn`.
 - [x] Dritte und vierte Karte: Eislande und Inferno mit eigenen Gegnern, Mini-Bossen und Endbossen.
 - [ ] Weitere Biome: Schattenreich.
 - [x] Gold-Shop erweitert: Angriffstempo, Präzision, Brutalität, Goldgier, Weisheit, Neue Karten und Startlevel.
+- [x] Entdecken: Waffen, Passive, Ultra-Paare und Helden bleiben bis zum Fund geheim; Helden kosten Gold; Dash-Anzeige.
 - [ ] Weitere Bosse und Elite-Varianten.
 - [ ] Object Pooling für Gegner/Projektile.
 - [ ] Finaler Audio-Mix, Animationen, Partikel, echte Audio- und Low-Poly-Assets.

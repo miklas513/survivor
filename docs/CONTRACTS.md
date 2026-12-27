@@ -329,6 +329,7 @@ var armor: float                # 0..0.6 damage reduction fraction
 func take_damage(amount: float) -> void   # applies armor, 0.5 s i-frames, ignored while dashing
 func heal(amount: float) -> void          # scales amount by healing_mult
 func try_dash() -> void                   # used by the dash button
+func get_dash_charge() -> float           # 0 while dashing, 1 when ready; DashIndicator reads it
 func apply_stat_bonus(stat: StringName, value: float) -> void
 ```
 
@@ -390,7 +391,7 @@ applies all purchased upgrades after `RunManager.start_run()`, so they affect ev
 definition: `id`, `display_name`, `title`, `description`, `start_weapon`, `start_weapon_name`,
 `health_mult`, `move_speed_mult`, `damage_mult`, `attack_speed_mult`, `armor`, `healing_mult`,
 `critical_chance`, `poison_mult`, `model`, `unlock_kind` (`default`/`level`/`kills`/`boss`), `unlock_value`,
-`unlock_text` and `sort_order`.
+`unlock_text`, `price` and `sort_order`.
 
 | Id | Name | Start weapon | Modifiers | Unlock |
 |---|---|---|---|---|
@@ -399,17 +400,18 @@ definition: `id`, `display_name`, `title`, `description`, `start_weapon`, `start
 | `rogue` | Schurkin · Schattenklinge | Dagger Throw | +20 % move speed, +10 % crit | 500 lifetime kills |
 | `druid` | Druidin · Naturhüterin | Nature Orb | +20 % healing, +25 % poison | Forest King defeated |
 
-Every unlocked hero is playable. `start_weapon` is an upgrade id: `game.gd` calls `UpgradeSystem.grant(start_weapon)`, so the
+Reaching the goal only reveals a hero. It is playable once bought: Knight 500, Rogue 1000, Druid 1500 gold (`price`).
+Heroes owned before this rule stay owned. `start_weapon` is an upgrade id: `game.gd` calls `UpgradeSystem.grant(start_weapon)`, so the
 weapon starts at level 1 and all other weapons stay locked until picked. `model` replaces the mesh of the player's `Body`.
 
 `scripts/progression/character_catalog.gd` (`class_name CharacterCatalog`) loads and sorts
 `data/characters/*.tres`. `get_selected_definition()` falls back to the Mage when the saved character is
 missing or locked. `select(id)` persists through `SaveManager.set_selected_character()`.
-`refresh_unlocks()` evaluates lifetime stats and unlocks qualifying characters. `apply_to_player(player)`
+`is_revealed()` evaluates lifetime stats, `buy()` spends the gold and stores the hero in `unlocked_characters`, `is_owned()` reads it. `apply_to_player(player)`
 multiplies the player's base stats, sets `health` to the new max and emits `health_changed`.
 
 `scenes/heroes/heroes.tscn` + `scripts/ui/heroes.gd` (`PROCESS_MODE_ALWAYS`) shows one card per character,
-its stats, start weapon, and lock reason. The main menu's „Helden“ button opens it.
+its stats and start weapon. A hero whose goal is open shows only „???“ and the goal. The main menu's „Helden“ button opens it.
 `scripts/game/game.gd` applies the selected character **before** the Haven upgrades, so the Mage starts at
 90 HP and the permanent Vitality bonus adds on top.
 
@@ -759,6 +761,11 @@ countdown.
   (`class_name UpgradeDefinition`) + `data/upgrades/*.tres`. A run holds at most 4 weapons (the start weapon counts) and
   4 passives (`SLOTS_PER_CATEGORY`, owner decision). `get_offers()` leaves out what no longer fits and mixes both
   categories; `can_pick()`, `get_used_slots()`, `get_slot_limit()` and `get_remaining_picks()` feed the UI.
+- **Discoveries:** `SaveManager.discover(id)` stores every upgrade at its first pick and every ultra weapon when it is formed.
+  The pause overview shows „???“ for unknown upgrades. Partners appear there and on cards only for a discovered ultra weapon
+  (`get_known_ultra()`); before that nothing hints at a pair (owner decision).
+- `scripts/ui/dash_indicator.gd` (`DashIndicator`) draws the dash recharge as a ring: on the HUD with the key, or around the
+  dash button when the touch controls are visible.
 - **Ultra weapons:** `data/ultra_weapons/*.tres` (`UltraWeaponDefinition`) pairs each weapon with one passive. When both are
   at their maximum level, `UpgradeSystem` calls `AutoWeapon.evolve(ultra)` and emits `ultra_unlocked(ultra)`, which
   `scenes/ui/ultra_banner.tscn` announces. `damage_factor` multiplies the damage, `projectile_scene` swaps the projectile

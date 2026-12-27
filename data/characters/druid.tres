@@ -19,4 +19,5 @@ poison_mult = 1.25
 unlock_kind = &"boss"
 unlock_value = 1
 unlock_text = "Besiege den Waldkönig."
+price = 1500
 sort_order = 40

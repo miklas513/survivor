@@ -20,4 +20,5 @@ class_name CharacterDefinition
 @export var unlock_kind: StringName = &"default"
 @export var unlock_value: int = 0
 @export var unlock_text: String
+@export var price: int = 0
 @export var sort_order: int = 0

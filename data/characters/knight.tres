@@ -19,4 +19,5 @@ armor = 0.1
 unlock_kind = &"level"
 unlock_value = 15
 unlock_text = "Erreiche mit dem Magier Level 15."
+price = 500
 sort_order = 20
