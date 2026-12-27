@@ -15,4 +15,3 @@ class_name PermanentUpgradeDefinition
 @export var sort_order: int = 0
 @export var applies_to_run: bool = false
 @export var single_use: bool = false
-
