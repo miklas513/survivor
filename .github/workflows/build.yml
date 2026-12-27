@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [master]
+    branches: [master, feat/ci-cd]
     tags: ["v*"]
   workflow_dispatch:
 

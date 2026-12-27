@@ -157,6 +157,10 @@ func get_progress_text(definition: QuestDefinition) -> String:
 	if definition.category == CATEGORY_MAIN and get_active_main_quest() != definition:
 		return "Noch nicht verfügbar"
 
+	return _objective_progress_text(definition)
+
+
+func _objective_progress_text(definition: QuestDefinition) -> String:
 	var current := get_progress(definition.id)
 	var target := definition.target
 	match definition.objective:
