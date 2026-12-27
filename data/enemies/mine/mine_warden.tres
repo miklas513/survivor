@@ -6,9 +6,9 @@
 script = ExtResource("1_enemy")
 id = &"mine_warden"
 display_name = "Der Grubenwächter"
-max_health = 900.0
+max_health = 1440.0
 move_speed = 3.2
-contact_damage = 28.0
+contact_damage = 35.0
 contact_interval = 1.0
 xp_value = 35
 behavior = &"chaser"

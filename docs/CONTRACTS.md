@@ -545,7 +545,7 @@ spawner/game does it on `died` (Agent B wires it in `enemy_spawner.gd`).
 | `zombie` | 80 | 2.5 | 12 | 2 | chaser | – | 0 | 240 s | 0.7 |
 | `skeleton_champion` | 240 | 3.5 | 18 | 6 | chaser | yes | 30 % | 240 s | 0.25 |
 | `shadow_bat` | 22 | 5.25 | 7 | 1 | flyer | – | 0 | 360 s | 0.8 |
-| `skeleton_warlord` | 700 | 3.25 | 24 | 30 | chaser | yes | 25 % | 480 s | 0.0 |
+| `skeleton_warlord` | 1120 | 3.25 | 30 | 30 | chaser | yes | 25 % | 480 s | 0.0 |
 
 Scenes: `scenes/enemies/{skeleton,goblin,zombie,skeleton_champion,shadow_bat,skeleton_warlord}.tscn`. The
 shadow bat's collision mask loses layer 1 at runtime (trees/ground), so it can fly through obstacles. The
@@ -637,7 +637,7 @@ therefore repeats every 80 m in all directions and the player never reaches an e
 Both bosses share the script. `attack_rotation` picks from `spikes`, `charge`, `summon` and `shards` (a star of marked lines);
 `summoned_scene` and `summoned_id` name the helpers. The text below describes the Forest King.
 
-`ForestKing` is a `CharacterBody3D` in groups `boss` and `enemies` (layer 3, mask 1|2). Stats: 2500 HP,
+`ForestKing` is a `CharacterBody3D` in groups `boss` and `enemies` (layer 3, mask 1|2). Stats: 4000 HP,
 3.25 m/s, 20 contact damage every 1.0 s, 15 % damage reduction. `setup(difficulty)` intentionally keeps
 the fixed balance.
 
@@ -656,7 +656,7 @@ func force_attack(kind: StringName) -> void   # spikes / charge / summon / rage 
 
 Attacks: **spikes** (red discs, first on the player's position, hit only if the player stays inside),
 **charge** (red line telegraph, one hit, then recovery), **summon** (green disc, three skeletons), and
-**rage** below 40 % HP (orange disc, +30 % speed, +25 % contact damage, +15 % charge speed, faster attack
+**rage** below 50 % HP (orange disc, +40 % speed, +25 % contact damage, +15 % charge speed, faster attack
 interval, aura). Telegraphs are unshaded emissive transparent primitives under a top-level `Telegraphs`
 node. Summoned skeleton deaths report `skeleton` to `QuestManager` and `RunManager`. Death registers the
 boss kill, emits `boss_died` and calls `RunManager.end_run(true)`.
@@ -740,7 +740,9 @@ countdown.
   the main menu. Applies changes live through `SaveManager.set_audio_settings`/`AudioManager`. Test:
   `tests/test_settings.tscn`.
 - `scripts/progression/upgrade_system.gd` + `data/upgrades/upgrade_definition.gd`
-  (`class_name UpgradeDefinition`) + `data/upgrades/*.tres`.
+  (`class_name UpgradeDefinition`) + `data/upgrades/*.tres`. A run holds at most 4 weapons (the start weapon counts) and
+  4 passives (`SLOTS_PER_CATEGORY`, owner decision). `get_offers()` leaves out what no longer fits and mixes both
+  categories; `can_pick()`, `get_used_slots()`, `get_slot_limit()` and `get_remaining_picks()` feed the UI.
 - `scenes/ui/touch_controls.tscn` is **Agent A's** (joystick + dash button). HUD must not overlap it.
   Root node is in group `touch_controls`; `release()` clears the joystick when the pause menu opens.
   Hidden and input-disabled on desktop unless `SaveManager.is_touch_controls_on_desktop()` (settings screen).

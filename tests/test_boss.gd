@@ -82,7 +82,7 @@ func _verify_boss_fight() -> void:
 	boss.global_position = _player.global_position + Vector3(0.0, 0.0, -5.0)
 	await get_tree().physics_frame
 
-	_check(absf(float(boss.get("health")) - 2500.0) < 0.01, "boss starts at 2500 HP")
+	_check(absf(float(boss.get("health")) - 4000.0) < 0.01, "boss starts at 4000 HP")
 	_check(not _health_events.is_empty(), "boss should emit health_changed")
 
 	var hud: CanvasLayer = load("res://scenes/ui/hud.tscn").instantiate()
@@ -93,17 +93,17 @@ func _verify_boss_fight() -> void:
 	var boss_bar := hud.get_node_or_null("BossBox/BossBar") as ProgressBar
 	_check(boss_box != null and boss_box.visible, "HUD boss bar should appear while a boss exists")
 	_check(
-		boss_bar != null and absf(boss_bar.max_value - 2500.0) < 0.01,
+		boss_bar != null and absf(boss_bar.max_value - 4000.0) < 0.01,
 		"boss HP bar max should match boss health"
 	)
 
 	boss.call("take_damage", 100.0)
 	await get_tree().process_frame
 	_check(
-		absf(float(boss.get("health")) - 2415.0) < 0.01, "boss armor should reduce damage by 15%"
+		absf(float(boss.get("health")) - 3915.0) < 0.01, "boss armor should reduce damage by 15%"
 	)
 	_check(
-		boss_bar != null and absf(boss_bar.value - 2415.0) < 0.01,
+		boss_bar != null and absf(boss_bar.value - 3915.0) < 0.01,
 		"boss HP bar should react to damage"
 	)
 	_check(_health_events.size() >= 2, "boss should emit health_changed on damage")
@@ -126,12 +126,12 @@ func _verify_boss_fight() -> void:
 
 
 func _verify_rage(boss: Node3D) -> void:
-	boss.call("take_damage", 2000.0)
+	boss.call("take_damage", 2300.0)
 	await get_tree().physics_frame
 	await _wait_frames(60)
 
 	_check(_telegraphs.has(&"rage"), "low health should telegraph rage")
-	_check(bool(boss.call("is_enraged")), "boss should be enraged below 40% health")
+	_check(bool(boss.call("is_enraged")), "boss should be enraged below half health")
 	_check(boss.get_node_or_null("RageAura") != null, "rage should add a visible aura")
 
 

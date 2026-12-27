@@ -121,21 +121,23 @@ func _verify_upgrade_overview() -> void:
 	var system := Node.new()
 	system.set_script(load("res://scripts/progression/upgrade_system.gd"))
 	add_child(system)
-	var available := 0
-	for definition: UpgradeDefinition in system.definitions:
-		available += definition.max_level
+	for id: StringName in [&"fireball", &"magic_bolt", &"meteor_strike", &"poison_nova"]:
+		system.grant(id)
 	for i in 5:
 		system.grant(&"vitality")
 	for i in 2:
 		system.grant(&"arcane_power")
 	_menu.call("open")
-	var rows := overview.get_row_texts()
+	var rows := overview.get_row_texts(UpgradeDefinition.PASSIVE)
+	var weapons := overview.get_row_texts(UpgradeDefinition.WEAPON)
 	_check(overview.is_visible_in_tree(), "overview is visible in the pause menu")
-	_check(rows.size() == system.definitions.size(), "every upgrade is listed once")
+	_check(rows.size() + weapons.size() == system.definitions.size(), "every upgrade is listed once")
 	_check(rows[0] == "Vitality | Stufe 5/5 | Maximum", "full upgrade first: %s" % rows[0])
 	_check(rows[1] == "Arcane Power | Stufe 2/5 | noch 3", "picked upgrade next: %s" % rows[1])
 	_check("Stufe 0/5 | noch 5" in rows[2], "open upgrades last: %s" % rows[2])
-	var summary := "7 gewählt · noch %d wählbar" % (available - 7)
+	_check("Stufe 1/5 | noch 4" in weapons[3], "picked weapon can grow: %s" % weapons[3])
+	_check("Stufe 0/5 | kein Platz" in weapons[4], "weapon slots are full: %s" % weapons[4])
+	var summary := "11 gewählt · noch 29 wählbar"
 	_check(overview.get_summary() == summary, "summary: %s" % overview.get_summary())
 	_menu.call("close")
 	system.free()

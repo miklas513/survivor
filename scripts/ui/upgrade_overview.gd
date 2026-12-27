@@ -1,9 +1,12 @@
 extends VBoxContainer
 class_name UpgradeOverview
 
-const COLUMN_COUNT := 2
+const SECTION_NAMES := {UpgradeDefinition.WEAPON: "Waffen", UpgradeDefinition.PASSIVE: "Passiv"}
 const COLUMN_GAP := 14
-const ROW_GAP := 8
+const SECTION_GAP := 28
+const ROW_GAP := 5
+const STEP_GAP := 4
+const SECTION_FONT_SIZE := 20
 const ROW_WIDTH := 350.0
 const ICON_SIZE := Vector2(40.0, 40.0)
 const STEP_SIZE := Vector2(22.0, 6.0)
@@ -12,7 +15,7 @@ const COUNT_FONT_SIZE := 15
 const UNPICKED_COLOR := Color(1.0, 1.0, 1.0, 0.5)
 
 var _summary := Label.new()
-var _grid := GridContainer.new()
+var _sections := CardBuilder.create_row(SECTION_GAP)
 
 
 func _ready() -> void:
@@ -20,45 +23,63 @@ func _ready() -> void:
 	_summary.theme_type_variation = &"SubtitleLabel"
 	_summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_summary)
-	_grid.columns = COLUMN_COUNT
-	_grid.add_theme_constant_override("h_separation", COLUMN_GAP * 2)
-	_grid.add_theme_constant_override("v_separation", ROW_GAP)
-	add_child(_grid)
+	add_child(_sections)
 
 
-func show_upgrades(definitions: Array[UpgradeDefinition], levels: Dictionary) -> void:
-	for row in _grid.get_children():
-		row.free()
-	var picked := 0
-	var remaining := 0
-	for definition in _picked_first(definitions, levels):
-		var level: int = levels.get(definition.id, 0)
-		picked += level
-		remaining += definition.max_level - level
-		_grid.add_child(_create_row(definition, level))
-	_summary.text = "%d gewählt · noch %d wählbar" % [picked, remaining]
+static func describe_slots(system: Node) -> String:
+	var parts: Array[String] = []
+	for category: String in SECTION_NAMES:
+		parts.append(_slot_text(system, category))
+	return " · ".join(parts)
+
+
+static func _slot_text(system: Node, category: String) -> String:
+	var used: int = system.get_used_slots(category)
+	return "%s %d/%d" % [SECTION_NAMES[category], used, system.get_slot_limit(category)]
+
+
+func show_upgrades(system: Node) -> void:
+	for section in _sections.get_children():
+		section.free()
+	for category: String in SECTION_NAMES:
+		_sections.add_child(_create_section(system, category))
+	var levels: Dictionary = system.get_levels()
+	var picked: int = levels.values().reduce(func(sum: int, level: int) -> int: return sum + level, 0)
+	_summary.text = "%d gewählt · noch %d wählbar" % [picked, system.get_remaining_picks()]
 
 
 func get_summary() -> String:
 	return _summary.text
 
 
-func get_row_texts() -> Array[String]:
+func get_row_texts(category: String) -> Array[String]:
 	var texts: Array[String] = []
-	for row in _grid.get_children():
+	var section := _sections.get_child(SECTION_NAMES.keys().find(category))
+	for row in section.get_children():
 		var labels := row.find_children("*", "Label", true, false)
 		texts.append(" | ".join(labels.map(func(label: Label) -> String: return label.text)))
-	return texts
+	return texts.slice(1)
 
 
-func _picked_first(
-	definitions: Array[UpgradeDefinition], levels: Dictionary
-) -> Array[UpgradeDefinition]:
-	var sorted := definitions.duplicate()
+func _create_section(system: Node, category: String) -> Control:
+	var section := CardBuilder.create_column(STEP_GAP)
+	var title := _slot_text(system, category)
+	var color: Color = UpgradeCard.CATEGORY_COLORS[category]
+	section.add_child(CardBuilder.create_colored_label(title, SECTION_FONT_SIZE, color))
+	for definition in _picked_first(system, category):
+		var level: int = system.get_level(definition.id)
+		section.add_child(_create_row(definition, level, system.can_pick(definition)))
+	return section
+
+
+func _picked_first(system: Node, category: String) -> Array[UpgradeDefinition]:
+	var sorted: Array[UpgradeDefinition] = system.definitions.filter(
+		func(definition: UpgradeDefinition) -> bool: return definition.category == category
+	)
 	sorted.sort_custom(
 		func(first: UpgradeDefinition, second: UpgradeDefinition) -> bool:
-			var first_level: int = levels.get(first.id, 0)
-			var second_level: int = levels.get(second.id, 0)
+			var first_level: int = system.get_level(first.id)
+			var second_level: int = system.get_level(second.id)
 			if first_level != second_level:
 				return first_level > second_level
 			return first.display_name < second.display_name
@@ -66,14 +87,14 @@ func _picked_first(
 	return sorted
 
 
-func _create_row(definition: UpgradeDefinition, level: int) -> Control:
+func _create_row(definition: UpgradeDefinition, level: int, can_pick: bool) -> Control:
 	var row := CardBuilder.create_row(COLUMN_GAP)
 	row.custom_minimum_size.x = ROW_WIDTH
 	if level == 0:
 		row.modulate = UNPICKED_COLOR
 	row.add_child(_create_icon(definition.icon))
 	row.add_child(_create_name_and_steps(definition, level))
-	row.add_child(_create_counts(definition, level))
+	row.add_child(_create_counts(definition, level, can_pick))
 	return row
 
 
@@ -91,7 +112,7 @@ func _create_name_and_steps(definition: UpgradeDefinition, level: int) -> Contro
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_child(CardBuilder.create_label(definition.display_name, NAME_FONT_SIZE))
-	var steps := CardBuilder.create_row(ROW_GAP / 2)
+	var steps := CardBuilder.create_row(STEP_GAP)
 	var color: Color = UpgradeCard.CATEGORY_COLORS.get(definition.category, UpgradeCard.FRAME_COLOR)
 	for step in definition.max_level:
 		var step_color := color if step < level else UpgradeCard.EMPTY_STEP_COLOR
@@ -100,13 +121,12 @@ func _create_name_and_steps(definition: UpgradeDefinition, level: int) -> Contro
 	return column
 
 
-func _create_counts(definition: UpgradeDefinition, level: int) -> Control:
+func _create_counts(definition: UpgradeDefinition, level: int, can_pick: bool) -> Control:
 	var column := CardBuilder.create_column(0)
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
-	var remaining := definition.max_level - level
 	var level_text := "Stufe %d/%d" % [level, definition.max_level]
-	var remaining_text := "noch %d" % remaining if remaining > 0 else "Maximum"
-	var remaining_color := CardBuilder.VALUE_COLOR if remaining > 0 else CardBuilder.ACCENT_COLOR
+	var remaining_text := _remaining_text(definition.max_level - level, can_pick)
+	var remaining_color := CardBuilder.VALUE_COLOR if can_pick else CardBuilder.ACCENT_COLOR
 	column.add_child(CardBuilder.create_label(level_text, COUNT_FONT_SIZE))
 	column.add_child(
 		CardBuilder.create_colored_label(remaining_text, COUNT_FONT_SIZE, remaining_color)
@@ -114,3 +134,9 @@ func _create_counts(definition: UpgradeDefinition, level: int) -> Control:
 	for label: Label in column.get_children():
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	return column
+
+
+func _remaining_text(remaining: int, can_pick: bool) -> String:
+	if can_pick:
+		return "noch %d" % remaining
+	return "Maximum" if remaining == 0 else "kein Platz"

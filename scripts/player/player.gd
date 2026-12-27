@@ -9,6 +9,7 @@ const HIT_INVULNERABILITY := 0.5
 const JOYSTICK_DEADZONE := 0.15
 const MIN_DIRECTION_LENGTH_SQUARED := 0.0001
 const TURN_SPEED := 12.0
+const REGENERATION_INTERVAL := 1.0
 
 @export var move_speed: float = 6.0
 @export var max_health: float = 100.0
@@ -27,6 +28,7 @@ var healing_mult: float = 1.0
 var critical_chance: float = 0.0
 var poison_mult: float = 1.0
 var armor: float = 0.0
+var health_regen: float = 0.0
 
 var joystick_input: Vector2 = Vector2.ZERO
 
@@ -38,6 +40,7 @@ var _dash_time_left: float = 0.0
 var _dash_cooldown_left: float = 0.0
 var _dash_direction: Vector3 = Vector3(0.0, 0.0, -1.0)
 var _invulnerable_left: float = 0.0
+var _regeneration_left: float = REGENERATION_INTERVAL
 
 @onready var _body: CreatureBody = $Body
 
@@ -54,6 +57,8 @@ func _physics_process(delta: float) -> void:
 
 	_invulnerable_left = maxf(0.0, _invulnerable_left - delta)
 
+	_regenerate(delta)
+
 	if Input.is_action_just_pressed("dash"):
 		try_dash()
 
@@ -64,6 +69,15 @@ func _physics_process(delta: float) -> void:
 		_walk(delta)
 
 	move_and_slide()
+
+
+func _regenerate(delta: float) -> void:
+	_regeneration_left -= delta
+	if _regeneration_left > 0.0:
+		return
+	_regeneration_left += REGENERATION_INTERVAL
+	if health < max_health:
+		heal(health_regen * REGENERATION_INTERVAL)
 
 
 func _continue_dash(delta: float) -> void:
@@ -152,6 +166,10 @@ func apply_stat_bonus(stat: StringName, value: float) -> void:
 			pickup_radius_mult += value
 		&"rare_drop":
 			rare_drop_mult += value
+		&"critical_chance":
+			critical_chance += value
+		&"health_regen":
+			health_regen += value
 		&"armor":
 			armor = clampf(armor + value, 0.0, MAX_ARMOR)
 
