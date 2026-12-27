@@ -6,6 +6,7 @@ signal elapsed_changed(seconds: float)
 signal kills_changed(kills: int)
 signal gold_changed(gold: int)
 signal leveled_up(new_level: int)
+signal boss_reward_opened
 signal run_started
 signal run_ended(stats: Dictionary)
 signal run_won(stats: Dictionary)
@@ -26,7 +27,7 @@ const ACHIEVEMENT_BOSS := "Waldkönig besiegt"
 const GOLD_PER_KILL: int = 2
 const GOLD_PER_LEVEL: int = 5
 const GOLD_PER_MINUTE: int = 5
-const GOLD_VICTORY_BONUS: int = 50
+const GOLD_VICTORY_BONUS: int = 200
 
 var elapsed: float = 0.0
 var level: int = 1
@@ -39,6 +40,7 @@ var victory: bool = false
 var achievements: Array[String] = []
 
 var pending_level_ups: int = 0
+var pending_boss_rewards: int = 0
 var level_up_active: bool = false
 
 var _elapsed_emit_accumulator: float = 0.0
@@ -67,6 +69,7 @@ func start_run() -> void:
 	victory = false
 	achievements.clear()
 	pending_level_ups = 0
+	pending_boss_rewards = 0
 	level_up_active = false
 	run_active = true
 	get_tree().paused = false
@@ -84,6 +87,7 @@ func abort_run() -> void:
 	run_active = false
 	victory = false
 	pending_level_ups = 0
+	pending_boss_rewards = 0
 	level_up_active = false
 	get_tree().paused = false
 	if was_active:
@@ -103,6 +107,7 @@ func end_run(won: bool = false) -> void:
 	victory = won
 	level_up_active = false
 	pending_level_ups = 0
+	pending_boss_rewards = 0
 	get_tree().paused = true
 
 	if victory:
@@ -189,13 +194,20 @@ func _check_half_run_achievement() -> void:
 
 
 func has_pending_level_up() -> bool:
-	return pending_level_ups > 0
+	return pending_level_ups > 0 or pending_boss_rewards > 0
+
+
+func grant_boss_reward() -> void:
+	if not run_active:
+		return
+	pending_boss_rewards += 1
+	_open_next_level_up()
 
 
 func consume_level_up() -> void:
 	level_up_active = false
 	get_tree().paused = false
-	if pending_level_ups > 0:
+	if has_pending_level_up():
 		call_deferred("_open_next_level_up")
 
 
@@ -207,10 +219,14 @@ func _unlock_achievement(title: String) -> void:
 
 
 func _open_next_level_up() -> void:
-	if not run_active or level_up_active or pending_level_ups <= 0:
+	if not run_active or level_up_active or not has_pending_level_up():
 		return
 
 	level_up_active = true
-	pending_level_ups -= 1
 	get_tree().paused = true
+	if pending_boss_rewards > 0:
+		pending_boss_rewards -= 1
+		boss_reward_opened.emit()
+		return
+	pending_level_ups -= 1
 	leveled_up.emit(level)

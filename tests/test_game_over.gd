@@ -85,8 +85,8 @@ func _verify_victory() -> void:
 	_check(_label("StatsBox/TimeLabel") == "Zeit: 10:00", "victory time")
 	_check(_label("StatsBox/KillsLabel") == "Kills: 50", "victory kills")
 	_check(_label("StatsBox/LevelLabel") == "Level: 12", "victory level")
-	_check(_label("StatsBox/GoldLabel") == "Gold: +255", "victory gold reward")
-	_check(_label("StatsBox/TotalGoldLabel") == "Bestand: 289", "victory total gold")
+	_check(_label("StatsBox/GoldLabel") == "Gold: +405", "victory gold reward")
+	_check(_label("StatsBox/TotalGoldLabel") == "Bestand: 439", "victory total gold")
 	var achievements := _label("StatsBox/AchievementsLabel")
 	_check(achievements.contains("50 Kills"), "victory 50-kill achievement")
 	_check(achievements.contains("5 Minuten überlebt"), "victory survival achievement")
@@ -108,7 +108,7 @@ func _verify_victory() -> void:
 	_check(bool(best.get("victory", false)), "victory is stored as best run")
 	_check(is_equal_approx(float(best.get("time", 0.0)), 600.0), "victory best-run time")
 	_check(int(best.get("kills", 0)) == 50, "victory best-run kills")
-	_check(int(best.get("gold", 0)) == 255, "victory best-run gold")
+	_check(int(best.get("gold", 0)) == 405, "victory best-run gold")
 
 
 func _verify_buttons() -> void:

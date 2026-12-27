@@ -35,13 +35,13 @@ func _verify_formula() -> void:
 	RunManager.kills = 7
 	RunManager.level = 3
 	_check(RunManager.calculate_gold_reward() == 34, "defeat formula")
-	_check(RunManager.calculate_gold_reward(true) == 84, "victory formula adds bonus")
+	_check(RunManager.calculate_gold_reward(true) == 234, "victory formula adds bonus")
 
 	RunManager.elapsed = 600.0
 	RunManager.kills = 50
 	RunManager.level = 12
 	_check(RunManager.calculate_gold_reward() == 205, "full run formula")
-	_check(RunManager.calculate_gold_reward(true) == 255, "full victory formula")
+	_check(RunManager.calculate_gold_reward(true) == 405, "full victory formula")
 
 	RunManager.register_kill()
 	_check(RunManager.gold == RunManager.calculate_gold_reward(), "HUD preview follows kills")

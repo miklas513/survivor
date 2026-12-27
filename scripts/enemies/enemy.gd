@@ -4,6 +4,7 @@ signal died
 signal health_changed(current: float, maximum: float)
 
 const XP_CRYSTAL_SCENE: PackedScene = preload("res://scenes/enemies/xp_crystal.tscn")
+const HEALTH_ORB_SCENE: PackedScene = preload("res://scenes/enemies/health_orb.tscn")
 const RARE_XP_MULTIPLIER: int = 3
 const WORLD_LAYER := 1
 const MIN_DIFFICULTY := 0.1
@@ -19,7 +20,8 @@ const SEPARATION_STRENGTH := 0.8
 const FLASH_DURATION := 0.08
 const BURN_TICK_INTERVAL := 0.5
 const MIN_HEALTH_BAR_SCALE := 0.001
-const CRYSTAL_SPAWN_HEIGHT := 0.55
+const HEALTH_ORB_OFFSET := Vector3(0.6, 0.0, 0.0)
+const PICKUP_SPAWN_HEIGHT := 0.55
 
 @export var definition: EnemyDefinition
 @export var max_health: float = 30.0
@@ -29,6 +31,7 @@ const CRYSTAL_SPAWN_HEIGHT := 0.55
 @export var xp_value: int = 1
 @export var display_name: String = ""
 @export var rare_drop_chance: float = 0.02
+@export var health_drop_chance: float = 0.0
 
 var health: float = 30.0
 var dead: bool = false
@@ -76,6 +79,7 @@ func _apply_definition() -> void:
 	if display_name.is_empty():
 		display_name = definition.display_name
 	damage_reduction = clampf(definition.damage_reduction, 0.0, MAX_DAMAGE_REDUCTION)
+	health_drop_chance = definition.health_drop_chance
 	if definition.behavior == EnemyDefinition.BEHAVIOR_FLYER:
 		_fly_over_world_geometry()
 
@@ -217,19 +221,22 @@ func _die() -> void:
 	else:
 		AudioManager.play_sfx(&"enemy_die", -5.0, 0.08)
 	_spawn_crystal()
+	if randf() < health_drop_chance:
+		_drop(HEALTH_ORB_SCENE, HEALTH_ORB_OFFSET)
 	died.emit()
 	queue_free()
 
 
+func _drop(scene: PackedScene, offset: Vector3) -> Node3D:
+	var pickup := scene.instantiate() as Node3D
+	get_parent().add_child(pickup)
+	var ground := Vector3(global_position.x, PICKUP_SPAWN_HEIGHT, global_position.z)
+	pickup.global_position = ground + offset
+	return pickup
+
+
 func _spawn_crystal() -> void:
-	var parent := get_parent()
-	if parent == null:
-		return
-	var crystal := XP_CRYSTAL_SCENE.instantiate() as Node3D
-	if crystal == null:
-		return
-	parent.add_child(crystal)
-	crystal.global_position = Vector3(global_position.x, CRYSTAL_SPAWN_HEIGHT, global_position.z)
+	var crystal := _drop(XP_CRYSTAL_SCENE, Vector3.ZERO)
 	if randf() < _rare_drop_chance():
 		crystal.set("value", xp_value * RARE_XP_MULTIPLIER)
 		crystal.call("make_rare")

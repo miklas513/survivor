@@ -1,17 +1,25 @@
 extends CanvasLayer
 
 const OFFER_COUNT := 3
+const LEVEL_UP_TITLE := "Level Up"
+const BOSS_REWARD_TITLE := "Mini-Boss besiegt!"
 const CARD_SCENE: PackedScene = preload("res://scenes/ui/upgrade_card.tscn")
 
 @onready var _cards: HBoxContainer = $Center/Panel/VBox/Cards
+@onready var _title: Label = $Center/Panel/VBox/Title
 
 
 func _ready() -> void:
 	RunManager.leveled_up.connect(_on_leveled_up)
+	RunManager.boss_reward_opened.connect(_open.bind(BOSS_REWARD_TITLE))
 	hide()
 
 
 func _on_leveled_up(_new_level: int) -> void:
+	_open(LEVEL_UP_TITLE)
+
+
+func _open(title: String) -> void:
 	var system := _find_upgrade_system()
 	if system == null:
 		RunManager.consume_level_up()
@@ -23,6 +31,7 @@ func _on_leveled_up(_new_level: int) -> void:
 		RunManager.consume_level_up()
 		return
 
+	_title.text = title
 	_show_offers(offers, system)
 	show()
 

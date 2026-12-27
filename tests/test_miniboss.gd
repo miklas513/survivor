@@ -4,6 +4,7 @@ var _failures: int = 0
 var _spawner: Node = null
 var _wave_manager: Node = null
 var _hud: CanvasLayer = null
+var _upgrades: Node = null
 
 
 func _ready() -> void:
@@ -69,10 +70,17 @@ func _ready() -> void:
 		int(_spawner.get("alive_count")) > 0, "regular enemies should keep spawning during the wave"
 	)
 
+	var reward_screen := _open_reward_screen()
 	miniboss.call("take_damage", 100000.0)
 	await get_tree().process_frame
 	await get_tree().process_frame
 
+	_check(reward_screen.visible, "a defeated mini-boss should grant an upgrade")
+	var title := reward_screen.get_node("Center/Panel/VBox/Title") as Label
+	_check(title.text == "Mini-Boss besiegt!", "the reward should name its reason")
+	reward_screen.call("_on_offer_selected", _upgrades.definitions[0])
+	_check(not reward_screen.visible, "one mini-boss should grant one upgrade")
+	_check(not get_tree().paused, "the run should go on after the reward")
 	_check(_spawner.call("get_miniboss") == null, "mini-boss should clear after death")
 	_check(RunManager.kills == 1, "mini-boss death should count as a run kill")
 	_check(
@@ -81,6 +89,14 @@ func _ready() -> void:
 	)
 
 	_finish()
+
+
+func _open_reward_screen() -> CanvasLayer:
+	_upgrades = load("res://scripts/progression/upgrade_system.gd").new()
+	add_child(_upgrades)
+	var screen := load("res://scenes/ui/level_up_screen.tscn").instantiate() as CanvasLayer
+	add_child(screen)
+	return screen
 
 
 func _has_available_definition(id: StringName) -> bool:
