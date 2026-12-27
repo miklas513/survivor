@@ -160,9 +160,7 @@ func _verify_hero_runs() -> void:
 		var mesh: Mesh = player.get_node("Body").mesh
 		_check(mesh not in meshes, "%s has its own look" % definition.id)
 		meshes.append(mesh)
-		_check(
-			is_equal_approx(player.poison_mult, definition.poison_mult), "poison bonus applies"
-		)
+		_check(is_equal_approx(player.poison_mult, definition.poison_mult), "poison bonus applies")
 		game.queue_free()
 		await get_tree().process_frame
 

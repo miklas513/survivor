@@ -66,7 +66,9 @@ func _check_slash_faces_target() -> void:
 	weapon.call("unlock")
 	await _wait(ATTACK_FRAMES)
 	var slash := weapon.get_child(0) as FadingEffect
-	var middle := slash.global_transform * slash.mesh.get_aabb().get_center() - weapon.global_position
+	var middle := (
+		slash.global_transform * slash.mesh.get_aabb().get_center() - weapon.global_position
+	)
 	var facing := middle.normalized().dot(target.position.normalized())
 	_expect(facing > 0.95, "the visible swing points at the enemy: %.2f" % facing)
 	_remove([weapon, target])

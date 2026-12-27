@@ -43,7 +43,8 @@ func _verify_magic_bolt(player: Node) -> void:
 		system.call("apply", bolt)
 		picks += 1
 		_check(
-			int(pivot.call("get_weapon_level")) == maxi(1, picks), "bolt pick %d has no effect" % picks
+			int(pivot.call("get_weapon_level")) == maxi(1, picks),
+			"bolt pick %d has no effect" % picks
 		)
 	_check(int(pivot.call("get_weapon_level")) == bolt.max_level, "bolt reaches max level")
 	_check(picks == bolt.max_level, "bolt pick count is %d" % picks)
