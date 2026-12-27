@@ -25,11 +25,8 @@ func _process(_delta: float) -> void:
 
 func _load_waves() -> void:
 	waves.clear()
-	var dir := DirAccess.open(WAVE_DIR)
-	if dir == null:
-		return
-
-	for file_name in dir.get_files():
+	# list_directory() also works in exported builds, where .tres files are remapped.
+	for file_name in ResourceLoader.list_directory(WAVE_DIR):
 		if not file_name.ends_with(".tres"):
 			continue
 		var resource: Resource = load(WAVE_DIR + "/" + file_name)

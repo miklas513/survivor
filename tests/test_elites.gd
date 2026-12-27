@@ -74,6 +74,7 @@ func _verify_champion(definition: EnemyDefinition) -> void:
 	var enemy := scene.instantiate() as Node3D
 	add_child(enemy)
 	enemy.global_position = _player.global_position + Vector3(10.0, 0.0, 0.0)
+	enemy.set("rare_drop_chance", 0.0)
 	enemy.call("setup", 1.0)
 	await get_tree().physics_frame
 

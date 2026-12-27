@@ -9,3 +9,4 @@ display_name = "Magic Bolt"
 category = "Weapon"
 description = "Mehr Projektile und Schaden."
 max_level = 5
+start_level = 1

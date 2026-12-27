@@ -136,11 +136,8 @@ func _condition_met(definition: CharacterDefinition) -> bool:
 
 
 func _load_definitions() -> void:
-	var dir := DirAccess.open(CHARACTER_DIR)
-	if dir == null:
-		return
-
-	for file_name in dir.get_files():
+	# list_directory() also works in exported builds, where .tres files are remapped.
+	for file_name in ResourceLoader.list_directory(CHARACTER_DIR):
 		if not file_name.ends_with(".tres"):
 			continue
 		var resource: Resource = load(CHARACTER_DIR + "/" + file_name)

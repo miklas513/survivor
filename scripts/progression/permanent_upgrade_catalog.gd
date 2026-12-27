@@ -71,11 +71,8 @@ func apply_to_player(player: Node) -> void:
 
 
 func _load_definitions() -> void:
-	var dir := DirAccess.open(HAVEN_DIR)
-	if dir == null:
-		return
-
-	for file_name in dir.get_files():
+	# list_directory() also works in exported builds, where .tres files are remapped.
+	for file_name in ResourceLoader.list_directory(HAVEN_DIR):
 		if not file_name.ends_with(".tres"):
 			continue
 		var resource: Resource = load(HAVEN_DIR + "/" + file_name)

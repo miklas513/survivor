@@ -14,16 +14,15 @@ func _ready() -> void:
 
 
 func _load_definitions() -> void:
-	var dir := DirAccess.open(UPGRADE_DIR)
-	if dir == null:
-		return
-
-	for file_name in dir.get_files():
+	# list_directory() also works in exported builds, where .tres files are remapped.
+	for file_name in ResourceLoader.list_directory(UPGRADE_DIR):
 		if not file_name.ends_with(".tres"):
 			continue
 		var resource: Resource = load(UPGRADE_DIR + "/" + file_name)
 		if resource is UpgradeDefinition:
-			definitions.append(resource as UpgradeDefinition)
+			var upgrade_def := resource as UpgradeDefinition
+			definitions.append(upgrade_def)
+			_levels[upgrade_def.id] = upgrade_def.start_level
 
 
 func get_offers(count: int = 3) -> Array[UpgradeDefinition]:
