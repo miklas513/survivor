@@ -14,6 +14,7 @@ var _base_offsets: Dictionary = {}
 @onready var _kills_label: Label = $KillsLabel
 @onready var _gold_label: Label = $GoldLabel
 @onready var _pause_button: Button = $PauseButton
+@onready var _minimap: Minimap = $Minimap
 @onready var _xp_bar: ProgressBar = $XPBar
 @onready var _level_label: Label = $LevelLabel
 @onready var _boss_box: Control = $BossBox
@@ -205,6 +206,7 @@ func _apply_safe_area() -> void:
 	_shift_offsets(_kills_label, -insets.z, insets.y)
 	_shift_offsets(_gold_label, -insets.z, insets.y)
 	_shift_offsets(_pause_button, -insets.z, insets.y)
+	_shift_offsets(_minimap, -insets.z, insets.y)
 	_shift_offsets(_xp_bar, 0.0, -insets.w)
 	_shift_offsets(_level_label, 0.0, -insets.w)
 
@@ -221,6 +223,7 @@ func _capture_base_offsets() -> void:
 		_kills_label,
 		_gold_label,
 		_pause_button,
+		_minimap,
 		_xp_bar,
 		_level_label,
 	]:
