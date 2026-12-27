@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MapDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/maps/map_definition.gd" id="1_map"]
+[ext_resource type="Texture2D" path="res://assets/icons/inferno.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_map")
+id = &"inferno"
+display_name = "Inferno"
+description = "Verbrannte Erde, Basaltsäulen und Lavabecken. Hier warten Dämonen und die härtesten Kämpfe."
+icon = ExtResource("2_icon")
+sort_order = 40
+scene_path = "res://scenes/maps/inferno.tscn"
+wave_directory = "res://data/waves/inferno"
+enemy_directory = "res://data/enemies/inferno"
+miniboss_id = &"infernal_smith"
+boss_id = &"hell_lord"
+victory_text = "Der Höllenfürst ist besiegt."
+victory_achievement = "Höllenfürst besiegt"
+unlock_quest = &"ice_boss"
+unlock_text = "Besiege den Frostdrachen."

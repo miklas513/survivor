@@ -150,9 +150,9 @@ func get_progress_text(definition: QuestDefinition) -> String:
 		return ""
 
 	if is_completed(definition):
-		if definition.id == MAIN_BOSS:
-			return "Abgeschlossen · Vergessene Mine freigeschaltet"
-		return "Abgeschlossen"
+		if definition.unlocked_map_name.is_empty():
+			return "Abgeschlossen"
+		return "Abgeschlossen · %s freigeschaltet" % definition.unlocked_map_name
 
 	if definition.category == CATEGORY_MAIN and get_active_main_quest() != definition:
 		return "Noch nicht verfügbar"
@@ -167,14 +167,12 @@ func _objective_progress_text(definition: QuestDefinition) -> String:
 		OBJECTIVE_ENTER_FOREST:
 			return "Betritt den Verfluchten Wald"
 		OBJECTIVE_KILL_ENEMY:
-			var label := "Gegner"
-			if definition.filter == &"skeleton":
-				label = "Skelette"
+			var label := "Gegner" if definition.target_name.is_empty() else definition.target_name
 			return "%s: %d / %d" % [label, current, target]
 		OBJECTIVE_COLLECT_CRYSTAL:
 			return "Verfluchte Kristalle: %d / %d" % [current, target]
 		OBJECTIVE_DEFEAT_BOSS:
-			return "Waldkönig: %d / %d" % [current, target]
+			return "%s: %d / %d" % [definition.target_name, current, target]
 		OBJECTIVE_REACH_LEVEL:
 			return "Level: %d / %d" % [current, target]
 		OBJECTIVE_SURVIVE_TIME:
@@ -204,9 +202,7 @@ func get_tracker_text() -> String:
 
 	var active := get_active_main_quest()
 	if active == null:
-		if is_mine_unlocked():
-			return "Hauptquest abgeschlossen · Vergessene Mine freigeschaltet"
-		return ""
+		return "Hauptquest abgeschlossen"
 
 	var current := get_progress(active.id)
 	match active.objective:
@@ -217,7 +213,7 @@ func get_tracker_text() -> String:
 		OBJECTIVE_COLLECT_CRYSTAL:
 			return "Hauptquest: Verfluchte Kristalle %d/%d" % [current, active.target]
 		OBJECTIVE_DEFEAT_BOSS:
-			return "Hauptquest: Besiege den Waldkönig"
+			return "Hauptquest: " + active.tracker_text
 	return "Hauptquest: " + get_progress_text(active)
 
 

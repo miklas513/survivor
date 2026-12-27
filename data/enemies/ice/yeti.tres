@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/enemies/enemy_definition.gd" id="1_enemy"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"yeti"
+display_name = "Yeti"
+max_health = 150.0
+move_speed = 2.7
+contact_damage = 15.0
+contact_interval = 1.0
+xp_value = 3
+behavior = &"chaser"
+is_elite = false
+damage_reduction = 0.15
+health_drop_chance = 0.01
+unlock_time = 135.0
+spawn_weight = 0.36
+scene_path = "res://scenes/enemies/yeti.tscn"

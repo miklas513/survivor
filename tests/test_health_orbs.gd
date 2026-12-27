@@ -3,7 +3,12 @@ extends Node3D
 const ORB_SCENE_PATH := "res://scenes/enemies/health_orb.tscn"
 const SKELETON_SCENE := preload("res://scenes/enemies/skeleton.tscn")
 const DummyPlayer := preload("res://tests/helpers/dummy_player.gd")
-const ENEMY_DIRECTORIES: Array[String] = ["res://data/enemies", "res://data/enemies/mine"]
+const ENEMY_DIRECTORIES: Array[String] = [
+	"res://data/enemies",
+	"res://data/enemies/mine",
+	"res://data/enemies/ice",
+	"res://data/enemies/inferno",
+]
 const ORB_GROUP := &"health_orbs"
 const NORMAL_CHANCE := 0.01
 const ELITE_CHANCE := 0.03

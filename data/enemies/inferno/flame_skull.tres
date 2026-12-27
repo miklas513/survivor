@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/enemies/enemy_definition.gd" id="1_enemy"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"flame_skull"
+display_name = "Flammenschädel"
+max_health = 26.0
+move_speed = 4.7
+contact_damage = 9.0
+contact_interval = 0.8
+xp_value = 1
+behavior = &"flyer"
+is_elite = false
+damage_reduction = 0.0
+health_drop_chance = 0.01
+unlock_time = 60.0
+spawn_weight = 0.4
+scene_path = "res://scenes/enemies/flame_skull.tscn"

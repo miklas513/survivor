@@ -96,8 +96,8 @@ func _reward_text(definition: QuestDefinition) -> String:
 	var text := "Keine Goldbelohnung"
 	if definition.reward_gold > 0:
 		text = "Belohnung: %d Gold" % definition.reward_gold
-	if definition.id == QuestManager.MAIN_BOSS:
-		text += " · Schaltet die Vergessene Mine frei"
+	if not definition.unlocked_map_name.is_empty():
+		text += " · Neue Karte: %s" % definition.unlocked_map_name
 	return text
 
 

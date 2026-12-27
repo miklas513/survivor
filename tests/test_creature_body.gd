@@ -1,7 +1,17 @@
 extends Node3D
 
-const ENEMY_DIRECTORIES: Array[String] = ["res://data/enemies", "res://data/enemies/mine"]
-const CRYSTAL_QUEEN_SCENE := "res://scenes/bosses/crystal_queen.tscn"
+const ENEMY_DIRECTORIES: Array[String] = [
+	"res://data/enemies",
+	"res://data/enemies/mine",
+	"res://data/enemies/ice",
+	"res://data/enemies/inferno",
+]
+const BOSS_SCENES: Array[String] = [
+	"res://scenes/bosses/forest_king.tscn",
+	"res://scenes/bosses/crystal_queen.tscn",
+	"res://scenes/bosses/frost_dragon.tscn",
+	"res://scenes/bosses/hell_lord.tscn",
+]
 const SKELETON_SCENE := "res://scenes/enemies/skeleton.tscn"
 const FOREST_KING_SCENE := "res://scenes/bosses/forest_king.tscn"
 const PLAYER_SCENE := "res://scenes/player/player.tscn"
@@ -23,13 +33,13 @@ func _ready() -> void:
 	add_child(player)
 	player.global_position = Vector3(0.0, 0.0, 20.0)
 
-	var scene_paths: Array[String] = [FOREST_KING_SCENE, CRYSTAL_QUEEN_SCENE]
+	var scene_paths: Array[String] = BOSS_SCENES.duplicate()
 	for directory in ENEMY_DIRECTORIES:
 		for definition in ResourceDirectory.load_of_type(directory, EnemyDefinition):
 			scene_paths.append(definition.scene_path)
 	for scene_path in scene_paths:
 		_check_model(scene_path)
-		await _check_hit_flash(scene_path)
+	await _check_hit_flashes(scene_paths)
 	await _check_walk_animation(SKELETON_SCENE)
 	await _check_walk_animation(FOREST_KING_SCENE)
 	_check_health_bars(scene_paths)
@@ -45,20 +55,21 @@ func _ready() -> void:
 		push_error("TEST_CREATURE_BODY FAILED: " + ", ".join(_failures))
 
 
-func _check_hit_flash(scene_path: String) -> void:
-	var enemy := _spawn(scene_path)
-	var body := enemy.get_node("Body") as CreatureBody
-	_expect(body != null, "%s has a CreatureBody" % scene_path)
-	if body == null:
-		enemy.queue_free()
-		return
-	_expect(not body.is_flashing(), "%s starts without a flash" % scene_path)
-	enemy.call("take_damage", 1.0)
-	_expect(body.is_flashing(), "%s flashes when hit" % scene_path)
+func _check_hit_flashes(scene_paths: Array[String]) -> void:
+	var enemies: Array[Node3D] = []
+	for scene_path in scene_paths:
+		var enemy := _spawn(scene_path)
+		enemies.append(enemy)
+		var body := enemy.get_node("Body") as CreatureBody
+		_expect(not body.is_flashing(), "%s starts without a flash" % scene_path)
+		enemy.call("take_damage", 1.0)
+		_expect(body.is_flashing(), "%s flashes when hit" % scene_path)
 	for i in FLASH_FRAMES:
 		await get_tree().physics_frame
-	_expect(not body.is_flashing(), "%s stops flashing" % scene_path)
-	enemy.queue_free()
+	for enemy in enemies:
+		var body := enemy.get_node("Body") as CreatureBody
+		_expect(not body.is_flashing(), "%s stops flashing" % enemy.name)
+		enemy.queue_free()
 
 
 func _check_walk_animation(scene_path: String) -> void:

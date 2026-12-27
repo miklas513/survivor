@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WaveDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/waves/wave_definition.gd" id="1_wave"]
+
+[resource]
+script = ExtResource("1_wave")
+id = &"inferno_brutes"
+display_name = "Die Tore öffnen sich"
+start_time = 120.0
+spawn_interval = 0.74
+max_alive = 95
+difficulty = 1.6
+wave_kind = &"normal"

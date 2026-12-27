@@ -13,3 +13,6 @@ filter = &"forest_king"
 target = 1
 reward_gold = 100
 sort_order = 40
+target_name = "Waldkönig"
+tracker_text = "Besiege den Waldkönig"
+unlocked_map_name = "Vergessene Mine"
