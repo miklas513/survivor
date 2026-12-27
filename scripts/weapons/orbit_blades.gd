@@ -3,10 +3,8 @@ extends AutoWeapon
 const DAMAGE_BONUS_PER_LEVEL := 0.15
 const PLAYER_PROJECTILES_LAYER := 4
 const ENEMIES_LAYER := 3
-const BLADE_SIZE := Vector3(0.16, 0.16, 1.4)
-const BLADE_COLOR := Color(0.45, 0.85, 1.0)
-const BLADE_GLOW_COLOR := Color(0.25, 0.6, 1.0)
-const BLADE_GLOW_ENERGY := 1.8
+const BLADE_MESH: Mesh = preload("res://assets/models/orbit_blade.res")
+const BLADE_MATERIAL: Material = preload("res://assets/materials/projectile.tres")
 
 @export var definition: WeaponDefinition
 @export var base_orbit_radius: float = 2.2
@@ -115,18 +113,9 @@ func _create_blade_shape() -> CollisionShape3D:
 
 
 func _create_blade_visual() -> MeshInstance3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = BLADE_COLOR
-	material.emission_enabled = true
-	material.emission = BLADE_GLOW_COLOR
-	material.emission_energy_multiplier = BLADE_GLOW_ENERGY
-
-	var mesh := BoxMesh.new()
-	mesh.size = BLADE_SIZE
-	mesh.material = material
-
 	var visual := MeshInstance3D.new()
-	visual.mesh = mesh
+	visual.mesh = BLADE_MESH
+	visual.material_override = BLADE_MATERIAL
 	return visual
 
 

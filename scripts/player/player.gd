@@ -38,7 +38,7 @@ var _dash_cooldown_left: float = 0.0
 var _dash_direction: Vector3 = Vector3(0.0, 0.0, -1.0)
 var _invulnerable_left: float = 0.0
 
-@onready var _visuals: Array[Node3D] = [$Body, $Head, $Hat]
+@onready var _body: CreatureBody = $Body
 
 
 func _ready() -> void:
@@ -87,7 +87,10 @@ func _walk(delta: float) -> void:
 	velocity = direction * move_speed
 	if direction.length_squared() > MIN_DIRECTION_LENGTH_SQUARED:
 		_facing = direction.normalized()
-	_rotate_visuals(delta)
+		_body.walk(velocity.length() * delta)
+	else:
+		_body.stand_still(delta)
+	_turn_body(delta)
 
 
 func try_dash() -> void:
@@ -163,11 +166,10 @@ func _read_move_direction() -> Vector3:
 	return Vector3(strongest.x, 0.0, strongest.y)
 
 
-func _rotate_visuals(delta: float) -> void:
+func _turn_body(delta: float) -> void:
 	var target_yaw := atan2(_facing.x, _facing.z)
 	var weight := clampf(delta * TURN_SPEED, 0.0, 1.0)
-	for part in _visuals:
-		part.rotation.y = lerp_angle(part.rotation.y, target_yaw, weight)
+	_body.rotation.y = lerp_angle(_body.rotation.y, target_yaw, weight)
 
 
 func _die() -> void:

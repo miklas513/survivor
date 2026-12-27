@@ -3,9 +3,12 @@ extends Node3D
 const ENEMY_DIRECTORY := "res://data/enemies"
 const SKELETON_SCENE := "res://scenes/enemies/skeleton.tscn"
 const FOREST_KING_SCENE := "res://scenes/bosses/forest_king.tscn"
+const PLAYER_SCENE := "res://scenes/player/player.tscn"
 const GROUND_TOLERANCE := 0.05
 const SKELETON_COLLISION := Vector2(0.4, 1.5)
 const FOREST_KING_COLLISION := Vector2(0.9, 2.8)
+const PLAYER_COLLISION := Vector2(0.4, 1.7)
+const SETTLE_SECONDS := 1.0
 const FLASH_FRAMES := 12
 const WALK_FRAMES := 10
 
@@ -30,6 +33,9 @@ func _ready() -> void:
 	_check_health_bars(scene_paths)
 	_check_collision(SKELETON_SCENE, SKELETON_COLLISION)
 	_check_collision(FOREST_KING_SCENE, FOREST_KING_COLLISION)
+	_check_collision(PLAYER_SCENE, PLAYER_COLLISION)
+	_check_model(PLAYER_SCENE)
+	_check_standing_still()
 
 	if _failures.is_empty():
 		print("TEST_CREATURE_BODY OK")
@@ -61,6 +67,15 @@ func _check_walk_animation(scene_path: String) -> void:
 		await get_tree().physics_frame
 	_expect(body.walk_phase != phase_before, "%s moves its limbs while walking" % scene_path)
 	enemy.queue_free()
+
+
+func _check_standing_still() -> void:
+	var body := CreatureBody.new()
+	add_child(body)
+	body.walk_phase = 1.0
+	body.stand_still(SETTLE_SECONDS)
+	_expect(is_zero_approx(sin(body.walk_phase)), "limbs return to rest when standing still")
+	body.queue_free()
 
 
 func _check_model(scene_path: String) -> void:

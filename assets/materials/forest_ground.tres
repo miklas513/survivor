@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/forest_ground.gdshader" id="1_shader"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_ground"]
+seed = 7
+frequency = 0.02
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_ground"]
+width = 256
+height = 256
+generate_mipmaps = true
+seamless = true
+noise = SubResource("FastNoiseLite_ground")
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/noise = SubResource("NoiseTexture2D_ground")
