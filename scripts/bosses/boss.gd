@@ -7,13 +7,14 @@ signal boss_died
 
 enum State { CHASE, TELEGRAPH, CHARGE, RECOVERY }
 
-const SKELETON_SCENE: PackedScene = preload("res://scenes/enemies/skeleton.tscn")
-
 const ATTACK_SPIKES := &"spikes"
 const ATTACK_CHARGE := &"charge"
 const ATTACK_SUMMON := &"summon"
 const ATTACK_RAGE := &"rage"
-const ATTACK_ROTATION: Array[StringName] = [ATTACK_SPIKES, ATTACK_CHARGE, ATTACK_SUMMON]
+const ATTACK_SHARDS := &"shards"
+const ATTACKS: Array[StringName] = [
+	ATTACK_SPIKES, ATTACK_CHARGE, ATTACK_SUMMON, ATTACK_RAGE, ATTACK_SHARDS
+]
 
 const MIN_DIRECTION_LENGTH_SQUARED := 0.0001
 const CONTACT_RANGE := 2.0
@@ -24,6 +25,8 @@ const RECOVERY_DURATION := 0.55
 const FLASH_DURATION := 0.08
 
 const SPIKE_RING_RADIUS := 2.4
+const SHARD_SPACING := 1.2
+const SHARD_HALF_WIDTH := 0.9
 const SUMMON_RING_RADIUS := 2.6
 const SUMMON_DIFFICULTY := 2.5
 
@@ -50,6 +53,7 @@ const RAGE_AURA_HEIGHT := 0.06
 @export var damage_reduction: float = 0.15
 @export var auto_attack: bool = true
 @export var attack_interval: float = 3.2
+@export var attack_rotation: Array[StringName] = [ATTACK_SPIKES, ATTACK_CHARGE, ATTACK_SUMMON]
 
 @export_group("Ground Spikes")
 @export var spike_count: int = 4
@@ -58,8 +62,16 @@ const RAGE_AURA_HEIGHT := 0.06
 @export var spike_telegraph: float = 0.9
 
 @export_group("Summon")
+@export var summoned_scene: PackedScene
+@export var summoned_id: StringName = &"skeleton"
 @export var summon_count: int = 3
 @export var summon_telegraph: float = 0.75
+
+@export_group("Shards")
+@export var shard_count: int = 8
+@export var shard_length: float = 11.0
+@export var shard_damage: float = 20.0
+@export var shard_telegraph: float = 1.0
 
 @export_group("Charge")
 @export var charge_telegraph: float = 0.85
@@ -84,6 +96,7 @@ var _contact_cooldown: float = 0.0
 var _charge_direction: Vector3 = Vector3.ZERO
 var _charge_hit: bool = false
 var _strike_positions: Array[Vector3] = []
+var _shard_directions: Array[Vector3] = []
 var _player: Node3D = null
 var _flash_time: float = 0.0
 var _burn := DamageOverTime.new()
@@ -240,7 +253,7 @@ func _current_attack_interval() -> float:
 
 
 func _begin_next_attack() -> void:
-	var kind := ATTACK_ROTATION[_attack_cycle % ATTACK_ROTATION.size()]
+	var kind := attack_rotation[_attack_cycle % attack_rotation.size()]
 	_attack_cycle += 1
 	_begin_attack(kind)
 
@@ -248,8 +261,8 @@ func _begin_next_attack() -> void:
 func force_attack(kind: StringName) -> void:
 	if _dead:
 		return
-	if kind != ATTACK_RAGE and kind not in ATTACK_ROTATION:
-		push_error("ForestKing: unknown attack %s" % kind)
+	if kind not in ATTACKS:
+		push_error("Boss: unknown attack %s" % kind)
 		return
 	_telegraphs.clear()
 	velocity = Vector3.ZERO
@@ -265,6 +278,9 @@ func _begin_attack(kind: StringName) -> void:
 		ATTACK_SPIKES:
 			_state_timer = spike_telegraph
 			_telegraph_spikes()
+		ATTACK_SHARDS:
+			_state_timer = shard_telegraph
+			_telegraph_shards()
 		ATTACK_CHARGE:
 			_state_timer = charge_telegraph
 			_telegraph_charge()
@@ -285,6 +301,8 @@ func _execute_attack() -> void:
 	match kind:
 		ATTACK_SPIKES:
 			_execute_spikes()
+		ATTACK_SHARDS:
+			_execute_shards()
 		ATTACK_SUMMON:
 			_execute_summon()
 		ATTACK_RAGE:
@@ -325,6 +343,29 @@ func _execute_spikes() -> void:
 	_strike_positions.clear()
 
 
+func _telegraph_shards() -> void:
+	_shard_directions.clear()
+	var turn := randf() * TAU / shard_count
+	for i in shard_count:
+		var direction := _ring_offset(i, shard_count).rotated(Vector3.UP, turn)
+		_shard_directions.append(direction)
+		_telegraphs.add_line(global_position, direction * shard_length, SPIKE_MARKER_COLOR)
+
+
+func _execute_shards() -> void:
+	var to_player := _horizontal_offset(_player.global_position)
+	var player_is_hit := false
+	for direction in _shard_directions:
+		for step in floori(shard_length / SHARD_SPACING):
+			_telegraphs.add_spike(global_position + direction * SHARD_SPACING * (step + 1))
+		var along := to_player.dot(direction)
+		var beside := (to_player - direction * along).length()
+		if along > 0.0 and along <= shard_length and beside <= SHARD_HALF_WIDTH:
+			player_is_hit = true
+	if player_is_hit:
+		_damage_player(shard_damage)
+
+
 func _telegraph_charge() -> void:
 	var to_player := _horizontal_offset(_player.global_position)
 	if to_player.length_squared() < MIN_DIRECTION_LENGTH_SQUARED:
@@ -337,15 +378,15 @@ func _telegraph_charge() -> void:
 
 func _execute_summon() -> void:
 	for i in summon_count:
-		_summon_skeleton(global_position + _ring_offset(i, summon_count) * SUMMON_RING_RADIUS)
+		_summon_helper(global_position + _ring_offset(i, summon_count) * SUMMON_RING_RADIUS)
 
 
-func _summon_skeleton(spawn_position: Vector3) -> void:
-	var skeleton := SKELETON_SCENE.instantiate() as Node3D
-	get_parent().add_child(skeleton)
-	skeleton.global_position = spawn_position
-	skeleton.connect("died", _on_summoned_died)
-	skeleton.call("setup", SUMMON_DIFFICULTY)
+func _summon_helper(spawn_position: Vector3) -> void:
+	var helper := summoned_scene.instantiate() as Node3D
+	get_parent().add_child(helper)
+	helper.global_position = spawn_position
+	helper.connect("died", _on_summoned_died)
+	helper.call("setup", SUMMON_DIFFICULTY)
 
 
 func _ring_offset(index: int, count: int) -> Vector3:
@@ -366,7 +407,7 @@ func _execute_rage() -> void:
 
 
 func _on_summoned_died() -> void:
-	QuestManager.register_kill(&"skeleton")
+	QuestManager.register_kill(summoned_id)
 	RunManager.register_kill()
 
 

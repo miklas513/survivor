@@ -2,6 +2,7 @@ extends Node3D
 
 const PLAYER_SCENE := preload("res://scenes/player/player.tscn")
 const PINE_SCENE := preload("res://scenes/game/pine.tscn")
+const ROCK_PILLAR_SCENE := preload("res://scenes/game/rock_pillar.tscn")
 const SPAWNER_SCENE := preload("res://scenes/enemies/enemy_spawner.tscn")
 const StragglerReturn := preload("res://scripts/managers/straggler_return.gd")
 const OBSTACLE_PATHS: Array[String] = [
@@ -9,6 +10,8 @@ const OBSTACLE_PATHS: Array[String] = [
 	"res://scenes/game/oak.tscn",
 	"res://scenes/game/dead_tree.tscn",
 	"res://scenes/game/boulder.tscn",
+	"res://scenes/game/crystal_cluster.tscn",
+	"res://scenes/game/mine_cart.tscn",
 ]
 const WALKER_PATHS: Array[String] = [
 	"res://scenes/enemies/skeleton.tscn",
@@ -18,13 +21,19 @@ const WALKER_PATHS: Array[String] = [
 	"res://scenes/enemies/skeleton_warlord.tscn",
 	"res://scenes/bosses/forest_king.tscn",
 ]
+const MINE_WALKER_PATHS: Array[String] = [
+	"res://scenes/enemies/crystal_spider.tscn",
+	"res://scenes/enemies/stone_golem.tscn",
+	"res://scenes/enemies/mine_warden.tscn",
+	"res://scenes/bosses/crystal_queen.tscn",
+]
 const PLAYER_START := Vector3(100.0, 0.0, 0.0)
 const OBSTACLE_AHEAD := Vector3(0.0, 0.0, -2.5)
 const RUN_FRAMES := 40
 const LANE_WIDTH := 20.0
-const TREE_DISTANCE := 5.0
-const WALKER_DISTANCE := 7.0
-const PASSED_TREE_DISTANCE := 4.0
+const TREE_DISTANCE := 10.0
+const WALKER_DISTANCE := 13.0
+const PASSED_TREE_DISTANCE := 9.0
 const CHASE_FRAMES := 200
 const PLACEMENT_SAMPLES := 200
 const RING_TREES := 12
@@ -65,10 +74,12 @@ func _check_walkers_get_around_trees() -> void:
 	var stage := _create_stage()
 	var player := _create_dummy_player(stage)
 	var walkers: Array[Node3D] = []
-	for i in WALKER_PATHS.size():
-		var direction := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / WALKER_PATHS.size())
-		_place(PINE_SCENE, stage, direction * TREE_DISTANCE)
-		var walker := _place(load(WALKER_PATHS[i]), stage, direction * WALKER_DISTANCE)
+	var paths := WALKER_PATHS + MINE_WALKER_PATHS
+	for i in paths.size():
+		var direction := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / paths.size())
+		var obstacle := ROCK_PILLAR_SCENE if paths[i] in MINE_WALKER_PATHS else PINE_SCENE
+		_place(obstacle, stage, direction * TREE_DISTANCE)
+		var walker := _place(load(paths[i]), stage, direction * WALKER_DISTANCE)
 		walker.set("auto_attack", false)
 		walkers.append(walker)
 
@@ -82,7 +93,7 @@ func _check_walkers_get_around_trees() -> void:
 			closest[i] = minf(closest[i], distance)
 	for i in walkers.size():
 		var passed := closest[i] < PASSED_TREE_DISTANCE
-		_expect(passed, "%s gets around a tree, %.1f m left" % [walkers[i].name, closest[i]])
+		_expect(passed, "%s gets around an obstacle, %.1f m left" % [walkers[i].name, closest[i]])
 	stage.free()
 
 

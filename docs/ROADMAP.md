@@ -228,7 +228,8 @@ Test: `tests/test_quests.tscn`.
 
 - [ ] Waffen-Evolutionen: Fireball + Flame Tome → **Inferno** (weiteres Beispieldesign).
 - [x] Weitere Waffen: Chain Lightning, Poison Nova, Meteor Strike.
-- [ ] Weitere Biome: Vergessene Mine, Eislande, Vulkanregion, Schattenreich.
+- [x] Zweite Karte: Vergessene Mine mit eigenen Gegnern, Mini-Boss und Endboss.
+- [ ] Weitere Biome: Eislande, Vulkanregion, Schattenreich.
 - [ ] Weitere Bosse und Elite-Varianten.
 - [ ] Object Pooling für Gegner/Projektile.
 - [ ] Finaler Audio-Mix, Animationen, Partikel, echte Audio- und Low-Poly-Assets.

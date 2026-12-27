@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WaveDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/waves/wave_definition.gd" id="1_wave"]
+
+[resource]
+script = ExtResource("1_wave")
+id = &"mine_golems"
+display_name = "Die Steine erwachen"
+start_time = 120.0
+spawn_interval = 0.78
+max_alive = 95
+difficulty = 1.4
+wave_kind = &"normal"

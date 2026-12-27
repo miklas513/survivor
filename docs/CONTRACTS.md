@@ -598,9 +598,26 @@ includes the miniboss and the Forest King, as decided by the owner on 2026-12-27
 Without it, enemies outrun on the endless map keep counting towards `max_alive`, so new spawns stop.
 Test: `tests/test_straggler_return.tscn`.
 
+## Maps: `data/maps/*.tres` (`MapDefinition`)
+
+A map names its terrain scene, wave directory, enemy directory, mini-boss, final boss, victory text and achievement.
+`unlock_quest` (empty = open) names the quest that opens it. `RunManager.map` holds the map of the next run; `game.gd`
+applies it in `_enter_tree()` and adds the terrain as `EndlessMap`. `MapCatalog` lists the maps and `is_unlocked()`.
+`scenes/map_select/map_select.tscn` opens from "Spielen" and starts the run. A new map needs data and scenes, no script.
+
+| Map | Unlock | Enemies | Mini-boss | Boss |
+|---|---|---|---|---|
+| `cursed_forest` | open | `data/enemies/` | Skeleton Warlord | Forest King |
+| `forgotten_mine` | Forest King (`forest_boss`) | `data/enemies/mine/`: spider, bat, stone golem, crystal golem | Mine Warden | Crystal Queen |
+
+The spawner hands its `EnemyDefinition` to the enemy, so several definitions can share one scene (`cave_bat` uses
+`shadow_bat.tscn`). Gaps between solid props in the mine stay wider than 2.2 m, so every boss fits through.
+In simulated runs without permanent upgrades the mine kills a simple bot after 1 to 8 minutes, the forest after 5 or later.
+Test: `tests/test_maps.tscn`.
+
 ## Endless map: `scripts/game/endless_map.gd` (Orchestrator)
 
-`EndlessMap` in `game.tscn` holds `Ground` and `Props`. Every node keeps its home position and is moved in
+The terrain scene of a map (`scenes/maps/*.tscn`, root `EndlessMap`) holds `Ground` and `Props`. Every node keeps its home position and is moved in
 steps of `tile_size` (80 m) so it is always the copy closest to `focus`, the camera rig. The layout
 therefore repeats every 80 m in all directions and the player never reaches an edge.
 
@@ -613,7 +630,10 @@ therefore repeats every 80 m in all directions and the player never reaches an e
   Keep it dark and low in contrast, or green enemies become hard to see.
 - Test: `tests/test_endless_map.tscn`.
 
-## Boss: `scripts/bosses/forest_king.gd` + `scenes/bosses/forest_king.tscn`
+## Boss: `scripts/bosses/boss.gd` + `scenes/bosses/*.tscn`
+
+Both bosses share the script. `attack_rotation` picks from `spikes`, `charge`, `summon` and `shards` (a star of marked lines);
+`summoned_scene` and `summoned_id` name the helpers. The text below describes the Forest King.
 
 `ForestKing` is a `CharacterBody3D` in groups `boss` and `enemies` (layer 3, mask 1|2). Stats: 2500 HP,
 3.25 m/s, 20 contact damage every 1.0 s, 15 % damage reduction. `setup(difficulty)` intentionally keeps
@@ -670,7 +690,7 @@ countdown.
 ## UI (Agent D)
 
 - `scenes/main_menu/main_menu.tscn` — `Control`, `process_mode = ALWAYS`, project start scene. Shows the
-  saved gold balance and best-run level, offers „Spielen“ (changes to `game.tscn`; the game scene starts
+  saved gold balance and best-run level, offers „Spielen“ (opens the map choice; the game scene starts
   the run), „Upgrades“ (Haven), „Helden“ (character select), „Quests“ (quest overview) and
   „Einstellungen“ (audio settings). Test: `tests/test_main_menu.tscn`.
 - `assets/ui/dark_fantasy_theme.tres` — project-wide theme (`gui/theme/custom`). Screens pick a look with
@@ -742,7 +762,7 @@ Offers: 3 random, no duplicates, skip maxed-out.
 | Agent | Owned files |
 |---|---|
 | A | `scenes/player/player.tscn`, `scenes/player/camera_rig.tscn`, `scripts/player/player.gd`, `scripts/player/camera_rig.gd`, `scripts/ui/touch_controls.gd`, `scripts/ui/safe_area.gd`, `scenes/ui/touch_controls.tscn`, `tests/test_player.tscn`, `tests/test_touch_controls.tscn` |
-| B | `scenes/enemies/skeleton.tscn`, `scenes/enemies/goblin.tscn`, `scenes/enemies/zombie.tscn`, `scenes/enemies/skeleton_champion.tscn`, `scenes/enemies/shadow_bat.tscn`, `scenes/enemies/skeleton_warlord.tscn`, `scenes/enemies/xp_crystal.tscn`, `scenes/enemies/enemy_spawner.tscn`, `scenes/bosses/forest_king.tscn`, `scripts/enemies/enemy.gd`, `scripts/progression/xp_crystal.gd`, `scripts/managers/enemy_spawner.gd`, `scripts/managers/straggler_return.gd`, `scripts/bosses/forest_king.gd`, `data/enemies/*`, `tests/test_enemies.tscn`, `tests/test_enemy_variety.tscn`, `tests/test_elites.tscn`, `tests/test_boss.tscn`, `tests/test_miniboss.tscn`, `tests/test_straggler_return.tscn` |
+| B | `scenes/enemies/skeleton.tscn`, `scenes/enemies/goblin.tscn`, `scenes/enemies/zombie.tscn`, `scenes/enemies/skeleton_champion.tscn`, `scenes/enemies/shadow_bat.tscn`, `scenes/enemies/skeleton_warlord.tscn`, `scenes/enemies/xp_crystal.tscn`, `scenes/enemies/enemy_spawner.tscn`, `scenes/bosses/forest_king.tscn`, `scripts/enemies/enemy.gd`, `scripts/progression/xp_crystal.gd`, `scripts/managers/enemy_spawner.gd`, `scripts/managers/straggler_return.gd`, `scripts/bosses/boss.gd`, `data/enemies/*`, `tests/test_enemies.tscn`, `tests/test_enemy_variety.tscn`, `tests/test_elites.tscn`, `tests/test_boss.tscn`, `tests/test_miniboss.tscn`, `tests/test_straggler_return.tscn` |
 | C | `scenes/weapons/magic_bolt.tscn`, `scenes/weapons/weapon_pivot.tscn`, `scenes/weapons/fireball.tscn`, `scenes/weapons/fireball_weapon.tscn`, `scenes/weapons/orbit_blades.tscn`, `scripts/weapons/magic_bolt.gd`, `scripts/weapons/weapon_manager.gd`, `scripts/weapons/fireball.gd`, `scripts/weapons/fireball_weapon.gd`, `scripts/weapons/orbit_blades.gd`, `data/weapons/*`, `tests/test_weapons.tscn`, `tests/test_fireball.tscn`, `tests/test_orbit_blades.tscn` |
 | D | `scripts/managers/run_manager.gd`, `scripts/managers/save_manager.gd`, `scripts/progression/upgrade_system.gd`, `scripts/progression/permanent_upgrade_catalog.gd`, `scripts/progression/character_catalog.gd`, `scripts/quests/*`, `scripts/managers/audio_manager.gd`, `data/upgrades/*`, `data/haven/*`, `data/characters/*`, `data/quests/*`, `scenes/main_menu/main_menu.tscn`, `scenes/haven/haven.tscn`, `scenes/heroes/heroes.tscn`, `scenes/quests/*`, `scenes/settings/*`, `scripts/ui/main_menu.gd`, `scripts/ui/haven.gd`, `scripts/ui/heroes.gd`, `scripts/ui/quests.gd`, `scripts/ui/settings.gd`, `scenes/ui/hud.tscn`, `scenes/ui/pause_menu.tscn`, `scenes/ui/level_up_screen.tscn`, `scenes/ui/upgrade_card.tscn`, `scripts/ui/upgrade_card.gd`, `scenes/ui/game_over_screen.tscn`, `scripts/ui/hud.gd`, `scripts/ui/pause_menu.gd`, `scripts/ui/level_up_screen.gd`, `scripts/ui/game_over_screen.gd`, `tests/test_ui.tscn`, `tests/test_pause_menu.tscn`, `tests/test_game_over.tscn`, `tests/test_save_manager.tscn`, `tests/test_gold_rewards.tscn`, `tests/test_main_menu.tscn`, `tests/test_haven.tscn`, `tests/test_heroes.tscn`, `tests/test_quests.tscn`, `tests/test_settings.tscn` |
 | Orchestrator | `project.godot`, `scenes/game/game.tscn`, `scripts/game/game.gd`, `docs/`, `assets/audio/*`, `tests/test_audio.tscn`, `tests/game_smoke.tscn`, `scenes/game/pine.tscn`, `scenes/game/oak.tscn`, `scenes/game/dead_tree.tscn`, `scenes/game/boulder.tscn`, `scripts/game/ground_cover.gd`, `scripts/game/endless_map.gd`, `tests/test_endless_map.tscn` |

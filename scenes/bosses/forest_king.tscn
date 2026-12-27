@@ -1,10 +1,11 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/bosses/forest_king.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/bosses/boss.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/bosses/boss_telegraphs.gd" id="2_telegraphs"]
 [ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="3_body"]
 [ext_resource type="Material" path="res://assets/materials/creature.tres" id="4_creature"]
 [ext_resource type="ArrayMesh" path="res://assets/models/forest_king.res" id="5_model"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/skeleton.tscn" id="6_skeleton"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_boss"]
 radius = 0.9
@@ -15,6 +16,7 @@ collision_layer = 4
 collision_mask = 3
 wall_min_slide_angle = 0.0
 script = ExtResource("1_script")
+summoned_scene = ExtResource("6_skeleton")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 position = Vector3(0, 1.4, 0)

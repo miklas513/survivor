@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MapDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/maps/map_definition.gd" id="1_map"]
+[ext_resource type="Texture2D" path="res://assets/icons/cursed_forest.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_map")
+id = &"cursed_forest"
+display_name = "Verfluchter Wald"
+description = "Skelette, Goblins und Zombies zwischen alten Bäumen. Am Ende wartet der Waldkönig."
+icon = ExtResource("2_icon")
+sort_order = 10
+scene_path = "res://scenes/maps/cursed_forest.tscn"
+wave_directory = "res://data/waves"
+enemy_directory = "res://data/enemies"
+miniboss_id = &"skeleton_warlord"
+boss_id = &"forest_king"
+victory_text = "Der Waldkönig ist gefallen."
+victory_achievement = "Waldkönig besiegt"

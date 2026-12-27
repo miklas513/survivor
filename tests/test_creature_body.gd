@@ -1,6 +1,7 @@
 extends Node3D
 
-const ENEMY_DIRECTORY := "res://data/enemies"
+const ENEMY_DIRECTORIES: Array[String] = ["res://data/enemies", "res://data/enemies/mine"]
+const CRYSTAL_QUEEN_SCENE := "res://scenes/bosses/crystal_queen.tscn"
 const SKELETON_SCENE := "res://scenes/enemies/skeleton.tscn"
 const FOREST_KING_SCENE := "res://scenes/bosses/forest_king.tscn"
 const PLAYER_SCENE := "res://scenes/player/player.tscn"
@@ -22,9 +23,10 @@ func _ready() -> void:
 	add_child(player)
 	player.global_position = Vector3(0.0, 0.0, 20.0)
 
-	var scene_paths: Array[String] = [FOREST_KING_SCENE]
-	for definition in ResourceDirectory.load_of_type(ENEMY_DIRECTORY, EnemyDefinition):
-		scene_paths.append(definition.scene_path)
+	var scene_paths: Array[String] = [FOREST_KING_SCENE, CRYSTAL_QUEEN_SCENE]
+	for directory in ENEMY_DIRECTORIES:
+		for definition in ResourceDirectory.load_of_type(directory, EnemyDefinition):
+			scene_paths.append(definition.scene_path)
 	for scene_path in scene_paths:
 		_check_model(scene_path)
 		await _check_hit_flash(scene_path)

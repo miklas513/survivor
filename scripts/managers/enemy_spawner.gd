@@ -2,14 +2,14 @@ extends Node3D
 
 signal wave_changed(count: int)
 
-const ENEMY_DIR := "res://data/enemies"
-const MINIBOSS_ID: StringName = &"skeleton_warlord"
-const BOSS_ID: StringName = &"forest_king"
 const MINIBOSS_SPAWN_OFFSET := Vector3(0.0, 0.0, -10.0)
 const BOSS_SPAWN_OFFSET := Vector3(0.0, 0.0, -12.0)
 const FIRST_SPAWN_DELAY := 0.3
 const FALLBACK_DIFFICULTY_DOUBLING_SECONDS := 120.0
 
+@export_dir var enemy_directory: String = "res://data/enemies"
+@export var miniboss_id: StringName = &"skeleton_warlord"
+@export var boss_id: StringName = &"forest_king"
 @export var skeleton_scene: PackedScene
 @export var boss_scene: PackedScene
 @export var spawn_radius_min: float = 16.0
@@ -33,7 +33,7 @@ var _scene_cache: Dictionary = {}
 func _ready() -> void:
 	if skeleton_scene == null:
 		skeleton_scene = load("res://scenes/enemies/skeleton.tscn")
-	_definitions.assign(ResourceDirectory.load_of_type(ENEMY_DIR, EnemyDefinition))
+	_definitions.assign(ResourceDirectory.load_of_type(enemy_directory, EnemyDefinition))
 	_bind_wave_manager()
 	if not RunManager.run_started.is_connected(_on_run_started):
 		RunManager.run_started.connect(_on_run_started)
@@ -101,7 +101,7 @@ func _spawn_miniboss() -> void:
 	if EnemyTargeting.is_alive(_miniboss):
 		return
 
-	var miniboss := _spawn_near_player(_scene_for_id(MINIBOSS_ID), MINIBOSS_SPAWN_OFFSET)
+	var miniboss := _spawn_near_player(_scene_for_id(miniboss_id), MINIBOSS_SPAWN_OFFSET)
 	if miniboss == null:
 		return
 	miniboss.connect("died", _on_miniboss_died)
@@ -109,12 +109,16 @@ func _spawn_miniboss() -> void:
 	wave_changed.emit(alive_count)
 
 
-func _spawn_near_player(scene: PackedScene, offset: Vector3) -> Node3D:
+func _spawn_near_player(
+	scene: PackedScene, offset: Vector3, definition: EnemyDefinition = null
+) -> Node3D:
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	if player == null or scene == null:
 		return null
 
 	var enemy := scene.instantiate() as Node3D
+	if definition != null:
+		enemy.set("definition", definition)
 	add_child(enemy)
 	var free_offset := Obstacles.find_free_offset(get_world_3d(), player.global_position, offset)
 	enemy.global_position = player.global_position + free_offset
@@ -124,7 +128,7 @@ func _spawn_near_player(scene: PackedScene, offset: Vector3) -> Node3D:
 
 
 func _on_miniboss_died() -> void:
-	QuestManager.register_kill(MINIBOSS_ID)
+	QuestManager.register_kill(miniboss_id)
 	RunManager.register_kill()
 	RunManager.grant_boss_reward()
 	_miniboss = null
@@ -160,8 +164,8 @@ func _spawn_boss() -> void:
 
 
 func _on_boss_died() -> void:
-	QuestManager.register_kill(BOSS_ID)
-	QuestManager.register_boss_defeated(BOSS_ID)
+	QuestManager.register_kill(boss_id)
+	QuestManager.register_boss_defeated(boss_id)
 	_boss = null
 	wave_changed.emit(alive_count)
 
@@ -247,7 +251,7 @@ func _spawn_enemy() -> void:
 	if scene == null:
 		scene = _fallback_enemy_scene()
 
-	var enemy := _spawn_near_player(scene, _random_ring_offset())
+	var enemy := _spawn_near_player(scene, _random_ring_offset(), definition)
 	if enemy == null:
 		return
 	if enemy.has_signal("died"):

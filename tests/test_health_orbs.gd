@@ -3,7 +3,7 @@ extends Node3D
 const ORB_SCENE_PATH := "res://scenes/enemies/health_orb.tscn"
 const SKELETON_SCENE := preload("res://scenes/enemies/skeleton.tscn")
 const DummyPlayer := preload("res://tests/helpers/dummy_player.gd")
-const ENEMY_DIRECTORY := "res://data/enemies"
+const ENEMY_DIRECTORIES: Array[String] = ["res://data/enemies", "res://data/enemies/mine"]
 const ORB_GROUP := &"health_orbs"
 const NORMAL_CHANCE := 0.015
 const ELITE_CHANCE := 0.05
@@ -30,10 +30,11 @@ func _ready() -> void:
 
 
 func _check_chances() -> void:
-	for definition in ResourceDirectory.load_of_type(ENEMY_DIRECTORY, EnemyDefinition):
-		var expected := ELITE_CHANCE if definition.get("is_elite") else NORMAL_CHANCE
-		var chance: Variant = definition.get("health_drop_chance")
-		_expect(chance == expected, "%s drops with %.3f" % [definition.resource_path, expected])
+	for directory in ENEMY_DIRECTORIES:
+		for definition in ResourceDirectory.load_of_type(directory, EnemyDefinition):
+			var expected := ELITE_CHANCE if definition.get("is_elite") else NORMAL_CHANCE
+			var chance: Variant = definition.get("health_drop_chance")
+			_expect(chance == expected, "%s drops with %.3f" % [definition.resource_path, expected])
 
 
 func _check_enemy_drops() -> void:
