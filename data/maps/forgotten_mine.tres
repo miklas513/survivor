@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MapDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/maps/map_definition.gd" id="1_map"]
+[ext_resource type="Texture2D" path="res://assets/icons/forgotten_mine.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_map")
+id = &"forgotten_mine"
+display_name = "Vergessene Mine"
+description = "Enge Wege zwischen Felsen und leuchtenden Kristallen. Golems, Spinnen und Fledermäuse sind stärker als im Wald."
+icon = ExtResource("2_icon")
+sort_order = 20
+scene_path = "res://scenes/maps/forgotten_mine.tscn"
+wave_directory = "res://data/waves/mine"
+enemy_directory = "res://data/enemies/mine"
+miniboss_id = &"mine_warden"
+boss_id = &"crystal_queen"
+victory_text = "Die Kristallkönigin ist besiegt."
+victory_achievement = "Kristallkönigin besiegt"
+unlock_quest = &"forest_boss"
+unlock_text = "Besiege den Waldkönig."

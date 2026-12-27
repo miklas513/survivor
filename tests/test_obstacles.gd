@@ -9,6 +9,8 @@ const OBSTACLE_PATHS: Array[String] = [
 	"res://scenes/game/oak.tscn",
 	"res://scenes/game/dead_tree.tscn",
 	"res://scenes/game/boulder.tscn",
+	"res://scenes/game/crystal_cluster.tscn",
+	"res://scenes/game/mine_cart.tscn",
 ]
 const WALKER_PATHS: Array[String] = [
 	"res://scenes/enemies/skeleton.tscn",
@@ -17,6 +19,10 @@ const WALKER_PATHS: Array[String] = [
 	"res://scenes/enemies/skeleton_champion.tscn",
 	"res://scenes/enemies/skeleton_warlord.tscn",
 	"res://scenes/bosses/forest_king.tscn",
+	"res://scenes/enemies/crystal_spider.tscn",
+	"res://scenes/enemies/stone_golem.tscn",
+	"res://scenes/enemies/mine_warden.tscn",
+	"res://scenes/bosses/crystal_queen.tscn",
 ]
 const PLAYER_START := Vector3(100.0, 0.0, 0.0)
 const OBSTACLE_AHEAD := Vector3(0.0, 0.0, -2.5)
