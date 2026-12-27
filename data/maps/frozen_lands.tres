@@ -7,7 +7,7 @@
 script = ExtResource("1_map")
 id = &"frozen_lands"
 display_name = "Eislande"
-description = "Weite Schneefelder zwischen Tannen und Eiskristallen. Wölfe jagen im Rudel, dahinter stapfen Yetis."
+description = "Weite Schneefelder, in denen Wölfe, Yetis und Eisritter jagen."
 icon = ExtResource("2_icon")
 sort_order = 30
 scene_path = "res://scenes/maps/frozen_lands.tscn"

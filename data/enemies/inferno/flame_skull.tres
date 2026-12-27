@@ -15,6 +15,6 @@ behavior = &"flyer"
 is_elite = false
 damage_reduction = 0.0
 health_drop_chance = 0.01
-unlock_time = 60.0
+unlock_time = 90.0
 spawn_weight = 0.4
 scene_path = "res://scenes/enemies/flame_skull.tscn"

@@ -9,5 +9,5 @@ display_name = "Höllenritter"
 start_time = 240.0
 spawn_interval = 0.62
 max_alive = 95
-difficulty = 2.1
+difficulty = 2.0
 wave_kind = &"elite"

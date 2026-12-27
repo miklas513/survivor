@@ -7,7 +7,7 @@
 script = ExtResource("1_map")
 id = &"forgotten_mine"
 display_name = "Vergessene Mine"
-description = "Enge Wege zwischen Felsen und leuchtenden Kristallen. Golems, Spinnen und Fledermäuse sind stärker als im Wald."
+description = "Enge Wege, leuchtende Kristalle, Golems, Spinnen und Fledermäuse."
 icon = ExtResource("2_icon")
 sort_order = 20
 scene_path = "res://scenes/maps/forgotten_mine.tscn"

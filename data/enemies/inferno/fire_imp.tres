@@ -6,9 +6,9 @@
 script = ExtResource("1_enemy")
 id = &"fire_imp"
 display_name = "Feuerteufel"
-max_health = 32.0
-move_speed = 4.2
-contact_damage = 8.0
+max_health = 28.0
+move_speed = 4.0
+contact_damage = 7.0
 contact_interval = 0.8
 xp_value = 1
 behavior = &"chaser"
