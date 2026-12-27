@@ -57,7 +57,9 @@ func _check_left_behind_enemies_return() -> void:
 	var camera := get_viewport().get_camera_3d()
 	for enemy in enemies:
 		var distance := enemy.global_position.distance_to(PLAYER_POSITION)
-		_check(distance <= MAX_RETURN_DISTANCE, "%s returns, is %.1f m away" % [enemy.name, distance])
+		_check(
+			distance <= MAX_RETURN_DISTANCE, "%s returns, is %.1f m away" % [enemy.name, distance]
+		)
 		_check(
 			not camera.is_position_in_frustum(enemy.global_position),
 			"%s returns outside the view" % enemy.name
