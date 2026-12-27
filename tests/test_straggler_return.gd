@@ -12,9 +12,7 @@ const LEFT_BEHIND_PATHS: Array[String] = [
 const COPIES_PER_SCENE := 5
 const PLAYER_POSITION := Vector3(300.0, 0.0, -200.0)
 const LEFT_BEHIND_OFFSET := Vector3(-60.0, 0.0, 0.0)
-const RUN_DIRECTIONS: Array[Vector3] = [
-	Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK
-]
+const RUN_DIRECTIONS: Array[Vector3] = [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]
 const RUN_SPEED := 6.0
 const PLACEMENT_SAMPLES := 100
 const MIN_AHEAD_SHARE := 0.7

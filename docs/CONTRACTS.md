@@ -40,6 +40,7 @@ Use these instead of writing the same logic again:
 
 - `ResourceDirectory.load_of_type(directory, type)`: all `.tres` definitions of one type, sorted by file name.
 - `EnemyTargeting`: `is_alive(target)`, `get_living_enemies(tree)`, `find_nearest(origin, max_distance)`.
+- `EnemyCrowd`: `get_positions(tree)`, all enemy positions, collected once per physics frame.
 - `AutoWeapon`: base class of the three weapons (level, player multipliers, aiming, projectile fan).
 - `CardBuilder`: styled cards, labels and buttons for the menu screens.
 - `TimeFormat.minutes_and_seconds(total_seconds)`: `MM:SS` text.
