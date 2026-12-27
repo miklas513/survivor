@@ -171,7 +171,7 @@ func complete_run(stats: Dictionary) -> int   # records best run + grants stats.
 Gold/upgrade/unlock/character/audio mutations auto-save. `set_audio_settings` clamps volumes to 0–1
 and emits `audio_settings_changed`; a negative `music` leaves the music value unchanged. `AudioManager`
 applies the values live. Missing audio keys migrate to `1.0 / 1.0 / 0.7 / false` (master/SFX/music/mute). `set_quest_progress` also saves;
-`save = false` batches progress in memory and the caller must call `save_game()` later. `best_run` stores
+`stage_quest_progress` batches progress in memory and the caller must call `save_game()` later. `best_run` stores
 `{time, kills, level, gold, victory}`; `record_run` replaces it only when the candidate is better
 (victory first, then longer time, more kills, higher level) and does not change the gold balance.
 `complete_run` records a better best run, adds `stats.gold`, adds the run's kills to `total_kills`,
