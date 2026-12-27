@@ -47,7 +47,9 @@ func _check_unlocking() -> void:
 	var player := _add_player()
 	var system := _add_system()
 	var unlocked: Array[UltraWeaponDefinition] = []
-	system.ultra_unlocked.connect(func(ultra: UltraWeaponDefinition) -> void: unlocked.append(ultra))
+	system.ultra_unlocked.connect(
+		func(ultra: UltraWeaponDefinition) -> void: unlocked.append(ultra)
+	)
 	for ultra: UltraWeaponDefinition in system.ultras:
 		var weapon := _add_weapon(player, system.get_definition(ultra.weapon))
 		_grant(system, ultra.weapon, 5)
