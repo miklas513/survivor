@@ -170,7 +170,7 @@ func complete_run(stats: Dictionary) -> int   # records best run + grants stats.
 
 Gold/upgrade/unlock/character/audio mutations auto-save. `set_audio_settings` clamps volumes to 0–1
 and emits `audio_settings_changed`; a negative `music` leaves the music value unchanged. `AudioManager`
-applies the values live. Missing audio keys migrate to `1.0 / 1.0 / 0.7 / false` (master/SFX/music/mute). `set_quest_progress` also saves by default;
+applies the values live. Missing audio keys migrate to `1.0 / 1.0 / 0.7 / false` (master/SFX/music/mute). `set_quest_progress` also saves;
 `save = false` batches progress in memory and the caller must call `save_game()` later. `best_run` stores
 `{time, kills, level, gold, victory}`; `record_run` replaces it only when the candidate is better
 (victory first, then longer time, more kills, higher level) and does not change the gold balance.
@@ -233,7 +233,7 @@ Only the first incomplete main quest is active; the three challenges are always 
 when the filter matches. Completing `forest_skeletons` emits `crystals_requested(remaining)`. Crystal
 pickups advance `forest_crystals`; defeating `forest_king` completes `forest_boss` and unlocks the mine.
 `register_level`/`register_survival` store a maximum, while kills/crystals increment. Rewards are credited
-immediately with `SaveManager.add_gold()`. Progress uses `set_quest_progress(..., false)` and is flushed on
+immediately with `SaveManager.add_gold()`. Progress uses `stage_quest_progress()` and is flushed on
 completion, reward save, `stop_run()`, `run_ended`/`run_won` or `run_aborted`.
 
 Cursed crystals: `scenes/quests/cursed_crystal.tscn` (Area3D, layer 5, mask 2, groups `cursed_crystals`
