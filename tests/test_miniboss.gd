@@ -38,7 +38,7 @@ func _ready() -> void:
 		"mini-boss should expose its display name"
 	)
 	_check(
-		absf(float(miniboss.get("health")) - 1960.0) < 0.1,
+		absf(float(miniboss.get("health")) - 3136.0) < 0.1,
 		"mini-boss health should scale with wave difficulty"
 	)
 	_check(
@@ -59,7 +59,7 @@ func _ready() -> void:
 		"HUD should name the mini-boss"
 	)
 	_check(
-		boss_bar != null and absf(boss_bar.max_value - 1960.0) < 0.1,
+		boss_bar != null and absf(boss_bar.max_value - 3136.0) < 0.1,
 		"mini-boss HP bar should use scaled health"
 	)
 

@@ -8,6 +8,9 @@ const EXPECTED_PASSIVE_BONUSES := {
 	"vitality": [&"max_health", 20.0],
 	"quick_feet": [&"move_speed", 0.08],
 	"magnetism": [&"pickup_radius", 0.25],
+	"stone_skin": [&"armor", 0.05],
+	"regeneration": [&"health_regen", 0.3],
+	"keen_eye": [&"critical_chance", 0.06],
 }
 
 var _failures: int = 0
@@ -21,6 +24,8 @@ func _ready() -> void:
 
 	_verify_magic_bolt(player)
 	_verify_passive_bonuses(player)
+	_verify_slot_limits()
+	_verify_mixed_offers()
 	await _verify_rare_drops(player)
 
 	if _failures == 0:
@@ -61,6 +66,40 @@ func _verify_passive_bonuses(player: Node) -> void:
 		system.call("apply", load("res://data/upgrades/%s.tres" % id))
 		_check(bonuses == [EXPECTED_PASSIVE_BONUSES[id]], "%s applied %s" % [id, bonuses])
 		_check(int(system.call("get_level", StringName(id))) == 1, "%s reaches level 1" % id)
+
+
+func _verify_slot_limits() -> void:
+	for category: String in [UpgradeDefinition.WEAPON, UpgradeDefinition.PASSIVE]:
+		var system := _create_system()
+		var picked: Array[UpgradeDefinition] = system.definitions.filter(
+			func(definition: UpgradeDefinition) -> bool: return definition.category == category
+		)
+		_check(picked.size() > 4, "%s offers a real choice" % category)
+		for definition in picked.slice(0, 4):
+			system.apply(definition)
+		_check(system.get_used_slots(category) == 4, "%s has four slots" % category)
+		for offer: UpgradeDefinition in system.get_offers(100):
+			var is_new: bool = system.get_level(offer.id) == 0
+			_check(not is_new or offer.category != category, "%s has no free slot" % offer.id)
+		_check(system.get_remaining_picks() == 36, "36 of 40 picks are left")
+		system.free()
+
+
+func _verify_mixed_offers() -> void:
+	var system := _create_system()
+	for i in 50:
+		var categories := {}
+		for offer: UpgradeDefinition in system.get_offers(3):
+			categories[offer.category] = true
+		_check(categories.size() == 2, "every choice holds a weapon and a passive")
+	system.free()
+
+
+func _create_system() -> Node:
+	var system := Node.new()
+	system.set_script(UPGRADE_SYSTEM_SCRIPT)
+	add_child(system)
+	return system
 
 
 func _verify_rare_drops(player: Node) -> void:

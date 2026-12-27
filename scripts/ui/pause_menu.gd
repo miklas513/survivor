@@ -47,7 +47,7 @@ func _show_upgrades() -> void:
 	var system := get_tree().get_first_node_in_group("upgrade_system")
 	_overview_panel.visible = system != null
 	if system != null:
-		_overview.show_upgrades(system.definitions, system.get_levels())
+		_overview.show_upgrades(system)
 
 
 func close() -> void:

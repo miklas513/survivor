@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UpgradeDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/upgrades/upgrade_definition.gd" id="1_upgrade"]
+[ext_resource type="Texture2D" path="res://assets/icons/regeneration.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"regeneration"
+display_name = "Regeneration"
+category = "Passive"
+description = "Heilt dich jede Sekunde um 0,3 Lebenspunkte."
+icon = ExtResource("2_icon")
+max_level = 5
+stat = &"health_regen"
+stat_bonus = 0.3

@@ -8,6 +8,8 @@ const CARD_SCENE: PackedScene = preload("res://scenes/ui/upgrade_card.tscn")
 @onready var _cards: HBoxContainer = $Center/Panel/VBox/Cards
 @onready var _title: Label = $Center/Panel/VBox/Title
 
+@onready var _subtitle: Label = $Center/Panel/VBox/Subtitle
+
 
 func _ready() -> void:
 	RunManager.leveled_up.connect(_on_leveled_up)
@@ -32,6 +34,7 @@ func _open(title: String) -> void:
 		return
 
 	_title.text = title
+	_subtitle.text = "Wähle dein Upgrade! · %s" % UpgradeOverview.describe_slots(system)
 	_show_offers(offers, system)
 	show()
 

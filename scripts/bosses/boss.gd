@@ -30,8 +30,8 @@ const SHARD_HALF_WIDTH := 0.9
 const SUMMON_RING_RADIUS := 2.6
 const SUMMON_DIFFICULTY := 2.5
 
-const RAGE_ATTACK_INTERVAL_MULT := 0.65
-const RAGE_MOVE_SPEED_MULT := 1.3
+const RAGE_ATTACK_INTERVAL_MULT := 0.55
+const RAGE_MOVE_SPEED_MULT := 1.4
 const RAGE_CONTACT_DAMAGE_MULT := 1.25
 const RAGE_CHARGE_SPEED_MULT := 1.15
 
@@ -46,9 +46,9 @@ const RAGE_AURA_RADIUS := 2.2
 const RAGE_AURA_HEIGHT := 0.06
 
 @export var display_name: String = "Der Waldkönig"
-@export var max_health: float = 2500.0
+@export var max_health: float = 4000.0
 @export var move_speed: float = 3.25
-@export var contact_damage: float = 20.0
+@export var contact_damage: float = 25.0
 @export var contact_interval: float = 1.0
 @export var damage_reduction: float = 0.15
 @export var auto_attack: bool = true
@@ -58,7 +58,7 @@ const RAGE_AURA_HEIGHT := 0.06
 @export_group("Ground Spikes")
 @export var spike_count: int = 4
 @export var spike_radius: float = 1.35
-@export var spike_damage: float = 22.0
+@export var spike_damage: float = 27.5
 @export var spike_telegraph: float = 0.9
 
 @export_group("Summon")
@@ -70,20 +70,20 @@ const RAGE_AURA_HEIGHT := 0.06
 @export_group("Shards")
 @export var shard_count: int = 8
 @export var shard_length: float = 11.0
-@export var shard_damage: float = 20.0
+@export var shard_damage: float = 25.0
 @export var shard_telegraph: float = 1.0
 
 @export_group("Charge")
 @export var charge_telegraph: float = 0.85
 @export var charge_speed: float = 13.0
 @export var charge_duration: float = 0.45
-@export var charge_damage: float = 24.0
+@export var charge_damage: float = 30.0
 
 @export_group("Rage")
-@export var rage_threshold: float = 0.4
+@export var rage_threshold: float = 0.5
 @export var rage_telegraph: float = 0.8
 
-var health: float = 2500.0
+var health: float = 4000.0
 var _dead: bool = false
 var _enraged: bool = false
 var _rage_pending: bool = false

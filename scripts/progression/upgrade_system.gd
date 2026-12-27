@@ -1,6 +1,7 @@
 extends Node
 
 const UPGRADE_DIR := "res://data/upgrades"
+const SLOTS_PER_CATEGORY := {UpgradeDefinition.WEAPON: 4, UpgradeDefinition.PASSIVE: 4}
 
 var definitions: Array[UpgradeDefinition] = []
 
@@ -13,13 +14,56 @@ func _ready() -> void:
 
 
 func get_offers(count: int = 3) -> Array[UpgradeDefinition]:
-	var available: Array[UpgradeDefinition] = []
-	for definition in definitions:
-		if get_level(definition.id) < definition.max_level:
-			available.append(definition)
-
+	var available := definitions.filter(can_pick)
 	available.shuffle()
-	return available.slice(0, count)
+	var offers := available.slice(0, count)
+	_mix_categories(offers, available.slice(count))
+	return offers
+
+
+func can_pick(definition: UpgradeDefinition) -> bool:
+	if get_level(definition.id) > 0:
+		return get_level(definition.id) < definition.max_level
+	return get_used_slots(definition.category) < get_slot_limit(definition.category)
+
+
+func get_slot_limit(category: String) -> int:
+	return SLOTS_PER_CATEGORY.get(category, 0)
+
+
+func get_used_slots(category: String) -> int:
+	return _picked_in(category).size()
+
+
+func get_remaining_picks() -> int:
+	var remaining := 0
+	for category: String in SLOTS_PER_CATEGORY:
+		var free_slots := get_slot_limit(category) - get_used_slots(category)
+		remaining += maxi(0, free_slots) * UpgradeDefinition.DEFAULT_MAX_LEVEL
+		for definition in _picked_in(category):
+			remaining += definition.max_level - get_level(definition.id)
+	return remaining
+
+
+func _picked_in(category: String) -> Array[UpgradeDefinition]:
+	return definitions.filter(
+		func(definition: UpgradeDefinition) -> bool:
+			return definition.category == category and get_level(definition.id) > 0
+	)
+
+
+func _mix_categories(
+	offers: Array[UpgradeDefinition], alternatives: Array[UpgradeDefinition]
+) -> void:
+	if offers.size() < 2:
+		return
+	var category := offers[0].category
+	var is_other := func(offer: UpgradeDefinition) -> bool: return offer.category != category
+	if offers.any(is_other):
+		return
+	var others := alternatives.filter(is_other)
+	if not others.is_empty():
+		offers[-1] = others[0]
 
 
 func get_level(id: StringName) -> int:

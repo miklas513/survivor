@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UpgradeDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/upgrades/upgrade_definition.gd" id="1_upgrade"]
+[ext_resource type="Texture2D" path="res://assets/icons/keen_eye.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"keen_eye"
+display_name = "Keen Eye"
+category = "Passive"
+description = "Erhöht die Chance auf doppelten Schaden um 6 %."
+icon = ExtResource("2_icon")
+max_level = 5
+stat = &"critical_chance"
+stat_bonus = 0.06
