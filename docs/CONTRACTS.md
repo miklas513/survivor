@@ -404,11 +404,12 @@ draw call plus its shadow.
   run `godot --headless --path . -s res://tools/build_models.gd`; it writes `assets/models/<name>.res`. Commit both.
 - Models stand on `y = 0` and look along `+Z`. Vertex alpha 0 makes a part glow. `UV2` holds the swing amplitude and
   pivot height of a limb, `UV.x` marks parts that bob with each step, `UV.y` is the flap amplitude of a wing.
-- `Body` of every enemy and the Forest King is a `CreatureBody` (`scripts/visuals/creature_body.gd`): `start_flash()`, `stop_flash()`,
-  `is_flashing()` and `walk(distance)`. It sets the shader's instance parameters, so the material is never duplicated.
+- `Body` of the player, every enemy and the Forest King is a `CreatureBody` (`scripts/visuals/creature_body.gd`): `start_flash()`, `stop_flash()`,
+  `is_flashing()`, `walk(distance)` and `stand_still(delta)`. It sets the shader's instance parameters, so the material is never duplicated.
   `stride_radians_per_meter` sets the step length; larger creatures use smaller values.
 - `assets/materials/creature.tres` is only for built models. Godot primitives lack the swing data and would be drawn
   distorted. Headless tests cannot detect this, so check a new model in the real renderer.
+- Scenery uses `scenery.tres` and projectiles `projectile.tres`; both show the vertex colours of built models.
 
 ## Weapons (Agent C)
 
@@ -573,7 +574,11 @@ therefore repeats every 80 m in all directions and the player never reaches an e
 
 - `tile_size` must stay larger than the visible width (about 73 m on a 21:9 screen), or trees pop into view.
 - `Ground` is three tiles wide, so it still covers the view when the focus is at the border of a tile.
-- New scenery goes under `Props` with x and z between -40 and 40.
+- New scenery goes under `Props` with x and z between -40 and 40. Trees and boulders have no collision.
+- `Props` runs `scripts/game/ground_cover.gd`: it fills the tile with 10 m plant chunks (group `ground_cover`), one draw
+  call each. The layout is fixed by `layout_seed`. Trees are in group `trees`.
+- `forest_ground.gdshader` colours the ground by world position, so moving `Ground` never shows a seam.
+  Keep it dark and low in contrast, or green enemies become hard to see.
 - Test: `tests/test_endless_map.tscn`.
 
 ## Boss: `scripts/bosses/forest_king.gd` + `scenes/bosses/forest_king.tscn`
@@ -697,7 +702,7 @@ Offers: 3 random, no duplicates, skip maxed-out.
 | B | `scenes/enemies/skeleton.tscn`, `scenes/enemies/goblin.tscn`, `scenes/enemies/zombie.tscn`, `scenes/enemies/skeleton_champion.tscn`, `scenes/enemies/shadow_bat.tscn`, `scenes/enemies/skeleton_warlord.tscn`, `scenes/enemies/xp_crystal.tscn`, `scenes/enemies/enemy_spawner.tscn`, `scenes/bosses/forest_king.tscn`, `scripts/enemies/enemy.gd`, `scripts/progression/xp_crystal.gd`, `scripts/managers/enemy_spawner.gd`, `scripts/managers/straggler_return.gd`, `scripts/bosses/forest_king.gd`, `data/enemies/*`, `tests/test_enemies.tscn`, `tests/test_enemy_variety.tscn`, `tests/test_elites.tscn`, `tests/test_boss.tscn`, `tests/test_miniboss.tscn`, `tests/test_straggler_return.tscn` |
 | C | `scenes/weapons/magic_bolt.tscn`, `scenes/weapons/weapon_pivot.tscn`, `scenes/weapons/fireball.tscn`, `scenes/weapons/fireball_weapon.tscn`, `scenes/weapons/orbit_blades.tscn`, `scripts/weapons/magic_bolt.gd`, `scripts/weapons/weapon_manager.gd`, `scripts/weapons/fireball.gd`, `scripts/weapons/fireball_weapon.gd`, `scripts/weapons/orbit_blades.gd`, `data/weapons/*`, `tests/test_weapons.tscn`, `tests/test_fireball.tscn`, `tests/test_orbit_blades.tscn` |
 | D | `scripts/managers/run_manager.gd`, `scripts/managers/save_manager.gd`, `scripts/progression/upgrade_system.gd`, `scripts/progression/permanent_upgrade_catalog.gd`, `scripts/progression/character_catalog.gd`, `scripts/quests/*`, `scripts/managers/audio_manager.gd`, `data/upgrades/*`, `data/haven/*`, `data/characters/*`, `data/quests/*`, `scenes/main_menu/main_menu.tscn`, `scenes/haven/haven.tscn`, `scenes/heroes/heroes.tscn`, `scenes/quests/*`, `scenes/settings/*`, `scripts/ui/main_menu.gd`, `scripts/ui/haven.gd`, `scripts/ui/heroes.gd`, `scripts/ui/quests.gd`, `scripts/ui/settings.gd`, `scenes/ui/hud.tscn`, `scenes/ui/pause_menu.tscn`, `scenes/ui/level_up_screen.tscn`, `scenes/ui/game_over_screen.tscn`, `scripts/ui/hud.gd`, `scripts/ui/pause_menu.gd`, `scripts/ui/level_up_screen.gd`, `scripts/ui/game_over_screen.gd`, `tests/test_ui.tscn`, `tests/test_pause_menu.tscn`, `tests/test_game_over.tscn`, `tests/test_save_manager.tscn`, `tests/test_gold_rewards.tscn`, `tests/test_main_menu.tscn`, `tests/test_haven.tscn`, `tests/test_heroes.tscn`, `tests/test_quests.tscn`, `tests/test_settings.tscn` |
-| Orchestrator | `project.godot`, `scenes/game/game.tscn`, `scripts/game/game.gd`, `docs/`, `assets/audio/*`, `tests/test_audio.tscn`, `tests/game_smoke.tscn`, `scenes/game/tree.tscn`, `scripts/game/endless_map.gd`, `tests/test_endless_map.tscn` |
+| Orchestrator | `project.godot`, `scenes/game/game.tscn`, `scripts/game/game.gd`, `docs/`, `assets/audio/*`, `tests/test_audio.tscn`, `tests/game_smoke.tscn`, `scenes/game/pine.tscn`, `scenes/game/oak.tscn`, `scenes/game/dead_tree.tscn`, `scenes/game/boulder.tscn`, `scripts/game/ground_cover.gd`, `scripts/game/endless_map.gd`, `tests/test_endless_map.tscn` |
 
 Integration is the orchestrator's job: `game.tscn` instantiates the player, camera rig, spawners, HUD,
 pause menu, level-up screen, touch controls and the upgrade system. The main menu opens the Heroes,

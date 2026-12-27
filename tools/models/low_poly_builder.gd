@@ -53,6 +53,13 @@ func add_cone(
 	_add_loft([base, tip], center, color, turn)
 
 
+func add_gem(center: Vector3, radius: float, height: float, color: Color, sides := 6) -> void:
+	var bottom := _ellipse(-height * 0.5, 0.001, 0.001, sides)
+	var girdle := _ellipse(height * 0.12, radius, radius, sides)
+	var top := _ellipse(height * 0.5, 0.001, 0.001, sides)
+	_add_loft([bottom, girdle, top], center, color, Vector3.ZERO)
+
+
 func scale_everything(factor: float) -> void:
 	_scale = factor
 

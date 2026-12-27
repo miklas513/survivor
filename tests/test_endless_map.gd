@@ -6,6 +6,9 @@ const VIEW_RADIUS := 40.0
 const RAY_HEIGHT := 5.0
 const WORLD_LAYER_MASK := 1
 const MIN_TREES_IN_VIEW := 5
+const TREE_GROUP := "trees"
+const COVER_GROUP := "ground_cover"
+const MIN_COVER_IN_VIEW := 30
 const DISTANT_POSITIONS: Array[Vector3] = [
 	Vector3(35.0, 0.0, 0.0),
 	Vector3(-75.0, 0.0, 130.0),
@@ -34,9 +37,9 @@ func _ready() -> void:
 
 
 func _check_start_layout() -> void:
-	var before := _tree_positions()
+	var before := _positions_in(TREE_GROUP)
 	await _settle()
-	_check(before == _tree_positions(), "trees keep their layout at the start")
+	_check(before == _positions_in(TREE_GROUP), "trees keep their layout at the start")
 
 
 func _check_map_around(target: Vector3) -> void:
@@ -49,7 +52,8 @@ func _check_map_around(target: Vector3) -> void:
 			var point := target + Vector3(x, 0.0, z)
 			_check(_has_solid_ground(point), "solid ground at %s" % point)
 			_check(_has_visible_ground(point), "visible ground at %s" % point)
-	_check(_count_trees_near(target) >= MIN_TREES_IN_VIEW, "trees around %s" % target)
+	_check(_count_near(target, TREE_GROUP) >= MIN_TREES_IN_VIEW, "trees around %s" % target)
+	_check(_count_near(target, COVER_GROUP) >= MIN_COVER_IN_VIEW, "plants around %s" % target)
 
 
 func _settle() -> void:
@@ -72,17 +76,17 @@ func _has_visible_ground(point: Vector3) -> bool:
 	return area.has_point(Vector2(point.x, point.z))
 
 
-func _tree_positions() -> Array[Vector3]:
+func _positions_in(group: StringName) -> Array[Vector3]:
 	var positions: Array[Vector3] = []
-	for tree: Node3D in _game.find_child("Props").get_children():
-		positions.append(tree.global_position)
+	for prop: Node3D in get_tree().get_nodes_in_group(group):
+		positions.append(prop.global_position)
 	return positions
 
 
-func _count_trees_near(target: Vector3) -> int:
+func _count_near(target: Vector3, group: StringName) -> int:
 	var count := 0
-	for tree_position in _tree_positions():
-		if tree_position.distance_to(target) <= VIEW_RADIUS:
+	for prop_position in _positions_in(group):
+		if prop_position.distance_to(target) <= VIEW_RADIUS:
 			count += 1
 	return count
 
