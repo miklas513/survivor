@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://data/characters/character_definition.gd" id="1_character"]
 [ext_resource type="Texture2D" path="res://assets/icons/rogue.svg" id="2_icon"]
+[ext_resource type="ArrayMesh" path="res://assets/models/rogue.res" id="3_model"]
 
 [resource]
 script = ExtResource("1_character")
@@ -10,6 +11,7 @@ display_name = "Schurkin"
 title = "Schattenklinge"
 description = "Schnell, tödlich und auf präzise Treffer spezialisiert."
 icon = ExtResource("2_icon")
+model = ExtResource("3_model")
 start_weapon = &"dagger_throw"
 start_weapon_name = "Dolchwurf"
 move_speed_mult = 1.2

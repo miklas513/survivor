@@ -3,6 +3,12 @@ extends Node3D
 const TEST_SAVE_PATH := "user://test_heroes_save.cfg"
 const HEROES_SCENE := "res://scenes/heroes/heroes.tscn"
 const GAME_SCENE := "res://scenes/game/game.tscn"
+const HERO_WEAPONS := {
+	&"mage": "WeaponPivot",
+	&"knight": "SwordSlash",
+	&"rogue": "DaggerThrow",
+	&"druid": "NatureOrb",
+}
 
 var _heroes: Control = null
 var _failures: int = 0
@@ -23,6 +29,7 @@ func _ready() -> void:
 	await _reload_heroes()
 	_verify_unlocks()
 	await _verify_mage_run()
+	await _verify_hero_runs()
 
 	RunManager.abort_run()
 	get_tree().paused = false
@@ -41,7 +48,7 @@ func _verify_catalog_and_locks() -> void:
 	_check(catalog.get_selected_id() == &"mage", "mage is selected")
 
 	var mage := catalog.get_definition(&"mage")
-	_check(mage != null and mage.playable, "mage is playable")
+	_check(mage != null, "mage exists")
 	if mage != null:
 		_check(is_equal_approx(mage.damage_mult, 1.2), "mage has +20% damage")
 		_check(is_equal_approx(mage.health_mult, 0.9), "mage has -10% health")
@@ -105,23 +112,12 @@ func _verify_unlocks() -> void:
 			definition != null and catalog.is_unlocked(definition),
 			String(id) + " unlocks after run"
 		)
-		_check(not catalog.can_select(id), String(id) + " waits for its weapon")
-		var status: Label = _heroes.get_status_label(id)
-		_check(
-			status != null and status.text == "Freigeschaltet · Startwaffe folgt",
-			String(id) + " shows unlocked weapon status"
-		)
+		_check(catalog.can_select(id), String(id) + " can be selected")
 		var button: Button = _heroes.get_select_button(id)
-		_check(button != null and button.disabled, String(id) + " select stays disabled")
-		_check(
-			button != null and button.text == "Waffe folgt", String(id) + " button waits for weapon"
-		)
+		_check(button != null and not button.disabled, String(id) + " button is enabled")
+		_check(button != null and button.text == "Auswählen", String(id) + " button text")
 
-	_check(
-		catalog.get_selected_definition() == catalog.get_definition(&"mage"), "mage stays selected"
-	)
-	_check(not _heroes.select_character(&"rogue"), "weapon-less character cannot be selected")
-	_check(SaveManager.get_selected_character() == &"mage", "selection still mage")
+	_check(catalog.get_selected_id() == &"mage", "mage stays selected")
 
 
 func _verify_mage_run() -> void:
@@ -145,6 +141,38 @@ func _verify_mage_run() -> void:
 
 	game.queue_free()
 	await get_tree().process_frame
+
+
+func _verify_hero_runs() -> void:
+	var catalog: CharacterCatalog = _heroes.get_catalog()
+	var meshes: Array[Mesh] = []
+	for definition in catalog.get_definitions():
+		_check(catalog.select(definition.id), "%s can be chosen" % definition.id)
+		var game: Node = load(GAME_SCENE).instantiate()
+		add_child(game)
+		await get_tree().process_frame
+
+		var player := get_tree().get_first_node_in_group("player")
+		_check(
+			_unlocked_weapons(player) == [HERO_WEAPONS[definition.id]],
+			"%s starts with %s" % [definition.id, _unlocked_weapons(player)]
+		)
+		var mesh: Mesh = player.get_node("Body").mesh
+		_check(mesh not in meshes, "%s has its own look" % definition.id)
+		meshes.append(mesh)
+		_check(
+			is_equal_approx(player.poison_mult, definition.poison_mult), "poison bonus applies"
+		)
+		game.queue_free()
+		await get_tree().process_frame
+
+
+func _unlocked_weapons(player: Node) -> Array[String]:
+	var weapons: Array[String] = []
+	for child in player.get_children():
+		if child is AutoWeapon and child.is_unlocked():
+			weapons.append(String(child.name))
+	return weapons
 
 
 func _cleanup() -> void:
