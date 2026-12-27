@@ -24,7 +24,9 @@ func _ready() -> void:
 func _check_card(definition: UpgradeDefinition) -> void:
 	var card := _create_card(definition, 2)
 	_expect(definition.icon != null, "%s has an icon" % definition.id)
-	_expect(_label(card, "NameLabel") == definition.display_name, "%s shows its name" % definition.id)
+	_expect(
+		_label(card, "NameLabel") == definition.display_name, "%s shows its name" % definition.id
+	)
 	_expect(
 		_label(card, "DescriptionLabel") == definition.description,
 		"%s shows its description" % definition.id
