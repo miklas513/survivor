@@ -2,7 +2,7 @@ extends Node
 
 signal wave_started(wave: WaveDefinition, index: int)
 
-const WAVE_DIR := "res://data/waves"
+@export_dir var wave_directory: String = "res://data/waves"
 
 var waves: Array[WaveDefinition] = []
 var current_index: int = -1
@@ -23,7 +23,7 @@ func _process(_delta: float) -> void:
 
 
 func _load_waves() -> void:
-	waves.assign(ResourceDirectory.load_of_type(WAVE_DIR, WaveDefinition))
+	waves.assign(ResourceDirectory.load_of_type(wave_directory, WaveDefinition))
 	waves.sort_custom(
 		func(a: WaveDefinition, b: WaveDefinition) -> bool: return a.start_time < b.start_time
 	)

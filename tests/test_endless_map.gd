@@ -70,7 +70,7 @@ func _has_solid_ground(point: Vector3) -> bool:
 
 
 func _has_visible_ground(point: Vector3) -> bool:
-	var mesh := _game.find_child("Ground").get_node("MeshInstance3D") as MeshInstance3D
+	var mesh := _game.get_node("EndlessMap/Ground/MeshInstance3D") as MeshInstance3D
 	var bounds := mesh.global_transform * mesh.get_aabb()
 	var area := Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z)
 	return area.has_point(Vector2(point.x, point.z))

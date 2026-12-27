@@ -22,13 +22,13 @@ const EXTRA_XP_PER_LEVEL := 5.0
 const KILL_ACHIEVEMENTS := {1: "Erster Kill", 50: "50 Kills", 150: "150 Kills"}
 const LEVEL_ACHIEVEMENTS := {5: "Level 5", 10: "Level 10"}
 const ACHIEVEMENT_HALF_RUN := "5 Minuten überlebt"
-const ACHIEVEMENT_BOSS := "Waldkönig besiegt"
 
 const GOLD_PER_KILL: int = 2
 const GOLD_PER_LEVEL: int = 5
 const GOLD_PER_MINUTE: int = 5
 const GOLD_VICTORY_BONUS: int = 200
 
+var map: MapDefinition = load("res://data/maps/cursed_forest.tres")
 var elapsed: float = 0.0
 var level: int = 1
 var xp: float = 0.0
@@ -100,7 +100,7 @@ func end_run(won: bool = false) -> void:
 
 	_check_half_run_achievement()
 	if won:
-		_unlock_achievement(ACHIEVEMENT_BOSS)
+		_unlock_achievement(map.victory_achievement)
 	_update_gold(calculate_gold_reward(won))
 
 	run_active = false

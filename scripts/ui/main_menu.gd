@@ -1,6 +1,6 @@
 extends Control
 
-const GAME_SCENE := "res://scenes/game/game.tscn"
+const MAP_SELECT_SCENE := "res://scenes/map_select/map_select.tscn"
 const HAVEN_SCENE := "res://scenes/haven/haven.tscn"
 const HEROES_SCENE := "res://scenes/heroes/heroes.tscn"
 const QUESTS_SCENE := "res://scenes/quests/quests.tscn"
@@ -17,7 +17,7 @@ const SETTINGS_SCENE := "res://scenes/settings/settings.tscn"
 
 func _ready() -> void:
 	get_tree().paused = false
-	_play_button.pressed.connect(_open_scene.bind(GAME_SCENE))
+	_play_button.pressed.connect(_open_scene.bind(MAP_SELECT_SCENE))
 	_heroes_button.pressed.connect(_open_scene.bind(HEROES_SCENE))
 	_upgrades_button.pressed.connect(_open_scene.bind(HAVEN_SCENE))
 	_quests_button.pressed.connect(_open_scene.bind(QUESTS_SCENE))

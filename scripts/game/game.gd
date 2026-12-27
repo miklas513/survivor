@@ -1,6 +1,15 @@
 extends Node3D
 
 
+func _enter_tree() -> void:
+	var map := RunManager.map
+	$WaveManager.wave_directory = map.wave_directory
+	$EnemySpawner.enemy_directory = map.enemy_directory
+	$EnemySpawner.miniboss_id = map.miniboss_id
+	$EnemySpawner.boss_id = map.boss_id
+	_add_terrain(load(map.scene_path))
+
+
 func _ready() -> void:
 	RunManager.start_run()
 	QuestManager.start_run()
@@ -10,3 +19,10 @@ func _ready() -> void:
 	var start_weapon := characters.get_selected_definition().start_weapon
 	get_tree().call_group("upgrade_system", "grant", start_weapon)
 	PermanentUpgradeCatalog.new().apply_to_player(player)
+
+
+func _add_terrain(scene: PackedScene) -> void:
+	var terrain := scene.instantiate()
+	terrain.set("focus", $CameraRig)
+	add_child(terrain)
+	move_child(terrain, 0)

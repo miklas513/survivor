@@ -2,7 +2,7 @@ extends Node
 
 const TEST_SAVE_PATH := "user://test_main_menu_save.cfg"
 const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
-const GAME_SCENE := "res://scenes/game/game.tscn"
+const MAP_SELECT_SCENE := "res://scenes/map_select/map_select.tscn"
 const HAVEN_SCENE := "res://scenes/haven/haven.tscn"
 const HEROES_SCENE := "res://scenes/heroes/heroes.tscn"
 const QUESTS_SCENE := "res://scenes/quests/quests.tscn"
@@ -39,7 +39,7 @@ func _verify_scene_setup() -> void:
 		ProjectSettings.get_setting("application/run/main_scene") == MAIN_MENU_SCENE,
 		"project main scene is the main menu"
 	)
-	_check(ResourceLoader.exists(GAME_SCENE), "game scene exists")
+	_check(ResourceLoader.exists(MAP_SELECT_SCENE), "map select scene exists")
 	_check(ResourceLoader.exists(HAVEN_SCENE), "haven scene exists")
 	_check(ResourceLoader.exists(HEROES_SCENE), "heroes scene exists")
 	_check(ResourceLoader.exists(QUESTS_SCENE), "quests scene exists")
