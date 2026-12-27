@@ -78,7 +78,7 @@ func play_sfx(id: StringName, volume_db: float = 0.0, pitch_variation: float = 0
 	_last_played[key] = now
 	_last_played_id = id
 
-	if DisplayServer.get_name() == "headless":
+	if _is_headless():
 		_simulated_active += 1
 		return true
 
@@ -99,7 +99,7 @@ func play_music(track_id: StringName) -> bool:
 		return true
 
 	_current_music = track_id
-	if DisplayServer.get_name() == "headless":
+	if _is_headless():
 		_music_playing = true
 		return true
 
@@ -202,13 +202,13 @@ func get_current_music() -> StringName:
 
 
 func is_music_playing() -> bool:
-	if DisplayServer.get_name() == "headless":
+	if _is_headless():
 		return _music_playing
 	return _music_player != null and _music_player.playing
 
 
 func get_active_sfx_count() -> int:
-	if DisplayServer.get_name() == "headless":
+	if _is_headless():
 		return _simulated_active
 	var count := 0
 	for player in _players:
@@ -324,3 +324,7 @@ func _on_quest_completed(id: StringName) -> void:
 	if id == &"forest_enter":
 		return
 	play_sfx(&"quest_complete", -4.0)
+
+
+func _is_headless() -> bool:
+	return DisplayServer.get_name() == "headless"

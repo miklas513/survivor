@@ -4,6 +4,11 @@ signal wave_changed(count: int)
 
 const ENEMY_DIR := "res://data/enemies"
 const MINIBOSS_ID: StringName = &"skeleton_warlord"
+const BOSS_ID: StringName = &"forest_king"
+const MINIBOSS_SPAWN_OFFSET := Vector3(0.0, 0.0, -10.0)
+const BOSS_SPAWN_OFFSET := Vector3(0.0, 0.0, -12.0)
+const FIRST_SPAWN_DELAY := 0.3
+const FALLBACK_DIFFICULTY_DOUBLING_SECONDS := 120.0
 
 @export var skeleton_scene: PackedScene
 @export var boss_scene: PackedScene
@@ -28,7 +33,7 @@ var _scene_cache: Dictionary = {}
 func _ready() -> void:
 	if skeleton_scene == null:
 		skeleton_scene = load("res://scenes/enemies/skeleton.tscn")
-	_load_definitions()
+	_definitions.assign(ResourceDirectory.load_of_type(ENEMY_DIR, EnemyDefinition))
 	_bind_wave_manager()
 	if not RunManager.run_started.is_connected(_on_run_started):
 		RunManager.run_started.connect(_on_run_started)
@@ -41,7 +46,7 @@ func _physics_process(delta: float) -> void:
 	if _wave_manager == null:
 		_bind_wave_manager()
 
-	if _boss_active():
+	if EnemyTargeting.is_alive(_boss):
 		return
 
 	_spawn_timer -= delta
@@ -71,10 +76,10 @@ func _bind_wave_manager() -> void:
 
 func _on_wave_started(wave: WaveDefinition, _index: int) -> void:
 	_wave = wave
-	_spawn_timer = minf(_spawn_timer, 0.3)
-	if wave.wave_kind == &"miniboss":
+	_spawn_timer = minf(_spawn_timer, FIRST_SPAWN_DELAY)
+	if wave.wave_kind == WaveDefinition.KIND_MINIBOSS:
 		_spawn_miniboss()
-	elif wave.wave_kind == &"boss":
+	elif wave.wave_kind == WaveDefinition.KIND_BOSS:
 		_clear_miniboss()
 		_spawn_boss()
 
@@ -92,47 +97,29 @@ func get_miniboss() -> Node3D:
 	return _miniboss
 
 
-func _boss_active() -> bool:
-	if _boss == null or not is_instance_valid(_boss) or _boss.is_queued_for_deletion():
-		return false
-	if _boss.has_method("is_alive"):
-		return bool(_boss.call("is_alive"))
-	return true
-
-
-func _miniboss_active() -> bool:
-	if _miniboss == null or not is_instance_valid(_miniboss) or _miniboss.is_queued_for_deletion():
-		return false
-	if _miniboss.has_method("is_alive"):
-		return bool(_miniboss.call("is_alive"))
-	return true
-
-
 func _spawn_miniboss() -> void:
-	if _miniboss_active():
+	if EnemyTargeting.is_alive(_miniboss):
 		return
 
-	var player := get_tree().get_first_node_in_group("player") as Node3D
-	if player == null:
-		return
-
-	var definition := _definition_by_id(MINIBOSS_ID)
-	var scene := _scene_for_definition(definition) if definition != null else null
-	if scene == null:
-		return
-
-	var miniboss := scene.instantiate() as Node3D
+	var miniboss := _spawn_near_player(_scene_for_id(MINIBOSS_ID), MINIBOSS_SPAWN_OFFSET)
 	if miniboss == null:
 		return
-
-	add_child(miniboss)
-	miniboss.global_position = player.global_position + Vector3(0.0, 0.0, -10.0)
-	if miniboss.has_signal("died"):
-		miniboss.connect("died", Callable(self, "_on_miniboss_died"))
-	if miniboss.has_method("setup"):
-		miniboss.call("setup", _current_difficulty())
+	miniboss.connect("died", _on_miniboss_died)
 	_miniboss = miniboss
 	wave_changed.emit(alive_count)
+
+
+func _spawn_near_player(scene: PackedScene, offset: Vector3) -> Node3D:
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if player == null or scene == null:
+		return null
+
+	var enemy := scene.instantiate() as Node3D
+	add_child(enemy)
+	enemy.global_position = player.global_position + offset
+	if enemy.has_method("setup"):
+		enemy.call("setup", _current_difficulty())
+	return enemy
 
 
 func _on_miniboss_died() -> void:
@@ -148,44 +135,31 @@ func _clear_miniboss() -> void:
 	_miniboss = null
 
 
-func _definition_by_id(id: StringName) -> EnemyDefinition:
+func _scene_for_id(id: StringName) -> PackedScene:
 	for definition in _definitions:
 		if definition.id == id:
-			return definition
+			return _scene_for_definition(definition)
 	return null
 
 
 func _spawn_boss() -> void:
-	if _boss_active():
-		return
-
-	var player := get_tree().get_first_node_in_group("player") as Node3D
-	if player == null:
+	if EnemyTargeting.is_alive(_boss):
 		return
 
 	var scene := boss_scene
 	if _wave != null and _wave.enemy_scene != null:
 		scene = _wave.enemy_scene
-	if scene == null:
-		return
-
-	var boss := scene.instantiate() as Node3D
+	var boss := _spawn_near_player(scene, BOSS_SPAWN_OFFSET)
 	if boss == null:
 		return
-
-	add_child(boss)
-	boss.global_position = player.global_position + Vector3(0.0, 0.0, -12.0)
-	if boss.has_signal("boss_died"):
-		boss.connect("boss_died", Callable(self, "_on_boss_died"))
-	if boss.has_method("setup"):
-		boss.call("setup", _current_difficulty())
+	boss.connect("boss_died", _on_boss_died)
 	_boss = boss
 	wave_changed.emit(alive_count)
 
 
 func _on_boss_died() -> void:
-	QuestManager.register_kill(&"forest_king")
-	QuestManager.register_boss_defeated(&"forest_king")
+	QuestManager.register_kill(BOSS_ID)
+	QuestManager.register_boss_defeated(BOSS_ID)
 	_boss = null
 	wave_changed.emit(alive_count)
 
@@ -193,7 +167,7 @@ func _on_boss_died() -> void:
 func _current_interval() -> float:
 	if _wave != null:
 		return _wave.spawn_interval
-	var ramp := clampf(RunManager.elapsed / 600.0, 0.0, 1.0)
+	var ramp := clampf(RunManager.elapsed / RunManager.RUN_DURATION, 0.0, 1.0)
 	return lerpf(initial_interval, min_interval, ramp)
 
 
@@ -206,13 +180,7 @@ func _current_max_alive() -> int:
 func _current_difficulty() -> float:
 	if _wave != null:
 		return _wave.difficulty
-	return 1.0 + RunManager.elapsed / 120.0
-
-
-func _current_definition() -> EnemyDefinition:
-	if _definitions.is_empty():
-		return null
-	return pick_definition_for_time(RunManager.elapsed)
+	return 1.0 + RunManager.elapsed / FALLBACK_DIFFICULTY_DOUBLING_SECONDS
 
 
 func get_definitions() -> Array[EnemyDefinition]:
@@ -252,21 +220,9 @@ func pick_definition_for_time(seconds: float) -> EnemyDefinition:
 
 func get_spawn_weight(definition: EnemyDefinition) -> float:
 	var weight := definition.spawn_weight
-	if definition.is_elite and _wave != null and _wave.wave_kind == &"elite":
+	if definition.is_elite and _wave != null and _wave.wave_kind == WaveDefinition.KIND_ELITE:
 		weight *= elite_wave_weight_multiplier
 	return weight
-
-
-func _load_definitions() -> void:
-	_definitions.clear()
-	var files := ResourceLoader.list_directory(ENEMY_DIR)
-	files.sort()
-	for file in files:
-		if not file.ends_with(".tres"):
-			continue
-		var resource := load(ENEMY_DIR.path_join(file))
-		if resource is EnemyDefinition:
-			_definitions.append(resource)
 
 
 func _scene_for_definition(definition: EnemyDefinition) -> PackedScene:
@@ -283,32 +239,30 @@ func _scene_for_definition(definition: EnemyDefinition) -> PackedScene:
 
 
 func _spawn_enemy() -> void:
-	var player := get_tree().get_first_node_in_group("player") as Node3D
-	var definition := _current_definition()
+	var definition := pick_definition_for_time(RunManager.elapsed)
 	var scene := _scene_for_definition(definition) if definition != null else null
 	var enemy_id := definition.id if scene != null else &""
-	if scene == null and _wave != null:
-		scene = _wave.enemy_scene
 	if scene == null:
-		scene = skeleton_scene
-	if player == null or scene == null:
-		return
+		scene = _fallback_enemy_scene()
 
-	var angle := randf() * TAU
-	var radius := randf_range(spawn_radius_min, spawn_radius_max)
-	var enemy := scene.instantiate() as Node3D
+	var enemy := _spawn_near_player(scene, _random_ring_offset())
 	if enemy == null:
 		return
-
-	add_child(enemy)
-	enemy.global_position = player.global_position + Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
-
 	if enemy.has_signal("died"):
-		enemy.connect("died", Callable(self, "_on_enemy_died").bind(enemy_id))
-	if enemy.has_method("setup"):
-		enemy.call("setup", _current_difficulty())
-
+		enemy.connect("died", _on_enemy_died.bind(enemy_id))
 	_set_alive_count(alive_count + 1)
+
+
+func _fallback_enemy_scene() -> PackedScene:
+	if _wave != null and _wave.enemy_scene != null:
+		return _wave.enemy_scene
+	return skeleton_scene
+
+
+func _random_ring_offset() -> Vector3:
+	var angle := randf() * TAU
+	var radius := randf_range(spawn_radius_min, spawn_radius_max)
+	return Vector3(cos(angle), 0.0, sin(angle)) * radius
 
 
 func _on_enemy_died(enemy_id: StringName) -> void:

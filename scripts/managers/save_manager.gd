@@ -7,6 +7,10 @@ signal audio_settings_changed
 const SAVE_VERSION: int = 1
 const DEFAULT_SAVE_PATH := "user://save.cfg"
 const META_SECTION := "meta"
+const DEFAULT_CHARACTER := "mage"
+const DEFAULT_MASTER_VOLUME := 1.0
+const DEFAULT_SFX_VOLUME := 1.0
+const DEFAULT_MUSIC_VOLUME := 0.7
 
 var save_path: String = DEFAULT_SAVE_PATH
 var data: Dictionary = {}
@@ -39,13 +43,8 @@ func load_game() -> bool:
 	var raw: Dictionary = {
 		"version": int(config.get_value(META_SECTION, "version", 0)),
 	}
-	for key in [
-		"gold", "permanent_upgrades", "unlocked_characters", "selected_character",
-		"total_kills", "highest_level", "boss_victories", "unlocked_achievements",
-		"master_volume", "sfx_volume", "music_volume", "audio_muted", "best_run", "quests",
-		"touch_controls_on_desktop",
-	]:
-		if config.has_section_key(META_SECTION, key):
+	for key: String in data:
+		if key != "version" and config.has_section_key(META_SECTION, key):
 			raw[key] = config.get_value(META_SECTION, key)
 
 	raw = _migrate(raw, int(raw.get("version", 0)))
@@ -111,14 +110,7 @@ func set_permanent_upgrade(id: StringName, level: int) -> void:
 
 
 func get_unlocked_characters() -> Array[String]:
-	var result: Array[String] = []
-	for character in data.get("unlocked_characters", []):
-		var id := str(character)
-		if not id.is_empty() and id not in result:
-			result.append(id)
-	if "mage" not in result:
-		result.push_front("mage")
-	return result
+	return _merge_unique([DEFAULT_CHARACTER], data.get("unlocked_characters"))
 
 
 func is_character_unlocked(id: StringName) -> bool:
@@ -138,7 +130,7 @@ func unlock_character(id: StringName) -> void:
 
 
 func get_selected_character() -> StringName:
-	return StringName(str(data.get("selected_character", "mage")))
+	return StringName(str(data.get("selected_character", DEFAULT_CHARACTER)))
 
 
 func set_selected_character(id: StringName) -> void:
@@ -162,12 +154,7 @@ func get_boss_victories() -> int:
 
 
 func get_unlocked_achievements() -> Array[String]:
-	var result: Array[String] = []
-	for entry in data.get("unlocked_achievements", []):
-		var title := str(entry)
-		if not title.is_empty() and title not in result:
-			result.append(title)
-	return result
+	return _merge_unique([], data.get("unlocked_achievements"))
 
 
 func is_achievement_unlocked(title: String) -> bool:
@@ -186,29 +173,27 @@ func unlock_achievement(title: String) -> bool:
 
 
 func get_master_volume() -> float:
-	return clampf(float(data.get("master_volume", 1.0)), 0.0, 1.0)
+	return _volume_from(data, "master_volume", DEFAULT_MASTER_VOLUME)
 
 
 func get_sfx_volume() -> float:
-	return clampf(float(data.get("sfx_volume", 1.0)), 0.0, 1.0)
+	return _volume_from(data, "sfx_volume", DEFAULT_SFX_VOLUME)
 
 
 func get_music_volume() -> float:
-	return clampf(float(data.get("music_volume", 0.7)), 0.0, 1.0)
+	return _volume_from(data, "music_volume", DEFAULT_MUSIC_VOLUME)
 
 
 func is_audio_muted() -> bool:
 	return bool(data.get("audio_muted", false))
 
 
-func set_audio_settings(master: float, sfx: float, muted: bool, music := -1.0, save := true) -> void:
+func set_audio_settings(master: float, sfx: float, muted: bool, music: float) -> void:
 	data["master_volume"] = clampf(master, 0.0, 1.0)
 	data["sfx_volume"] = clampf(sfx, 0.0, 1.0)
-	if music >= 0.0:
-		data["music_volume"] = clampf(music, 0.0, 1.0)
+	data["music_volume"] = clampf(music, 0.0, 1.0)
 	data["audio_muted"] = muted
-	if save:
-		save_game()
+	save_game()
 	audio_settings_changed.emit()
 
 
@@ -231,7 +216,12 @@ func get_all_quest_progress() -> Dictionary:
 	return quests.duplicate(true)
 
 
-func set_quest_progress(id: StringName, value: int, save := true) -> void:
+func set_quest_progress(id: StringName, value: int) -> void:
+	stage_quest_progress(id, value)
+	save_game()
+
+
+func stage_quest_progress(id: StringName, value: int) -> void:
 	if String(id).is_empty():
 		return
 	var quests := get_all_quest_progress()
@@ -242,8 +232,6 @@ func set_quest_progress(id: StringName, value: int, save := true) -> void:
 	else:
 		quests[key] = next_value
 	data["quests"] = quests
-	if save:
-		save_game()
 
 
 func get_best_run() -> Dictionary:
@@ -261,40 +249,20 @@ func record_run(stats: Dictionary) -> void:
 
 func complete_run(stats: Dictionary) -> int:
 	var run := _run_from_stats(stats)
-	var reward := maxi(0, int(run.get("gold", 0)))
-	var changed := false
+	var data_before_run := data.duplicate(true)
+
 	if _is_better_run(run, get_best_run()):
 		data["best_run"] = run
-		changed = true
-	if reward > 0:
-		data["gold"] = get_gold() + reward
-		changed = true
-
-	var total_kills := get_total_kills() + int(run.get("kills", 0))
-	if total_kills != get_total_kills():
-		data["total_kills"] = total_kills
-		changed = true
-	var highest_level := maxi(get_highest_level(), int(run.get("level", 1)))
-	if highest_level != get_highest_level():
-		data["highest_level"] = highest_level
-		changed = true
-	if bool(run.get("victory", false)):
+	data["gold"] = get_gold() + int(run["gold"])
+	data["total_kills"] = get_total_kills() + int(run["kills"])
+	data["highest_level"] = maxi(get_highest_level(), int(run["level"]))
+	if run["victory"]:
 		data["boss_victories"] = get_boss_victories() + 1
-		changed = true
+	data["unlocked_achievements"] = _merge_unique(
+		get_unlocked_achievements(), stats.get("achievements")
+	)
 
-	var achievements := get_unlocked_achievements()
-	var achievement_count := achievements.size()
-	var raw_achievements = stats.get("achievements", [])
-	if raw_achievements is Array:
-		for entry in raw_achievements:
-			var title := str(entry).strip_edges()
-			if not title.is_empty() and title not in achievements:
-				achievements.append(title)
-	if achievements.size() != achievement_count:
-		data["unlocked_achievements"] = achievements
-		changed = true
-
-	if changed:
+	if data != data_before_run:
 		save_game()
 	return get_gold()
 
@@ -314,24 +282,18 @@ func _default_data() -> Dictionary:
 		"version": SAVE_VERSION,
 		"gold": 0,
 		"permanent_upgrades": {},
-		"unlocked_characters": ["mage"],
-		"selected_character": "mage",
+		"unlocked_characters": [DEFAULT_CHARACTER],
+		"selected_character": DEFAULT_CHARACTER,
 		"total_kills": 0,
 		"highest_level": 1,
 		"boss_victories": 0,
 		"unlocked_achievements": [],
-		"master_volume": 1.0,
-		"sfx_volume": 1.0,
-		"music_volume": 0.7,
+		"master_volume": DEFAULT_MASTER_VOLUME,
+		"sfx_volume": DEFAULT_SFX_VOLUME,
+		"music_volume": DEFAULT_MUSIC_VOLUME,
 		"audio_muted": false,
 		"touch_controls_on_desktop": false,
-		"best_run": {
-			"time": 0.0,
-			"kills": 0,
-			"level": 1,
-			"gold": 0,
-			"victory": false,
-		},
+		"best_run": _run_from_stats({}),
 		"quests": {},
 	}
 
@@ -362,77 +324,57 @@ func _migrate(raw: Dictionary, from_version: int) -> Dictionary:
 
 
 func _sanitize(raw: Dictionary) -> Dictionary:
-	var out := _default_data()
-	out["version"] = SAVE_VERSION
-	out["gold"] = maxi(0, int(raw.get("gold", 0)))
+	var best_run := _run_from_stats(_dictionary_from(raw, "best_run"))
+	var best_run_victories := 1 if best_run["victory"] else 0
+	var characters := _merge_unique([DEFAULT_CHARACTER], raw.get("unlocked_characters"))
+	var selected_character := str(raw.get("selected_character", DEFAULT_CHARACTER))
+	if selected_character not in characters:
+		selected_character = DEFAULT_CHARACTER
 
-	var upgrades: Dictionary = {}
-	var raw_upgrades = raw.get("permanent_upgrades", {})
-	if raw_upgrades is Dictionary:
-		for key in raw_upgrades.keys():
-			var level := maxi(0, int(raw_upgrades[key]))
-			if level > 0:
-				upgrades[str(key)] = level
-	out["permanent_upgrades"] = upgrades
-
-	var characters: Array[String] = ["mage"]
-	var raw_characters = raw.get("unlocked_characters", [])
-	if raw_characters is Array:
-		for character in raw_characters:
-			var id := str(character)
-			if not id.is_empty() and id not in characters:
-				characters.append(id)
-	out["unlocked_characters"] = characters
-
-	var selected := str(raw.get("selected_character", "mage"))
-	if not selected in characters:
-		selected = "mage"
-	out["selected_character"] = selected
-
-	var best: Dictionary = {
-		"time": 0.0,
-		"kills": 0,
-		"level": 1,
-		"gold": 0,
-		"victory": false,
+	return {
+		"version": SAVE_VERSION,
+		"gold": maxi(0, int(raw.get("gold", 0))),
+		"permanent_upgrades": _positive_counts(_dictionary_from(raw, "permanent_upgrades")),
+		"unlocked_characters": characters,
+		"selected_character": selected_character,
+		"total_kills": maxi(0, int(raw.get("total_kills", best_run["kills"]))),
+		"highest_level": maxi(1, int(raw.get("highest_level", best_run["level"]))),
+		"boss_victories": maxi(0, int(raw.get("boss_victories", best_run_victories))),
+		"unlocked_achievements": _merge_unique([], raw.get("unlocked_achievements")),
+		"master_volume": _volume_from(raw, "master_volume", DEFAULT_MASTER_VOLUME),
+		"sfx_volume": _volume_from(raw, "sfx_volume", DEFAULT_SFX_VOLUME),
+		"music_volume": _volume_from(raw, "music_volume", DEFAULT_MUSIC_VOLUME),
+		"audio_muted": bool(raw.get("audio_muted", false)),
+		"touch_controls_on_desktop": bool(raw.get("touch_controls_on_desktop", false)),
+		"best_run": best_run,
+		"quests": _positive_counts(_dictionary_from(raw, "quests")),
 	}
-	var raw_best = raw.get("best_run", {})
-	if raw_best is Dictionary:
-		best["time"] = maxf(0.0, float(raw_best.get("time", 0.0)))
-		best["kills"] = maxi(0, int(raw_best.get("kills", 0)))
-		best["level"] = maxi(1, int(raw_best.get("level", 1)))
-		best["gold"] = maxi(0, int(raw_best.get("gold", 0)))
-		best["victory"] = bool(raw_best.get("victory", false))
-	out["best_run"] = best
 
-	out["total_kills"] = maxi(0, int(raw.get("total_kills", best["kills"])))
-	out["highest_level"] = maxi(1, int(raw.get("highest_level", best["level"])))
-	out["boss_victories"] = maxi(
-		0, int(raw.get("boss_victories", 1 if bool(best["victory"]) else 0))
-	)
 
-	var achievements: Array[String] = []
-	var raw_achievements = raw.get("unlocked_achievements", [])
-	if raw_achievements is Array:
-		for entry in raw_achievements:
-			var title := str(entry).strip_edges()
-			if not title.is_empty() and title not in achievements:
-				achievements.append(title)
-	out["unlocked_achievements"] = achievements
+func _dictionary_from(source: Dictionary, key: String) -> Dictionary:
+	var value: Variant = source.get(key)
+	return value if value is Dictionary else {}
 
-	out["master_volume"] = clampf(float(raw.get("master_volume", 1.0)), 0.0, 1.0)
-	out["sfx_volume"] = clampf(float(raw.get("sfx_volume", 1.0)), 0.0, 1.0)
-	out["music_volume"] = clampf(float(raw.get("music_volume", 0.7)), 0.0, 1.0)
-	out["audio_muted"] = bool(raw.get("audio_muted", false))
-	out["touch_controls_on_desktop"] = bool(raw.get("touch_controls_on_desktop", false))
 
-	var quests: Dictionary = {}
-	var raw_quests = raw.get("quests", {})
-	if raw_quests is Dictionary:
-		for key in raw_quests.keys():
-			var value := maxi(0, int(raw_quests[key]))
-			if value > 0:
-				quests[str(key)] = value
-	out["quests"] = quests
+func _positive_counts(raw_counts: Dictionary) -> Dictionary:
+	var counts: Dictionary = {}
+	for key in raw_counts:
+		var count := int(raw_counts[key])
+		if count > 0:
+			counts[str(key)] = count
+	return counts
 
-	return out
+
+func _merge_unique(existing: Array[String], additions: Variant) -> Array[String]:
+	var merged := existing.duplicate()
+	if additions is not Array:
+		return merged
+	for addition in additions:
+		var text := str(addition).strip_edges()
+		if not text.is_empty() and text not in merged:
+			merged.append(text)
+	return merged
+
+
+func _volume_from(source: Dictionary, key: String, default_volume: float) -> float:
+	return clampf(float(source.get(key, default_volume)), 0.0, 1.0)

@@ -1,6 +1,10 @@
 extends Node
 
 const RUN_DURATION: float = 600.0
+const ELAPSED_SIGNAL_INTERVAL := 0.1
+const SECONDS_PER_MINUTE := 60.0
+const BASE_XP_PER_LEVEL := 5.0
+const EXTRA_XP_PER_LEVEL := 5.0
 
 signal xp_changed(current: float, needed: float)
 signal level_changed(level: int)
@@ -14,11 +18,8 @@ signal run_won(stats: Dictionary)
 signal run_aborted
 signal achievement_unlocked(title: String)
 
-const ACHIEVEMENT_FIRST_KILL := "Erster Kill"
-const ACHIEVEMENT_KILLS_50 := "50 Kills"
-const ACHIEVEMENT_KILLS_150 := "150 Kills"
-const ACHIEVEMENT_LEVEL_5 := "Level 5"
-const ACHIEVEMENT_LEVEL_10 := "Level 10"
+const KILL_ACHIEVEMENTS := {1: "Erster Kill", 50: "50 Kills", 150: "150 Kills"}
+const LEVEL_ACHIEVEMENTS := {5: "Level 5", 10: "Level 10"}
 const ACHIEVEMENT_HALF_RUN := "5 Minuten überlebt"
 const ACHIEVEMENT_BOSS := "Waldkönig besiegt"
 
@@ -48,11 +49,10 @@ func _process(delta: float) -> void:
 		return
 
 	elapsed += delta
-	if elapsed >= RUN_DURATION * 0.5:
-		_unlock_achievement(ACHIEVEMENT_HALF_RUN)
+	_check_half_run_achievement()
 	_refresh_gold_preview()
 	_elapsed_emit_accumulator += delta
-	if _elapsed_emit_accumulator >= 0.1:
+	if _elapsed_emit_accumulator >= ELAPSED_SIGNAL_INTERVAL:
 		_elapsed_emit_accumulator = 0.0
 		elapsed_changed.emit(elapsed)
 
@@ -94,15 +94,10 @@ func end_run(won: bool = false) -> void:
 	if not run_active:
 		return
 
-	if elapsed >= RUN_DURATION * 0.5:
-		_unlock_achievement(ACHIEVEMENT_HALF_RUN)
+	_check_half_run_achievement()
 	if won:
 		_unlock_achievement(ACHIEVEMENT_BOSS)
-
-	var final_gold := calculate_gold_reward(won)
-	if final_gold != gold:
-		gold = final_gold
-		gold_changed.emit(gold)
+	_update_gold(calculate_gold_reward(won))
 
 	run_active = false
 	victory = won
@@ -110,7 +105,14 @@ func end_run(won: bool = false) -> void:
 	pending_level_ups = 0
 	get_tree().paused = true
 
-	var stats := {
+	if victory:
+		run_won.emit(_run_stats())
+	else:
+		run_ended.emit(_run_stats())
+
+
+func _run_stats() -> Dictionary:
+	return {
 		"time": elapsed,
 		"kills": kills,
 		"level": level,
@@ -118,10 +120,6 @@ func end_run(won: bool = false) -> void:
 		"victory": victory,
 		"achievements": achievements.duplicate(),
 	}
-	if victory:
-		run_won.emit(stats)
-	else:
-		run_ended.emit(stats)
 
 
 func time_left() -> float:
@@ -140,10 +138,8 @@ func add_xp(amount: float) -> void:
 		xp_to_next = xp_for_level(level)
 		pending_level_ups += 1
 		gained_level = true
-		if level == 5:
-			_unlock_achievement(ACHIEVEMENT_LEVEL_5)
-		if level == 10:
-			_unlock_achievement(ACHIEVEMENT_LEVEL_10)
+		if LEVEL_ACHIEVEMENTS.has(level):
+			_unlock_achievement(LEVEL_ACHIEVEMENTS[level])
 
 	_refresh_gold_preview()
 	xp_changed.emit(xp, xp_to_next)
@@ -156,18 +152,14 @@ func register_kill() -> void:
 	if not run_active:
 		return
 	kills += 1
-	if kills == 1:
-		_unlock_achievement(ACHIEVEMENT_FIRST_KILL)
-	if kills == 50:
-		_unlock_achievement(ACHIEVEMENT_KILLS_50)
-	if kills == 150:
-		_unlock_achievement(ACHIEVEMENT_KILLS_150)
+	if KILL_ACHIEVEMENTS.has(kills):
+		_unlock_achievement(KILL_ACHIEVEMENTS[kills])
 	_refresh_gold_preview()
 	kills_changed.emit(kills)
 
 
 func calculate_gold_reward(won: bool = false) -> int:
-	var minutes := int(elapsed / 60.0)
+	var minutes := int(elapsed / SECONDS_PER_MINUTE)
 	var reward := (
 		kills * GOLD_PER_KILL
 		+ maxi(0, level - 1) * GOLD_PER_LEVEL
@@ -179,15 +171,23 @@ func calculate_gold_reward(won: bool = false) -> int:
 
 
 func xp_for_level(target_level: int) -> float:
-	return 5.0 + 5.0 * float(target_level)
+	return BASE_XP_PER_LEVEL + EXTRA_XP_PER_LEVEL * float(target_level)
 
 
 func _refresh_gold_preview() -> void:
-	var reward := calculate_gold_reward()
-	if reward == gold:
+	_update_gold(calculate_gold_reward())
+
+
+func _update_gold(value: int) -> void:
+	if value == gold:
 		return
-	gold = reward
+	gold = value
 	gold_changed.emit(gold)
+
+
+func _check_half_run_achievement() -> void:
+	if elapsed >= RUN_DURATION * 0.5:
+		_unlock_achievement(ACHIEVEMENT_HALF_RUN)
 
 
 func has_pending_level_up() -> bool:

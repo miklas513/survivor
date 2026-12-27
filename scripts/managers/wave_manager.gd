@@ -23,14 +23,7 @@ func _process(_delta: float) -> void:
 
 
 func _load_waves() -> void:
-	waves.clear()
-	for file_name in ResourceLoader.list_directory(WAVE_DIR):
-		if not file_name.ends_with(".tres"):
-			continue
-		var resource: Resource = load(WAVE_DIR + "/" + file_name)
-		if resource is WaveDefinition:
-			waves.append(resource as WaveDefinition)
-
+	waves.assign(ResourceDirectory.load_of_type(WAVE_DIR, WaveDefinition))
 	waves.sort_custom(func(a: WaveDefinition, b: WaveDefinition) -> bool:
 		return a.start_time < b.start_time
 	)
