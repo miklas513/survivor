@@ -130,13 +130,7 @@ func _refresh() -> void:
 	for definition in _catalog.get_definitions():
 		var level_label := get_level_label(definition.id)
 		if level_label != null:
-			level_label.text = (
-				"Stufe %d/%d"
-				% [
-					_catalog.get_level(definition.id),
-					definition.max_level,
-				]
-			)
+			level_label.text = _level_text(definition)
 
 		var level_bar := _level_bars.get(definition.id) as ProgressBar
 		if level_bar != null:
@@ -151,6 +145,13 @@ func _refresh() -> void:
 		else:
 			button.text = "Kaufen (%d Gold)" % _catalog.get_cost(definition.id)
 			button.disabled = not _catalog.can_buy(definition.id)
+
+
+func _level_text(definition: PermanentUpgradeDefinition) -> String:
+	var level := _catalog.get_level(definition.id)
+	if definition.single_use:
+		return "Nächster Run: +%d Level (höchstens %d)" % [level, definition.max_level]
+	return "Stufe %d/%d" % [level, definition.max_level]
 
 
 func _on_buy_pressed(id: StringName) -> void:

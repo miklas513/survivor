@@ -23,20 +23,22 @@ func _ready() -> void:
 	_verify_purchases()
 	_verify_persistence()
 	await _verify_run_start_bonuses()
+	_verify_run_bonuses()
+	await _verify_head_start()
 
 	RunManager.abort_run()
 	get_tree().paused = false
 	_cleanup()
 	if _failures == 0:
-		print("TEST_HAVEN OK upgrades=5 gold=675 strength=2")
+		print("TEST_HAVEN OK upgrades=12 gold=675 strength=2")
 	else:
 		push_error("TEST_HAVEN FAILED: %d issue(s)" % _failures)
 
 
 func _verify_catalog() -> void:
 	var catalog: PermanentUpgradeCatalog = _haven.get_catalog()
-	_check(catalog.get_definitions().size() == 5, "five permanent upgrades")
-	_check(_haven.get_building_count() == 5, "five Haven buildings")
+	_check(catalog.get_definitions().size() == 12, "twelve permanent upgrades")
+	_check(_haven.get_building_count() == 6, "six Haven buildings")
 	_check(_label("Margin/Root/Header/GoldLabel") == "Gold: 1000", "initial gold label")
 
 	var expected := [&"strength", &"vitality", &"agility", &"fortune", &"magnetism"]
@@ -110,6 +112,51 @@ func _verify_run_start_bonuses() -> void:
 			is_equal_approx(float(player.get("rare_drop_mult")), 1.02), "fortune applies rare drop"
 		)
 
+	game.queue_free()
+	await get_tree().process_frame
+
+
+func _verify_run_bonuses() -> void:
+	SaveManager.reset_progress()
+	for id in [&"greed", &"wisdom"]:
+		SaveManager.set_permanent_upgrade(id, 10)
+	SaveManager.set_permanent_upgrade(&"second_look", 2)
+	RunManager.start_run()
+	PermanentUpgradeCatalog.new().apply_to_run()
+	RunManager.kills = 100
+	_check(RunManager.calculate_gold_reward() == 300, "greed 10 pays half more gold")
+	RunManager.add_xp(5.0)
+	_check(is_equal_approx(RunManager.xp, 6.5), "wisdom 10 gives 30 % more xp")
+	_check(RunManager.use_reroll() and RunManager.use_reroll(), "two rerolls can be used")
+	_check(not RunManager.use_reroll(), "a third reroll is refused")
+	RunManager.start_run()
+	_check(RunManager.calculate_gold_reward() == 0, "a new run starts without old bonuses")
+	_check(RunManager.get_rerolls_left() == 0, "rerolls do not carry over")
+
+
+func _verify_head_start() -> void:
+	SaveManager.reset_progress()
+	SaveManager.add_gold(250)
+	var catalog := PermanentUpgradeCatalog.new()
+	_check(catalog.buy(&"head_start") and catalog.buy(&"head_start"), "two levels cost 250")
+	_check(SaveManager.get_gold() == 0, "start levels cost 100 and 150 gold")
+
+	SaveManager.set_permanent_upgrade(&"second_look", 1)
+	var game: Node = load(GAME_SCENE).instantiate()
+	add_child(game)
+	_check(RunManager.level == 3, "the run starts at level 3")
+	_check(RunManager.level_up_active, "the first upgrade choice is open")
+	_check(RunManager.pending_level_ups == 1, "a second choice follows")
+	_check(catalog.get_level(&"head_start") == 0, "start levels are used up")
+	_check(catalog.get_cost(&"head_start") == 100, "the price starts over")
+	var screen := game.find_child("LevelUpScreen", true, false)
+	var reroll_button := screen.find_child("RerollButton", true, false) as Button
+	var first_offers: Array = screen.get("_offers")
+	_check(reroll_button.visible and reroll_button.text == "Neue Karten (1)", "one reroll shown")
+	reroll_button.pressed.emit()
+	_check(screen.get("_offers") != first_offers, "the reroll draws other cards")
+	_check(not reroll_button.visible, "the button disappears without rerolls")
+	RunManager.abort_run()
 	game.queue_free()
 	await get_tree().process_frame
 

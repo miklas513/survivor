@@ -231,6 +231,7 @@ Test: `tests/test_quests.tscn`.
 - [x] Zweite Karte: Vergessene Mine mit eigenen Gegnern, Mini-Boss und Endboss.
 - [x] Dritte und vierte Karte: Eislande und Inferno mit eigenen Gegnern, Mini-Bossen und Endbossen.
 - [ ] Weitere Biome: Schattenreich.
+- [x] Gold-Shop erweitert: Angriffstempo, Präzision, Brutalität, Goldgier, Weisheit, Neue Karten und Startlevel.
 - [ ] Weitere Bosse und Elite-Varianten.
 - [ ] Object Pooling für Gegner/Projektile.
 - [ ] Finaler Audio-Mix, Animationen, Partikel, echte Audio- und Low-Poly-Assets.

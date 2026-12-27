@@ -5,15 +5,19 @@ const LEVEL_UP_TITLE := "Level Up"
 const BOSS_REWARD_TITLE := "Mini-Boss besiegt!"
 const CARD_SCENE: PackedScene = preload("res://scenes/ui/upgrade_card.tscn")
 
+var _offers: Array[UpgradeDefinition] = []
+
 @onready var _cards: HBoxContainer = $Center/Panel/VBox/Cards
 @onready var _title: Label = $Center/Panel/VBox/Title
 
 @onready var _subtitle: Label = $Center/Panel/VBox/Subtitle
+@onready var _reroll_button: Button = $Center/Panel/VBox/RerollButton
 
 
 func _ready() -> void:
 	RunManager.leveled_up.connect(_on_leveled_up)
 	RunManager.boss_reward_opened.connect(_open.bind(BOSS_REWARD_TITLE))
+	_reroll_button.pressed.connect(_on_reroll_pressed)
 	hide()
 
 
@@ -27,15 +31,15 @@ func _open(title: String) -> void:
 		RunManager.consume_level_up()
 		return
 
-	var offers: Array[UpgradeDefinition] = system.call("get_offers", OFFER_COUNT)
-	if offers.is_empty():
+	_offers = system.call("get_offers", OFFER_COUNT)
+	if _offers.is_empty():
 		hide()
 		RunManager.consume_level_up()
 		return
 
 	_title.text = title
 	_subtitle.text = "Wähle dein Upgrade! · %s" % UpgradeOverview.describe_slots(system)
-	_show_offers(offers, system)
+	_show_offers(system)
 	show()
 
 
@@ -43,13 +47,28 @@ func _find_upgrade_system() -> Node:
 	return get_tree().get_first_node_in_group("upgrade_system")
 
 
-func _show_offers(offers: Array[UpgradeDefinition], system: Node) -> void:
+func _show_offers(system: Node) -> void:
 	for child in _cards.get_children():
 		child.queue_free()
 
-	for upgrade in offers:
+	for upgrade in _offers:
 		var next_level := int(system.call("get_level", upgrade.id)) + 1
 		_add_card(upgrade, next_level)
+	_show_rerolls()
+
+
+func _show_rerolls() -> void:
+	var rerolls := RunManager.get_rerolls_left()
+	_reroll_button.text = "Neue Karten (%d)" % rerolls
+	_reroll_button.visible = rerolls > 0
+
+
+func _on_reroll_pressed() -> void:
+	if not RunManager.use_reroll():
+		return
+	var system := _find_upgrade_system()
+	_offers = system.call("get_offers", OFFER_COUNT, _offers)
+	_show_offers(system)
 
 
 func _add_card(upgrade: UpgradeDefinition, next_level: int) -> void:

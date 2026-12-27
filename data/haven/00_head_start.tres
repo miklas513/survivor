@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PermanentUpgradeDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/haven/permanent_upgrade_definition.gd" id="1_meta"]
+[ext_resource type="Texture2D" path="res://assets/icons/head_start.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_meta")
+id = &"head_start"
+display_name = "Schnellstart"
+description = "Dein nächster Run startet pro Kauf ein Level höher, mit einer Upgrade-Wahl je Level. Gilt nur für einen Run."
+icon = ExtResource("2_icon")
+building = &"war_camp"
+building_name = "Kriegslager"
+stat = &"start_levels"
+value_per_level = 1.0
+max_level = 5
+base_cost = 100
+cost_step = 50
+sort_order = 5
+applies_to_run = true
+single_use = true

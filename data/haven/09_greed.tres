@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PermanentUpgradeDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/haven/permanent_upgrade_definition.gd" id="1_meta"]
+[ext_resource type="Texture2D" path="res://assets/icons/coin.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_meta")
+id = &"greed"
+display_name = "Goldgier"
+description = "+5 % Gold pro Run und Stufe."
+icon = ExtResource("2_icon")
+building = &"adventurer_guild"
+building_name = "Abenteurergilde"
+stat = &"gold_mult"
+value_per_level = 0.05
+max_level = 10
+base_cost = 75
+cost_step = 50
+sort_order = 52
+applies_to_run = true
