@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="UpgradeDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="UpgradeDefinition" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://data/upgrades/upgrade_definition.gd" id="1_upgrade"]
+[ext_resource type="Texture2D" path="res://assets/icons/magnetism.svg" id="2_icon"]
 
 [resource]
 script = ExtResource("1_upgrade")
@@ -8,6 +9,7 @@ id = &"magnetism"
 display_name = "Magnetism"
 category = "Passive"
 description = "Erhöht den XP-Sammelradius um 25 %."
+icon = ExtResource("2_icon")
 max_level = 5
 stat = &"pickup_radius"
 stat_bonus = 0.25

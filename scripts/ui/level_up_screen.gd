@@ -1,7 +1,7 @@
 extends CanvasLayer
 
 const OFFER_COUNT := 3
-const CARD_SIZE := Vector2(280.0, 230.0)
+const CARD_SCENE: PackedScene = preload("res://scenes/ui/upgrade_card.tscn")
 
 @onready var _cards: HBoxContainer = $Center/Panel/VBox/Cards
 
@@ -37,25 +37,14 @@ func _show_offers(offers: Array[UpgradeDefinition], system: Node) -> void:
 
 	for upgrade in offers:
 		var next_level := int(system.call("get_level", upgrade.id)) + 1
-		_cards.add_child(_create_offer_button(upgrade, next_level))
+		_add_card(upgrade, next_level)
 
 
-func _create_offer_button(upgrade: UpgradeDefinition, next_level: int) -> Button:
-	var button := Button.new()
-	button.custom_minimum_size = CARD_SIZE
-	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	button.text = (
-		"%s\n%s  %d/%d\n\n%s"
-		% [
-			upgrade.display_name,
-			upgrade.category,
-			next_level,
-			upgrade.max_level,
-			upgrade.description,
-		]
-	)
-	button.pressed.connect(_on_offer_selected.bind(upgrade))
-	return button
+func _add_card(upgrade: UpgradeDefinition, next_level: int) -> void:
+	var card := CARD_SCENE.instantiate() as UpgradeCard
+	_cards.add_child(card)
+	card.show_upgrade(upgrade, next_level)
+	card.pressed.connect(_on_offer_selected.bind(upgrade))
 
 
 func _on_offer_selected(upgrade: UpgradeDefinition) -> void:
