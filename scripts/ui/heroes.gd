@@ -1,5 +1,4 @@
 extends Control
-## Character select screen: shows unlocks, stats and the Mage selection.
 
 const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
 

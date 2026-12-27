@@ -1,5 +1,4 @@
 extends CharacterBody3D
-## The Forest King: final boss with telegraphed, avoidable attacks.
 
 signal health_changed(current: float, maximum: float)
 signal attack_telegraphed(kind: StringName, delay: float)
@@ -81,7 +80,6 @@ func _ready() -> void:
 	health_changed.emit(health, max_health)
 
 
-## The boss uses fixed balance values; the signature matches regular enemies.
 func setup(_difficulty: float) -> void:
 	health = max_health
 	if is_node_ready():
@@ -222,7 +220,6 @@ func _begin_next_attack() -> void:
 	_begin_attack(kind)
 
 
-## Deterministic hook for tests and scripted encounters.
 func force_attack(kind: StringName) -> void:
 	if _dead:
 		return

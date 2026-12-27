@@ -1,5 +1,4 @@
 extends Node
-## Loads upgrade definitions and applies the chosen upgrade to the player / weapon.
 
 const UPGRADE_DIR := "res://data/upgrades"
 
@@ -14,7 +13,6 @@ func _ready() -> void:
 
 
 func _load_definitions() -> void:
-	# list_directory() also works in exported builds, where .tres files are remapped.
 	for file_name in ResourceLoader.list_directory(UPGRADE_DIR):
 		if not file_name.ends_with(".tres"):
 			continue

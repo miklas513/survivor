@@ -1,5 +1,4 @@
 extends Node3D
-## Auto-targeting weapon: fires magic bolts at the nearest enemy.
 
 @export var base_interval: float = 0.9
 @export var range: float = 18.0

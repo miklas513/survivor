@@ -1,5 +1,4 @@
 extends Node3D
-## Headless functional test for HUD, level-up screen and upgrade system.
 
 var _level_up: Node = null
 var _handled: int = 0

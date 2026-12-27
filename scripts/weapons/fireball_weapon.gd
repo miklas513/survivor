@@ -1,5 +1,4 @@
 extends Node3D
-## Auto-targeting Fireball weapon: lobs explosive projectiles that damage and burn groups.
 
 @export var definition: WeaponDefinition
 @export var blast_radius: float = 2.8

@@ -1,5 +1,4 @@
 extends CanvasLayer
-## Shows the run summary after death or victory and offers a fresh start.
 
 const HAVEN_SCENE := "res://scenes/haven/haven.tscn"
 

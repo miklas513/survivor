@@ -1,5 +1,4 @@
 extends Node3D
-## Headless test for the Haven: prices, purchases, persistence and run-start bonuses.
 
 const TEST_SAVE_PATH := "user://test_haven_save.cfg"
 const HAVEN_SCENE := "res://scenes/haven/haven.tscn"

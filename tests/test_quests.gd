@@ -1,5 +1,4 @@
 extends Node3D
-## Headless test for quest data, progression, rewards, pickups and UI.
 
 const TEST_SAVE_PATH := "user://test_quests_save.cfg"
 const HUD_SCENE := "res://scenes/ui/hud.tscn"

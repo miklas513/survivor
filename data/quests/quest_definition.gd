@@ -1,6 +1,5 @@
 extends Resource
 class_name QuestDefinition
-## Data-driven main quest or challenge with a single tracked objective.
 
 @export var id: StringName
 @export var title: String

@@ -1,5 +1,4 @@
 extends Node3D
-## Headless functional test for the player scene.
 
 var _player: Node = null
 var _health_events: int = 0

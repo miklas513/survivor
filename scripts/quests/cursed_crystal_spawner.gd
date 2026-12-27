@@ -1,5 +1,4 @@
 extends Node3D
-## Spawns the remaining cursed crystals when the forest quest reaches its crystal stage.
 
 const CRYSTAL_SCENE_PATH := "res://scenes/quests/cursed_crystal.tscn"
 

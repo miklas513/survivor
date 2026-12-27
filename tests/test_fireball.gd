@@ -1,5 +1,4 @@
 extends Node3D
-## Headless test for the Fireball weapon: explosion hits multiple targets and applies burn.
 
 var _weapon: Node = null
 var _target_a: Node = null

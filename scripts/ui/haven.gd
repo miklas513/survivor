@@ -1,5 +1,4 @@
 extends Control
-## Haven meta screen: spend gold on permanent upgrades that apply to every run.
 
 const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
 

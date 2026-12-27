@@ -26,6 +26,14 @@ Engine: Godot 4.7.2, GDScript, mobile renderer. Project root: `res://`.
 - Movement plane is XZ, camera looks down at -50°. Units are meters.
 - UI strings are German; code identifiers are English. Code has no comments (see `CLAUDE.md`).
 
+## Engine notes
+
+- Definitions are listed with `ResourceLoader.list_directory()`, because exported builds remap `.tres` files and a plain directory listing misses them.
+- Flyers drop world layer 1 from their collision mask, so they pass over trees and only collide with the player.
+- `DisplayServer.is_touchscreen_available()` is always true here, because the project emulates touch from the mouse. Mobile detection uses `OS.has_feature()` instead.
+- The Forest King ignores the difficulty passed to `setup()` and uses fixed balance values.
+- `joystick_input` and `joystick_output` are in screen space, so down is positive.
+
 ## Autoload: `RunManager` (`res://scripts/managers/run_manager.gd`, owned by Agent D)
 
 ```gdscript

@@ -1,5 +1,4 @@
 extends CanvasLayer
-## HUD: HP, run timer, kills, XP bar and level.
 
 @onready var _hp_box: Control = $HPBox
 @onready var _hp_bar: ProgressBar = $HPBox/HPBar

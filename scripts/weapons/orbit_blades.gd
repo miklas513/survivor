@@ -1,5 +1,4 @@
 extends Node3D
-## Orbit Blades weapon: blades circle the player and deal contact damage with a per-target cooldown.
 
 @export var definition: WeaponDefinition
 @export var base_orbit_radius: float = 2.2

@@ -1,5 +1,4 @@
 extends Node
-## Autoload "QuestManager": persistent forest main quest and three challenges.
 
 signal quests_changed
 signal quest_progressed(id: StringName, current: int, target: int)
@@ -222,7 +221,6 @@ func get_tracker_text() -> String:
 
 func _load_definitions() -> void:
 	_definitions.clear()
-	# list_directory() also works in exported builds, where .tres files are remapped.
 	var files := ResourceLoader.list_directory(QUEST_DIR)
 	files.sort()
 	for file in files:

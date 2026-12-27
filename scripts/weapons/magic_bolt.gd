@@ -1,5 +1,4 @@
 extends Area3D
-## Magic bolt projectile with slight homing toward its target.
 
 @export var speed: float = 18.0
 @export var damage: float = 12.0

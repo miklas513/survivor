@@ -1,5 +1,4 @@
 extends Node3D
-## Every offered Magic Bolt upgrade must have an effect, and Fortune must raise the rare-drop chance.
 
 const EXPECTED_PASSIVE_BONUSES := {
 	"arcane_power": [&"damage_mult", 0.15],
@@ -75,7 +74,6 @@ func _verify_rare_drops(player: Node) -> void:
 	probe.queue_free()
 
 
-## Kills a one-XP enemy far from the player and returns the crystal it dropped.
 func _kill_enemy(player: Node, chance: float, mult: float) -> Node:
 	player.set("rare_drop_mult", mult)
 	var enemy: Node3D = load("res://scenes/enemies/skeleton.tscn").instantiate()

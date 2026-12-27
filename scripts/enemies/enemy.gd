@@ -1,5 +1,4 @@
 extends CharacterBody3D
-## Skeleton enemy: chases the player, deals contact damage and drops an XP crystal.
 
 signal died
 signal health_changed(current: float, maximum: float)
@@ -14,7 +13,7 @@ const RARE_XP_MULTIPLIER: int = 3
 @export var contact_interval: float = 0.8
 @export var xp_value: int = 1
 @export var display_name: String = ""
-@export var rare_drop_chance: float = 0.02 ## base chance; the player's rare_drop_mult bonus is added
+@export var rare_drop_chance: float = 0.02
 
 var health: float = 30.0
 var dead: bool = false
@@ -53,7 +52,6 @@ func _ready() -> void:
 	health_changed.emit(health, max_health)
 
 
-## Called by the spawner; scales health with the current run difficulty.
 func setup(difficulty: float) -> void:
 	max_health *= maxf(0.1, difficulty)
 	health = max_health
@@ -75,7 +73,6 @@ func _apply_definition() -> void:
 		display_name = definition.display_name
 	damage_reduction = clampf(definition.damage_reduction, 0.0, 0.9)
 
-	# Flyers ignore static world geometry (layer 1) and only collide with the player.
 	if definition.behavior == &"flyer":
 		set_collision_mask_value(1, false)
 

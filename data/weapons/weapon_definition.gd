@@ -1,6 +1,5 @@
 extends Resource
 class_name WeaponDefinition
-## Data-driven weapon definition shared by auto-attacking weapons.
 
 @export var id: StringName
 @export var display_name: String

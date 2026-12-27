@@ -1,6 +1,5 @@
 extends RefCounted
 class_name CharacterCatalog
-## Loads character definitions and handles selection, unlocks and run-start stats.
 
 const CHARACTER_DIR := "res://data/characters"
 
@@ -136,7 +135,6 @@ func _condition_met(definition: CharacterDefinition) -> bool:
 
 
 func _load_definitions() -> void:
-	# list_directory() also works in exported builds, where .tres files are remapped.
 	for file_name in ResourceLoader.list_directory(CHARACTER_DIR):
 		if not file_name.ends_with(".tres"):
 			continue

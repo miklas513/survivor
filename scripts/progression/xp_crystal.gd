@@ -1,5 +1,4 @@
 extends Area3D
-## XP crystal pickup: bobs, spins and flies to the player inside the magnet radius.
 
 @export var value: int = 1
 @export var base_magnet_radius: float = 3.5
@@ -21,7 +20,6 @@ func _ready() -> void:
 	_bob_time = randf() * TAU
 
 
-## Marks the crystal as a rare drop: larger and golden.
 func make_rare() -> void:
 	is_rare = true
 	_mesh.scale = Vector3.ONE * 1.5

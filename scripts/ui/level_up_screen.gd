@@ -1,5 +1,4 @@
 extends CanvasLayer
-## Pauses the run and offers three random upgrade cards.
 
 @onready var _cards: HBoxContainer = $Center/Panel/VBox/Cards
 

@@ -1,5 +1,4 @@
 extends Area3D
-## Quest pickup: floats, spins and flies to the player before completing the crystal objective.
 
 @export var magnet_radius: float = 4.0
 

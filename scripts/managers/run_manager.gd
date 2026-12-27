@@ -1,5 +1,4 @@
 extends Node
-## Autoload "RunManager": run state, XP/level progression and run statistics.
 
 const RUN_DURATION: float = 600.0
 
@@ -38,7 +37,6 @@ var run_active: bool = false
 var victory: bool = false
 var achievements: Array[String] = []
 
-## Level-ups that still need a card choice (supports multiple queued levels).
 var pending_level_ups: int = 0
 var level_up_active: bool = false
 
@@ -110,7 +108,6 @@ func end_run(won: bool = false) -> void:
 	victory = won
 	level_up_active = false
 	pending_level_ups = 0
-	# Freeze the game world on game over.
 	get_tree().paused = true
 
 	var stats := {

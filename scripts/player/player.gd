@@ -1,5 +1,4 @@
 extends CharacterBody3D
-## Top-down player: movement, dash, health and stat bonuses.
 
 signal health_changed(current: float, maximum: float)
 signal died
@@ -22,7 +21,6 @@ var healing_mult: float = 1.0
 var critical_chance: float = 0.0
 var armor: float = 0.0
 
-## Written by TouchControls every frame; Vector2 in screen space (down is positive).
 var joystick_input: Vector2 = Vector2.ZERO
 
 var _alive: bool = true
@@ -138,7 +136,6 @@ func is_alive() -> bool:
 
 
 func _read_move_input() -> Vector2:
-	# WASD (move_*) plus arrow keys / gamepad (built-in ui_*).
 	var wasd := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var arrows := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	var keyboard := (wasd + arrows).limit_length(1.0)

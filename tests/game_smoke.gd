@@ -1,5 +1,4 @@
 extends Node3D
-## Loads the real game scene and runs it for the smoke-test frame budget.
 
 const TEST_SAVE_PATH := "user://test_game_smoke_save.cfg"
 

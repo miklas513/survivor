@@ -4,7 +4,7 @@ var _controls: CanvasLayer = null
 
 
 func _ready() -> void:
-	SaveManager.data["touch_controls_on_desktop"] = false # in memory only, never saved
+	SaveManager.data["touch_controls_on_desktop"] = false
 	add_child(load("res://scenes/ui/touch_controls.tscn").instantiate())
 	await get_tree().process_frame
 	await get_tree().process_frame

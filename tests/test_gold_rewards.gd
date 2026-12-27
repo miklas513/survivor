@@ -1,5 +1,4 @@
 extends Node
-## Headless test for run gold formulas and meta-currency persistence.
 
 const TEST_SAVE_PATH := "user://test_gold_rewards.cfg"
 

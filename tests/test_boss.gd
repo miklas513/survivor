@@ -1,5 +1,4 @@
 extends Node3D
-## Headless test for the Forest King: spawn, telegraphs, HP bar and victory.
 
 var _player: Node3D = null
 var _failures: int = 0

@@ -1,5 +1,4 @@
 extends Node3D
-## Headless test for character definitions, unlocks, selection and Mage run-start stats.
 
 const TEST_SAVE_PATH := "user://test_heroes_save.cfg"
 const HEROES_SCENE := "res://scenes/heroes/heroes.tscn"

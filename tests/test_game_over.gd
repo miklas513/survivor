@@ -1,5 +1,4 @@
 extends Node3D
-## Headless test for the run summary: defeat, victory, stats and buttons.
 
 const TEST_SAVE_PATH := "user://test_game_over_save.cfg"
 

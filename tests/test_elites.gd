@@ -1,5 +1,4 @@
 extends Node3D
-## Headless test for elite definitions, damage reduction and richer XP drops.
 
 var _player: Node3D = null
 var _failures: int = 0

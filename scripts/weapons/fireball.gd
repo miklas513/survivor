@@ -1,5 +1,4 @@
 extends Area3D
-## Fireball projectile: explodes on impact and damages + ignites enemies in a blast radius.
 
 @export var speed: float = 14.0
 @export var lifetime: float = 3.0

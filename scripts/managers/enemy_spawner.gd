@@ -1,5 +1,4 @@
 extends Node3D
-## Spawns enemies in a ring around the player using the active wave parameters.
 
 signal wave_changed(count: int)
 
@@ -222,7 +221,6 @@ func get_definitions() -> Array[EnemyDefinition]:
 	return result
 
 
-## Definitions whose unlock time has been reached, weighted by spawn_weight.
 func get_available_definitions(seconds: float = -1.0) -> Array[EnemyDefinition]:
 	var time: float = RunManager.elapsed if seconds < 0.0 else seconds
 	var result: Array[EnemyDefinition] = []
@@ -252,7 +250,6 @@ func pick_definition_for_time(seconds: float) -> EnemyDefinition:
 	return available[available.size() - 1]
 
 
-## Effective weight; elites become more common during elite waves.
 func get_spawn_weight(definition: EnemyDefinition) -> float:
 	var weight := definition.spawn_weight
 	if definition.is_elite and _wave != null and _wave.wave_kind == &"elite":
@@ -262,7 +259,6 @@ func get_spawn_weight(definition: EnemyDefinition) -> float:
 
 func _load_definitions() -> void:
 	_definitions.clear()
-	# list_directory() also works in exported builds, where .tres files are remapped.
 	var files := ResourceLoader.list_directory(ENEMY_DIR)
 	files.sort()
 	for file in files:

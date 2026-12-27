@@ -1,5 +1,4 @@
 extends Control
-## Quest overview: forest main quest chain and the three 0.1 challenges.
 
 const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
 

@@ -1,5 +1,4 @@
 extends Node
-## Autoload "AudioManager": pooled SFX and looping music for gameplay and meta events.
 
 const POOL_SIZE: int = 16
 const DEFAULT_COOLDOWN_MS: int = 45

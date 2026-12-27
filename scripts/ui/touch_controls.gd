@@ -1,5 +1,4 @@
 extends CanvasLayer
-## On-screen joystick and dash button. Works with touch and emulated mouse input.
 
 const JOYSTICK_SIZE := 180.0
 const KNOB_SIZE := 70.0
@@ -9,7 +8,6 @@ const KNOB_RADIUS := 55.0
 @onready var _knob: Panel = $Root/Joystick/Knob
 @onready var _dash_button: Button = $Root/DashButton
 
-## Normalized Vector2 (screen space, down is positive). Read by the player.
 var joystick_output: Vector2 = Vector2.ZERO
 
 var _active_touch: int = -1
@@ -19,7 +17,6 @@ var _home_captured: bool = false
 
 
 func _ready() -> void:
-	# Desktop plays with the keyboard unless the overlay is switched on in the settings.
 	var enabled := is_mobile() or SaveManager.is_touch_controls_on_desktop()
 	visible = enabled
 	set_process_unhandled_input(enabled)
@@ -32,7 +29,6 @@ func _ready() -> void:
 
 
 static func is_mobile() -> bool:
-	# DisplayServer.is_touchscreen_available() is always true with emulate_touch_from_mouse.
 	return OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
 
 

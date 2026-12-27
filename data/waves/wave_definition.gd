@@ -1,6 +1,5 @@
 extends Resource
 class_name WaveDefinition
-## Data-driven wave entry for the 10-minute run schedule.
 
 @export var id: StringName
 @export var display_name: String

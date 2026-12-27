@@ -1,5 +1,4 @@
 extends Node3D
-## Test double for the player exposing the properties/signals other systems query.
 
 signal health_changed(current: float, maximum: float)
 
