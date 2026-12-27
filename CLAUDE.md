@@ -23,7 +23,7 @@ Always run the two headless commands after changing scenes or scripts. They exit
 `--fixed-fps 60` is required so `physics_frame` waits complete within the 300-frame budget:
 
 ```bash
-for t in test_player test_enemies test_wave_manager test_weapons test_fireball test_orbit_blades test_enemy_variety test_elites test_boss test_miniboss test_pause_menu test_ui test_game_over test_save_manager test_gold_rewards test_main_menu test_haven test_heroes test_quests test_settings test_audio test_touch_controls game_smoke; do
+for t in test_player test_enemies test_wave_manager test_weapons test_fireball test_orbit_blades test_enemy_variety test_elites test_boss test_miniboss test_pause_menu test_ui test_game_over test_save_manager test_gold_rewards test_main_menu test_haven test_heroes test_quests test_settings test_audio test_touch_controls test_upgrade_effects game_smoke; do
   godot --headless --fixed-fps 60 --path . --quit-after 300 "res://tests/$t.tscn"
 done
 ```

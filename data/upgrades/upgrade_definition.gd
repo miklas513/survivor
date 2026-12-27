@@ -7,3 +7,4 @@ class_name UpgradeDefinition
 @export var category: String ## "Weapon" | "Passive"
 @export var description: String
 @export var max_level: int = 5
+@export var start_level: int = 0 ## level already owned at run start

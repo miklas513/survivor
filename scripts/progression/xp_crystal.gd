@@ -5,6 +5,10 @@ extends Area3D
 @export var base_magnet_radius: float = 3.5
 @export var lifetime: float = 60.0
 
+const RARE_COLOR := Color(1.0, 0.75, 0.2)
+
+var is_rare: bool = false
+
 var _player: Node3D = null
 var _bob_time: float = 0.0
 var _magnet_speed: float = 0.0
@@ -15,6 +19,16 @@ var _magnet_speed: float = 0.0
 func _ready() -> void:
 	_player = get_tree().get_first_node_in_group("player") as Node3D
 	_bob_time = randf() * TAU
+
+
+## Marks the crystal as a rare drop: larger and golden.
+func make_rare() -> void:
+	is_rare = true
+	_mesh.scale = Vector3.ONE * 1.5
+	var material := _mesh.get_active_material(0).duplicate() as StandardMaterial3D
+	material.albedo_color = RARE_COLOR
+	material.emission = RARE_COLOR
+	_mesh.material_override = material
 
 
 func _process(delta: float) -> void:

@@ -5,6 +5,7 @@ signal died
 signal health_changed(current: float, maximum: float)
 
 const XP_CRYSTAL_SCENE: PackedScene = preload("res://scenes/enemies/xp_crystal.tscn")
+const RARE_XP_MULTIPLIER: int = 3
 
 @export var definition: EnemyDefinition
 @export var max_health: float = 30.0
@@ -13,6 +14,7 @@ const XP_CRYSTAL_SCENE: PackedScene = preload("res://scenes/enemies/xp_crystal.t
 @export var contact_interval: float = 0.8
 @export var xp_value: int = 1
 @export var display_name: String = ""
+@export var rare_drop_chance: float = 0.02 ## base chance; the player's rare_drop_mult bonus is added
 
 var health: float = 30.0
 var dead: bool = false
@@ -213,4 +215,17 @@ func _spawn_crystal() -> void:
 		return
 	parent.add_child(crystal)
 	crystal.global_position = Vector3(global_position.x, 0.55, global_position.z)
-	crystal.set("value", xp_value)
+	if randf() < _rare_drop_chance():
+		crystal.set("value", xp_value * RARE_XP_MULTIPLIER)
+		crystal.call("make_rare")
+	else:
+		crystal.set("value", xp_value)
+
+
+func _rare_drop_chance() -> float:
+	var bonus := 0.0
+	if is_instance_valid(_player):
+		var mult: Variant = _player.get("rare_drop_mult")
+		if mult is float:
+			bonus = mult - 1.0
+	return clampf(rare_drop_chance + bonus, 0.0, 1.0)

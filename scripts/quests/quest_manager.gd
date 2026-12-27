@@ -222,11 +222,8 @@ func get_tracker_text() -> String:
 
 func _load_definitions() -> void:
 	_definitions.clear()
-	var dir := DirAccess.open(QUEST_DIR)
-	if dir == null:
-		return
-
-	var files := dir.get_files()
+	# list_directory() also works in exported builds, where .tres files are remapped.
+	var files := ResourceLoader.list_directory(QUEST_DIR)
 	files.sort()
 	for file in files:
 		if not file.ends_with(".tres"):

@@ -311,7 +311,7 @@ func apply_stat_bonus(stat: StringName, value: float) -> void
 | `damage_mult` | fraction, adds to `damage_mult` |
 | `attack_speed_mult` | fraction, adds to `attack_speed_mult` |
 | `pickup_radius` | fraction, adds to `pickup_radius_mult` |
-| `rare_drop` | fraction, adds to `rare_drop_mult` |
+| `rare_drop` | fraction, adds to `rare_drop_mult`; the part above 1.0 is added to the rare-crystal chance |
 | `armor` | fraction, adds to `armor`, clamp 0.6 |
 
 The player scene **must** contain a child `WeaponPivot` instancing `res://scenes/weapons/weapon_pivot.tscn`
@@ -461,6 +461,7 @@ func setup(difficulty: float) -> void   # called right after instantiate, scales
 Chase AI: move toward the node in group `player`; contact damage every `contact_interval` within 1.1 m.
 `definition.behavior == &"flyer"` disables world-layer collision so flyers ignore obstacles.
 On death: emit `died`, spawn XP crystal at own position with `definition.xp_value`, `queue_free()`.
+Rare crystals (golden, 3× XP) drop with `rare_drop_chance` (2 %) plus the player's `rare_drop_mult - 1.0`.
 Load `xp_crystal.tscn` via `preload`; do **not** call `RunManager.register_kill()` in the enemy — the
 spawner/game does it on `died` (Agent B wires it in `enemy_spawner.gd`).
 
@@ -625,6 +626,7 @@ Upgrades for the slice (id → effect): `magic_bolt` (weapon level +1), `firebal
 then weapon level +1), `orbit_blades` (unlock at first pick, then weapon level +1), `arcane_power`
 (+15 % damage), `swift_hands` (+12 % attack speed), `vitality`
 (+20 max HP), `quick_feet` (+8 % move speed), `magnetism` (+25 % pickup radius). `max_level = 5` each.
+`magic_bolt` has `start_level = 1` (owned from the start), so it is offered four times.
 Offers: 3 random, no duplicates, skip maxed-out.
 
 ## Ownership
