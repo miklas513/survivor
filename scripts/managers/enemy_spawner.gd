@@ -116,7 +116,8 @@ func _spawn_near_player(scene: PackedScene, offset: Vector3) -> Node3D:
 
 	var enemy := scene.instantiate() as Node3D
 	add_child(enemy)
-	enemy.global_position = player.global_position + offset
+	var free_offset := Obstacles.find_free_offset(get_world_3d(), player.global_position, offset)
+	enemy.global_position = player.global_position + free_offset
 	if enemy.has_method("setup"):
 		enemy.call("setup", _current_difficulty())
 	return enemy

@@ -136,7 +136,7 @@ func _steering_towards(to_player: Vector3) -> Vector3:
 
 
 func _move_along(steering: Vector3, delta: float) -> void:
-	velocity = steering * move_speed
+	velocity = ObstacleSteering.around(self, steering) * move_speed
 	move_and_slide()
 	_body.walk(move_speed * delta)
 	if steering.length_squared() > MIN_DIRECTION_LENGTH_SQUARED:

@@ -170,7 +170,7 @@ func _move_towards_player(delta: float) -> void:
 		velocity = Vector3.ZERO
 		return
 
-	velocity = to_player.normalized() * move_speed
+	velocity = ObstacleSteering.around(self, to_player.normalized()) * move_speed
 	move_and_slide()
 	_body.walk(move_speed * delta)
 	_turn_towards(to_player, CHASE_TURN_SPEED * delta)

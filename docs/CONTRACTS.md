@@ -498,6 +498,12 @@ func setup(difficulty: float) -> void   # called right after instantiate, scales
 
 Chase AI: move toward the node in group `player`; contact damage every `contact_interval` within 1.1 m.
 `definition.behavior == &"flyer"` disables world-layer collision so flyers ignore obstacles.
+Ground enemies and the Forest King slide around obstacles with `ObstacleSteering.around(walker, direction)`.
+
+Obstacles: `pine`, `oak`, `dead_tree` and `boulder` in `scenes/game/` each contain a `Solid` StaticBody3D on the world
+layer. They block the player, ground enemies and fireballs; magic bolts and flyers pass. `Obstacles.is_free(world, position)` and
+`Obstacles.find_free_offset(world, center, offset)` keep spawned and returning enemies out of them.
+Test: `tests/test_obstacles.tscn`.
 On death: emit `died`, spawn XP crystal at own position with `definition.xp_value`, `queue_free()`.
 Rare crystals (golden, 3× XP) drop with `rare_drop_chance` (2 %) plus the player's `rare_drop_mult - 1.0`.
 Load `xp_crystal.tscn` via `preload`; do **not** call `RunManager.register_kill()` in the enemy — the
