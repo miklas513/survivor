@@ -639,10 +639,14 @@ countdown.
   saved gold balance and best-run level, offers „Spielen“ (changes to `game.tscn`; the game scene starts
   the run), „Upgrades“ (Haven), „Helden“ (character select), „Quests“ (quest overview) and
   „Einstellungen“ (audio settings). Test: `tests/test_main_menu.tscn`.
+- `assets/ui/dark_fantasy_theme.tres` — project-wide theme (`gui/theme/custom`). Screens pick a look with
+  `theme_type_variation` (`PrimaryButton`, `CardPanel`, `HudLabel`, `HealthBar`, …) instead of local style boxes. It
+  must not reference imported files: it loads before the first import, so its small pictures are embedded.
+  `PermanentUpgradeDefinition` and `CharacterDefinition` need an `icon`. Test: `tests/test_menu_look.tscn`.
 - `scenes/ui/hud.tscn` — HP bar (top left), timer (top center), current/next wave, kills + run-gold
   preview `Gold: +N` (top right), XP bar + level (bottom), plus a hidden `BossBox` (name + HP bar) that
   binds to the first node in group `boss` and shows while it is alive. `QuestLabel` below the HP box shows
-  `QuestManager.get_tracker_text()` and is empty outside a tracked run. Reads `RunManager` and
+  `QuestManager.get_tracker_text()` and is hidden outside a tracked run. Reads `RunManager` and
   `QuestManager` signals; finds the player via group `player` and connects defensively
   (`if player.has_signal("health_changed")`). Top-right `PauseButton` opens the pause menu. HUD rows
   apply platform safe-area insets (top labels/buttons inward, XP bar/level upward) via `SafeArea`.

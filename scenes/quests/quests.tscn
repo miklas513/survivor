@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/quests.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/coin.svg" id="coin"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_background.tscn" id="bg_forest"]
 
 [node name="Quests" type="Control"]
 process_mode = 3
@@ -12,15 +14,8 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" parent="." instance=ExtResource("bg_forest")]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.05, 0.06, 0.08, 1)
 
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -43,18 +38,24 @@ layout_mode = 2
 theme_override_constants/separation = 24
 
 [node name="Title" type="Label" parent="Margin/Root/Header"]
+theme_type_variation = &"TitleLabel"
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
 text = "Quests"
 
 [node name="Spacer" type="Control" parent="Margin/Root/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="GoldLabel" type="Label" parent="Margin/Root/Header"]
+[node name="Coin" type="TextureRect" parent="Margin/Root/Header"]
+custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.91, 0.79, 0.36, 1)
-theme_override_font_sizes/font_size = 24
+texture = ExtResource("coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GoldLabel" type="Label" parent="Margin/Root/Header"]
+theme_type_variation = &"GoldLabel"
+layout_mode = 2
 text = "Gold: 0"
 horizontal_alignment = 2
 
@@ -65,9 +66,8 @@ theme_override_font_sizes/font_size = 20
 text = "Zurück"
 
 [node name="Subtitle" type="Label" parent="Margin/Root"]
+theme_type_variation = &"SubtitleLabel"
 layout_mode = 2
-theme_override_colors/font_color = Color(0.71, 0.75, 0.64, 1)
-theme_override_font_sizes/font_size = 18
 text = "Die Hauptquest führt durch den Verfluchten Wald. Herausforderungen belohnen jeden Run."
 
 [node name="Scroll" type="ScrollContainer" parent="Margin/Root"]
@@ -81,9 +81,8 @@ size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
 [node name="MainHeader" type="Label" parent="Margin/Root/Scroll/Content"]
+theme_type_variation = &"SectionLabel"
 layout_mode = 2
-theme_override_colors/font_color = Color(0.66, 0.83, 0.92, 1)
-theme_override_font_sizes/font_size = 22
 text = "Hauptquest · Verfluchter Wald"
 
 [node name="MainQuests" type="VBoxContainer" parent="Margin/Root/Scroll/Content"]
@@ -91,9 +90,8 @@ layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="ChallengesHeader" type="Label" parent="Margin/Root/Scroll/Content"]
+theme_type_variation = &"SectionLabel"
 layout_mode = 2
-theme_override_colors/font_color = Color(0.66, 0.83, 0.92, 1)
-theme_override_font_sizes/font_size = 22
 text = "Herausforderungen"
 
 [node name="Challenges" type="VBoxContainer" parent="Margin/Root/Scroll/Content"]
@@ -108,8 +106,7 @@ theme_override_font_sizes/font_size = 18
 text = "Vergessene Mine freigeschaltet."
 
 [node name="FooterLabel" type="Label" parent="Margin/Root"]
+theme_type_variation = &"HintLabel"
 layout_mode = 2
-theme_override_colors/font_color = Color(0.58, 0.6, 0.58, 1)
-theme_override_font_sizes/font_size = 14
 text = "Fortschritt und Belohnungen werden automatisch gespeichert."
 horizontal_alignment = 1

@@ -2,10 +2,12 @@ extends Control
 
 const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
 const BUY_BUTTON_SIZE := Vector2(250.0, 52.0)
+const LEVEL_BAR_SIZE := Vector2(320.0, 12.0)
 
 var _catalog := PermanentUpgradeCatalog.new()
 var _buy_buttons: Dictionary = {}
 var _level_labels: Dictionary = {}
+var _level_bars: Dictionary = {}
 
 @onready var _buildings: VBoxContainer = $Margin/Root/Scroll/Buildings
 @onready var _gold_label: Label = $Margin/Root/Header/GoldLabel
@@ -42,6 +44,7 @@ func _build() -> void:
 		child.queue_free()
 	_buy_buttons.clear()
 	_level_labels.clear()
+	_level_bars.clear()
 
 	var buildings: Array[StringName] = []
 	for definition in _catalog.get_definitions():
@@ -65,7 +68,7 @@ func _build_building(building: StringName) -> void:
 	for definition in definitions:
 		box.add_child(_create_upgrade_row(definition))
 
-	var card := CardBuilder.create_card(box, CardBuilder.create_forest_style(), 18)
+	var card := CardBuilder.create_card(box)
 	card.name = "Building_" + String(building)
 	_buildings.add_child(card)
 
@@ -73,6 +76,7 @@ func _build_building(building: StringName) -> void:
 func _create_upgrade_row(definition: PermanentUpgradeDefinition) -> HBoxContainer:
 	var row := CardBuilder.create_row(18)
 	row.name = "Upgrade_" + String(definition.id)
+	row.add_child(CardBuilder.create_medallion(definition.icon))
 	row.add_child(_create_upgrade_info(definition))
 	row.add_child(_create_buy_button(definition.id))
 	return row
@@ -87,10 +91,21 @@ func _create_upgrade_info(definition: PermanentUpgradeDefinition) -> VBoxContain
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_child(CardBuilder.create_label(definition.display_name, 20))
 	info.add_child(
-		CardBuilder.create_paragraph(definition.description, 14, CardBuilder.DESCRIPTION_COLOR)
+		CardBuilder.create_paragraph(definition.description, 16, CardBuilder.DESCRIPTION_COLOR)
 	)
 	info.add_child(level_label)
+	info.add_child(_create_level_bar(definition))
 	return info
+
+
+func _create_level_bar(definition: PermanentUpgradeDefinition) -> ProgressBar:
+	var bar := ProgressBar.new()
+	bar.custom_minimum_size = LEVEL_BAR_SIZE
+	bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	bar.show_percentage = false
+	bar.max_value = definition.max_level
+	_level_bars[definition.id] = bar
+	return bar
 
 
 func _create_buy_button(id: StringName) -> Button:
@@ -122,6 +137,10 @@ func _refresh() -> void:
 					definition.max_level,
 				]
 			)
+
+		var level_bar := _level_bars.get(definition.id) as ProgressBar
+		if level_bar != null:
+			level_bar.value = _catalog.get_level(definition.id)
 
 		var button := get_buy_button(definition.id)
 		if button == null:

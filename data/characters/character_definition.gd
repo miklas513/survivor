@@ -5,6 +5,7 @@ class_name CharacterDefinition
 @export var display_name: String
 @export var title: String
 @export var description: String
+@export var icon: Texture2D
 @export var start_weapon: StringName
 @export var start_weapon_name: String
 @export var health_mult: float = 1.0

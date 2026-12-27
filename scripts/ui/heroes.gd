@@ -66,10 +66,11 @@ func _build() -> void:
 
 func _build_card(definition: CharacterDefinition) -> void:
 	var row := CardBuilder.create_row(24)
+	row.add_child(CardBuilder.create_medallion(definition.icon))
 	row.add_child(_create_character_info(definition))
 	row.add_child(_create_selection_column(definition.id))
 
-	var card := CardBuilder.create_card(row, CardBuilder.create_slate_style(), 18)
+	var card := CardBuilder.create_card(row)
 	card.name = "Character_" + String(definition.id)
 	_characters.add_child(card)
 

@@ -1,39 +1,36 @@
 extends RefCounted
 class_name CardBuilder
 
-const ACCENT_COLOR := Color(0.91, 0.79, 0.36)
-const DESCRIPTION_COLOR := Color(0.66, 0.69, 0.62)
+const ACCENT_COLOR := Color(1.0, 0.86, 0.45)
+const DESCRIPTION_COLOR := Color(0.8, 0.8, 0.86)
 const VALUE_COLOR := Color(0.66, 0.83, 0.92)
-const HINT_COLOR := Color(0.52, 0.6, 0.55)
+const HINT_COLOR := Color(0.66, 0.65, 0.72)
 const SUCCESS_COLOR := Color(0.55, 0.78, 0.5)
 
-const HORIZONTAL_MARGIN := 24
-const BORDER_WIDTH := 1
-const CORNER_RADIUS := 12
+const CARD_VARIATION := &"CardPanel"
+const MEDALLION_VARIATION := &"MedallionPanel"
+const MEDALLION_SIZE := Vector2(84.0, 84.0)
 
 
-static func create_card(
-	content: Control, style: StyleBoxFlat, vertical_margin: int
-) -> PanelContainer:
-	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", HORIZONTAL_MARGIN)
-	margin.add_theme_constant_override("margin_top", vertical_margin)
-	margin.add_theme_constant_override("margin_right", HORIZONTAL_MARGIN)
-	margin.add_theme_constant_override("margin_bottom", vertical_margin)
-	margin.add_child(content)
-
+static func create_card(content: Control) -> PanelContainer:
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", style)
-	card.add_child(margin)
+	card.theme_type_variation = CARD_VARIATION
+	card.add_child(content)
 	return card
 
 
-static func create_slate_style() -> StyleBoxFlat:
-	return _create_style(Color(0.07, 0.08, 0.1, 0.97), Color(0.32, 0.34, 0.42))
+static func create_medallion(icon: Texture2D) -> PanelContainer:
+	var picture := TextureRect.new()
+	picture.texture = icon
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 
-
-static func create_forest_style() -> StyleBoxFlat:
-	return _create_style(Color(0.07, 0.09, 0.08, 0.97), Color(0.42, 0.36, 0.2))
+	var medallion := PanelContainer.new()
+	medallion.theme_type_variation = MEDALLION_VARIATION
+	medallion.custom_minimum_size = MEDALLION_SIZE
+	medallion.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	medallion.add_child(picture)
+	return medallion
 
 
 static func create_label(text: String, font_size: int) -> Label:
@@ -70,14 +67,6 @@ static func create_row(separation: int) -> HBoxContainer:
 static func create_button(size: Vector2) -> Button:
 	var button := Button.new()
 	button.custom_minimum_size = size
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	button.add_theme_font_size_override("font_size", 18)
 	return button
-
-
-static func _create_style(background: Color, border: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = background
-	style.border_color = border
-	style.set_border_width_all(BORDER_WIDTH)
-	style.set_corner_radius_all(CORNER_RADIUS)
-	return style

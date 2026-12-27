@@ -3,24 +3,24 @@
 [ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="1_touch"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_joystick"]
-bg_color = Color(0.15, 0.18, 0.26, 0.35)
+bg_color = Color(0.05, 0.047, 0.075, 0.45)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.55, 0.6, 0.8, 0.4)
+border_color = Color(0.62, 0.49, 0.22, 0.6)
 corner_radius_top_left = 90
 corner_radius_top_right = 90
 corner_radius_bottom_right = 90
 corner_radius_bottom_left = 90
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_knob"]
-bg_color = Color(0.4, 0.48, 0.85, 0.55)
+bg_color = Color(0.62, 0.49, 0.22, 0.65)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.7, 0.75, 1, 0.6)
+border_color = Color(1, 0.86, 0.45, 0.75)
 corner_radius_top_left = 35
 corner_radius_top_right = 35
 corner_radius_bottom_right = 35
@@ -59,6 +59,7 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_knob")
 
 [node name="DashButton" type="Button" parent="Root"]
+theme_type_variation = &"RoundButton"
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
@@ -68,6 +69,6 @@ offset_top = -150.0
 offset_right = -40.0
 offset_bottom = -40.0
 focus_mode = 0
-modulate = Color(1, 1, 1, 0.7)
+modulate = Color(1, 1, 1, 0.85)
 theme_override_font_sizes/font_size = 22
 text = "DASH"
