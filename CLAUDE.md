@@ -120,6 +120,7 @@ When rules compete: tests pass, then no duplication, then clear intent, then few
 
 ## Project rules
 
+- **Ask Miklas, the owner, before any special decision.** Stop and ask instead of guessing when a choice changes the game design or balance, costs money, publishes something, deletes data or saves, adds a new dependency or service, or is hard to undo. Give the options and a recommendation. Decide routine details yourself.
 - Keep the repo minimal — no unused scaffold folders.
 - No project journal for this repo (explicitly excluded by the owner).
 - Shared interfaces are defined in `docs/CONTRACTS.md`. Read it before touching scripts that other agents own.
