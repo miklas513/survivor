@@ -541,6 +541,17 @@ pauses regular spawning, instantiates `wave.enemy_scene` (fallback: exported `bo
 `forest_king` kill/boss-defeat progress to `QuestManager`, emits `wave_changed`, then clears the boss. The
 boss itself registers the run kill so standalone boss deaths are counted too.
 
+## Endless map: `scripts/game/endless_map.gd` (Orchestrator)
+
+`EndlessMap` in `game.tscn` holds `Ground` and `Props`. Every node keeps its home position and is moved in
+steps of `tile_size` (80 m) so it is always the copy closest to `focus`, the camera rig. The layout
+therefore repeats every 80 m in all directions and the player never reaches an edge.
+
+- `tile_size` must stay larger than the visible width (about 73 m on a 21:9 screen), or trees pop into view.
+- `Ground` is three tiles wide, so it still covers the view when the focus is at the border of a tile.
+- New scenery goes under `Props` with x and z between -40 and 40.
+- Test: `tests/test_endless_map.tscn`.
+
 ## Boss: `scripts/bosses/forest_king.gd` + `scenes/bosses/forest_king.tscn`
 
 `ForestKing` is a `CharacterBody3D` in groups `boss` and `enemies` (layer 3, mask 1|2). Stats: 2500 HP,
@@ -662,7 +673,7 @@ Offers: 3 random, no duplicates, skip maxed-out.
 | B | `scenes/enemies/skeleton.tscn`, `scenes/enemies/goblin.tscn`, `scenes/enemies/zombie.tscn`, `scenes/enemies/skeleton_champion.tscn`, `scenes/enemies/shadow_bat.tscn`, `scenes/enemies/skeleton_warlord.tscn`, `scenes/enemies/xp_crystal.tscn`, `scenes/enemies/enemy_spawner.tscn`, `scenes/bosses/forest_king.tscn`, `scripts/enemies/enemy.gd`, `scripts/progression/xp_crystal.gd`, `scripts/managers/enemy_spawner.gd`, `scripts/bosses/forest_king.gd`, `data/enemies/*`, `tests/test_enemies.tscn`, `tests/test_enemy_variety.tscn`, `tests/test_elites.tscn`, `tests/test_boss.tscn`, `tests/test_miniboss.tscn` |
 | C | `scenes/weapons/magic_bolt.tscn`, `scenes/weapons/weapon_pivot.tscn`, `scenes/weapons/fireball.tscn`, `scenes/weapons/fireball_weapon.tscn`, `scenes/weapons/orbit_blades.tscn`, `scripts/weapons/magic_bolt.gd`, `scripts/weapons/weapon_manager.gd`, `scripts/weapons/fireball.gd`, `scripts/weapons/fireball_weapon.gd`, `scripts/weapons/orbit_blades.gd`, `data/weapons/*`, `tests/test_weapons.tscn`, `tests/test_fireball.tscn`, `tests/test_orbit_blades.tscn` |
 | D | `scripts/managers/run_manager.gd`, `scripts/managers/save_manager.gd`, `scripts/progression/upgrade_system.gd`, `scripts/progression/permanent_upgrade_catalog.gd`, `scripts/progression/character_catalog.gd`, `scripts/quests/*`, `scripts/managers/audio_manager.gd`, `data/upgrades/*`, `data/haven/*`, `data/characters/*`, `data/quests/*`, `scenes/main_menu/main_menu.tscn`, `scenes/haven/haven.tscn`, `scenes/heroes/heroes.tscn`, `scenes/quests/*`, `scenes/settings/*`, `scripts/ui/main_menu.gd`, `scripts/ui/haven.gd`, `scripts/ui/heroes.gd`, `scripts/ui/quests.gd`, `scripts/ui/settings.gd`, `scenes/ui/hud.tscn`, `scenes/ui/pause_menu.tscn`, `scenes/ui/level_up_screen.tscn`, `scenes/ui/game_over_screen.tscn`, `scripts/ui/hud.gd`, `scripts/ui/pause_menu.gd`, `scripts/ui/level_up_screen.gd`, `scripts/ui/game_over_screen.gd`, `tests/test_ui.tscn`, `tests/test_pause_menu.tscn`, `tests/test_game_over.tscn`, `tests/test_save_manager.tscn`, `tests/test_gold_rewards.tscn`, `tests/test_main_menu.tscn`, `tests/test_haven.tscn`, `tests/test_heroes.tscn`, `tests/test_quests.tscn`, `tests/test_settings.tscn` |
-| Orchestrator | `project.godot`, `scenes/game/game.tscn`, `scripts/game/game.gd`, `docs/`, `assets/audio/*`, `tests/test_audio.tscn`, `tests/game_smoke.tscn` |
+| Orchestrator | `project.godot`, `scenes/game/game.tscn`, `scripts/game/game.gd`, `docs/`, `assets/audio/*`, `tests/test_audio.tscn`, `tests/game_smoke.tscn`, `scenes/game/tree.tscn`, `scripts/game/endless_map.gd`, `tests/test_endless_map.tscn` |
 
 Integration is the orchestrator's job: `game.tscn` instantiates the player, camera rig, spawners, HUD,
 pause menu, level-up screen, touch controls and the upgrade system. The main menu opens the Heroes,
