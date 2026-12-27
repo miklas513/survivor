@@ -91,7 +91,9 @@ func _check_runner_is_cut_off() -> void:
 			if (spot - player.global_position).dot(direction) > 0.0:
 				ahead += 1
 		var share := float(ahead) / PLACEMENT_SAMPLES
-		_check(share >= MIN_AHEAD_SHARE, "enemies cut off a runner to %s, %.2f" % [direction, share])
+		_check(
+			share >= MIN_AHEAD_SHARE, "enemies cut off a runner to %s, %.2f" % [direction, share]
+		)
 
 
 func _spawn(path: String, offset: Vector3) -> Node3D:
