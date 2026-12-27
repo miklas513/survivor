@@ -55,6 +55,7 @@ func _ready() -> void:
 	RunManager.run_started.connect(_on_run_started)
 	RunManager.run_aborted.connect(_on_run_aborted)
 	RunManager.leveled_up.connect(_on_leveled_up)
+	RunManager.boss_reward_opened.connect(play_sfx.bind(&"level_up", -5.0))
 	RunManager.run_won.connect(_on_run_won)
 	RunManager.run_ended.connect(_on_run_ended)
 	QuestManager.quest_completed.connect(_on_quest_completed)

@@ -126,6 +126,7 @@ func _spawn_near_player(scene: PackedScene, offset: Vector3) -> Node3D:
 func _on_miniboss_died() -> void:
 	QuestManager.register_kill(MINIBOSS_ID)
 	RunManager.register_kill()
+	RunManager.grant_boss_reward()
 	_miniboss = null
 	wave_changed.emit(alive_count)
 

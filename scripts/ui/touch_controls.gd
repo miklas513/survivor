@@ -26,6 +26,7 @@ func _ready() -> void:
 	_dash_button.pressed.connect(_on_dash_pressed)
 	get_viewport().size_changed.connect(_capture_home)
 	RunManager.leveled_up.connect(_on_run_interrupted)
+	RunManager.boss_reward_opened.connect(release)
 	RunManager.run_ended.connect(_on_run_interrupted)
 	call_deferred("_capture_home")
 

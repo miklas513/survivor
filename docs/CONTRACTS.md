@@ -55,6 +55,7 @@ signal elapsed_changed(seconds: float)
 signal kills_changed(kills: int)
 signal gold_changed(gold: int)
 signal leveled_up(new_level: int)
+signal boss_reward_opened          # free upgrade pick after the mini-boss
 signal run_started
 signal run_ended(stats: Dictionary)   # {time, kills, level, gold, victory, achievements}
 signal run_won(stats: Dictionary)     # same payload, emitted when end_run(true)
@@ -65,7 +66,7 @@ const RUN_DURATION: float = 600.0   # 10-minute run schedule
 const GOLD_PER_KILL: int = 2
 const GOLD_PER_LEVEL: int = 5         # applied to level - 1
 const GOLD_PER_MINUTE: int = 5
-const GOLD_VICTORY_BONUS: int = 50
+const GOLD_VICTORY_BONUS: int = 200
 
 var elapsed: float          # seconds since run start
 var level: int              # starts at 1
@@ -86,6 +87,7 @@ func calculate_gold_reward(won: bool = false) -> int
 func xp_for_level(lvl: int) -> float   # 5 + 5 * lvl
 func has_pending_level_up() -> bool
 func consume_level_up() -> void
+func grant_boss_reward() -> void        # queues one free upgrade pick, called when the mini-boss dies
 func time_left() -> float              # max(0, RUN_DURATION - elapsed)
 ```
 
@@ -102,7 +104,7 @@ is added; `start_run` clears the run list. The game-over screen passes the list 
 which persists unique titles for future meta UI; aborted runs do not persist achievements.
 
 Gold is a run reward, not `kills`: `calculate_gold_reward()` returns
-`kills * 2 + max(0, level - 1) * 5 + full_minutes * 5`, plus `50` when `won` is true. `gold` and
+`kills * 2 + max(0, level - 1) * 5 + full_minutes * 5`, plus `200` when `won` is true. `gold` and
 `gold_changed` expose a live preview during the run (no victory bonus); `end_run` recomputes the final
 reward and puts it into `stats.gold`. The game-over screen grants it once through
 `SaveManager.complete_run(stats)`.
@@ -532,6 +534,12 @@ champion has a larger body, a golden crown and an aura ring; it drops a 6-XP cry
 is the dedicated 08:00 mini-boss: large armored skeleton with axe, purple aura, its own health bar, groups
 `boss`/`enemies`/`miniboss`, and `spawn_weight = 0.0` so regular spawn selection never picks it. Its
 `health_changed` signal lets the HUD BossBox track it just like the final boss.
+
+Pickups extend `MagnetPickup` (`scripts/progression/magnet_pickup.gd`): float, fly to the player, then `collect()`.
+
+Health orb: `res://scenes/enemies/health_orb.tscn`, group `health_orbs`, heals 20 % of max health and waits while the player is
+healthy. `EnemyDefinition.health_drop_chance`: 1.5 % for normal enemies, 50 % for elites (owner decision, 2026-12-27).
+Test: `tests/test_health_orbs.tscn`.
 
 XP crystal: `res://scenes/enemies/xp_crystal.tscn`, Area3D, layer 5, mask 2, `@export var value := 1`.
 Magnet radius `3.5 * player.pickup_radius_mult` (if the player has that property); on reach
