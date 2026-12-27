@@ -31,10 +31,16 @@ color = Color(0.75, 0.42, 1, 1)
 marker_size = 11.0
 keep_at_edge = true
 
+[sub_resource type="Resource" id="health"]
+script = ExtResource("2_layer")
+group = &"health_orbs"
+color = Color(0.35, 1, 0.45, 1)
+marker_size = 6.0
+
 [node name="Minimap" type="Control"]
 custom_minimum_size = Vector2(170, 170)
 offset_right = 170.0
 offset_bottom = 170.0
 mouse_filter = 2
 script = ExtResource("1_map")
-layers = Array[ExtResource("2_layer")]([SubResource("xp"), SubResource("enemies"), SubResource("quest"), SubResource("boss")])
+layers = Array[ExtResource("2_layer")]([SubResource("xp"), SubResource("health"), SubResource("enemies"), SubResource("quest"), SubResource("boss")])
