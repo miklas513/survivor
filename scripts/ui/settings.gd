@@ -5,14 +5,18 @@ const TouchControls := preload("res://scripts/ui/touch_controls.gd")
 
 @onready var _back_button: Button = $Margin/Root/Header/BackButton
 @onready var _master_slider: HSlider = $Margin/Root/Scroll/Content/AudioPanel/Audio/MasterSlider
-@onready var _master_value_label: Label = $Margin/Root/Scroll/Content/AudioPanel/Audio/MasterRow/MasterValueLabel
+@onready
+var _master_value_label: Label = $Margin/Root/Scroll/Content/AudioPanel/Audio/MasterRow/MasterValueLabel
 @onready var _music_slider: HSlider = $Margin/Root/Scroll/Content/AudioPanel/Audio/MusicSlider
-@onready var _music_value_label: Label = $Margin/Root/Scroll/Content/AudioPanel/Audio/MusicRow/MusicValueLabel
+@onready
+var _music_value_label: Label = $Margin/Root/Scroll/Content/AudioPanel/Audio/MusicRow/MusicValueLabel
 @onready var _sfx_slider: HSlider = $Margin/Root/Scroll/Content/AudioPanel/Audio/SfxSlider
-@onready var _sfx_value_label: Label = $Margin/Root/Scroll/Content/AudioPanel/Audio/SfxRow/SfxValueLabel
+@onready
+var _sfx_value_label: Label = $Margin/Root/Scroll/Content/AudioPanel/Audio/SfxRow/SfxValueLabel
 @onready var _mute_check: CheckButton = $Margin/Root/Scroll/Content/AudioPanel/Audio/MuteCheck
 @onready var _controls_panel: PanelContainer = $Margin/Root/Scroll/Content/ControlsPanel
-@onready var _touch_check: CheckButton = $Margin/Root/Scroll/Content/ControlsPanel/Controls/TouchCheck
+@onready
+var _touch_check: CheckButton = $Margin/Root/Scroll/Content/ControlsPanel/Controls/TouchCheck
 @onready var _message_label: Label = $Margin/Root/MessageLabel
 @onready var _save_timer: Timer = $SaveTimer
 
@@ -58,11 +62,14 @@ func set_muted(value: bool) -> void:
 
 func save_settings() -> void:
 	_save_timer.stop()
-	SaveManager.set_audio_settings(
-		_master_slider.value,
-		_sfx_slider.value,
-		_mute_check.button_pressed,
-		_music_slider.value,
+	(
+		SaveManager
+		. set_audio_settings(
+			_master_slider.value,
+			_sfx_slider.value,
+			_mute_check.button_pressed,
+			_music_slider.value,
+		)
 	)
 	_message_label.text = "Gespeichert."
 

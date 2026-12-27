@@ -46,7 +46,9 @@ func _physics_process(delta: float) -> void:
 
 	if distance < magnet_radius:
 		_magnet_speed = minf(_magnet_speed + MAGNET_ACCELERATION * delta, MAX_MAGNET_SPEED)
-		var target := Vector3(_player.global_position.x, global_position.y, _player.global_position.z)
+		var target := Vector3(
+			_player.global_position.x, global_position.y, _player.global_position.z
+		)
 		global_position = global_position.move_toward(target, _magnet_speed * delta)
 
 

@@ -12,7 +12,9 @@ const BORDER_WIDTH := 1
 const CORNER_RADIUS := 12
 
 
-static func create_card(content: Control, style: StyleBoxFlat, vertical_margin: int) -> PanelContainer:
+static func create_card(
+	content: Control, style: StyleBoxFlat, vertical_margin: int
+) -> PanelContainer:
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", HORIZONTAL_MARGIN)
 	margin.add_theme_constant_override("margin_top", vertical_margin)

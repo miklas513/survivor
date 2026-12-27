@@ -28,11 +28,7 @@ func _ready() -> void:
 	_weapon.call("upgrade_weapon")
 	var level := int(_weapon.call("get_weapon_level"))
 	var blades := int(_weapon.call("get_blade_count"))
-	print(
-		"TEST_ORBIT_BLADES hits=", hits,
-		" level=", level,
-		" blades=", blades
-	)
+	print("TEST_ORBIT_BLADES hits=", hits, " level=", level, " blades=", blades)
 
 	if hits >= 2 and level == 3 and blades == 3:
 		print("TEST_ORBIT_BLADES OK")

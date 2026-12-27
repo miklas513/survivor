@@ -23,7 +23,9 @@ func _ready() -> void:
 	_check_ids(spawner, 0.0, [&"skeleton"])
 	_check_ids(spawner, 130.0, [&"skeleton", &"goblin"])
 	_check_ids(spawner, 250.0, [&"skeleton", &"goblin", &"zombie", &"skeleton_champion"])
-	_check_ids(spawner, 370.0, [&"skeleton", &"goblin", &"zombie", &"skeleton_champion", &"shadow_bat"])
+	_check_ids(
+		spawner, 370.0, [&"skeleton", &"goblin", &"zombie", &"skeleton_champion", &"shadow_bat"]
+	)
 
 	var seen := {}
 	for i in 400:
@@ -53,7 +55,9 @@ func _check_ids(spawner: Node, seconds: float, expected: Array) -> void:
 	var ids: Array = []
 	for definition in available:
 		ids.append(definition.id)
-	_check(available.size() == expected.size(), "unexpected pool size at %.0fs: %s" % [seconds, ids])
+	_check(
+		available.size() == expected.size(), "unexpected pool size at %.0fs: %s" % [seconds, ids]
+	)
 	for expected_id in expected:
 		_check(ids.has(expected_id), "missing %s at %.0fs" % [expected_id, seconds])
 
@@ -71,14 +75,28 @@ func _verify_definition(definition: EnemyDefinition) -> void:
 	enemy.call("setup", 1.0)
 	await get_tree().physics_frame
 
-	_check(absf(float(enemy.get("max_health")) - definition.max_health) < 0.01, "%s max_health" % definition.id)
-	_check(absf(float(enemy.get("health")) - definition.max_health) < 0.01, "%s health" % definition.id)
-	_check(absf(float(enemy.get("move_speed")) - definition.move_speed) < 0.01, "%s move_speed" % definition.id)
-	_check(absf(float(enemy.get("contact_damage")) - definition.contact_damage) < 0.01, "%s contact_damage" % definition.id)
+	_check(
+		absf(float(enemy.get("max_health")) - definition.max_health) < 0.01,
+		"%s max_health" % definition.id
+	)
+	_check(
+		absf(float(enemy.get("health")) - definition.max_health) < 0.01, "%s health" % definition.id
+	)
+	_check(
+		absf(float(enemy.get("move_speed")) - definition.move_speed) < 0.01,
+		"%s move_speed" % definition.id
+	)
+	_check(
+		absf(float(enemy.get("contact_damage")) - definition.contact_damage) < 0.01,
+		"%s contact_damage" % definition.id
+	)
 	_check(int(enemy.get("xp_value")) == definition.xp_value, "%s xp_value" % definition.id)
 
-	var is_flyer := definition.behavior == &"flyer"
-	_check(enemy.get_collision_mask_value(1) == not is_flyer, "%s world collision" % definition.id)
+	var collides_with_world := definition.behavior != EnemyDefinition.BEHAVIOR_FLYER
+	_check(
+		enemy.get_collision_mask_value(1) == collides_with_world,
+		"%s world collision" % definition.id
+	)
 
 	var start_distance := enemy.global_position.distance_to(_player.global_position)
 	for i in 30:

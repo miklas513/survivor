@@ -3,14 +3,14 @@ extends Control
 const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
 const BUY_BUTTON_SIZE := Vector2(250.0, 52.0)
 
+var _catalog := PermanentUpgradeCatalog.new()
+var _buy_buttons: Dictionary = {}
+var _level_labels: Dictionary = {}
+
 @onready var _buildings: VBoxContainer = $Margin/Root/Scroll/Buildings
 @onready var _gold_label: Label = $Margin/Root/Header/GoldLabel
 @onready var _back_button: Button = $Margin/Root/Header/BackButton
 @onready var _message_label: Label = $Margin/Root/MessageLabel
-
-var _catalog := PermanentUpgradeCatalog.new()
-var _buy_buttons: Dictionary = {}
-var _level_labels: Dictionary = {}
 
 
 func _ready() -> void:
@@ -58,7 +58,9 @@ func _build_building(building: StringName) -> void:
 		return
 
 	var box := CardBuilder.create_column(12)
-	box.add_child(CardBuilder.create_colored_label(definitions[0].building_name, 26, CardBuilder.ACCENT_COLOR))
+	box.add_child(
+		CardBuilder.create_colored_label(definitions[0].building_name, 26, CardBuilder.ACCENT_COLOR)
+	)
 	box.add_child(HSeparator.new())
 	for definition in definitions:
 		box.add_child(_create_upgrade_row(definition))
@@ -84,7 +86,9 @@ func _create_upgrade_info(definition: PermanentUpgradeDefinition) -> VBoxContain
 	var info := CardBuilder.create_column(2)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_child(CardBuilder.create_label(definition.display_name, 20))
-	info.add_child(CardBuilder.create_paragraph(definition.description, 14, CardBuilder.DESCRIPTION_COLOR))
+	info.add_child(
+		CardBuilder.create_paragraph(definition.description, 14, CardBuilder.DESCRIPTION_COLOR)
+	)
 	info.add_child(level_label)
 	return info
 
@@ -111,9 +115,13 @@ func _refresh() -> void:
 	for definition in _catalog.get_definitions():
 		var level_label := get_level_label(definition.id)
 		if level_label != null:
-			level_label.text = "Stufe %d/%d" % [
-				_catalog.get_level(definition.id), definition.max_level,
-			]
+			level_label.text = (
+				"Stufe %d/%d"
+				% [
+					_catalog.get_level(definition.id),
+					definition.max_level,
+				]
+			)
 
 		var button := get_buy_button(definition.id)
 		if button == null:

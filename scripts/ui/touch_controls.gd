@@ -6,16 +6,16 @@ const KNOB_RADIUS := 55.0
 const JOYSTICK_CENTER := Vector2(JOYSTICK_SIZE, JOYSTICK_SIZE) * 0.5
 const KNOB_REST_POSITION := JOYSTICK_CENTER - Vector2(KNOB_SIZE, KNOB_SIZE) * 0.5
 
-@onready var _joystick: Control = $Root/Joystick
-@onready var _knob: Panel = $Root/Joystick/Knob
-@onready var _dash_button: Button = $Root/DashButton
-
 var joystick_output: Vector2 = Vector2.ZERO
 
 var _active_touch: int = -1
 var _center: Vector2 = Vector2.ZERO
 var _home_position: Vector2 = Vector2.ZERO
 var _home_captured: bool = false
+
+@onready var _joystick: Control = $Root/Joystick
+@onready var _knob: Panel = $Root/Joystick/Knob
+@onready var _dash_button: Button = $Root/DashButton
 
 
 func _ready() -> void:

@@ -1,0 +1,18 @@
+class-definitions-order:
+  - tools
+  - extends
+  - classnames
+  - docstrings
+  - signals
+  - enums
+  - consts
+  - staticvars
+  - exports
+  - pubvars
+  - prvvars
+  - onreadypubvars
+  - onreadyprvvars
+  - others
+max-line-length: 120
+max-public-methods: 40
+max-returns: 8

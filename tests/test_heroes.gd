@@ -64,9 +64,15 @@ func _verify_catalog_and_locks() -> void:
 
 	for id in [&"knight", &"rogue", &"druid"]:
 		var definition := catalog.get_definition(id)
-		_check(definition != null and not catalog.is_unlocked(definition), String(id) + " starts locked")
+		_check(
+			definition != null and not catalog.is_unlocked(definition),
+			String(id) + " starts locked"
+		)
 		var status: Label = _heroes.get_status_label(id)
-		_check(status != null and status.text.begins_with("Gesperrt"), String(id) + " shows lock reason")
+		_check(
+			status != null and status.text.begins_with("Gesperrt"),
+			String(id) + " shows lock reason"
+		)
 		var button: Button = _heroes.get_select_button(id)
 		_check(button != null and button.disabled, String(id) + " button is disabled")
 		_check(button != null and button.text == "Gesperrt", String(id) + " button text")
@@ -95,16 +101,25 @@ func _verify_unlocks() -> void:
 	var catalog: CharacterCatalog = _heroes.get_catalog()
 	for id in [&"knight", &"rogue", &"druid"]:
 		var definition := catalog.get_definition(id)
-		_check(definition != null and catalog.is_unlocked(definition), String(id) + " unlocks after run")
+		_check(
+			definition != null and catalog.is_unlocked(definition),
+			String(id) + " unlocks after run"
+		)
 		_check(not catalog.can_select(id), String(id) + " waits for its weapon")
 		var status: Label = _heroes.get_status_label(id)
-		_check(status != null and status.text == "Freigeschaltet · Startwaffe folgt",
-			String(id) + " shows unlocked weapon status")
+		_check(
+			status != null and status.text == "Freigeschaltet · Startwaffe folgt",
+			String(id) + " shows unlocked weapon status"
+		)
 		var button: Button = _heroes.get_select_button(id)
 		_check(button != null and button.disabled, String(id) + " select stays disabled")
-		_check(button != null and button.text == "Waffe folgt", String(id) + " button waits for weapon")
+		_check(
+			button != null and button.text == "Waffe folgt", String(id) + " button waits for weapon"
+		)
 
-	_check(catalog.get_selected_definition() == catalog.get_definition(&"mage"), "mage stays selected")
+	_check(
+		catalog.get_selected_definition() == catalog.get_definition(&"mage"), "mage stays selected"
+	)
 	_check(not _heroes.select_character(&"rogue"), "weapon-less character cannot be selected")
 	_check(SaveManager.get_selected_character() == &"mage", "selection still mage")
 
@@ -117,7 +132,10 @@ func _verify_mage_run() -> void:
 	var player := get_tree().get_first_node_in_group("player")
 	_check(player != null, "game spawns a player")
 	if player != null:
-		_check(is_equal_approx(float(player.get("damage_mult")), 1.2), "mage damage applies at run start")
+		_check(
+			is_equal_approx(float(player.get("damage_mult")), 1.2),
+			"mage damage applies at run start"
+		)
 		_check(is_equal_approx(float(player.get("max_health")), 90.0), "mage max health applies")
 		_check(is_equal_approx(float(player.get("health")), 90.0), "mage starts at its max health")
 		_check(is_equal_approx(float(player.get("move_speed")), 6.0), "mage keeps base move speed")

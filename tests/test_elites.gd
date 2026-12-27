@@ -36,8 +36,12 @@ func _ready() -> void:
 	_check(absf(champion.damage_reduction - 0.3) < 0.01, "elite should be armored")
 	_check(champion.xp_value > 1, "elite should be worth more XP")
 
-	_check(not _pool_ids(spawner, 239.9).has(&"skeleton_champion"), "elite must not spawn before 04:00")
-	_check(_pool_ids(spawner, 240.0).has(&"skeleton_champion"), "elite must be available from 04:00")
+	_check(
+		not _pool_ids(spawner, 239.9).has(&"skeleton_champion"), "elite must not spawn before 04:00"
+	)
+	_check(
+		_pool_ids(spawner, 240.0).has(&"skeleton_champion"), "elite must be available from 04:00"
+	)
 
 	var champion_picks := 0
 	for i in 500:
@@ -80,14 +84,20 @@ func _verify_champion(definition: EnemyDefinition) -> void:
 	_check(absf(float(enemy.get("max_health")) - 240.0) < 0.01, "elite max_health")
 	_check(absf(float(enemy.get("health")) - 240.0) < 0.01, "elite health")
 	_check(absf(float(enemy.get("move_speed")) - definition.move_speed) < 0.01, "elite move_speed")
-	_check(absf(float(enemy.get("contact_damage")) - definition.contact_damage) < 0.01, "elite contact_damage")
+	_check(
+		absf(float(enemy.get("contact_damage")) - definition.contact_damage) < 0.01,
+		"elite contact_damage"
+	)
 	_check(int(enemy.get("xp_value")) == definition.xp_value, "elite xp_value")
 	_check(absf(float(enemy.get("damage_reduction")) - 0.3) < 0.01, "elite damage_reduction")
 	_check(enemy.get_node_or_null("Aura") != null, "elite should have an aura visual")
 
 	enemy.call("take_damage", 100.0)
 	await get_tree().physics_frame
-	_check(absf(float(enemy.get("health")) - 170.0) < 0.01, "armor should reduce incoming damage by 30%")
+	_check(
+		absf(float(enemy.get("health")) - 170.0) < 0.01,
+		"armor should reduce incoming damage by 30%"
+	)
 
 	var death_position := enemy.global_position
 	enemy.call("take_damage", 100000.0)

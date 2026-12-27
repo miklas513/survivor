@@ -11,7 +11,10 @@ func _ready() -> void:
 	SaveManager.load_game()
 
 	_check(not SaveManager.has_save_file(), "test starts without a save file")
-	_check(int(SaveManager.data.get("version", 0)) == SaveManager.SAVE_VERSION, "default schema version")
+	_check(
+		int(SaveManager.data.get("version", 0)) == SaveManager.SAVE_VERSION,
+		"default schema version"
+	)
 	_check(SaveManager.get_gold() == 0, "default gold is zero")
 	_check(SaveManager.get_unlocked_characters() == ["mage"], "mage is unlocked by default")
 	_check(SaveManager.get_selected_character() == &"mage", "mage is selected by default")
@@ -44,9 +47,15 @@ func _ready() -> void:
 	SaveManager.set_audio_settings(0.4, 0.6, true, 0.5)
 
 	SaveManager.record_run({"time": 100.0, "kills": 10, "level": 3, "gold": 5, "victory": false})
-	_check(is_equal_approx(float(SaveManager.get_best_run().get("time", 0.0)), 100.0), "first run becomes best")
+	_check(
+		is_equal_approx(float(SaveManager.get_best_run().get("time", 0.0)), 100.0),
+		"first run becomes best"
+	)
 	SaveManager.record_run({"time": 240.0, "kills": 8, "level": 4, "gold": 6, "victory": false})
-	_check(is_equal_approx(float(SaveManager.get_best_run().get("time", 0.0)), 240.0), "longer run becomes best")
+	_check(
+		is_equal_approx(float(SaveManager.get_best_run().get("time", 0.0)), 240.0),
+		"longer run becomes best"
+	)
 	SaveManager.record_run({"time": 60.0, "kills": 50, "level": 12, "gold": 9, "victory": true})
 	_check(bool(SaveManager.get_best_run().get("victory", false)), "victory becomes best run")
 	_check(SaveManager.unlock_achievement("Erster Kill"), "achievement unlock")
@@ -77,22 +86,40 @@ func _ready() -> void:
 	_check(int(best.get("level", 0)) == 12, "best run level persists")
 	_check(int(best.get("gold", 0)) == 9, "best run gold persists")
 
-	print("TEST_SAVE_MANAGER saved gold=", SaveManager.get_gold(),
-		" strength=", SaveManager.get_permanent_upgrade(&"strength"),
-		" best_time=", best.get("time", 0.0))
+	print(
+		"TEST_SAVE_MANAGER saved gold=",
+		SaveManager.get_gold(),
+		" strength=",
+		SaveManager.get_permanent_upgrade(&"strength"),
+		" best_time=",
+		best.get("time", 0.0)
+	)
 
 	SaveManager.record_run({"time": 300.0, "kills": 99, "level": 20, "gold": 20, "victory": false})
-	_check(bool(SaveManager.get_best_run().get("victory", false)), "defeat cannot replace a victory")
+	_check(
+		bool(SaveManager.get_best_run().get("victory", false)), "defeat cannot replace a victory"
+	)
 
-	SaveManager.complete_run({
-		"time": 10.0, "kills": 20, "level": 15, "gold": 0, "victory": true,
-		"achievements": ["Erster Kill", "Level 5", "Erster Kill"],
-	})
+	(
+		SaveManager
+		. complete_run(
+			{
+				"time": 10.0,
+				"kills": 20,
+				"level": 15,
+				"gold": 0,
+				"victory": true,
+				"achievements": ["Erster Kill", "Level 5", "Erster Kill"],
+			}
+		)
+	)
 	_check(SaveManager.get_total_kills() == 20, "complete_run adds lifetime kills")
 	_check(SaveManager.get_highest_level() == 15, "complete_run tracks highest level")
 	_check(SaveManager.get_boss_victories() == 1, "complete_run counts boss victories")
-	_check(SaveManager.get_unlocked_achievements() == ["Erster Kill", "Level 5"],
-		"complete_run stores unique achievements")
+	_check(
+		SaveManager.get_unlocked_achievements() == ["Erster Kill", "Level 5"],
+		"complete_run stores unique achievements"
+	)
 
 	SaveManager.data.clear()
 	_check(SaveManager.load_game(), "achievements reload from disk")
@@ -103,20 +130,33 @@ func _ready() -> void:
 	legacy.set_value(SaveManager.META_SECTION, "gold", 42)
 	_check(legacy.save(TEST_SAVE_PATH) == OK, "legacy save written")
 	_check(SaveManager.load_game(), "legacy save loads")
-	_check(int(SaveManager.data.get("version", 0)) == SaveManager.SAVE_VERSION, "legacy save is migrated")
+	_check(
+		int(SaveManager.data.get("version", 0)) == SaveManager.SAVE_VERSION,
+		"legacy save is migrated"
+	)
 	_check(SaveManager.get_gold() == 42, "legacy gold is kept")
 	_check(SaveManager.get_unlocked_characters() == ["mage"], "migration fills default characters")
 	_check(SaveManager.get_selected_character() == &"mage", "migration fills the default character")
 	_check(SaveManager.get_total_kills() == 0, "migration fills default lifetime kills")
 	_check(SaveManager.get_highest_level() == 1, "migration fills the default highest level")
 	_check(SaveManager.get_boss_victories() == 0, "migration fills default boss victories")
-	_check(SaveManager.get_unlocked_achievements().is_empty(), "migration fills default achievements")
-	_check(is_equal_approx(SaveManager.get_master_volume(), 1.0), "migration fills default master volume")
+	_check(
+		SaveManager.get_unlocked_achievements().is_empty(), "migration fills default achievements"
+	)
+	_check(
+		is_equal_approx(SaveManager.get_master_volume(), 1.0),
+		"migration fills default master volume"
+	)
 	_check(is_equal_approx(SaveManager.get_sfx_volume(), 1.0), "migration fills default sfx volume")
-	_check(is_equal_approx(SaveManager.get_music_volume(), 0.7), "migration fills default music volume")
+	_check(
+		is_equal_approx(SaveManager.get_music_volume(), 0.7), "migration fills default music volume"
+	)
 	_check(not SaveManager.is_audio_muted(), "migration fills default audio mute")
 	_check(SaveManager.get_permanent_upgrades().is_empty(), "migration fills default upgrades")
-	_check(is_equal_approx(float(SaveManager.get_best_run().get("time", -1.0)), 0.0), "migration fills default best run")
+	_check(
+		is_equal_approx(float(SaveManager.get_best_run().get("time", -1.0)), 0.0),
+		"migration fills default best run"
+	)
 
 	_cleanup()
 	_finish()

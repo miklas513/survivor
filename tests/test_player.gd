@@ -51,7 +51,9 @@ func _check_keyboard() -> void:
 		await get_tree().physics_frame
 		var velocity: Vector3 = _player.get("velocity")
 		if velocity.normalized().dot(directions[key]) < 0.99:
-			push_error("TEST_PLAYER FAILED: %s does not move the player" % OS.get_keycode_string(key))
+			push_error(
+				"TEST_PLAYER FAILED: %s does not move the player" % OS.get_keycode_string(key)
+			)
 			get_tree().quit(1)
 		_send_key(key, false)
 		await get_tree().physics_frame

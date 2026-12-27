@@ -1,11 +1,5 @@
 extends Node
 
-const RUN_DURATION: float = 600.0
-const ELAPSED_SIGNAL_INTERVAL := 0.1
-const SECONDS_PER_MINUTE := 60.0
-const BASE_XP_PER_LEVEL := 5.0
-const EXTRA_XP_PER_LEVEL := 5.0
-
 signal xp_changed(current: float, needed: float)
 signal level_changed(level: int)
 signal elapsed_changed(seconds: float)
@@ -17,6 +11,12 @@ signal run_ended(stats: Dictionary)
 signal run_won(stats: Dictionary)
 signal run_aborted
 signal achievement_unlocked(title: String)
+
+const RUN_DURATION: float = 600.0
+const ELAPSED_SIGNAL_INTERVAL := 0.1
+const SECONDS_PER_MINUTE := 60.0
+const BASE_XP_PER_LEVEL := 5.0
+const EXTRA_XP_PER_LEVEL := 5.0
 
 const KILL_ACHIEVEMENTS := {1: "Erster Kill", 50: "50 Kills", 150: "150 Kills"}
 const LEVEL_ACHIEVEMENTS := {5: "Level 5", 10: "Level 10"}
@@ -161,9 +161,7 @@ func register_kill() -> void:
 func calculate_gold_reward(won: bool = false) -> int:
 	var minutes := int(elapsed / SECONDS_PER_MINUTE)
 	var reward := (
-		kills * GOLD_PER_KILL
-		+ maxi(0, level - 1) * GOLD_PER_LEVEL
-		+ minutes * GOLD_PER_MINUTE
+		kills * GOLD_PER_KILL + maxi(0, level - 1) * GOLD_PER_LEVEL + minutes * GOLD_PER_MINUTE
 	)
 	if won:
 		reward += GOLD_VICTORY_BONUS

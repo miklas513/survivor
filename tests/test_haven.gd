@@ -61,7 +61,9 @@ func _verify_purchases() -> void:
 	_check(SaveManager.get_gold() == 875, "second strength purchase costs 75")
 	_check(SaveManager.get_permanent_upgrade(&"strength") == 2, "strength reaches level 2")
 	_check(_haven.get_level_label(&"strength").text == "Stufe 2/10", "strength level label updates")
-	_check(_haven.get_buy_button(&"strength").text == "Kaufen (100 Gold)", "strength price rises again")
+	_check(
+		_haven.get_buy_button(&"strength").text == "Kaufen (100 Gold)", "strength price rises again"
+	)
 
 	for id in [&"vitality", &"agility", &"fortune", &"magnetism"]:
 		_haven.get_buy_button(id).pressed.emit()
@@ -90,12 +92,23 @@ func _verify_run_start_bonuses() -> void:
 	var player := get_tree().get_first_node_in_group("player")
 	_check(player != null, "game spawns a player")
 	if player != null:
-		_check(is_equal_approx(float(player.get("damage_mult")), 1.24), "mage and strength apply damage")
-		_check(is_equal_approx(float(player.get("max_health")), 95.0), "mage and vitality apply max health")
+		_check(
+			is_equal_approx(float(player.get("damage_mult")), 1.24),
+			"mage and strength apply damage"
+		)
+		_check(
+			is_equal_approx(float(player.get("max_health")), 95.0),
+			"mage and vitality apply max health"
+		)
 		_check(is_equal_approx(float(player.get("health")), 95.0), "vitality heals to the new max")
 		_check(is_equal_approx(float(player.get("move_speed")), 6.12), "agility applies move speed")
-		_check(is_equal_approx(float(player.get("pickup_radius_mult")), 1.05), "magnetism applies pickup radius")
-		_check(is_equal_approx(float(player.get("rare_drop_mult")), 1.02), "fortune applies rare drop")
+		_check(
+			is_equal_approx(float(player.get("pickup_radius_mult")), 1.05),
+			"magnetism applies pickup radius"
+		)
+		_check(
+			is_equal_approx(float(player.get("rare_drop_mult")), 1.02), "fortune applies rare drop"
+		)
 
 	game.queue_free()
 	await get_tree().process_frame

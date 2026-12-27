@@ -5,9 +5,9 @@ signal attack_telegraphed(kind: StringName, delay: float)
 signal attack_started(kind: StringName)
 signal boss_died
 
-const SKELETON_SCENE: PackedScene = preload("res://scenes/enemies/skeleton.tscn")
-
 enum State { CHASE, TELEGRAPH, CHARGE, RECOVERY }
+
+const SKELETON_SCENE: PackedScene = preload("res://scenes/enemies/skeleton.tscn")
 
 const ATTACK_SPIKES := &"spikes"
 const ATTACK_CHARGE := &"charge"

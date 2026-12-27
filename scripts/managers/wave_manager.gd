@@ -24,8 +24,8 @@ func _process(_delta: float) -> void:
 
 func _load_waves() -> void:
 	waves.assign(ResourceDirectory.load_of_type(WAVE_DIR, WaveDefinition))
-	waves.sort_custom(func(a: WaveDefinition, b: WaveDefinition) -> bool:
-		return a.start_time < b.start_time
+	waves.sort_custom(
+		func(a: WaveDefinition, b: WaveDefinition) -> bool: return a.start_time < b.start_time
 	)
 
 

@@ -50,8 +50,17 @@ func _ready() -> void:
 	var current_text := current_wave_label.text
 	var gold_text := gold_label.text
 	_cleanup()
-	print("TEST_GAME_SMOKE OK wave='", wave_text, "' current='", current_text,
-		"' gold='", gold_text, "' quest='", quest_text, "' pause='hidden'")
+	print(
+		"TEST_GAME_SMOKE OK wave='",
+		wave_text,
+		"' current='",
+		current_text,
+		"' gold='",
+		gold_text,
+		"' quest='",
+		quest_text,
+		"' pause='hidden'"
+	)
 
 
 func _fail(message: String, game: Node) -> void:

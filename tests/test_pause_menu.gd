@@ -51,7 +51,10 @@ func _verify_pause_button() -> void:
 	var button := _hud.get_node_or_null("PauseButton") as Button
 	_check(button != null, "HUD pause button exists")
 	_check(button != null and button.text == "II", "HUD pause button label")
-	_check(button != null and button.pressed.get_connections().size() > 0, "HUD pause button is connected")
+	_check(
+		button != null and button.pressed.get_connections().size() > 0,
+		"HUD pause button is connected"
+	)
 	_touch.set("joystick_output", Vector2(1.0, 0.0))
 	if button != null:
 		button.pressed.emit()
@@ -84,9 +87,17 @@ func _verify_buttons() -> void:
 	_check(resume != null and resume.text == "Fortsetzen", "resume button label")
 	_check(restart != null and restart.text == "Neustart", "restart button label")
 	_check(main_menu != null and main_menu.text == "Hauptmenü", "main menu button label")
-	_check(resume != null and resume.pressed.get_connections().size() > 0, "resume button is connected")
-	_check(restart != null and restart.pressed.get_connections().size() > 0, "restart button is connected")
-	_check(main_menu != null and main_menu.pressed.get_connections().size() > 0, "main menu button is connected")
+	_check(
+		resume != null and resume.pressed.get_connections().size() > 0, "resume button is connected"
+	)
+	_check(
+		restart != null and restart.pressed.get_connections().size() > 0,
+		"restart button is connected"
+	)
+	_check(
+		main_menu != null and main_menu.pressed.get_connections().size() > 0,
+		"main menu button is connected"
+	)
 	_check(hint != null and "Fortsetzen" in hint.text, "resume hint exists")
 	_check(ResourceLoader.exists(MAIN_MENU_SCENE), "main menu scene exists")
 	_check(ResourceLoader.exists(GAME_SCENE), "game scene exists")

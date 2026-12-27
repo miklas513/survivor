@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fix:
+    name: Fix formatting
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      commit: ${{ steps.push.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - run: pip install --quiet --requirement tools/requirements.txt
+      - run: gdformat data scripts tests
+      - name: Look for changes
+        id: format
+        run: git diff --quiet || echo "changed=true" >> "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/setup-godot
+        if: steps.format.outputs.changed
+      - name: Test the formatted code before pushing it
+        if: steps.format.outputs.changed
+        run: tools/run_tests.sh
+      - name: Push the fixes
+        id: push
+        env:
+          BRANCH: ${{ github.head_ref }}
+          CHANGED: ${{ steps.format.outputs.changed }}
+        run: |
+          if [ -n "$CHANGED" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit --all --message "Format code automatically"
+            git push origin "HEAD:refs/heads/$BRANCH"
+          fi
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  checks:
+    name: Checks
+    needs: fix
+    if: ${{ !cancelled() && needs.fix.result != 'failure' }}
+    uses: ./.github/workflows/checks.yml
+    with:
+      ref: ${{ needs.fix.outputs.commit }}

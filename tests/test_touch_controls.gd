@@ -1,11 +1,13 @@
 extends Node
 
+const TOUCH_CONTROLS_SCENE := preload("res://scenes/ui/touch_controls.tscn")
+
 var _controls: CanvasLayer = null
 
 
 func _ready() -> void:
 	SaveManager.data["touch_controls_on_desktop"] = false
-	add_child(load("res://scenes/ui/touch_controls.tscn").instantiate())
+	add_child(TOUCH_CONTROLS_SCENE.instantiate())
 	await get_tree().process_frame
 	await get_tree().process_frame
 
@@ -16,10 +18,12 @@ func _ready() -> void:
 
 	var is_mobile := OS.has_feature("mobile")
 	_check(_controls.visible == is_mobile, "overlay is only visible on mobile")
-	_check(_controls.is_processing_unhandled_input() == is_mobile, "overlay only takes input on mobile")
+	_check(
+		_controls.is_processing_unhandled_input() == is_mobile, "overlay only takes input on mobile"
+	)
 
 	SaveManager.data["touch_controls_on_desktop"] = true
-	var enabled: CanvasLayer = load("res://scenes/ui/touch_controls.tscn").instantiate()
+	var enabled: CanvasLayer = TOUCH_CONTROLS_SCENE.instantiate()
 	add_child(enabled)
 	_check(enabled.visible, "setting shows the overlay on desktop")
 	_check(enabled.is_processing_unhandled_input(), "setting enables overlay input on desktop")
@@ -30,8 +34,12 @@ func _ready() -> void:
 	_send_touch(0, true, Vector2(4.0, 4.0))
 	var joystick := _controls.get_node("Root/Joystick") as Control
 	var rect := joystick.get_global_rect()
-	_check(rect.position.x >= -0.5 and rect.position.y >= -0.5, "joystick clamps to the top-left edge")
-	_check(rect.end.x <= visible.x + 0.5 and rect.end.y <= visible.y + 0.5, "joystick stays on screen")
+	_check(
+		rect.position.x >= -0.5 and rect.position.y >= -0.5, "joystick clamps to the top-left edge"
+	)
+	_check(
+		rect.end.x <= visible.x + 0.5 and rect.end.y <= visible.y + 0.5, "joystick stays on screen"
+	)
 	_send_touch(0, false, Vector2(4.0, 4.0))
 
 	_send_touch(0, true, Vector2(300.0, 300.0))
@@ -40,12 +48,17 @@ func _ready() -> void:
 	_check(output.x > 0.95 and absf(output.y) < 0.05, "drag maps to horizontal output")
 	_check(output.length() <= 1.0001, "joystick output is normalized")
 	_send_drag(0, Vector2(900.0, 900.0))
-	_check(absf(_controls.get("joystick_output").length() - 1.0) < 0.001, "output clamps at full tilt")
+	_check(
+		absf(_controls.get("joystick_output").length() - 1.0) < 0.001, "output clamps at full tilt"
+	)
 	_send_touch(0, false, Vector2(900.0, 900.0))
 	_check(_controls.get("joystick_output") == Vector2.ZERO, "release resets output")
 
 	_send_touch(0, true, Vector2(visible.x * 0.75, visible.y * 0.5))
-	_check(_controls.get("joystick_output") == Vector2.ZERO, "right-half touches do not start the joystick")
+	_check(
+		_controls.get("joystick_output") == Vector2.ZERO,
+		"right-half touches do not start the joystick"
+	)
 	_send_touch(0, false, Vector2(visible.x * 0.75, visible.y * 0.5))
 
 	print("TEST_TOUCH_CONTROLS OK")
@@ -53,22 +66,33 @@ func _ready() -> void:
 
 
 func _check_safe_area() -> void:
-	_check(ProjectSettings.get_setting("display/window/stretch/aspect", "") == "expand", "project uses expand stretch")
-	var full := SafeArea.calculate_insets(Rect2i(0, 0, 1280, 720), Vector2i(1280, 720), Vector2(1280, 720))
+	_check(
+		ProjectSettings.get_setting("display/window/stretch/aspect", "") == "expand",
+		"project uses expand stretch"
+	)
+	var full := SafeArea.calculate_insets(
+		Rect2i(0, 0, 1280, 720), Vector2i(1280, 720), Vector2(1280, 720)
+	)
 	_check(full == Vector4.ZERO, "full-screen safe area has no insets")
 
-	var side_notch := SafeArea.calculate_insets(
-		Rect2i(80, 0, 1200, 720),
-		Vector2i(1280, 720),
-		Vector2(640, 360),
+	var side_notch := (
+		SafeArea
+		. calculate_insets(
+			Rect2i(80, 0, 1200, 720),
+			Vector2i(1280, 720),
+			Vector2(640, 360),
+		)
 	)
 	_check(is_equal_approx(side_notch.x, 40.0), "side notch scales to viewport pixels")
 	_check(is_equal_approx(side_notch.z, 0.0), "side notch keeps the right edge")
 
-	var bottom_bar := SafeArea.calculate_insets(
-		Rect2i(0, 0, 1280, 680),
-		Vector2i(1280, 720),
-		Vector2(1280, 720),
+	var bottom_bar := (
+		SafeArea
+		. calculate_insets(
+			Rect2i(0, 0, 1280, 680),
+			Vector2i(1280, 720),
+			Vector2(1280, 720),
+		)
 	)
 	_check(is_equal_approx(bottom_bar.w, 40.0), "bottom inset is reported")
 
@@ -99,5 +123,3 @@ func _check(condition: bool, message: String) -> void:
 func _fail(message: String) -> void:
 	push_error("TEST_TOUCH_CONTROLS FAILED: " + message)
 	get_tree().quit(1)
-
-

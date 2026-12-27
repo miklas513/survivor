@@ -11,17 +11,30 @@ func _ready() -> void:
 	await get_tree().process_frame
 
 	_expect(wave_manager.waves.size() == 6, "expected 6 waves, got %d" % wave_manager.waves.size())
-	_expect(wave_manager.current_index == 0, "expected wave 0 at start, got %d" % wave_manager.current_index)
+	_expect(
+		wave_manager.current_index == 0,
+		"expected wave 0 at start, got %d" % wave_manager.current_index
+	)
 
 	var cases := [
-		[0.0, 0], [119.9, 0], [120.0, 1], [239.9, 1], [240.0, 2],
-		[360.0, 3], [480.0, 4], [599.9, 4], [600.0, 5], [700.0, 5],
+		[0.0, 0],
+		[119.9, 0],
+		[120.0, 1],
+		[239.9, 1],
+		[240.0, 2],
+		[360.0, 3],
+		[480.0, 4],
+		[599.9, 4],
+		[600.0, 5],
+		[700.0, 5],
 	]
 	for entry in cases:
 		var seconds: float = entry[0]
 		var expected: int = entry[1]
 		var index: int = int(wave_manager.get_wave_index(seconds))
-		_expect(index == expected, "time %.1f -> index %d, expected %d" % [seconds, index, expected])
+		_expect(
+			index == expected, "time %.1f -> index %d, expected %d" % [seconds, index, expected]
+		)
 
 	var seen: Array[int] = []
 	wave_manager.wave_started.connect(
@@ -30,7 +43,10 @@ func _ready() -> void:
 
 	RunManager.elapsed = 245.0
 	wave_manager.refresh()
-	_expect(wave_manager.current_index == 2, "refresh at 245 s -> index %d, expected 2" % wave_manager.current_index)
+	_expect(
+		wave_manager.current_index == 2,
+		"refresh at 245 s -> index %d, expected 2" % wave_manager.current_index
+	)
 	_expect(seen.has(2), "wave_started did not fire for wave 2")
 	_expect(wave_manager.get_next_wave() != null, "expected a next wave at 245 s")
 	_expect(
@@ -56,7 +72,10 @@ func _ready() -> void:
 
 	RunManager.elapsed = 601.0
 	wave_manager.refresh()
-	_expect(wave_manager.current_index == 5, "refresh at 601 s -> index %d, expected 5" % wave_manager.current_index)
+	_expect(
+		wave_manager.current_index == 5,
+		"refresh at 601 s -> index %d, expected 5" % wave_manager.current_index
+	)
 	_expect(wave_manager.get_next_wave() == null, "expected no next wave at boss time")
 
 	RunManager.run_active = false

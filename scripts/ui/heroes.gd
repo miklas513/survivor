@@ -4,14 +4,14 @@ const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
 const SELECT_BUTTON_SIZE := Vector2(250.0, 50.0)
 const LOCKED_COLOR := Color(0.82, 0.5, 0.42)
 
+var _catalog := CharacterCatalog.new()
+var _select_buttons: Dictionary = {}
+var _status_labels: Dictionary = {}
+
 @onready var _characters: VBoxContainer = $Margin/Root/Scroll/Characters
 @onready var _selected_label: Label = $Margin/Root/Header/SelectedLabel
 @onready var _back_button: Button = $Margin/Root/Header/BackButton
 @onready var _message_label: Label = $Margin/Root/MessageLabel
-
-var _catalog := CharacterCatalog.new()
-var _select_buttons: Dictionary = {}
-var _status_labels: Dictionary = {}
 
 
 func _ready() -> void:
@@ -82,7 +82,9 @@ func _create_character_info(definition: CharacterDefinition) -> VBoxContainer:
 	var info := CardBuilder.create_column(4)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_child(CardBuilder.create_colored_label(heading, 24, CardBuilder.ACCENT_COLOR))
-	info.add_child(CardBuilder.create_paragraph(definition.description, 15, CardBuilder.DESCRIPTION_COLOR))
+	info.add_child(
+		CardBuilder.create_paragraph(definition.description, 15, CardBuilder.DESCRIPTION_COLOR)
+	)
 	info.add_child(CardBuilder.create_paragraph(stats, 15, CardBuilder.VALUE_COLOR))
 	info.add_child(CardBuilder.create_colored_label(weapon, 14, CardBuilder.HINT_COLOR))
 	return info
@@ -121,7 +123,9 @@ func _refresh() -> void:
 		if button == null:
 			continue
 		button.text = _catalog.get_button_text(definition)
-		button.disabled = not _catalog.can_select(definition.id) or _catalog.get_selected_id() == definition.id
+		button.disabled = (
+			not _catalog.can_select(definition.id) or _catalog.get_selected_id() == definition.id
+		)
 
 
 func _status_color(definition: CharacterDefinition) -> Color:

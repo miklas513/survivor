@@ -39,7 +39,13 @@ func _verify_defeat() -> void:
 	RunManager.end_run(false)
 	await get_tree().process_frame
 
-	print("TEST_GAME_OVER defeat title='", _label("Title"), "' achievements='", _label("StatsBox/AchievementsLabel"), "'")
+	print(
+		"TEST_GAME_OVER defeat title='",
+		_label("Title"),
+		"' achievements='",
+		_label("StatsBox/AchievementsLabel"),
+		"'"
+	)
 	_check(_screen.visible, "screen is visible after defeat")
 	_check(_label("Title") == "Du bist gefallen", "defeat title")
 	_check(_label("Subtitle") == "Dein Run ist vorbei.", "defeat subtitle")
@@ -66,7 +72,13 @@ func _verify_victory() -> void:
 	RunManager.end_run(true)
 	await get_tree().process_frame
 
-	print("TEST_GAME_OVER victory title='", _label("Title"), "' achievements='", _label("StatsBox/AchievementsLabel"), "'")
+	print(
+		"TEST_GAME_OVER victory title='",
+		_label("Title"),
+		"' achievements='",
+		_label("StatsBox/AchievementsLabel"),
+		"'"
+	)
 	_check(_screen.visible, "screen is visible after victory")
 	_check(_label("Title") == "Sieg!", "victory title")
 	_check(_label("Subtitle") == "Der Waldkönig ist gefallen.", "victory subtitle")
@@ -80,9 +92,18 @@ func _verify_victory() -> void:
 	_check(achievements.contains("5 Minuten überlebt"), "victory survival achievement")
 	_check(achievements.contains("Waldkönig besiegt"), "victory boss achievement")
 	_check(SaveManager.is_achievement_unlocked("50 Kills"), "victory 50-kill achievement persists")
-	_check(SaveManager.is_achievement_unlocked("5 Minuten überlebt"), "victory survival achievement persists")
-	_check(SaveManager.is_achievement_unlocked("Waldkönig besiegt"), "victory boss achievement persists")
-	_check(SaveManager.get_unlocked_achievements().size() == 4, "achievements are stored without duplicates")
+	_check(
+		SaveManager.is_achievement_unlocked("5 Minuten überlebt"),
+		"victory survival achievement persists"
+	)
+	_check(
+		SaveManager.is_achievement_unlocked("Waldkönig besiegt"),
+		"victory boss achievement persists"
+	)
+	_check(
+		SaveManager.get_unlocked_achievements().size() == 4,
+		"achievements are stored without duplicates"
+	)
 	var best := SaveManager.get_best_run()
 	_check(bool(best.get("victory", false)), "victory is stored as best run")
 	_check(is_equal_approx(float(best.get("time", 0.0)), 600.0), "victory best-run time")

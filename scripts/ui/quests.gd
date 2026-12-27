@@ -3,14 +3,14 @@ extends Control
 const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
 const WAITING_COLOR := Color(0.58, 0.6, 0.58)
 
+var _progress_labels: Dictionary = {}
+var _status_labels: Dictionary = {}
+
 @onready var _main_quests: VBoxContainer = $Margin/Root/Scroll/Content/MainQuests
 @onready var _challenges: VBoxContainer = $Margin/Root/Scroll/Content/Challenges
 @onready var _mine_label: Label = $Margin/Root/Scroll/Content/MineLabel
 @onready var _gold_label: Label = $Margin/Root/Header/GoldLabel
 @onready var _back_button: Button = $Margin/Root/Header/BackButton
-
-var _progress_labels: Dictionary = {}
-var _status_labels: Dictionary = {}
 
 
 func _ready() -> void:
@@ -64,9 +64,13 @@ func _build_card(definition: QuestDefinition, parent: VBoxContainer) -> void:
 
 	var content := CardBuilder.create_column(5)
 	content.add_child(_create_card_header(definition))
-	content.add_child(CardBuilder.create_paragraph(definition.description, 15, CardBuilder.DESCRIPTION_COLOR))
+	content.add_child(
+		CardBuilder.create_paragraph(definition.description, 15, CardBuilder.DESCRIPTION_COLOR)
+	)
 	content.add_child(progress)
-	content.add_child(CardBuilder.create_colored_label(_reward_text(definition), 14, CardBuilder.HINT_COLOR))
+	content.add_child(
+		CardBuilder.create_colored_label(_reward_text(definition), 14, CardBuilder.HINT_COLOR)
+	)
 
 	var card := CardBuilder.create_card(content, CardBuilder.create_slate_style(), 16)
 	card.name = "Quest_" + String(definition.id)

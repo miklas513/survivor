@@ -61,7 +61,9 @@ func _fire_at(target: Node3D) -> void:
 		return
 
 	for shot_direction in _fan_directions(direction, SPREAD_DEGREES):
-		var fireball := _launch_projectile(definition.projectile_scene, shot_direction, MUZZLE_DISTANCE)
+		var fireball := _launch_projectile(
+			definition.projectile_scene, shot_direction, MUZZLE_DISTANCE
+		)
 		fireball.call(
 			"setup",
 			shot_direction,

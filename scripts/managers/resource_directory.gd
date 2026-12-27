@@ -17,4 +17,6 @@ static func load_of_type(directory: String, type: Script) -> Array[Resource]:
 			resources.append(resource)
 		else:
 			push_error("ResourceDirectory: %s is not a %s" % [path, type.get_global_name()])
+	if resources.is_empty():
+		push_error("ResourceDirectory: no %s found in %s" % [type.get_global_name(), directory])
 	return resources
