@@ -10,3 +10,4 @@ category = "Weapon"
 description = "Mehr Projektile und Schaden."
 max_level = 5
 start_level = 1
+weapon_node_name = "WeaponPivot"

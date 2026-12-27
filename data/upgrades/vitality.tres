@@ -9,3 +9,5 @@ display_name = "Vitality"
 category = "Passive"
 description = "Erhöht deine maximalen Lebenspunkte um 20."
 max_level = 5
+stat = &"max_health"
+stat_bonus = 20.0

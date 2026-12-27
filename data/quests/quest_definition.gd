@@ -4,7 +4,7 @@ class_name QuestDefinition
 @export var id: StringName
 @export var title: String
 @export var description: String
-@export var category: StringName = &"challenge" ## "main" | "challenge"
+@export var category: StringName = &"challenge"
 @export var objective: StringName = &"kill_enemy"
 @export var filter: StringName
 @export var target: int = 1
