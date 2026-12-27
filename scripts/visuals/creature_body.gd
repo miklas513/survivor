@@ -3,7 +3,8 @@ class_name CreatureBody
 
 const FLASH_PARAMETER := &"flash"
 const WALK_PHASE_PARAMETER := &"walk_phase"
-const STRIDE_RADIANS_PER_METER := 3.2
+
+@export var stride_radians_per_meter: float = 3.2
 
 var walk_phase: float = randf() * TAU
 
@@ -29,5 +30,5 @@ func stop_flash() -> void:
 
 
 func walk(distance: float) -> void:
-	walk_phase = fposmod(walk_phase + distance * STRIDE_RADIANS_PER_METER, TAU)
+	walk_phase = fposmod(walk_phase + distance * stride_radians_per_meter, TAU)
 	set_instance_shader_parameter(WALK_PHASE_PARAMETER, walk_phase)

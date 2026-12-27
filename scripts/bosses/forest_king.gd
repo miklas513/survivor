@@ -87,14 +87,11 @@ var _charge_hit: bool = false
 var _strike_positions: Array[Vector3] = []
 var _player: Node3D = null
 var _flash_time: float = 0.0
-var _flashing: bool = false
-var _body_material: StandardMaterial3D = null
-var _base_color: Color = Color(0.16, 0.12, 0.09)
 var _burn_dps: float = 0.0
 var _burn_time_left: float = 0.0
 var _burn_tick: float = 0.0
 
-@onready var _body: MeshInstance3D = $Body
+@onready var _body: CreatureBody = $Body
 @onready var _telegraphs: Node3D = $Telegraphs
 
 
@@ -102,14 +99,6 @@ func _ready() -> void:
 	_telegraphs.top_level = true
 	health = max_health
 	_player = get_tree().get_first_node_in_group("player") as Node3D
-
-	var material := _body.get_active_material(0)
-	if material is StandardMaterial3D:
-		var duplicated := material.duplicate() as StandardMaterial3D
-		if duplicated != null:
-			_body_material = duplicated
-			_base_color = duplicated.albedo_color
-			_body.material_override = duplicated
 
 	health_changed.emit(health, max_health)
 
@@ -183,6 +172,7 @@ func _move_towards_player(delta: float) -> void:
 
 	velocity = to_player.normalized() * move_speed
 	move_and_slide()
+	_body.walk(move_speed * delta)
 	_turn_towards(to_player, CHASE_TURN_SPEED * delta)
 	_try_contact()
 
@@ -207,6 +197,7 @@ func _update_charge(delta: float) -> void:
 	_state_timer -= delta
 	velocity = _charge_direction * charge_speed
 	move_and_slide()
+	_body.walk(charge_speed * delta)
 
 	if not _charge_hit and _distance_to_player() <= CHARGE_HIT_RANGE:
 		_charge_hit = true
@@ -386,9 +377,7 @@ func take_damage(amount: float) -> void:
 
 	health = maxf(0.0, health - maxf(0.0, amount) * (1.0 - damage_reduction))
 	_flash_time = FLASH_DURATION
-	_flashing = true
-	if _body_material != null:
-		_body_material.albedo_color = Color.WHITE
+	_body.start_flash()
 
 	health_changed.emit(health, max_health)
 
@@ -410,13 +399,11 @@ func _die() -> void:
 
 
 func _update_flash(delta: float) -> void:
-	if not _flashing:
+	if not _body.is_flashing():
 		return
 	_flash_time -= delta
 	if _flash_time <= 0.0:
-		_flashing = false
-		if _body_material != null:
-			_body_material.albedo_color = _base_color
+		_body.stop_flash()
 
 
 func _update_burn(delta: float) -> void:

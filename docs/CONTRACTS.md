@@ -403,11 +403,12 @@ draw call plus its shadow.
 - Recipes live in `tools/models/<name>_model.gd` and use `tools/models/low_poly_builder.gd`. After changing one,
   run `godot --headless --path . -s res://tools/build_models.gd`; it writes `assets/models/<name>.res`. Commit both.
 - Models stand on `y = 0` and look along `+Z`. Vertex alpha 0 makes a part glow. `UV2` holds the swing amplitude and
-  pivot height of a limb, `UV.x` marks parts that bob with each step.
-- `Body` of every enemy is a `CreatureBody` (`scripts/visuals/creature_body.gd`): `start_flash()`, `stop_flash()`,
+  pivot height of a limb, `UV.x` marks parts that bob with each step, `UV.y` is the flap amplitude of a wing.
+- `Body` of every enemy and the Forest King is a `CreatureBody` (`scripts/visuals/creature_body.gd`): `start_flash()`, `stop_flash()`,
   `is_flashing()` and `walk(distance)`. It sets the shader's instance parameters, so the material is never duplicated.
-- `assets/materials/creature.tres` is for built models. Godot primitives lack the swing data and must use
-  `placeholder_creature.tres`, otherwise they are drawn distorted. Headless tests cannot detect this.
+  `stride_radians_per_meter` sets the step length; larger creatures use smaller values.
+- `assets/materials/creature.tres` is only for built models. Godot primitives lack the swing data and would be drawn
+  distorted. Headless tests cannot detect this, so check a new model in the real renderer.
 
 ## Weapons (Agent C)
 
