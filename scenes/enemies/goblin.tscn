@@ -1,7 +1,9 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/enemy.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/enemies/goblin.tres" id="2_definition"]
+[ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="3_body"]
+[ext_resource type="Material" path="res://assets/materials/placeholder_creature.tres" id="4_creature"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_goblin"]
 radius = 0.28
@@ -52,6 +54,9 @@ shape = SubResource("CapsuleShape3D_goblin")
 [node name="Body" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.45, 0)
 mesh = SubResource("CapsuleMesh_goblin_body")
+material_override = ExtResource("4_creature")
+instance_shader_parameters/tint = Color(0.32, 0.62, 0.24, 1)
+script = ExtResource("3_body")
 
 [node name="Head" type="MeshInstance3D" parent="."]
 position = Vector3(0, 1.05, 0)

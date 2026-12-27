@@ -1,7 +1,9 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/enemy.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/enemies/skeleton_warlord.tres" id="2_definition"]
+[ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="3_body"]
+[ext_resource type="Material" path="res://assets/materials/placeholder_creature.tres" id="4_creature"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_warlord"]
 radius = 0.65
@@ -90,6 +92,9 @@ shape = SubResource("CapsuleShape3D_warlord")
 [node name="Body" type="MeshInstance3D" parent="."]
 position = Vector3(0, 1.0, 0)
 mesh = SubResource("CapsuleMesh_body")
+material_override = ExtResource("4_creature")
+instance_shader_parameters/tint = Color(0.5529, 0.502, 0.4314, 1)
+script = ExtResource("3_body")
 
 [node name="Skull" type="MeshInstance3D" parent="."]
 position = Vector3(0, 2.55, 0)
