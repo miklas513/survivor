@@ -13,7 +13,8 @@ find_godot() {
 	elif command -v godot >/dev/null; then
 		command -v godot
 	else
-		compgen -G "${LOCALAPPDATA:-}/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_*/*console*.exe" | head -1
+		local app_data=${LOCALAPPDATA:-}
+		compgen -G "${app_data//\\//}/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_*/*console*.exe" | head -1
 	fi
 }
 
