@@ -20,13 +20,13 @@ Always run the two headless commands after changing scenes or scripts. They exit
 
 ### Tests
 
-`--fixed-fps 60` is required so `physics_frame` waits complete within the 300-frame budget:
-
 ```bash
-for t in test_player test_enemies test_wave_manager test_weapons test_fireball test_orbit_blades test_enemy_variety test_elites test_boss test_miniboss test_pause_menu test_ui test_game_over test_save_manager test_gold_rewards test_main_menu test_haven test_heroes test_quests test_settings test_audio test_touch_controls test_upgrade_effects game_smoke; do
-  godot --headless --fixed-fps 60 --path . --quit-after 300 "res://tests/$t.tscn"
-done
+tools/run_tests.sh
 ```
+
+Imports the project, smoke-tests the main scene and runs every `tests/*.tscn` in parallel with its own save folder.
+Set `GODOT` if the script cannot find Godot, and `PARALLEL_TESTS` to change how many run at once (default 4).
+New test scenes are picked up automatically. `--fixed-fps 60` keeps `physics_frame` waits within the 300-frame budget.
 
 Each scene prints a `TEST_<AREA> OK` line on success. `tests/helpers/` holds dummy player/target/pivot doubles.
 
@@ -107,6 +107,8 @@ When rules compete: tests pass, then no duplication, then clear intent, then few
 - **Open a pull request for every branch** once the work is done.
 - **Merge it automatically if it is clean:** all test scenes pass, the import and smoke test show no errors, there are no conflicts with `master` and no open review comments. Otherwise leave it open and say what blocks it.
 - Delete the branch after the merge.
+- **Use `tools/ship.sh "<title>" "<description>"`** for all of this once the work is committed. It runs the tests, pushes, opens the pull request, merges it if clean and deletes the branch. If it prints `NOT MERGED`, fix the reason and run it again.
+- It needs the GitHub CLI: `winget install GitHub.cli`, then `gh auth login` once.
 
 ## Project rules
 
