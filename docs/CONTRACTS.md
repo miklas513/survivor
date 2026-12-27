@@ -354,7 +354,7 @@ Stats: `move_speed = 6.0`, `max_health = 100.0`, `dash_speed = 18.0`, `dash_dura
 
 `data/haven/permanent_upgrade_definition.gd` (`class_name PermanentUpgradeDefinition`): `id`,
 `display_name`, `description`, `building`, `building_name`, `stat`, `value_per_level`, `max_level`,
-`base_cost`, `cost_step`, `sort_order`. Five `.tres` files live in `data/haven/`:
+`base_cost`, `cost_step`, `sort_order`, `applies_to_run`, `single_use`. Twelve `.tres` files live in `data/haven/`:
 
 | id | stat | per level | building | max |
 |---|---|---|---|---|
@@ -363,11 +363,21 @@ Stats: `move_speed = 6.0`, `max_health = 100.0`, `dash_speed = 18.0`, `dash_dura
 | `agility` | `move_speed` | +2 % | Portal | 10 |
 | `fortune` | `rare_drop` | +2 % | Arkane Bibliothek | 10 |
 | `magnetism` | `pickup_radius` | +5 % | Abenteurergilde | 10 |
+| `haste` | `attack_speed_mult` | +2 % | Schmiede | 10 |
+| `brutality` | `critical_damage_mult` | +5 % | Schmiede | 10 |
+| `precision` | `critical_chance` | +1 % | Trainingsplatz | 10 |
+| `greed` | `gold_mult` (run) | +5 % | Abenteurergilde | 10 |
+| `wisdom` | `xp_mult` (run) | +3 % | Arkane Bibliothek | 10 |
+| `second_look` | `rerolls` (run) | +1 | Arkane Bibliothek | 3 |
+| `head_start` | `start_levels` (run, single use) | +1 | Kriegslager | 5 |
 
 `scripts/progression/permanent_upgrade_catalog.gd` (`class_name PermanentUpgradeCatalog`) loads and sorts
-the definitions. Cost is `base_cost + cost_step * current_level` (50 + 25 × level). `buy(id)` spends gold
+the definitions. Cost is `base_cost + cost_step * current_level`. `buy(id)` spends gold
 through `SaveManager.spend_gold()` and stores the new level via `SaveManager.set_permanent_upgrade()`;
 both auto-save. `apply_to_player(player)` applies every purchased level with `apply_stat_bonus()`.
+`apply_to_run()` does the same for `applies_to_run` upgrades on `RunManager.apply_stat_bonus()`; `start_run()` clears those
+bonuses. A `single_use` upgrade goes back to level 0 there, so bought start levels count for one run, also an aborted one.
+`RunManager.grant_start_levels()` then opens one upgrade choice per level. `use_reroll()` feeds the „Neue Karten“ button.
 
 `scenes/haven/haven.tscn` + `scripts/ui/haven.gd` is the meta screen (`PROCESS_MODE_ALWAYS`). It shows
 the gold balance, groups upgrades by building, and offers `Kaufen (N Gold)` or `Maximal`. The main menu's

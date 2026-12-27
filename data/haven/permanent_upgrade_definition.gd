@@ -13,3 +13,5 @@ class_name PermanentUpgradeDefinition
 @export var base_cost: int = 50
 @export var cost_step: int = 25
 @export var sort_order: int = 0
+@export var applies_to_run: bool = false
+@export var single_use: bool = false

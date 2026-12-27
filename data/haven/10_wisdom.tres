@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PermanentUpgradeDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/haven/permanent_upgrade_definition.gd" id="1_meta"]
+[ext_resource type="Texture2D" path="res://assets/icons/wisdom.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_meta")
+id = &"wisdom"
+display_name = "Weisheit"
+description = "+3 % Erfahrung pro Stufe."
+icon = ExtResource("2_icon")
+building = &"arcane_library"
+building_name = "Arkane Bibliothek"
+stat = &"xp_mult"
+value_per_level = 0.03
+max_level = 10
+base_cost = 75
+cost_step = 50
+sort_order = 42
+applies_to_run = true

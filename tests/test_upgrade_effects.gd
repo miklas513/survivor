@@ -26,6 +26,7 @@ func _ready() -> void:
 	_verify_passive_bonuses(player)
 	_verify_slot_limits()
 	_verify_mixed_offers()
+	_verify_fresh_offers()
 	await _verify_rare_drops(player)
 
 	if _failures == 0:
@@ -92,6 +93,16 @@ func _verify_mixed_offers() -> void:
 		for offer: UpgradeDefinition in system.get_offers(3):
 			categories[offer.category] = true
 		_check(categories.size() == 2, "every choice holds a weapon and a passive")
+	system.free()
+
+
+func _verify_fresh_offers() -> void:
+	var system := _create_system()
+	var first: Array[UpgradeDefinition] = system.get_offers(3)
+	var second: Array[UpgradeDefinition] = system.get_offers(3, first)
+	_check(second.size() == 3, "a reroll shows three cards")
+	for offer in second:
+		_check(offer not in first, "a reroll shows new cards, not %s" % offer.id)
 	system.free()
 
 

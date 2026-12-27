@@ -13,11 +13,14 @@ func _ready() -> void:
 	definitions.assign(ResourceDirectory.load_of_type(UPGRADE_DIR, UpgradeDefinition))
 
 
-func get_offers(count: int = 3) -> Array[UpgradeDefinition]:
+func get_offers(count: int = 3, seen: Array[UpgradeDefinition] = []) -> Array[UpgradeDefinition]:
 	var available := definitions.filter(can_pick)
 	available.shuffle()
-	var offers := available.slice(0, count)
-	_mix_categories(offers, available.slice(count))
+	var is_seen := func(definition: UpgradeDefinition) -> bool: return definition in seen
+	var is_fresh := func(definition: UpgradeDefinition) -> bool: return definition not in seen
+	var ordered := available.filter(is_fresh) + available.filter(is_seen)
+	var offers := ordered.slice(0, count)
+	_mix_categories(offers, ordered.slice(count))
 	return offers
 
 

@@ -27,6 +27,7 @@ const GOLD_PER_KILL: int = 2
 const GOLD_PER_LEVEL: int = 5
 const GOLD_PER_MINUTE: int = 5
 const GOLD_VICTORY_BONUS: int = 200
+const DEFAULT_BONUSES := {&"gold_mult": 1.0, &"xp_mult": 1.0, &"rerolls": 0.0, &"start_levels": 0.0}
 
 var map: MapDefinition = load("res://data/maps/cursed_forest.tres")
 var elapsed: float = 0.0
@@ -43,6 +44,7 @@ var pending_level_ups: int = 0
 var pending_boss_rewards: int = 0
 var level_up_active: bool = false
 
+var _bonuses: Dictionary = DEFAULT_BONUSES.duplicate()
 var _elapsed_emit_accumulator: float = 0.0
 
 
@@ -68,6 +70,7 @@ func start_run() -> void:
 	gold = 0
 	victory = false
 	achievements.clear()
+	_bonuses = DEFAULT_BONUSES.duplicate()
 	pending_level_ups = 0
 	pending_boss_rewards = 0
 	level_up_active = false
@@ -135,22 +138,56 @@ func add_xp(amount: float) -> void:
 	if not run_active or amount <= 0.0:
 		return
 
-	xp += amount
+	xp += amount * float(_bonuses[&"xp_mult"])
 	var gained_level := false
 	while xp >= xp_to_next:
 		xp -= xp_to_next
-		level += 1
-		xp_to_next = xp_for_level(level)
-		pending_level_ups += 1
+		_gain_level()
 		gained_level = true
-		if LEVEL_ACHIEVEMENTS.has(level):
-			_unlock_achievement(LEVEL_ACHIEVEMENTS[level])
 
 	_refresh_gold_preview()
 	xp_changed.emit(xp, xp_to_next)
 	if gained_level:
 		level_changed.emit(level)
 		_open_next_level_up()
+
+
+func apply_stat_bonus(stat: StringName, value: float) -> void:
+	if not _bonuses.has(stat):
+		push_error("RunManager: unknown run bonus '%s'" % stat)
+		return
+	_bonuses[stat] += value
+
+
+func grant_start_levels() -> void:
+	var count := int(_bonuses[&"start_levels"])
+	if not run_active or count <= 0:
+		return
+	for i in count:
+		_gain_level()
+	_refresh_gold_preview()
+	xp_changed.emit(xp, xp_to_next)
+	level_changed.emit(level)
+	_open_next_level_up()
+
+
+func get_rerolls_left() -> int:
+	return int(_bonuses[&"rerolls"])
+
+
+func use_reroll() -> bool:
+	if get_rerolls_left() <= 0:
+		return false
+	_bonuses[&"rerolls"] -= 1.0
+	return true
+
+
+func _gain_level() -> void:
+	level += 1
+	xp_to_next = xp_for_level(level)
+	pending_level_ups += 1
+	if LEVEL_ACHIEVEMENTS.has(level):
+		_unlock_achievement(LEVEL_ACHIEVEMENTS[level])
 
 
 func register_kill() -> void:
@@ -170,7 +207,7 @@ func calculate_gold_reward(won: bool = false) -> int:
 	)
 	if won:
 		reward += GOLD_VICTORY_BONUS
-	return maxi(0, reward)
+	return maxi(0, roundi(reward * float(_bonuses[&"gold_mult"])))
 
 
 func xp_for_level(target_level: int) -> float:

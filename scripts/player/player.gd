@@ -26,6 +26,7 @@ var pickup_radius_mult: float = 1.0
 var rare_drop_mult: float = 1.0
 var healing_mult: float = 1.0
 var critical_chance: float = 0.0
+var critical_damage_mult: float = 1.0
 var poison_mult: float = 1.0
 var armor: float = 0.0
 var health_regen: float = 0.0
@@ -168,6 +169,8 @@ func apply_stat_bonus(stat: StringName, value: float) -> void:
 			rare_drop_mult += value
 		&"critical_chance":
 			critical_chance += value
+		&"critical_damage_mult":
+			critical_damage_mult += value
 		&"health_regen":
 			health_regen += value
 		&"armor":

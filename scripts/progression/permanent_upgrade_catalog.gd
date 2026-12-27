@@ -58,15 +58,23 @@ func buy(id: StringName) -> bool:
 
 
 func apply_to_player(player: Node) -> void:
-	if player == null or not player.has_method("apply_stat_bonus"):
-		return
-
 	for definition in definitions:
-		var level := get_level(definition.id)
-		if level <= 0:
-			continue
-		var value := definition.value_per_level * float(level)
-		player.call("apply_stat_bonus", definition.stat, value)
+		if not definition.applies_to_run:
+			_apply_level(definition, player)
+
+
+func apply_to_run() -> void:
+	for definition in definitions:
+		if definition.applies_to_run:
+			_apply_level(definition, RunManager)
+		if definition.single_use and get_level(definition.id) > 0:
+			SaveManager.set_permanent_upgrade(definition.id, 0)
+
+
+func _apply_level(definition: PermanentUpgradeDefinition, target: Node) -> void:
+	var level := get_level(definition.id)
+	if level > 0:
+		target.call("apply_stat_bonus", definition.stat, definition.value_per_level * float(level))
 
 
 func _load_definitions() -> void:

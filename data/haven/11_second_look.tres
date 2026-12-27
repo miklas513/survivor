@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PermanentUpgradeDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/haven/permanent_upgrade_definition.gd" id="1_meta"]
+[ext_resource type="Texture2D" path="res://assets/icons/second_look.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_meta")
+id = &"second_look"
+display_name = "Zweiter Blick"
+description = "Pro Stufe darfst du einmal je Run neue Upgrade-Karten ziehen."
+icon = ExtResource("2_icon")
+building = &"arcane_library"
+building_name = "Arkane Bibliothek"
+stat = &"rerolls"
+value_per_level = 1.0
+max_level = 3
+base_cost = 150
+cost_step = 150
+sort_order = 44
+applies_to_run = true

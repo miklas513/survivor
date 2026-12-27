@@ -44,7 +44,7 @@ func _damage() -> float:
 func _roll_damage() -> float:
 	var critical_chance: Variant = _player.get("critical_chance")
 	if critical_chance is float and randf() < critical_chance:
-		return _damage() * CRITICAL_DAMAGE_MULTIPLIER
+		return _damage() * CRITICAL_DAMAGE_MULTIPLIER * _player_multiplier(&"critical_damage_mult")
 	return _damage()
 
 

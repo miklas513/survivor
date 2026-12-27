@@ -18,7 +18,10 @@ func _ready() -> void:
 	characters.apply_to_player(player)
 	var start_weapon := characters.get_selected_definition().start_weapon
 	get_tree().call_group("upgrade_system", "grant", start_weapon)
-	PermanentUpgradeCatalog.new().apply_to_player(player)
+	var permanent_upgrades := PermanentUpgradeCatalog.new()
+	permanent_upgrades.apply_to_player(player)
+	permanent_upgrades.apply_to_run()
+	RunManager.grant_start_levels()
 
 
 func _add_terrain(scene: PackedScene) -> void:
