@@ -33,6 +33,8 @@ func _verify_initial_state() -> void:
 	_check(music != null and is_equal_approx(music.value, 0.7), "music starts at 70 %")
 	_check(sfx != null and is_equal_approx(sfx.value, 1.0), "sfx starts at 100 %")
 	_check(mute != null and not mute.button_pressed, "audio starts unmuted")
+	var touch := _settings.call("get_touch_check") as CheckButton
+	_check(touch != null and not touch.button_pressed, "desktop touch controls start off")
 	_check(_settings.call("get_master_value_text") == "100 %", "master label starts at 100 %")
 	_check(_settings.call("get_music_value_text") == "70 %", "music label starts at 70 %")
 	_check(_settings.call("get_sfx_value_text") == "100 %", "sfx label starts at 100 %")
@@ -48,6 +50,8 @@ func _verify_changes() -> void:
 	_settings.call("set_music_volume", 0.25)
 	_settings.call("set_sfx_volume", 0.6)
 	_settings.call("set_muted", true)
+	(_settings.call("get_touch_check") as CheckButton).button_pressed = true
+	_check(SaveManager.is_touch_controls_on_desktop(), "touch controls setting is saved")
 
 	_check(is_equal_approx(SaveManager.get_master_volume(), 0.35), "master setting is saved")
 	_check(is_equal_approx(SaveManager.get_sfx_volume(), 0.6), "sfx setting is saved")
@@ -70,6 +74,7 @@ func _verify_persistence() -> void:
 	_check(is_equal_approx(SaveManager.get_sfx_volume(), 0.6), "sfx persists")
 	_check(is_equal_approx(SaveManager.get_music_volume(), 0.25), "music persists")
 	_check(SaveManager.is_audio_muted(), "mute persists")
+	_check(SaveManager.is_touch_controls_on_desktop(), "touch controls setting persists")
 	_check(is_equal_approx(AudioManager.get_master_volume(), 0.35), "reload applies master")
 	_check(is_equal_approx(AudioManager.get_sfx_volume(), 0.6), "reload applies sfx")
 	_check(is_equal_approx(AudioManager.get_music_volume(), 0.25), "reload applies music")

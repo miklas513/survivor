@@ -25,6 +25,8 @@ func _ready() -> void:
 	else:
 		push_error("TEST_PLAYER FAILED: damage not applied")
 
+	await _check_keyboard()
+
 	_player.call("try_dash")
 
 	for i in 120:
@@ -35,6 +37,44 @@ func _ready() -> void:
 		print("TEST_PLAYER OK")
 	else:
 		push_error("TEST_PLAYER FAILED: signals not emitted")
+
+
+func _check_keyboard() -> void:
+	var directions := {
+		KEY_W: Vector3.FORWARD,
+		KEY_A: Vector3.LEFT,
+		KEY_S: Vector3.BACK,
+		KEY_D: Vector3.RIGHT,
+	}
+	for key: Key in directions:
+		_send_key(key, true)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		var velocity: Vector3 = _player.get("velocity")
+		if velocity.normalized().dot(directions[key]) < 0.99:
+			push_error("TEST_PLAYER FAILED: %s does not move the player" % OS.get_keycode_string(key))
+			get_tree().quit(1)
+		_send_key(key, false)
+		await get_tree().physics_frame
+
+	var events_before := _dash_events
+	_send_key(KEY_SPACE, true)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	_send_key(KEY_SPACE, false)
+	if _dash_events == events_before:
+		push_error("TEST_PLAYER FAILED: space does not dash")
+		get_tree().quit(1)
+	else:
+		print("TEST_PLAYER keyboard OK")
+
+
+func _send_key(key: Key, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.keycode = key
+	event.pressed = pressed
+	Input.parse_input_event(event)
 
 
 func _build_world() -> void:

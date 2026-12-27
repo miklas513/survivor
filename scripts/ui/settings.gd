@@ -1,6 +1,7 @@
 extends Control
 
 const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
+const TouchControls := preload("res://scripts/ui/touch_controls.gd")
 
 @onready var _back_button: Button = $Margin/Root/Header/BackButton
 @onready var _master_slider: HSlider = $Margin/Root/Scroll/Content/AudioPanel/Audio/MasterSlider
@@ -10,6 +11,8 @@ const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
 @onready var _sfx_slider: HSlider = $Margin/Root/Scroll/Content/AudioPanel/Audio/SfxSlider
 @onready var _sfx_value_label: Label = $Margin/Root/Scroll/Content/AudioPanel/Audio/SfxRow/SfxValueLabel
 @onready var _mute_check: CheckButton = $Margin/Root/Scroll/Content/AudioPanel/Audio/MuteCheck
+@onready var _controls_panel: PanelContainer = $Margin/Root/Scroll/Content/ControlsPanel
+@onready var _touch_check: CheckButton = $Margin/Root/Scroll/Content/ControlsPanel/Controls/TouchCheck
 @onready var _message_label: Label = $Margin/Root/MessageLabel
 @onready var _save_timer: Timer = $SaveTimer
 
@@ -21,6 +24,9 @@ func _ready() -> void:
 	_music_slider.value_changed.connect(_on_music_changed)
 	_sfx_slider.value_changed.connect(_on_sfx_changed)
 	_mute_check.toggled.connect(_on_mute_toggled)
+	_touch_check.toggled.connect(_on_touch_toggled)
+	# Mobile always shows the touch controls, so the switch only makes sense on desktop.
+	_controls_panel.visible = not TouchControls.is_mobile()
 	_save_timer.timeout.connect(save_settings)
 	SaveManager.audio_settings_changed.connect(_refresh_from_save)
 	_refresh_from_save()
@@ -78,6 +84,10 @@ func get_mute_check() -> CheckButton:
 	return _mute_check
 
 
+func get_touch_check() -> CheckButton:
+	return _touch_check
+
+
 func get_master_value_text() -> String:
 	return _master_value_label.text
 
@@ -99,6 +109,7 @@ func _refresh_from_save() -> void:
 	_music_slider.set_value_no_signal(SaveManager.get_music_volume())
 	_sfx_slider.set_value_no_signal(SaveManager.get_sfx_volume())
 	_mute_check.set_pressed_no_signal(SaveManager.is_audio_muted())
+	_touch_check.set_pressed_no_signal(SaveManager.is_touch_controls_on_desktop())
 	_update_labels()
 
 
@@ -133,6 +144,11 @@ func _on_sfx_changed(value: float) -> void:
 func _on_mute_toggled(pressed: bool) -> void:
 	AudioManager.set_muted(pressed)
 	save_settings()
+
+
+func _on_touch_toggled(pressed: bool) -> void:
+	SaveManager.set_touch_controls_on_desktop(pressed)
+	_message_label.text = "Gespeichert."
 
 
 func _on_back_pressed() -> void:

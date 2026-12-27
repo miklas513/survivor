@@ -4,6 +4,7 @@ var _controls: CanvasLayer = null
 
 
 func _ready() -> void:
+	SaveManager.data["touch_controls_on_desktop"] = false # in memory only, never saved
 	add_child(load("res://scenes/ui/touch_controls.tscn").instantiate())
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -12,6 +13,17 @@ func _ready() -> void:
 	if _controls == null:
 		_fail("touch controls were not added")
 		return
+
+	var is_mobile := OS.has_feature("mobile")
+	_check(_controls.visible == is_mobile, "overlay is only visible on mobile")
+	_check(_controls.is_processing_unhandled_input() == is_mobile, "overlay only takes input on mobile")
+
+	SaveManager.data["touch_controls_on_desktop"] = true
+	var enabled: CanvasLayer = load("res://scenes/ui/touch_controls.tscn").instantiate()
+	add_child(enabled)
+	_check(enabled.visible, "setting shows the overlay on desktop")
+	_check(enabled.is_processing_unhandled_input(), "setting enables overlay input on desktop")
+	enabled.free()
 
 	_check_safe_area()
 	var visible := get_viewport().get_visible_rect().size
