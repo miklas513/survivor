@@ -656,6 +656,9 @@ countdown.
   `QuestManager` signals; finds the player via group `player` and connects defensively
   (`if player.has_signal("health_changed")`). Top-right `PauseButton` opens the pause menu. HUD rows
   apply platform safe-area insets (top labels/buttons inward, XP bar/level upward) via `SafeArea`.
+- `scenes/ui/minimap.tscn` (`Minimap`) — round map in the HUD, centred on the player, up is away from the camera. Shows
+  everything within `view_radius` metres, refreshed ten times per second. Each `MinimapLayer` resource draws one group;
+  `keep_at_edge` pins distant bosses and quest crystals to the rim. Test: `tests/test_minimap.tscn`.
 - `scenes/ui/pause_menu.tscn` — `CanvasLayer`, `process_mode = ALWAYS`, layer 15, hidden by default.
   Opens via the HUD `PauseButton` or `Esc`/`pause` and refuses to open while another overlay already
   pauses the tree (level-up/game-over) or no run is active. Offers „Fortsetzen“, „Neustart“ and

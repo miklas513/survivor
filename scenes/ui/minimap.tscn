@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/minimap.gd" id="1_map"]
+[ext_resource type="Script" path="res://scripts/ui/minimap_layer.gd" id="2_layer"]
+
+[sub_resource type="Resource" id="xp"]
+script = ExtResource("2_layer")
+group = &"pickups"
+excluded_group = &"cursed_crystals"
+color = Color(0.35, 0.85, 1, 1)
+marker_size = 3.0
+
+[sub_resource type="Resource" id="enemies"]
+script = ExtResource("2_layer")
+group = &"enemies"
+excluded_group = &"boss"
+color = Color(0.95, 0.27, 0.27, 1)
+marker_size = 5.0
+
+[sub_resource type="Resource" id="quest"]
+script = ExtResource("2_layer")
+group = &"cursed_crystals"
+color = Color(1, 0.86, 0.45, 1)
+marker_size = 7.0
+keep_at_edge = true
+
+[sub_resource type="Resource" id="boss"]
+script = ExtResource("2_layer")
+group = &"boss"
+color = Color(0.75, 0.42, 1, 1)
+marker_size = 11.0
+keep_at_edge = true
+
+[node name="Minimap" type="Control"]
+custom_minimum_size = Vector2(170, 170)
+offset_right = 170.0
+offset_bottom = 170.0
+mouse_filter = 2
+script = ExtResource("1_map")
+layers = Array[ExtResource("2_layer")]([SubResource("xp"), SubResource("enemies"), SubResource("quest"), SubResource("boss")])

@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/minimap.tscn" id="minimap"]
 [ext_resource type="Texture2D" path="res://assets/icons/heart.svg" id="heart"]
 [ext_resource type="Texture2D" path="res://assets/icons/skull.svg" id="skull"]
 [ext_resource type="Texture2D" path="res://assets/icons/coin.svg" id="coin"]
@@ -177,6 +178,14 @@ focus_mode = 0
 tooltip_text = "Pause"
 theme_override_font_sizes/font_size = 24
 text = "II"
+
+[node name="Minimap" parent="." instance=ExtResource("minimap")]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -190.0
+offset_top = 98.0
+offset_right = -20.0
+offset_bottom = 268.0
 
 [node name="XPBar" type="ProgressBar" parent="."]
 theme_type_variation = &"XpBar"
