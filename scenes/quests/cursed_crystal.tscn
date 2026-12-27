@@ -11,6 +11,13 @@ radius = 0.5
 collision_layer = 16
 collision_mask = 2
 script = ExtResource("1_script")
+magnet_radius = 4.0
+pickup_distance = 0.7
+magnet_acceleration = 20.0
+max_magnet_speed = 20.0
+bob_speed = 2.4
+bob_height = 0.16
+spin_speed = 1.8
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 shape = SubResource("SphereShape3D_crystal")
