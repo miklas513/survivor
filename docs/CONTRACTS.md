@@ -518,12 +518,12 @@ spawner/game does it on `died` (Agent B wires it in `enemy_spawner.gd`).
 
 | Id | HP | Speed | Damage | XP | Behavior | Elite | Armor | Unlock | Weight |
 |---|---|---|---|---|---|---|---|---|---|
-| `skeleton` | 30 | 3.2 | 8 | 1 | chaser | – | 0 | 0 s | 1.0 |
-| `goblin` | 18 | 5.0 | 6 | 1 | chaser | – | 0 | 120 s | 1.0 |
-| `zombie` | 80 | 2.0 | 12 | 2 | chaser | – | 0 | 240 s | 0.7 |
-| `skeleton_champion` | 240 | 2.8 | 18 | 6 | chaser | yes | 30 % | 240 s | 0.25 |
-| `shadow_bat` | 22 | 4.2 | 7 | 1 | flyer | – | 0 | 360 s | 0.8 |
-| `skeleton_warlord` | 700 | 2.6 | 24 | 30 | chaser | yes | 25 % | 480 s | 0.0 |
+| `skeleton` | 30 | 4.0 | 8 | 1 | chaser | – | 0 | 0 s | 1.0 |
+| `goblin` | 18 | 6.25 | 6 | 1 | chaser | – | 0 | 120 s | 1.0 |
+| `zombie` | 80 | 2.5 | 12 | 2 | chaser | – | 0 | 240 s | 0.7 |
+| `skeleton_champion` | 240 | 3.5 | 18 | 6 | chaser | yes | 30 % | 240 s | 0.25 |
+| `shadow_bat` | 22 | 5.25 | 7 | 1 | flyer | – | 0 | 360 s | 0.8 |
+| `skeleton_warlord` | 700 | 3.25 | 24 | 30 | chaser | yes | 25 % | 480 s | 0.0 |
 
 Scenes: `scenes/enemies/{skeleton,goblin,zombie,skeleton_champion,shadow_bat,skeleton_warlord}.tscn`. The
 shadow bat's collision mask loses layer 1 at runtime (trees/ground), so it can fly through obstacles. The
@@ -565,8 +565,8 @@ boss itself registers the run kill so standalone boss deaths are counted too.
 
 ## Left-behind enemies: `scripts/managers/straggler_return.gd` (Agent B)
 
-`StragglerReturn` in `game.tscn` moves every living enemy more than `leash_distance` (40 m) from the player to
-a random spot 24–30 m around the player, outside the camera view. Health and burn stay as they are. This
+`StragglerReturn` in `game.tscn` moves every living enemy more than `leash_distance` (28 m) from the player to
+a random spot 20–26 m from the player, outside the camera view and preferably ahead of the running direction. Health and burn stay as they are. This
 includes the miniboss and the Forest King, as decided by the owner on 2026-12-27.
 
 Without it, enemies outrun on the endless map keep counting towards `max_alive`, so new spawns stop.
@@ -590,7 +590,7 @@ therefore repeats every 80 m in all directions and the player never reaches an e
 ## Boss: `scripts/bosses/forest_king.gd` + `scenes/bosses/forest_king.tscn`
 
 `ForestKing` is a `CharacterBody3D` in groups `boss` and `enemies` (layer 3, mask 1|2). Stats: 2500 HP,
-2.6 m/s, 20 contact damage every 1.0 s, 15 % damage reduction. `setup(difficulty)` intentionally keeps
+3.25 m/s, 20 contact damage every 1.0 s, 15 % damage reduction. `setup(difficulty)` intentionally keeps
 the fixed balance.
 
 ```gdscript
@@ -633,6 +633,8 @@ func time_until_next_wave() -> float
 ```
 
 Schedule (start times): 0 weak, 120 stronger, 240 elites, 360 denser, 480 mini-boss, 600 boss.
+Spawn interval / max alive: 0.9 s / 66, 0.73 s / 100, 0.64 s / 100, 0.41 s / 100, 0.5 s / 100, 0.68 s / 88. The owner chose this "medium"
+difficulty on 2026-12-27: before it, a simulated player who kept dodging was never hit.
 `05_miniboss.tres` is backed by the dedicated `Skeleton Warlord` (`data/enemies/skeleton_warlord.tres`,
 `scenes/enemies/skeleton_warlord.tscn`), spawned once at 480 s while regular enemies continue.
 `06_boss.tres` points its `enemy_scene` at `scenes/bosses/forest_king.tscn`. Group `wave_manager`; HUD

@@ -12,7 +12,13 @@ const LEFT_BEHIND_PATHS: Array[String] = [
 const COPIES_PER_SCENE := 5
 const PLAYER_POSITION := Vector3(300.0, 0.0, -200.0)
 const LEFT_BEHIND_OFFSET := Vector3(-60.0, 0.0, 0.0)
-const NEARBY_OFFSET := Vector3(0.0, 0.0, 34.0)
+const RUN_DIRECTIONS: Array[Vector3] = [
+	Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK
+]
+const RUN_SPEED := 6.0
+const PLACEMENT_SAMPLES := 100
+const MIN_AHEAD_SHARE := 0.7
+const NEARBY_OFFSET := Vector3(0.0, 0.0, 26.0)
 const COPY_SPACING := 4.0
 const MAX_RETURN_DISTANCE := 31.0
 const MAX_WALKED_DISTANCE := 1.0
@@ -31,6 +37,7 @@ func _ready() -> void:
 
 	await _check_left_behind_enemies_return()
 	await _check_nearby_enemy_stays()
+	_check_runner_is_cut_off()
 
 	_cleanup()
 	if _failures == 0:
@@ -73,6 +80,20 @@ func _check_nearby_enemy_stays() -> void:
 	var start := enemy.global_position
 	await _settle()
 	_check(enemy.global_position.distance_to(start) <= MAX_WALKED_DISTANCE, "nearby enemy stays")
+
+
+func _check_runner_is_cut_off() -> void:
+	var stragglers := _game.get_node("StragglerReturn")
+	var player := _game.get_node("Player") as CharacterBody3D
+	for direction in RUN_DIRECTIONS:
+		player.velocity = direction * RUN_SPEED
+		var ahead := 0
+		for i in PLACEMENT_SAMPLES:
+			var spot: Vector3 = stragglers.call("_pick_hidden_position", 0.0)
+			if (spot - player.global_position).dot(direction) > 0.0:
+				ahead += 1
+		var share := float(ahead) / PLACEMENT_SAMPLES
+		_check(share >= MIN_AHEAD_SHARE, "enemies cut off a runner to %s, %.2f" % [direction, share])
 
 
 func _spawn(path: String, offset: Vector3) -> Node3D:

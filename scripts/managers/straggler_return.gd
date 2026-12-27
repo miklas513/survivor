@@ -1,11 +1,13 @@
 extends Node
 
-const MAX_PLACEMENT_ATTEMPTS := 16
+const MAX_PLACEMENT_ATTEMPTS := 24
+const MIN_RUNNING_SPEED := 1.0
+const AHEAD_SPREAD := PI / 3.0
 
 @export var player: Node3D
-@export var leash_distance: float = 40.0
-@export var return_radius_min: float = 24.0
-@export var return_radius_max: float = 30.0
+@export var leash_distance: float = 28.0
+@export var return_radius_min: float = 20.0
+@export var return_radius_max: float = 26.0
 
 
 func _physics_process(_delta: float) -> void:
@@ -19,17 +21,28 @@ func _is_left_behind(enemy: Node3D) -> bool:
 
 
 func _pick_hidden_position(height: float) -> Vector3:
-	var camera := get_viewport().get_camera_3d()
-	var candidate := _random_position_around_player(height)
+	var candidate := Vector3.ZERO
 	for attempt in MAX_PLACEMENT_ATTEMPTS:
-		var is_hidden := camera == null or not camera.is_position_in_frustum(candidate)
-		if is_hidden and Obstacles.is_free(player.get_world_3d(), candidate):
+		var widening := float(attempt) / MAX_PLACEMENT_ATTEMPTS
+		candidate = _random_position_ahead(height, lerpf(AHEAD_SPREAD, PI, widening))
+		if _is_hidden(candidate) and Obstacles.is_free(player.get_world_3d(), candidate):
 			break
-		candidate = _random_position_around_player(height)
 	return candidate
 
 
-func _random_position_around_player(height: float) -> Vector3:
+func _is_hidden(candidate: Vector3) -> bool:
+	var camera := get_viewport().get_camera_3d()
+	return camera == null or not camera.is_position_in_frustum(candidate)
+
+
+func _random_position_ahead(height: float, spread: float) -> Vector3:
 	var radius := randf_range(return_radius_min, return_radius_max)
-	var offset := Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * radius
+	var offset := _running_direction().rotated(Vector3.UP, randf_range(-spread, spread)) * radius
 	return Vector3(player.global_position.x + offset.x, height, player.global_position.z + offset.z)
+
+
+func _running_direction() -> Vector3:
+	var runner := player as CharacterBody3D
+	if runner == null or runner.velocity.length() < MIN_RUNNING_SPEED:
+		return Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU)
+	return runner.velocity.normalized()
