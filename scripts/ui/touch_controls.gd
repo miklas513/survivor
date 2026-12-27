@@ -19,11 +19,21 @@ var _home_captured: bool = false
 
 
 func _ready() -> void:
+	# Desktop plays with the keyboard unless the overlay is switched on in the settings.
+	var enabled := is_mobile() or SaveManager.is_touch_controls_on_desktop()
+	visible = enabled
+	set_process_unhandled_input(enabled)
+
 	_dash_button.pressed.connect(_on_dash_pressed)
 	get_viewport().size_changed.connect(_capture_home)
 	RunManager.leveled_up.connect(_on_run_interrupted)
 	RunManager.run_ended.connect(_on_run_interrupted)
 	call_deferred("_capture_home")
+
+
+static func is_mobile() -> bool:
+	# DisplayServer.is_touchscreen_available() is always true with emulate_touch_from_mouse.
+	return OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
 
 
 func _process(_delta: float) -> void:

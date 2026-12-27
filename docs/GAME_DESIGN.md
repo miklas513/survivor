@@ -52,10 +52,10 @@ Für Version 0.1 wird ausschließlich der **Verfluchte Wald** verwendet.
 
 | Eingabe | Funktion |
 | --- | --- |
-| Linker Joystick | Charakter bewegen |
+| Linker Joystick / WASD / Pfeiltasten | Charakter bewegen |
 | Waffen | Automatischer Angriff |
-| Dash-Button | Kurzer Ausweichschritt |
-| Pause-Button | Spiel pausieren |
+| Dash-Button / Leertaste | Kurzer Ausweichschritt |
+| Pause-Button / Esc | Spiel pausieren |
 
 Die Kamera bleibt von oben auf den Spieler ausgerichtet und folgt ihm durch die Map. Die Waffen suchen
 automatisch geeignete Ziele. Der Spieler konzentriert sich auf Bewegung und Positionierung.

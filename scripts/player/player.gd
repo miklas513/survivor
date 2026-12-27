@@ -138,7 +138,10 @@ func is_alive() -> bool:
 
 
 func _read_move_input() -> Vector2:
-	var keyboard := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	# WASD (move_*) plus arrow keys / gamepad (built-in ui_*).
+	var wasd := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var arrows := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	var keyboard := (wasd + arrows).limit_length(1.0)
 	var touch := joystick_input
 	if touch.length() < 0.15:
 		touch = Vector2.ZERO

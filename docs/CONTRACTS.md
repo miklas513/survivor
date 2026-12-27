@@ -137,6 +137,8 @@ func get_master_volume() -> float
 func get_sfx_volume() -> float
 func get_music_volume() -> float
 func is_audio_muted() -> bool
+func is_touch_controls_on_desktop() -> bool      # default false
+func set_touch_controls_on_desktop(value: bool) -> void
 func set_audio_settings(master: float, sfx: float, muted: bool, music := -1.0, save := true) -> void
 func get_quest_progress(id: StringName) -> int
 func get_all_quest_progress() -> Dictionary
@@ -318,7 +320,7 @@ The player scene **must** contain a child `WeaponPivot` instancing `res://scenes
 at `position = Vector3(0, 1.2, 0)`. It calls `upgrade_weapon()` on it for the "Magic Bolt" upgrade.
 
 Stats: `move_speed = 6.0`, `max_health = 100.0`, `dash_speed = 18.0`, `dash_duration = 0.15`,
-`dash_cooldown = 1.2`. Keyboard: WASD/arrows (`ui_left` etc.). Touch: `joystick_input`.
+`dash_cooldown = 1.2`. Keyboard: WASD (`move_left` etc.) / arrows (`ui_left` etc.), Space = `dash`. Touch: `joystick_input`.
 
 ## Haven: permanent upgrades (Agent D)
 
@@ -615,6 +617,7 @@ countdown.
   (`class_name UpgradeDefinition`) + `data/upgrades/*.tres`.
 - `scenes/ui/touch_controls.tscn` is **Agent A's** (joystick + dash button). HUD must not overlap it.
   Root node is in group `touch_controls`; `release()` clears the joystick when the pause menu opens.
+  Hidden and input-disabled on desktop unless `SaveManager.is_touch_controls_on_desktop()` (settings screen).
   Touches in the left half re-center the joystick, clamped so its base stays fully on screen; drags
   normalize to `joystick_output`. Test: `tests/test_touch_controls.tscn`. Project uses
   `window/stretch/aspect="expand"` so anchored UI fills wide phone displays instead of letterboxing.

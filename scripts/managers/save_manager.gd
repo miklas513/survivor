@@ -43,6 +43,7 @@ func load_game() -> bool:
 		"gold", "permanent_upgrades", "unlocked_characters", "selected_character",
 		"total_kills", "highest_level", "boss_victories", "unlocked_achievements",
 		"master_volume", "sfx_volume", "music_volume", "audio_muted", "best_run", "quests",
+		"touch_controls_on_desktop",
 	]:
 		if config.has_section_key(META_SECTION, key):
 			raw[key] = config.get_value(META_SECTION, key)
@@ -211,6 +212,15 @@ func set_audio_settings(master: float, sfx: float, muted: bool, music := -1.0, s
 	audio_settings_changed.emit()
 
 
+func is_touch_controls_on_desktop() -> bool:
+	return bool(data.get("touch_controls_on_desktop", false))
+
+
+func set_touch_controls_on_desktop(value: bool) -> void:
+	data["touch_controls_on_desktop"] = value
+	save_game()
+
+
 func get_quest_progress(id: StringName) -> int:
 	var quests: Dictionary = data.get("quests", {})
 	return int(quests.get(String(id), 0))
@@ -314,6 +324,7 @@ func _default_data() -> Dictionary:
 		"sfx_volume": 1.0,
 		"music_volume": 0.7,
 		"audio_muted": false,
+		"touch_controls_on_desktop": false,
 		"best_run": {
 			"time": 0.0,
 			"kills": 0,
@@ -413,6 +424,7 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 	out["sfx_volume"] = clampf(float(raw.get("sfx_volume", 1.0)), 0.0, 1.0)
 	out["music_volume"] = clampf(float(raw.get("music_volume", 0.7)), 0.0, 1.0)
 	out["audio_muted"] = bool(raw.get("audio_muted", false))
+	out["touch_controls_on_desktop"] = bool(raw.get("touch_controls_on_desktop", false))
 
 	var quests: Dictionary = {}
 	var raw_quests = raw.get("quests", {})
