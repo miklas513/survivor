@@ -75,7 +75,9 @@ func _verify_gameplay_hooks() -> void:
 	add_child(_player)
 	await get_tree().process_frame
 	_player.call("take_damage", 10.0)
-	_check(AudioManager.get_last_played_id() == &"player_hit", "player damage should play player_hit")
+	_check(
+		AudioManager.get_last_played_id() == &"player_hit", "player damage should play player_hit"
+	)
 
 	AudioManager.reset_cooldowns()
 	var enemy := load("res://scenes/enemies/skeleton.tscn").instantiate() as Node3D
@@ -157,7 +159,15 @@ func _check(condition: bool, message: String) -> void:
 
 func _finish() -> void:
 	if _failures.is_empty():
-		print("TEST_AUDIO sounds=%d music=%d" % [AudioManager.get_loaded_sound_ids().size(), AudioManager.get_loaded_music_ids().size()])
+		print(
+			(
+				"TEST_AUDIO sounds=%d music=%d"
+				% [
+					AudioManager.get_loaded_sound_ids().size(),
+					AudioManager.get_loaded_music_ids().size()
+				]
+			)
+		)
 		print("TEST_AUDIO OK")
 		return
 	for failure in _failures:

@@ -161,9 +161,7 @@ func register_kill() -> void:
 func calculate_gold_reward(won: bool = false) -> int:
 	var minutes := int(elapsed / SECONDS_PER_MINUTE)
 	var reward := (
-		kills * GOLD_PER_KILL
-		+ maxi(0, level - 1) * GOLD_PER_LEVEL
-		+ minutes * GOLD_PER_MINUTE
+		kills * GOLD_PER_KILL + maxi(0, level - 1) * GOLD_PER_LEVEL + minutes * GOLD_PER_MINUTE
 	)
 	if won:
 		reward += GOLD_VICTORY_BONUS

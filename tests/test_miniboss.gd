@@ -53,7 +53,10 @@ func _ready() -> void:
 	var boss_name := _hud.get_node_or_null("BossBox/BossName") as Label
 	var boss_bar := _hud.get_node_or_null("BossBox/BossBar") as ProgressBar
 	_check(boss_box != null and boss_box.visible, "HUD boss bar should show the mini-boss")
-	_check(boss_name != null and boss_name.text == "Skelett-Kriegsherr", "HUD should name the mini-boss")
+	_check(
+		boss_name != null and boss_name.text == "Skelett-Kriegsherr",
+		"HUD should name the mini-boss"
+	)
 	_check(
 		boss_bar != null and absf(boss_bar.max_value - 1960.0) < 0.1,
 		"mini-boss HP bar should use scaled health"
@@ -62,7 +65,9 @@ func _ready() -> void:
 	miniboss.set_physics_process(false)
 	for i in 90:
 		await get_tree().physics_frame
-	_check(int(_spawner.get("alive_count")) > 0, "regular enemies should keep spawning during the wave")
+	_check(
+		int(_spawner.get("alive_count")) > 0, "regular enemies should keep spawning during the wave"
+	)
 
 	miniboss.call("take_damage", 100000.0)
 	await get_tree().process_frame
@@ -70,7 +75,10 @@ func _ready() -> void:
 
 	_check(_spawner.call("get_miniboss") == null, "mini-boss should clear after death")
 	_check(RunManager.kills == 1, "mini-boss death should count as a run kill")
-	_check(boss_box != null and not boss_box.visible, "HUD boss bar should hide after the mini-boss dies")
+	_check(
+		boss_box != null and not boss_box.visible,
+		"HUD boss bar should hide after the mini-boss dies"
+	)
 
 	_finish()
 

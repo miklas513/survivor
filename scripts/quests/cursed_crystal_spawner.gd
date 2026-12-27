@@ -30,11 +30,14 @@ func spawn_crystals(count: int) -> int:
 		var crystal := crystal_scene.instantiate() as Node3D
 		if crystal == null:
 			continue
-		var angle := TAU * float(i) / float(count) + randf_range(-MAX_ANGLE_JITTER, MAX_ANGLE_JITTER)
+		var angle := (
+			TAU * float(i) / float(count) + randf_range(-MAX_ANGLE_JITTER, MAX_ANGLE_JITTER)
+		)
 		var radius := randf_range(ring_radius_min, ring_radius_max)
 		add_child(crystal)
-		crystal.global_position = player.global_position + Vector3(
-			cos(angle) * radius, CRYSTAL_HEIGHT, sin(angle) * radius
+		crystal.global_position = (
+			player.global_position
+			+ Vector3(cos(angle) * radius, CRYSTAL_HEIGHT, sin(angle) * radius)
 		)
 		_spawned.append(crystal)
 		spawned += 1

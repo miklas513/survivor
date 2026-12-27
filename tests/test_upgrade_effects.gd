@@ -41,7 +41,9 @@ func _verify_magic_bolt(player: Node) -> void:
 		var before: int = pivot.call("get_weapon_level")
 		system.call("apply", bolt)
 		picks += 1
-		_check(int(pivot.call("get_weapon_level")) == before + 1, "bolt pick %d has no effect" % picks)
+		_check(
+			int(pivot.call("get_weapon_level")) == before + 1, "bolt pick %d has no effect" % picks
+		)
 	_check(int(pivot.call("get_weapon_level")) == bolt.max_level, "bolt reaches max level")
 	_check(picks == bolt.max_level - bolt.start_level, "bolt pick count is %d" % picks)
 

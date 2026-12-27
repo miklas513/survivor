@@ -40,7 +40,9 @@ func _verify_initial_state() -> void:
 	_check(_settings.call("get_sfx_value_text") == "100 %", "sfx label starts at 100 %")
 	_check(AudioServer.get_bus_index(&"SFX") != -1, "SFX bus exists")
 	_check(AudioServer.get_bus_index(&"Music") != -1, "Music bus exists")
-	_check(is_equal_approx(AudioManager.get_master_volume(), 1.0), "audio manager uses saved master")
+	_check(
+		is_equal_approx(AudioManager.get_master_volume(), 1.0), "audio manager uses saved master"
+	)
 	_check(is_equal_approx(AudioManager.get_music_volume(), 0.7), "audio manager uses saved music")
 	_check(is_equal_approx(AudioManager.get_sfx_volume(), 1.0), "audio manager uses saved sfx")
 

@@ -28,11 +28,16 @@ func _ready() -> void:
 	var burns_a := int(_target_a.get("burn_count"))
 	var burns_b := int(_target_b.get("burn_count"))
 	print(
-		"TEST_FIREBALL hits_a=", hits_a,
-		" hits_b=", hits_b,
-		" burns_a=", burns_a,
-		" burns_b=", burns_b,
-		" level=", _weapon.call("get_weapon_level")
+		"TEST_FIREBALL hits_a=",
+		hits_a,
+		" hits_b=",
+		hits_b,
+		" burns_a=",
+		burns_a,
+		" burns_b=",
+		burns_b,
+		" level=",
+		_weapon.call("get_weapon_level")
 	)
 
 	if hits_a > 0 and hits_b > 0 and burns_a > 0 and burns_b > 0:

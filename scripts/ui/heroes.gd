@@ -82,7 +82,9 @@ func _create_character_info(definition: CharacterDefinition) -> VBoxContainer:
 	var info := CardBuilder.create_column(4)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_child(CardBuilder.create_colored_label(heading, 24, CardBuilder.ACCENT_COLOR))
-	info.add_child(CardBuilder.create_paragraph(definition.description, 15, CardBuilder.DESCRIPTION_COLOR))
+	info.add_child(
+		CardBuilder.create_paragraph(definition.description, 15, CardBuilder.DESCRIPTION_COLOR)
+	)
 	info.add_child(CardBuilder.create_paragraph(stats, 15, CardBuilder.VALUE_COLOR))
 	info.add_child(CardBuilder.create_colored_label(weapon, 14, CardBuilder.HINT_COLOR))
 	return info
@@ -121,7 +123,9 @@ func _refresh() -> void:
 		if button == null:
 			continue
 		button.text = _catalog.get_button_text(definition)
-		button.disabled = not _catalog.can_select(definition.id) or _catalog.get_selected_id() == definition.id
+		button.disabled = (
+			not _catalog.can_select(definition.id) or _catalog.get_selected_id() == definition.id
+		)
 
 
 func _status_color(definition: CharacterDefinition) -> Color:

@@ -110,7 +110,9 @@ func apply_to_player(player: Node) -> void:
 	_multiply_stat(player, &"attack_speed_mult", definition.attack_speed_mult)
 	_multiply_stat(player, &"healing_mult", definition.healing_mult)
 	player.set("critical_chance", float(player.get("critical_chance")) + definition.critical_chance)
-	player.set("armor", clampf(float(player.get("armor")) + definition.armor, 0.0, PlayerScript.MAX_ARMOR))
+	player.set(
+		"armor", clampf(float(player.get("armor")) + definition.armor, 0.0, PlayerScript.MAX_ARMOR)
+	)
 	player.set("health", player.get("max_health"))
 
 	if player.has_signal("health_changed"):

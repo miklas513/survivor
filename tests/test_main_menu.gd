@@ -35,8 +35,10 @@ func _ready() -> void:
 
 
 func _verify_scene_setup() -> void:
-	_check(ProjectSettings.get_setting("application/run/main_scene") == MAIN_MENU_SCENE,
-		"project main scene is the main menu")
+	_check(
+		ProjectSettings.get_setting("application/run/main_scene") == MAIN_MENU_SCENE,
+		"project main scene is the main menu"
+	)
 	_check(ResourceLoader.exists(GAME_SCENE), "game scene exists")
 	_check(ResourceLoader.exists(HAVEN_SCENE), "haven scene exists")
 	_check(ResourceLoader.exists(HEROES_SCENE), "heroes scene exists")
@@ -58,23 +60,29 @@ func _verify_buttons() -> void:
 
 	var heroes := _button("HeroesButton")
 	_check(heroes != null and not heroes.disabled, "heroes button is enabled")
-	_check(heroes != null and heroes.pressed.get_connections().size() > 0,
-		"heroes button is connected")
+	_check(
+		heroes != null and heroes.pressed.get_connections().size() > 0, "heroes button is connected"
+	)
 
 	var upgrades := _button("UpgradesButton")
 	_check(upgrades != null and not upgrades.disabled, "upgrades button is enabled")
-	_check(upgrades != null and upgrades.pressed.get_connections().size() > 0,
-		"upgrades button is connected")
+	_check(
+		upgrades != null and upgrades.pressed.get_connections().size() > 0,
+		"upgrades button is connected"
+	)
 
 	var quests := _button("QuestsButton")
 	_check(quests != null and not quests.disabled, "quests button is enabled")
-	_check(quests != null and quests.pressed.get_connections().size() > 0,
-		"quests button is connected")
+	_check(
+		quests != null and quests.pressed.get_connections().size() > 0, "quests button is connected"
+	)
 
 	var settings := _button("SettingsButton")
 	_check(settings != null and not settings.disabled, "settings button is enabled")
-	_check(settings != null and settings.pressed.get_connections().size() > 0,
-		"settings button is connected")
+	_check(
+		settings != null and settings.pressed.get_connections().size() > 0,
+		"settings button is connected"
+	)
 
 	var hint := _menu.get_node_or_null("Center/Panel/VBox/HintLabel") as Label
 	_check(hint != null and hint.text.contains("gespeichert"), "save hint exists")

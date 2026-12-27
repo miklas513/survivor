@@ -44,13 +44,16 @@ func _create_offer_button(upgrade: UpgradeDefinition, next_level: int) -> Button
 	var button := Button.new()
 	button.custom_minimum_size = CARD_SIZE
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	button.text = "%s\n%s  %d/%d\n\n%s" % [
-		upgrade.display_name,
-		upgrade.category,
-		next_level,
-		upgrade.max_level,
-		upgrade.description,
-	]
+	button.text = (
+		"%s\n%s  %d/%d\n\n%s"
+		% [
+			upgrade.display_name,
+			upgrade.category,
+			next_level,
+			upgrade.max_level,
+			upgrade.description,
+		]
+	)
 	button.pressed.connect(_on_offer_selected.bind(upgrade))
 	return button
 

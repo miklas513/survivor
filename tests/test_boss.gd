@@ -69,8 +69,14 @@ func _verify_boss_fight() -> void:
 		return
 
 	boss.set("auto_attack", false)
-	boss.connect("attack_telegraphed", func(kind: StringName, _delay: float) -> void: _telegraphs.append(kind))
-	boss.connect("health_changed", func(current: float, maximum: float) -> void: _health_events.append([current, maximum]))
+	boss.connect(
+		"attack_telegraphed",
+		func(kind: StringName, _delay: float) -> void: _telegraphs.append(kind)
+	)
+	boss.connect(
+		"health_changed",
+		func(current: float, maximum: float) -> void: _health_events.append([current, maximum])
+	)
 	boss.connect("boss_died", func() -> void: _boss_died = true)
 	add_child(boss)
 	boss.global_position = _player.global_position + Vector3(0.0, 0.0, -5.0)
@@ -86,12 +92,20 @@ func _verify_boss_fight() -> void:
 	var boss_box := hud.get_node_or_null("BossBox") as Control
 	var boss_bar := hud.get_node_or_null("BossBox/BossBar") as ProgressBar
 	_check(boss_box != null and boss_box.visible, "HUD boss bar should appear while a boss exists")
-	_check(boss_bar != null and absf(boss_bar.max_value - 2500.0) < 0.01, "boss HP bar max should match boss health")
+	_check(
+		boss_bar != null and absf(boss_bar.max_value - 2500.0) < 0.01,
+		"boss HP bar max should match boss health"
+	)
 
 	boss.call("take_damage", 100.0)
 	await get_tree().process_frame
-	_check(absf(float(boss.get("health")) - 2415.0) < 0.01, "boss armor should reduce damage by 15%")
-	_check(boss_bar != null and absf(boss_bar.value - 2415.0) < 0.01, "boss HP bar should react to damage")
+	_check(
+		absf(float(boss.get("health")) - 2415.0) < 0.01, "boss armor should reduce damage by 15%"
+	)
+	_check(
+		boss_bar != null and absf(boss_bar.value - 2415.0) < 0.01,
+		"boss HP bar should react to damage"
+	)
 	_check(_health_events.size() >= 2, "boss should emit health_changed on damage")
 
 	await _verify_rage(boss)
@@ -129,7 +143,9 @@ func _verify_spikes(boss: Node3D) -> void:
 	_check(_telegraphs.has(&"spikes"), "spikes should be telegraphed before impact")
 	_check(_marker_count(boss) > 0, "spikes need visible warning markers")
 	await _wait_frames(60)
-	_check(float(_player.get("damage_taken")) > damage_before, "standing in a spike marker should hurt")
+	_check(
+		float(_player.get("damage_taken")) > damage_before, "standing in a spike marker should hurt"
+	)
 
 
 func _verify_charge(boss: Node3D) -> void:

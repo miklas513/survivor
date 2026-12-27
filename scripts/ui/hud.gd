@@ -148,10 +148,13 @@ func _update_wave_label() -> void:
 	var next_wave := wave_manager.call("get_next_wave") as WaveDefinition
 	if next_wave != null:
 		var remaining := int(ceil(float(wave_manager.call("time_until_next_wave"))))
-		_wave_label.text = "Nächste Welle: %s in %s" % [
-			next_wave.display_name,
-			TimeFormat.minutes_and_seconds(remaining),
-		]
+		_wave_label.text = (
+			"Nächste Welle: %s in %s"
+			% [
+				next_wave.display_name,
+				TimeFormat.minutes_and_seconds(remaining),
+			]
+		)
 		return
 
 	var current_wave := wave_manager.get("current_wave") as WaveDefinition
@@ -203,8 +206,17 @@ func _apply_safe_area() -> void:
 
 func _capture_base_offsets() -> void:
 	for control in [
-		_hp_box, _quest_label, _timer_label, _current_wave_label, _wave_label,
-		_boss_box, _kills_label, _gold_label, _pause_button, _xp_bar, _level_label,
+		_hp_box,
+		_quest_label,
+		_timer_label,
+		_current_wave_label,
+		_wave_label,
+		_boss_box,
+		_kills_label,
+		_gold_label,
+		_pause_button,
+		_xp_bar,
+		_level_label,
 	]:
 		_base_offsets[control] = Vector4(
 			control.offset_left,

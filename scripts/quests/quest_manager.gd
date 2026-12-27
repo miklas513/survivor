@@ -61,8 +61,8 @@ func get_challenges() -> Array[QuestDefinition]:
 
 
 func _definitions_in_category(category: StringName) -> Array[QuestDefinition]:
-	return _definitions.filter(func(definition: QuestDefinition) -> bool:
-		return definition.category == category
+	return _definitions.filter(
+		func(definition: QuestDefinition) -> bool: return definition.category == category
 	)
 
 
@@ -174,9 +174,13 @@ func get_progress_text(definition: QuestDefinition) -> String:
 		OBJECTIVE_REACH_LEVEL:
 			return "Level: %d / %d" % [current, target]
 		OBJECTIVE_SURVIVE_TIME:
-			return "Überlebt: %s / %s" % [
-				TimeFormat.minutes_and_seconds(current), TimeFormat.minutes_and_seconds(target),
-			]
+			return (
+				"Überlebt: %s / %s"
+				% [
+					TimeFormat.minutes_and_seconds(current),
+					TimeFormat.minutes_and_seconds(target),
+				]
+			)
 	return "%d / %d" % [current, target]
 
 
@@ -215,10 +219,11 @@ func get_tracker_text() -> String:
 
 func _load_definitions() -> void:
 	_definitions.assign(ResourceDirectory.load_of_type(QUEST_DIR, QuestDefinition))
-	_definitions.sort_custom(func(a: QuestDefinition, b: QuestDefinition) -> bool:
-		if a.sort_order != b.sort_order:
-			return a.sort_order < b.sort_order
-		return String(a.id) < String(b.id)
+	_definitions.sort_custom(
+		func(a: QuestDefinition, b: QuestDefinition) -> bool:
+			if a.sort_order != b.sort_order:
+				return a.sort_order < b.sort_order
+			return String(a.id) < String(b.id)
 	)
 
 
