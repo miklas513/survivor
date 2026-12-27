@@ -26,6 +26,10 @@ func get_level(id: StringName) -> int:
 	return int(_levels.get(id, 0))
 
 
+func get_levels() -> Dictionary:
+	return _levels.duplicate()
+
+
 func grant(id: StringName) -> void:
 	for definition in definitions:
 		if definition.id == id:

@@ -2,9 +2,11 @@ extends CanvasLayer
 
 const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
 
-@onready var _resume_button: Button = $Center/Panel/VBox/Buttons/ResumeButton
-@onready var _restart_button: Button = $Center/Panel/VBox/Buttons/RestartButton
-@onready var _main_menu_button: Button = $Center/Panel/VBox/Buttons/MainMenuButton
+@onready var _overview_panel: PanelContainer = $Center/Columns/OverviewPanel
+@onready var _overview: UpgradeOverview = %UpgradeOverview
+@onready var _resume_button: Button = $Center/Columns/Panel/VBox/Buttons/ResumeButton
+@onready var _restart_button: Button = $Center/Columns/Panel/VBox/Buttons/RestartButton
+@onready var _main_menu_button: Button = $Center/Columns/Panel/VBox/Buttons/MainMenuButton
 
 
 func _ready() -> void:
@@ -35,9 +37,17 @@ func open() -> void:
 	if visible or not RunManager.run_active or get_tree().paused:
 		return
 	get_tree().paused = true
+	_show_upgrades()
 	show()
 	_release_touch_controls()
 	_resume_button.grab_focus()
+
+
+func _show_upgrades() -> void:
+	var system := get_tree().get_first_node_in_group("upgrade_system")
+	_overview_panel.visible = system != null
+	if system != null:
+		_overview.show_upgrades(system.definitions, system.get_levels())
 
 
 func close() -> void:

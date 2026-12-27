@@ -21,8 +21,8 @@ const SFX_PATHS := {
 }
 
 const MUSIC_PATHS := {
-	"menu": "res://assets/audio/music/menu_theme.wav",
-	"combat": "res://assets/audio/music/combat_theme.wav",
+	"menu": "res://assets/audio/music/menu_theme.tres",
+	"combat": "res://assets/audio/music/combat_theme.tres",
 }
 
 var _streams: Dictionary = {}
@@ -198,6 +198,10 @@ func get_sound_stream(id: StringName) -> AudioStream:
 	return _streams.get(String(id))
 
 
+func get_music_stream(id: StringName) -> AudioStream:
+	return _music_streams.get(String(id))
+
+
 func get_current_music() -> StringName:
 	return _current_music
 
@@ -231,15 +235,9 @@ func _load_streams() -> void:
 
 func _load_music() -> void:
 	for key in MUSIC_PATHS.keys():
-		var source := load(MUSIC_PATHS[key]) as AudioStreamWAV
-		if source == null:
-			continue
-		var stream := source.duplicate() as AudioStreamWAV
-		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		stream.loop_begin = 0
-		var bytes_per_frame := 2 * (2 if stream.stereo else 1)
-		stream.loop_end = stream.data.size() / bytes_per_frame
-		_music_streams[key] = stream
+		var stream := load(MUSIC_PATHS[key]) as AudioStream
+		if stream != null:
+			_music_streams[key] = stream
 
 
 func _build_pool() -> void:

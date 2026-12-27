@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="1_pause"]
+[ext_resource type="Script" path="res://scripts/ui/upgrade_overview.gd" id="2_overview"]
 
 [node name="PauseMenu" type="CanvasLayer" groups=["pause_menu"]]
 process_mode = 3
@@ -17,46 +18,63 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="Panel" type="PanelContainer" parent="Center"]
-custom_minimum_size = Vector2(460, 400)
+[node name="Columns" type="HBoxContainer" parent="Center"]
+theme_override_constants/separation = 20
 
-[node name="VBox" type="VBoxContainer" parent="Center/Panel"]
+[node name="Panel" type="PanelContainer" parent="Center/Columns"]
+custom_minimum_size = Vector2(340, 400)
+
+[node name="VBox" type="VBoxContainer" parent="Center/Columns/Panel"]
 theme_override_constants/separation = 14
 alignment = 1
 
-[node name="Title" type="Label" parent="Center/Panel/VBox"]
+[node name="Title" type="Label" parent="Center/Columns/Panel/VBox"]
 theme_type_variation = &"TitleLabel"
 text = "Pause"
 horizontal_alignment = 1
 
-[node name="Subtitle" type="Label" parent="Center/Panel/VBox"]
+[node name="Subtitle" type="Label" parent="Center/Columns/Panel/VBox"]
 theme_type_variation = &"SubtitleLabel"
 text = "Der Wald wartet."
 horizontal_alignment = 1
 
-[node name="Divider" type="HSeparator" parent="Center/Panel/VBox"]
+[node name="Divider" type="HSeparator" parent="Center/Columns/Panel/VBox"]
 
-[node name="Buttons" type="VBoxContainer" parent="Center/Panel/VBox"]
+[node name="Buttons" type="VBoxContainer" parent="Center/Columns/Panel/VBox"]
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="ResumeButton" type="Button" parent="Center/Panel/VBox/Buttons"]
+[node name="ResumeButton" type="Button" parent="Center/Columns/Panel/VBox/Buttons"]
 theme_type_variation = &"PrimaryButton"
 custom_minimum_size = Vector2(300, 52)
 theme_override_font_sizes/font_size = 22
 text = "Fortsetzen"
 
-[node name="RestartButton" type="Button" parent="Center/Panel/VBox/Buttons"]
+[node name="RestartButton" type="Button" parent="Center/Columns/Panel/VBox/Buttons"]
 custom_minimum_size = Vector2(300, 48)
 theme_override_font_sizes/font_size = 20
 text = "Neustart"
 
-[node name="MainMenuButton" type="Button" parent="Center/Panel/VBox/Buttons"]
+[node name="MainMenuButton" type="Button" parent="Center/Columns/Panel/VBox/Buttons"]
 custom_minimum_size = Vector2(300, 48)
 theme_override_font_sizes/font_size = 20
 text = "Hauptmenü"
 
-[node name="Hint" type="Label" parent="Center/Panel/VBox"]
+[node name="Hint" type="Label" parent="Center/Columns/Panel/VBox"]
 theme_type_variation = &"HintLabel"
 text = "Esc / Pause zum Fortsetzen"
 horizontal_alignment = 1
+
+[node name="OverviewPanel" type="PanelContainer" parent="Center/Columns"]
+
+[node name="VBox" type="VBoxContainer" parent="Center/Columns/OverviewPanel"]
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Center/Columns/OverviewPanel/VBox"]
+theme_type_variation = &"TitleLabel"
+text = "Upgrades"
+horizontal_alignment = 1
+
+[node name="UpgradeOverview" type="VBoxContainer" parent="Center/Columns/OverviewPanel/VBox"]
+unique_name_in_owner = true
+script = ExtResource("2_overview")

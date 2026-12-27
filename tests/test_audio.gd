@@ -1,6 +1,7 @@
 extends Node3D
 
 const TEST_SAVE_PATH := "user://test_audio_save.cfg"
+const MIN_MUSIC_SECONDS := 120.0
 
 var _failures: Array[String] = []
 var _player: Node3D = null
@@ -37,6 +38,8 @@ func _verify_library() -> void:
 
 
 func _verify_music() -> void:
+	for track_id in AudioManager.get_loaded_music_ids():
+		_verify_music_is_varied(track_id)
 	_check(AudioManager.get_current_music() == &"menu", "menu music starts on boot")
 	_check(AudioManager.is_music_playing(), "menu music is playing")
 	_check(AudioManager.play_music(&"combat"), "combat music can start")
@@ -46,6 +49,15 @@ func _verify_music() -> void:
 	RunManager.abort_run()
 	_check(AudioManager.get_current_music() == &"menu", "abort returns to menu music")
 	_check(not AudioManager.play_music(&"missing_track"), "unknown music is rejected")
+
+
+func _verify_music_is_varied(track_id: StringName) -> void:
+	var playlist := AudioManager.get_music_stream(track_id) as AudioStreamPlaylist
+	_check(playlist != null and playlist.shuffle, "%s plays its sections shuffled" % track_id)
+	var seconds := 0.0
+	for index in playlist.stream_count:
+		seconds += playlist.get_list_stream(index).get_length()
+	_check(seconds >= MIN_MUSIC_SECONDS, "%s repeats after %d s" % [track_id, seconds])
 
 
 func _verify_playback() -> void:
