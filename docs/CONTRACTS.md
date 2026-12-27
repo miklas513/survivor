@@ -24,7 +24,7 @@ Engine: Godot 4.7.2, GDScript, mobile renderer. Project root: `res://`.
 - Groups: `player`, `enemies`, `pickups`, `game`.
 - Project main scene is `scenes/main_menu/main_menu.tscn`; `scenes/game/game.tscn` stays directly runnable and starts its own run.
 - Movement plane is XZ, camera looks down at -50°. Units are meters.
-- UI strings are German; code identifiers and comments are English.
+- UI strings are German; code identifiers are English. Code has no comments (see `CLAUDE.md`).
 
 ## Autoload: `RunManager` (`res://scripts/managers/run_manager.gd`, owned by Agent D)
 

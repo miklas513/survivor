@@ -1,6 +1,14 @@
 extends Node3D
 ## Every offered Magic Bolt upgrade must have an effect, and Fortune must raise the rare-drop chance.
 
+const EXPECTED_PASSIVE_BONUSES := {
+	"arcane_power": [&"damage_mult", 0.15],
+	"swift_hands": [&"attack_speed_mult", 0.12],
+	"vitality": [&"max_health", 20.0],
+	"quick_feet": [&"move_speed", 0.08],
+	"magnetism": [&"pickup_radius", 0.25],
+}
+
 var _failures: int = 0
 
 
@@ -11,6 +19,7 @@ func _ready() -> void:
 	add_child(player)
 
 	_verify_magic_bolt(player)
+	_verify_passive_bonuses(player)
 	await _verify_rare_drops(player)
 
 	if _failures == 0:
@@ -36,6 +45,19 @@ func _verify_magic_bolt(player: Node) -> void:
 		_check(int(pivot.call("get_weapon_level")) == before + 1, "bolt pick %d has no effect" % picks)
 	_check(int(pivot.call("get_weapon_level")) == bolt.max_level, "bolt reaches max level")
 	_check(picks == bolt.max_level - bolt.start_level, "bolt pick count is %d" % picks)
+
+
+func _verify_passive_bonuses(player: Node) -> void:
+	var system := Node.new()
+	system.set_script(load("res://scripts/progression/upgrade_system.gd"))
+	add_child(system)
+
+	var bonuses: Array = player.get("bonuses")
+	for id: String in EXPECTED_PASSIVE_BONUSES:
+		bonuses.clear()
+		system.call("apply", load("res://data/upgrades/%s.tres" % id))
+		_check(bonuses == [EXPECTED_PASSIVE_BONUSES[id]], "%s applied %s" % [id, bonuses])
+		_check(int(system.call("get_level", StringName(id))) == 1, "%s reaches level 1" % id)
 
 
 func _verify_rare_drops(player: Node) -> void:
