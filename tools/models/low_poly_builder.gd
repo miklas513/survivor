@@ -5,6 +5,7 @@ const FULL_GLOW_ALPHA := 0.0
 var _tool := SurfaceTool.new()
 var _limb := Vector2.ZERO
 var _bob := Vector2.ZERO
+var _scale := 1.0
 
 
 func _init() -> void:
@@ -12,11 +13,7 @@ func _init() -> void:
 
 
 func bob_with_steps() -> void:
-	_bob = Vector2.RIGHT
-
-
-func stay_on_ground() -> void:
-	_bob = Vector2.ZERO
+	_bob.x = 1.0
 
 
 func swing_from(pivot_height: float, amplitude: float) -> void:
@@ -54,6 +51,20 @@ func add_cone(
 	var base := _ellipse(-height * 0.5, radius, radius, sides)
 	var tip := _ellipse(height * 0.5, 0.001, 0.001, sides)
 	_add_loft([base, tip], center, color, turn)
+
+
+func scale_everything(factor: float) -> void:
+	_scale = factor
+
+
+func flap_from(pivot_height: float, amplitude: float) -> void:
+	_limb = Vector2(0.0, pivot_height)
+	_bob.y = amplitude
+
+
+func stop_flapping() -> void:
+	_limb = Vector2.ZERO
+	_bob.y = 0.0
 
 
 func glowing(color: Color) -> Color:
@@ -122,5 +133,5 @@ func _add_triangle(corners: PackedVector3Array, center: Vector3, color: Color) -
 		_tool.set_color(color)
 		_tool.set_normal(normal)
 		_tool.set_uv(_bob)
-		_tool.set_uv2(_limb)
-		_tool.add_vertex(corner)
+		_tool.set_uv2(Vector2(_limb.x, _limb.y * _scale))
+		_tool.add_vertex(corner * _scale)

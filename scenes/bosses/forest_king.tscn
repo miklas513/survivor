@@ -1,60 +1,14 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/bosses/forest_king.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/bosses/boss_telegraphs.gd" id="2_telegraphs"]
+[ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="3_body"]
+[ext_resource type="Material" path="res://assets/materials/creature.tres" id="4_creature"]
+[ext_resource type="ArrayMesh" path="res://assets/models/forest_king.res" id="5_model"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_boss"]
 radius = 0.9
 height = 2.8
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bark"]
-albedo_color = Color(0.16, 0.12, 0.09, 1)
-roughness = 1.0
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_body"]
-top_radius = 0.55
-bottom_radius = 0.9
-height = 2.4
-radial_segments = 8
-rings = 1
-material = SubResource("StandardMaterial3D_bark")
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_crown"]
-albedo_color = Color(0.1, 0.28, 0.12, 1)
-roughness = 0.9
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_crown"]
-top_radius = 0.0
-bottom_radius = 0.7
-height = 0.9
-radial_segments = 8
-rings = 1
-material = SubResource("StandardMaterial3D_crown")
-
-[sub_resource type="SphereMesh" id="SphereMesh_head"]
-radius = 0.42
-height = 0.84
-radial_segments = 12
-rings = 6
-material = SubResource("StandardMaterial3D_bark")
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eye"]
-albedo_color = Color(1, 0.45, 0.1, 1)
-emission_enabled = true
-emission = Color(1, 0.35, 0.05, 1)
-emission_energy_multiplier = 4.0
-shading_mode = 0
-
-[sub_resource type="SphereMesh" id="SphereMesh_eye"]
-radius = 0.07
-height = 0.14
-radial_segments = 8
-rings = 4
-material = SubResource("StandardMaterial3D_eye")
-
-[sub_resource type="BoxMesh" id="BoxMesh_arm"]
-size = Vector3(0.35, 1.4, 0.35)
-material = SubResource("StandardMaterial3D_bark")
 
 [node name="ForestKing" type="CharacterBody3D" groups=["boss", "enemies"]]
 collision_layer = 4
@@ -66,34 +20,10 @@ position = Vector3(0, 1.4, 0)
 shape = SubResource("CapsuleShape3D_boss")
 
 [node name="Body" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.2, 0)
-mesh = SubResource("CylinderMesh_body")
-
-[node name="Head" type="MeshInstance3D" parent="."]
-position = Vector3(0, 2.65, 0)
-mesh = SubResource("SphereMesh_head")
-
-[node name="Crown" type="MeshInstance3D" parent="."]
-position = Vector3(0, 3.25, 0)
-mesh = SubResource("CylinderMesh_crown")
-
-[node name="EyeL" type="MeshInstance3D" parent="."]
-position = Vector3(-0.16, 2.7, 0.36)
-mesh = SubResource("SphereMesh_eye")
-
-[node name="EyeR" type="MeshInstance3D" parent="."]
-position = Vector3(0.16, 2.7, 0.36)
-mesh = SubResource("SphereMesh_eye")
-
-[node name="ArmL" type="MeshInstance3D" parent="."]
-position = Vector3(-1.0, 1.4, 0)
-rotation_degrees = Vector3(0, 0, 8)
-mesh = SubResource("BoxMesh_arm")
-
-[node name="ArmR" type="MeshInstance3D" parent="."]
-position = Vector3(1.0, 1.4, 0)
-rotation_degrees = Vector3(0, 0, -8)
-mesh = SubResource("BoxMesh_arm")
+mesh = ExtResource("5_model")
+material_override = ExtResource("4_creature")
+script = ExtResource("3_body")
+stride_radians_per_meter = 1.7
 
 [node name="Telegraphs" type="Node3D" parent="."]
 script = ExtResource("2_telegraphs")

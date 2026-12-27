@@ -1,35 +1,14 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/enemy.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/enemies/zombie.tres" id="2_definition"]
 [ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="3_body"]
-[ext_resource type="Material" path="res://assets/materials/placeholder_creature.tres" id="4_creature"]
+[ext_resource type="Material" path="res://assets/materials/creature.tres" id="4_creature"]
+[ext_resource type="ArrayMesh" path="res://assets/models/zombie.res" id="5_model"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_zombie"]
 radius = 0.45
 height = 1.9
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_zombie_body"]
-albedo_color = Color(0.36, 0.44, 0.3, 1)
-roughness = 0.95
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_zombie_body"]
-radius = 0.42
-height = 1.75
-radial_segments = 10
-rings = 6
-material = SubResource("StandardMaterial3D_zombie_body")
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_zombie_head"]
-albedo_color = Color(0.47, 0.56, 0.38, 1)
-roughness = 0.9
-
-[sub_resource type="SphereMesh" id="SphereMesh_zombie_head"]
-radius = 0.28
-height = 0.56
-radial_segments = 12
-rings = 6
-material = SubResource("StandardMaterial3D_zombie_head")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_health"]
 albedo_color = Color(0.25, 0.9, 0.35, 1)
@@ -52,15 +31,10 @@ position = Vector3(0, 0.95, 0)
 shape = SubResource("CapsuleShape3D_zombie")
 
 [node name="Body" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.88, 0)
-mesh = SubResource("CapsuleMesh_zombie_body")
+mesh = ExtResource("5_model")
 material_override = ExtResource("4_creature")
-instance_shader_parameters/tint = Color(0.36, 0.44, 0.3, 1)
 script = ExtResource("3_body")
-
-[node name="Head" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.95, 0)
-mesh = SubResource("SphereMesh_zombie_head")
+stride_radians_per_meter = 2.8
 
 [node name="HealthBar" type="Node3D" parent="."]
 position = Vector3(0, 2.4, 0)

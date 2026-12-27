@@ -1,9 +1,9 @@
 shader_type spatial;
 
-uniform bool animated = true;
 uniform float flash_glow = 0.35;
 uniform float eye_glow = 2.5;
 uniform float bob_height = 0.05;
+uniform float flaps_per_stride = 2.0;
 
 instance uniform vec4 tint : source_color = vec4(1.0);
 instance uniform float flash = 0.0;
@@ -15,21 +15,25 @@ vec3 srgb_to_linear(vec3 color) {
 	return pow(color, vec3(2.2));
 }
 
-void swing_limbs(inout vec3 vertex, inout vec3 normal, vec2 bob, vec2 limb, float phase) {
-	float swing = limb.x * sin(phase);
-	float pivot_height = limb.y;
-	mat2 limb_rotation = mat2(vec2(cos(swing), sin(swing)), vec2(-sin(swing), cos(swing)));
-	vec2 from_pivot = vec2(vertex.y - pivot_height, vertex.z);
-	vec2 swung = limb_rotation * from_pivot;
-	vertex.y = swung.x + pivot_height + bob.x * bob_height * abs(cos(phase));
-	vertex.z = swung.y;
-	normal.yz = limb_rotation * normal.yz;
+mat2 rotation(float angle) {
+	return mat2(vec2(cos(angle), sin(angle)), vec2(-sin(angle), cos(angle)));
 }
 
 void vertex() {
-	if (animated) {
-		swing_limbs(VERTEX, NORMAL, UV, UV2, walk_phase);
-	}
+	float swing_amplitude = UV2.x;
+	float pivot_height = UV2.y;
+	float bob_strength = UV.x;
+	float flap_amplitude = UV.y;
+
+	mat2 swing = rotation(swing_amplitude * sin(walk_phase));
+	mat2 flap = rotation(sign(VERTEX.x) * flap_amplitude * sin(walk_phase * flaps_per_stride));
+
+	VERTEX.y -= pivot_height;
+	VERTEX.yz = swing * VERTEX.yz;
+	VERTEX.xy = flap * VERTEX.xy;
+	VERTEX.y += pivot_height + bob_strength * bob_height * abs(cos(walk_phase));
+	NORMAL.yz = swing * NORMAL.yz;
+	NORMAL.xy = flap * NORMAL.xy;
 	glow = 1.0 - COLOR.a;
 }
 

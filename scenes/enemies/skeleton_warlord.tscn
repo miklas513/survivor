@@ -1,44 +1,14 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/enemy.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/enemies/skeleton_warlord.tres" id="2_definition"]
 [ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="3_body"]
-[ext_resource type="Material" path="res://assets/materials/placeholder_creature.tres" id="4_creature"]
+[ext_resource type="Material" path="res://assets/materials/creature.tres" id="4_creature"]
+[ext_resource type="ArrayMesh" path="res://assets/models/skeleton_warlord.res" id="5_model"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_warlord"]
 radius = 0.65
 height = 2.4
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bone"]
-albedo_color = Color(0.5529, 0.502, 0.4314, 1)
-roughness = 0.9
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
-radius = 0.58
-height = 1.9
-radial_segments = 12
-rings = 6
-material = SubResource("StandardMaterial3D_bone")
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_skull"]
-albedo_color = Color(0.8314, 0.7961, 0.6863, 1)
-roughness = 0.85
-
-[sub_resource type="SphereMesh" id="SphereMesh_skull"]
-radius = 0.34
-height = 0.68
-radial_segments = 12
-rings = 6
-material = SubResource("StandardMaterial3D_skull")
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_armor"]
-albedo_color = Color(0.1804, 0.149, 0.2314, 1)
-metallic = 0.5
-roughness = 0.35
-
-[sub_resource type="BoxMesh" id="BoxMesh_shoulders"]
-size = Vector3(0.7, 0.28, 0.55)
-material = SubResource("StandardMaterial3D_armor")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aura"]
 transparency = 1
@@ -66,19 +36,6 @@ billboard_keep_scale = true
 size = Vector2(1.8, 0.16)
 material = SubResource("StandardMaterial3D_health")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_axe"]
-albedo_color = Color(0.2902, 0.2706, 0.3137, 1)
-metallic = 0.7
-roughness = 0.3
-
-[sub_resource type="BoxMesh" id="BoxMesh_axe_handle"]
-size = Vector3(0.12, 1.7, 0.12)
-material = SubResource("StandardMaterial3D_axe")
-
-[sub_resource type="BoxMesh" id="BoxMesh_axe_head"]
-size = Vector3(0.7, 0.45, 0.16)
-material = SubResource("StandardMaterial3D_axe")
-
 [node name="SkeletonWarlord" type="CharacterBody3D" groups=["boss", "enemies", "miniboss"]]
 collision_layer = 4
 collision_mask = 3
@@ -90,35 +47,10 @@ position = Vector3(0, 1.2, 0)
 shape = SubResource("CapsuleShape3D_warlord")
 
 [node name="Body" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.0, 0)
-mesh = SubResource("CapsuleMesh_body")
+mesh = ExtResource("5_model")
 material_override = ExtResource("4_creature")
-instance_shader_parameters/tint = Color(0.5529, 0.502, 0.4314, 1)
 script = ExtResource("3_body")
-
-[node name="Skull" type="MeshInstance3D" parent="."]
-position = Vector3(0, 2.55, 0)
-mesh = SubResource("SphereMesh_skull")
-
-[node name="ShoulderL" type="MeshInstance3D" parent="."]
-position = Vector3(-0.78, 1.85, 0)
-rotation_degrees = Vector3(0, 0, 18)
-mesh = SubResource("BoxMesh_shoulders")
-
-[node name="ShoulderR" type="MeshInstance3D" parent="."]
-position = Vector3(0.78, 1.85, 0)
-rotation_degrees = Vector3(0, 0, -18)
-mesh = SubResource("BoxMesh_shoulders")
-
-[node name="AxeHandle" type="MeshInstance3D" parent="."]
-position = Vector3(1.05, 1.35, 0)
-rotation_degrees = Vector3(0, 0, -12)
-mesh = SubResource("BoxMesh_axe_handle")
-
-[node name="AxeHead" type="MeshInstance3D" parent="."]
-position = Vector3(1.05, 2.15, 0)
-rotation_degrees = Vector3(0, 0, -12)
-mesh = SubResource("BoxMesh_axe_head")
+stride_radians_per_meter = 2.1
 
 [node name="Aura" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.04, 0)
