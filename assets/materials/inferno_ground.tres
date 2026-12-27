@@ -20,5 +20,5 @@ shader_parameter/noise = SubResource("NoiseTexture2D_ground")
 shader_parameter/moss_color = Color(0.13, 0.1, 0.115, 1)
 shader_parameter/grass_color = Color(0.17, 0.13, 0.14, 1)
 shader_parameter/meadow_color = Color(0.22, 0.16, 0.165, 1)
-shader_parameter/soil_color = Color(0.46, 0.12, 0.03, 1)
-shader_parameter/soil_glow = 0.35
+shader_parameter/soil_color = Color(0.5, 0.27, 0.07, 1)
+shader_parameter/soil_glow = 0.45
