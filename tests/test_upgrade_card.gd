@@ -2,6 +2,8 @@ extends Node
 
 const UPGRADE_DIRECTORY := "res://data/upgrades"
 const CARD_SCENE := preload("res://scenes/ui/upgrade_card.tscn")
+const FIREBALL := preload("res://data/upgrades/fireball.tres")
+const VITALITY := preload("res://data/upgrades/vitality.tres")
 
 var _failures: Array[String] = []
 
@@ -44,8 +46,8 @@ func _check_icons_differ(definitions: Array[UpgradeDefinition]) -> void:
 
 
 func _check_category_colors() -> void:
-	var weapon := _create_card(load("res://data/upgrades/fireball.tres"), 1)
-	var passive := _create_card(load("res://data/upgrades/vitality.tres"), 1)
+	var weapon := _create_card(FIREBALL, 1)
+	var passive := _create_card(VITALITY, 1)
 	_expect(_label(weapon, "CategoryLabel") == "WAFFE", "weapons are labelled in German")
 	_expect(_label(passive, "CategoryLabel") == "PASSIV", "passives are labelled in German")
 	_expect(weapon.accent_color != passive.accent_color, "weapons and passives differ in colour")
@@ -54,8 +56,8 @@ func _check_category_colors() -> void:
 
 
 func _check_level_text() -> void:
-	var unlocked := _create_card(load("res://data/upgrades/fireball.tres"), 1)
-	var improved := _create_card(load("res://data/upgrades/fireball.tres"), 3)
+	var unlocked := _create_card(FIREBALL, 1)
+	var improved := _create_card(FIREBALL, 3)
 	_expect(_label(unlocked, "LevelLabel") == "Neu!", "a first level is marked as new")
 	_expect(_label(improved, "LevelLabel") == "Stufe 3 von 5", "later levels show their number")
 	unlocked.free()
