@@ -26,6 +26,7 @@ func _ready() -> void:
 
 	await _check_locked_weapon_waits()
 	await _check_sword_slash()
+	await _check_slash_faces_target()
 	await _check_dagger_throw()
 	await _check_nature_orb()
 	await _check_chain_lightning()
@@ -57,6 +58,18 @@ func _check_sword_slash() -> void:
 	_expect(front.hits > 0 and side.hits > 0, "the sword hits everything in its swing")
 	_expect(back.hits == 0 and far.hits == 0, "the sword misses what is behind or far away")
 	_remove([front, side, back, far])
+
+
+func _check_slash_faces_target() -> void:
+	var target := _add_target(Vector3(1.5, 0.0, 1.0))
+	var weapon := _add_weapon("sword_slash")
+	weapon.call("unlock")
+	await _wait(ATTACK_FRAMES)
+	var slash := weapon.get_child(0) as FadingEffect
+	var middle := slash.global_transform * slash.mesh.get_aabb().get_center() - weapon.global_position
+	var facing := middle.normalized().dot(target.position.normalized())
+	_expect(facing > 0.95, "the visible swing points at the enemy: %.2f" % facing)
+	_remove([weapon, target])
 
 
 func _check_dagger_throw() -> void:
