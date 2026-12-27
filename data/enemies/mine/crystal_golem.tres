@@ -6,9 +6,9 @@
 script = ExtResource("1_enemy")
 id = &"crystal_golem"
 display_name = "Kristallgolem"
-max_health = 320.0
+max_health = 270.0
 move_speed = 3.1
-contact_damage = 22.0
+contact_damage = 20.0
 contact_interval = 1.1
 xp_value = 8
 behavior = &"chaser"

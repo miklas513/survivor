@@ -65,10 +65,8 @@ func _check_run_on(definition: MapDefinition) -> void:
 	_expect(terrain.scene_file_path == definition.scene_path, "%s has its terrain" % definition.id)
 	var spawner := game.get_node("EnemySpawner")
 	var enemies: Array[EnemyDefinition] = spawner.get_definitions()
-	_expect(
-		enemies.size() == DirAccess.get_files_at(definition.enemy_directory).size() - _scripts_in(definition.enemy_directory),
-		"%s has only its own enemies" % definition.id
-	)
+	var expected := _resource_count(definition.enemy_directory)
+	_expect(enemies.size() == expected, "%s has only its own enemies" % definition.id)
 	for enemy in enemies:
 		_expect(ResourceLoader.exists(enemy.scene_path), "%s has a scene" % enemy.id)
 	_expect(not spawner.get_available_definitions(0.0).is_empty(), "enemies come at the start")
@@ -91,9 +89,9 @@ func _shown_result(game: Node) -> String:
 	return game.get_node("GameOverScreen/Center/Panel/VBox/Subtitle").text
 
 
-func _scripts_in(directory: String) -> int:
+func _resource_count(directory: String) -> int:
 	var files := Array(DirAccess.get_files_at(directory))
-	return files.filter(func(file: String) -> bool: return file.get_extension() != "tres").size()
+	return files.filter(func(file: String) -> bool: return file.get_extension() == "tres").size()
 
 
 func _advance_to(seconds: float) -> void:
