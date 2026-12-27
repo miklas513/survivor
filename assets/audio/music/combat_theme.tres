@@ -1,0 +1,23 @@
+[gd_resource type="AudioStreamPlaylist" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/music/combat_1.res" id="1_yl6lv"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/combat_2.res" id="2_66dyr"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/combat_3.res" id="3_y7pbi"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/combat_4.res" id="4_4lrew"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/combat_5.res" id="5_npquo"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/combat_6.res" id="6_xa77k"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/combat_7.res" id="7_i85hb"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/combat_8.res" id="8_04emg"]
+
+[resource]
+shuffle = true
+fade_time = 0.05
+stream_count = 8
+stream_0 = ExtResource("1_yl6lv")
+stream_1 = ExtResource("2_66dyr")
+stream_2 = ExtResource("3_y7pbi")
+stream_3 = ExtResource("4_4lrew")
+stream_4 = ExtResource("5_npquo")
+stream_5 = ExtResource("6_xa77k")
+stream_6 = ExtResource("7_i85hb")
+stream_7 = ExtResource("8_04emg")

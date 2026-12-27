@@ -32,6 +32,7 @@ func _ready() -> void:
 	_verify_pause_button()
 	_verify_blocked_while_paused()
 	_verify_buttons()
+	_verify_upgrade_overview()
 
 	_cleanup()
 	if _failures == 0:
@@ -79,10 +80,14 @@ func _verify_buttons() -> void:
 	_menu.call("open")
 	_check(_menu.visible, "menu opens for button checks")
 
-	var resume := _menu.get_node_or_null("Center/Panel/VBox/Buttons/ResumeButton") as Button
-	var restart := _menu.get_node_or_null("Center/Panel/VBox/Buttons/RestartButton") as Button
-	var main_menu := _menu.get_node_or_null("Center/Panel/VBox/Buttons/MainMenuButton") as Button
-	var hint := _menu.get_node_or_null("Center/Panel/VBox/Hint") as Label
+	var resume := _menu.get_node_or_null("Center/Columns/Panel/VBox/Buttons/ResumeButton") as Button
+	var restart := (
+		_menu.get_node_or_null("Center/Columns/Panel/VBox/Buttons/RestartButton") as Button
+	)
+	var main_menu := (
+		_menu.get_node_or_null("Center/Columns/Panel/VBox/Buttons/MainMenuButton") as Button
+	)
+	var hint := _menu.get_node_or_null("Center/Columns/Panel/VBox/Hint") as Label
 
 	_check(resume != null and resume.text == "Fortsetzen", "resume button label")
 	_check(restart != null and restart.text == "Neustart", "restart button label")
@@ -105,6 +110,35 @@ func _verify_buttons() -> void:
 	_menu.call("close")
 	_check(not _menu.visible, "menu closes")
 	_check(not get_tree().paused, "closing resumes the run")
+
+
+func _verify_upgrade_overview() -> void:
+	var overview := _menu.get_node("%UpgradeOverview") as UpgradeOverview
+	_menu.call("open")
+	_check(not overview.is_visible_in_tree(), "no overview without an upgrade system")
+	_menu.call("close")
+
+	var system := Node.new()
+	system.set_script(load("res://scripts/progression/upgrade_system.gd"))
+	add_child(system)
+	var available := 0
+	for definition: UpgradeDefinition in system.definitions:
+		available += definition.max_level
+	for i in 5:
+		system.grant(&"vitality")
+	for i in 2:
+		system.grant(&"arcane_power")
+	_menu.call("open")
+	var rows := overview.get_row_texts()
+	_check(overview.is_visible_in_tree(), "overview is visible in the pause menu")
+	_check(rows.size() == system.definitions.size(), "every upgrade is listed once")
+	_check(rows[0] == "Vitality | Stufe 5/5 | Maximum", "full upgrade first: %s" % rows[0])
+	_check(rows[1] == "Arcane Power | Stufe 2/5 | noch 3", "picked upgrade next: %s" % rows[1])
+	_check("Stufe 0/5 | noch 5" in rows[2], "open upgrades last: %s" % rows[2])
+	var summary := "7 gewählt · noch %d wählbar" % (available - 7)
+	_check(overview.get_summary() == summary, "summary: %s" % overview.get_summary())
+	_menu.call("close")
+	system.free()
 
 
 func _cleanup() -> void:

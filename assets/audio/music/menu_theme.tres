@@ -1,0 +1,17 @@
+[gd_resource type="AudioStreamPlaylist" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/music/menu_1.res" id="1_xhr6x"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/menu_2.res" id="2_0c0qp"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/menu_3.res" id="3_sfa7h"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/menu_4.res" id="4_spofb"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/menu_5.res" id="5_rig0e"]
+
+[resource]
+shuffle = true
+fade_time = 0.05
+stream_count = 5
+stream_0 = ExtResource("1_xhr6x")
+stream_1 = ExtResource("2_0c0qp")
+stream_2 = ExtResource("3_sfa7h")
+stream_3 = ExtResource("4_spofb")
+stream_4 = ExtResource("5_rig0e")

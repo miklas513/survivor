@@ -70,3 +70,14 @@ static func create_button(size: Vector2) -> Button:
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	button.add_theme_font_size_override("font_size", 18)
 	return button
+
+
+static func create_step(color: Color, size: Vector2) -> Panel:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.set_corner_radius_all(roundi(size.y * 0.5))
+	var step := Panel.new()
+	step.custom_minimum_size = size
+	step.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	step.add_theme_stylebox_override("panel", style)
+	return step

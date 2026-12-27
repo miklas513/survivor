@@ -249,8 +249,9 @@ crystals in a 4–5.5 m ring around group `player`. Test helpers:
 ## Autoload: `AudioManager` (`res://scripts/managers/audio_manager.gd`)
 
 Registered after `QuestManager`. Loads 11 placeholder SFX WAVs from `assets/audio/sfx/*.wav` into a
-16-player pool with a 45 ms per-id cooldown, plus looping menu/combat music from
-`assets/audio/music/*.wav`. Music uses an `AudioStreamPlayer` on a dedicated `Music` bus.
+16-player pool with a 45 ms per-id cooldown, plus menu/combat music from
+`assets/audio/music/*_theme.tres`: shuffled `AudioStreamPlaylist`s of self-composed sections (combat 8 × 21 s, menu 5 × 27 s).
+Rebuild them with `godot --headless --path . -s res://tools/build_music.gd`; the notes are in that file. Music uses an `AudioStreamPlayer` on a dedicated `Music` bus.
 
 ```gdscript
 func play_sfx(id: StringName, volume_db: float = 0.0, pitch_variation: float = 0.0) -> bool
@@ -272,6 +273,7 @@ func set_music_volume(value: float) -> void
 func get_music_volume() -> float
 func play_music(track_id: StringName) -> bool
 func stop_music() -> void
+func get_music_stream(id: StringName) -> AudioStream
 func get_current_music() -> StringName
 func is_music_playing() -> bool
 func get_loaded_music_ids() -> Array[StringName]
@@ -555,7 +557,7 @@ is the dedicated 08:00 mini-boss: large armored skeleton with axe, purple aura, 
 Pickups extend `MagnetPickup` (`scripts/progression/magnet_pickup.gd`): float, fly to the player, then `collect()`.
 
 Health orb: `res://scenes/enemies/health_orb.tscn`, group `health_orbs`, heals 20 % of max health and waits while the player is
-healthy. `EnemyDefinition.health_drop_chance`: 1.5 % for normal enemies, 5 % for elites (owner decision, 2026-12-27; 50 % flooded the elite wave).
+healthy. `EnemyDefinition.health_drop_chance`: 1 % for normal enemies, 3 % for elites (lowered twice on owner request, 2026-12-27).
 Test: `tests/test_health_orbs.tscn`.
 
 XP crystal: `res://scenes/enemies/xp_crystal.tscn`, Area3D, layer 5, mask 2, `@export var value := 1`.
@@ -711,6 +713,7 @@ countdown.
   Opens via the HUD `PauseButton` or `Esc`/`pause` and refuses to open while another overlay already
   pauses the tree (level-up/game-over) or no run is active. Offers „Fortsetzen“, „Neustart“ and
   „Hauptmenü“; opening releases the touch joystick, restart/main-menu call `RunManager.abort_run()`.
+  `UpgradeOverview` beside the buttons lists every upgrade with its level and the picks left; picked ones come first.
   Test: `tests/test_pause_menu.tscn`.
 - `scenes/haven/haven.tscn` — `Control`, `process_mode = ALWAYS`, meta screen. Shows gold and the five
   buildings; buy buttons call `PermanentUpgradeCatalog.buy()`, which spends gold and persists the level.

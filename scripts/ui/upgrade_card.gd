@@ -46,24 +46,13 @@ func _level_text(next_level: int, max_level: int) -> String:
 
 func _show_level_steps(next_level: int, max_level: int) -> void:
 	for level in range(1, max_level + 1):
-		_level_steps.add_child(_create_step(_step_color(level, next_level)))
+		_level_steps.add_child(CardBuilder.create_step(_step_color(level, next_level), STEP_SIZE))
 
 
 func _step_color(level: int, next_level: int) -> Color:
 	if level == next_level:
 		return FRAME_HIGHLIGHT_COLOR
 	return accent_color if level < next_level else EMPTY_STEP_COLOR
-
-
-func _create_step(color: Color) -> Panel:
-	var style := StyleBoxFlat.new()
-	style.bg_color = color
-	style.set_corner_radius_all(roundi(STEP_SIZE.y * 0.5))
-	var step := Panel.new()
-	step.custom_minimum_size = STEP_SIZE
-	step.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	step.add_theme_stylebox_override("panel", style)
-	return step
 
 
 func _apply_styles() -> void:
