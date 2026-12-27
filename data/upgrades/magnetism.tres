@@ -9,3 +9,5 @@ display_name = "Magnetism"
 category = "Passive"
 description = "Erhöht den XP-Sammelradius um 25 %."
 max_level = 5
+stat = &"pickup_radius"
+stat_bonus = 0.25

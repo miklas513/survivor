@@ -25,7 +25,6 @@ func _ready() -> void:
 	_sfx_slider.value_changed.connect(_on_sfx_changed)
 	_mute_check.toggled.connect(_on_mute_toggled)
 	_touch_check.toggled.connect(_on_touch_toggled)
-	# Mobile always shows the touch controls, so the switch only makes sense on desktop.
 	_controls_panel.visible = not TouchControls.is_mobile()
 	_save_timer.timeout.connect(save_settings)
 	SaveManager.audio_settings_changed.connect(_refresh_from_save)

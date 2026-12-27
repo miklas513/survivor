@@ -1,7 +1,7 @@
 extends Control
-## Quest overview: forest main quest chain and the three 0.1 challenges.
 
 const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
+const WAITING_COLOR := Color(0.58, 0.6, 0.58)
 
 @onready var _main_quests: VBoxContainer = $Margin/Root/Scroll/Content/MainQuests
 @onready var _challenges: VBoxContainer = $Margin/Root/Scroll/Content/Challenges
@@ -58,66 +58,43 @@ func _build() -> void:
 
 
 func _build_card(definition: QuestDefinition, parent: VBoxContainer) -> void:
-	var panel := PanelContainer.new()
-	panel.name = "Quest_" + String(definition.id)
-	panel.add_theme_stylebox_override("panel", _panel_style())
-
-	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 24)
-	margin.add_theme_constant_override("margin_top", 16)
-	margin.add_theme_constant_override("margin_right", 24)
-	margin.add_theme_constant_override("margin_bottom", 16)
-	panel.add_child(margin)
-
-	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 5)
-	margin.add_child(content)
-
-	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 20)
-	content.add_child(header)
-
-	var title := Label.new()
-	title.text = definition.title
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.add_theme_font_size_override("font_size", 22)
-	title.add_theme_color_override("font_color", Color(0.91, 0.79, 0.36))
-	header.add_child(title)
-
-	var status := Label.new()
-	status.name = "StatusLabel"
-	status.add_theme_font_size_override("font_size", 15)
-	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	header.add_child(status)
-
-	var description := Label.new()
-	description.text = definition.description
-	description.add_theme_font_size_override("font_size", 15)
-	description.add_theme_color_override("font_color", Color(0.66, 0.69, 0.62))
-	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	content.add_child(description)
-
-	var progress := Label.new()
+	var progress := CardBuilder.create_paragraph("", 16, CardBuilder.VALUE_COLOR)
 	progress.name = "ProgressLabel"
-	progress.add_theme_font_size_override("font_size", 16)
-	progress.add_theme_color_override("font_color", Color(0.66, 0.83, 0.92))
-	progress.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	content.add_child(progress)
-
-	var reward_text := "Belohnung: %d Gold" % definition.reward_gold
-	if definition.reward_gold <= 0:
-		reward_text = "Keine Goldbelohnung"
-	if definition.id == &"forest_boss":
-		reward_text += " · Schaltet die Vergessene Mine frei"
-	var reward := Label.new()
-	reward.text = reward_text
-	reward.add_theme_font_size_override("font_size", 14)
-	reward.add_theme_color_override("font_color", Color(0.52, 0.6, 0.55))
-	content.add_child(reward)
-
-	parent.add_child(panel)
 	_progress_labels[definition.id] = progress
+
+	var content := CardBuilder.create_column(5)
+	content.add_child(_create_card_header(definition))
+	content.add_child(CardBuilder.create_paragraph(definition.description, 15, CardBuilder.DESCRIPTION_COLOR))
+	content.add_child(progress)
+	content.add_child(CardBuilder.create_colored_label(_reward_text(definition), 14, CardBuilder.HINT_COLOR))
+
+	var card := CardBuilder.create_card(content, CardBuilder.create_slate_style(), 16)
+	card.name = "Quest_" + String(definition.id)
+	parent.add_child(card)
+
+
+func _create_card_header(definition: QuestDefinition) -> HBoxContainer:
+	var title := CardBuilder.create_colored_label(definition.title, 22, CardBuilder.ACCENT_COLOR)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	var status := CardBuilder.create_label("", 15)
+	status.name = "StatusLabel"
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_status_labels[definition.id] = status
+
+	var header := CardBuilder.create_row(20)
+	header.add_child(title)
+	header.add_child(status)
+	return header
+
+
+func _reward_text(definition: QuestDefinition) -> String:
+	var text := "Keine Goldbelohnung"
+	if definition.reward_gold > 0:
+		text = "Belohnung: %d Gold" % definition.reward_gold
+	if definition.id == QuestManager.MAIN_BOSS:
+		text += " · Schaltet die Vergessene Mine frei"
+	return text
 
 
 func _refresh() -> void:
@@ -137,27 +114,12 @@ func _refresh() -> void:
 
 func _status_color(definition: QuestDefinition) -> Color:
 	if QuestManager.is_completed(definition):
-		return Color(0.55, 0.78, 0.5)
+		return CardBuilder.SUCCESS_COLOR
 	if QuestManager.is_active(definition):
-		return Color(0.91, 0.79, 0.36)
-	return Color(0.58, 0.6, 0.58)
+		return CardBuilder.ACCENT_COLOR
+	return WAITING_COLOR
 
 
 func _on_back_pressed() -> void:
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
-
-
-func _panel_style() -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.07, 0.08, 0.1, 0.97)
-	style.border_width_left = 1
-	style.border_width_top = 1
-	style.border_width_right = 1
-	style.border_width_bottom = 1
-	style.border_color = Color(0.32, 0.34, 0.42)
-	style.corner_radius_top_left = 12
-	style.corner_radius_top_right = 12
-	style.corner_radius_bottom_right = 12
-	style.corner_radius_bottom_left = 12
-	return style

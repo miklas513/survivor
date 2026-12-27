@@ -1,6 +1,5 @@
 extends Resource
 class_name PermanentUpgradeDefinition
-## Data-driven permanent upgrade bought in the Haven with gold.
 
 @export var id: StringName
 @export var display_name: String

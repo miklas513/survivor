@@ -1,5 +1,4 @@
 extends Node3D
-## Headless functional test for the 08:00 Skeleton Warlord mini-boss wave.
 
 var _failures: int = 0
 var _spawner: Node = null

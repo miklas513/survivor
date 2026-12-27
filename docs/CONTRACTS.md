@@ -24,7 +24,26 @@ Engine: Godot 4.7.2, GDScript, mobile renderer. Project root: `res://`.
 - Groups: `player`, `enemies`, `pickups`, `game`.
 - Project main scene is `scenes/main_menu/main_menu.tscn`; `scenes/game/game.tscn` stays directly runnable and starts its own run.
 - Movement plane is XZ, camera looks down at -50°. Units are meters.
-- UI strings are German; code identifiers and comments are English.
+- UI strings are German; code identifiers are English. Code has no comments (see `CLAUDE.md`).
+
+## Engine notes
+
+- Definitions are listed with `ResourceLoader.list_directory()`, because exported builds remap `.tres` files and a plain directory listing misses them.
+- Flyers drop world layer 1 from their collision mask, so they pass over trees and only collide with the player.
+- `DisplayServer.is_touchscreen_available()` is always true here, because the project emulates touch from the mouse. Mobile detection uses `OS.has_feature()` instead.
+- The Forest King ignores the difficulty passed to `setup()` and uses fixed balance values.
+- `joystick_input` and `joystick_output` are in screen space, so down is positive.
+
+## Shared helpers
+
+Use these instead of writing the same logic again:
+
+- `ResourceDirectory.load_of_type(directory, type)`: all `.tres` definitions of one type, sorted by file name.
+- `EnemyTargeting`: `is_alive(target)`, `get_living_enemies(tree)`, `find_nearest(origin, max_distance)`.
+- `AutoWeapon`: base class of the three weapons (level, player multipliers, aiming, projectile fan).
+- `CardBuilder`: styled cards, labels and buttons for the menu screens.
+- `TimeFormat.minutes_and_seconds(total_seconds)`: `MM:SS` text.
+- `scripts/bosses/boss_telegraphs.gd`: attack markers and spike effects of the Forest King.
 
 ## Autoload: `RunManager` (`res://scripts/managers/run_manager.gd`, owned by Agent D)
 
@@ -139,10 +158,11 @@ func get_music_volume() -> float
 func is_audio_muted() -> bool
 func is_touch_controls_on_desktop() -> bool      # default false
 func set_touch_controls_on_desktop(value: bool) -> void
-func set_audio_settings(master: float, sfx: float, muted: bool, music := -1.0, save := true) -> void
+func set_audio_settings(master: float, sfx: float, muted: bool, music: float) -> void
 func get_quest_progress(id: StringName) -> int
 func get_all_quest_progress() -> Dictionary
-func set_quest_progress(id: StringName, value: int, save := true) -> void
+func set_quest_progress(id: StringName, value: int) -> void
+func stage_quest_progress(id: StringName, value: int) -> void   # updates data without saving
 func get_best_run() -> Dictionary
 func record_run(stats: Dictionary) -> void
 func complete_run(stats: Dictionary) -> int   # records best run + grants stats.gold, returns new balance
@@ -150,8 +170,8 @@ func complete_run(stats: Dictionary) -> int   # records best run + grants stats.
 
 Gold/upgrade/unlock/character/audio mutations auto-save. `set_audio_settings` clamps volumes to 0–1
 and emits `audio_settings_changed`; a negative `music` leaves the music value unchanged. `AudioManager`
-applies the values live. Missing audio keys migrate to `1.0 / 1.0 / 0.7 / false` (master/SFX/music/mute). `set_quest_progress` also saves by default;
-`save = false` batches progress in memory and the caller must call `save_game()` later. `best_run` stores
+applies the values live. Missing audio keys migrate to `1.0 / 1.0 / 0.7 / false` (master/SFX/music/mute). `set_quest_progress` also saves;
+`stage_quest_progress` batches progress in memory and the caller must call `save_game()` later. `best_run` stores
 `{time, kills, level, gold, victory}`; `record_run` replaces it only when the candidate is better
 (victory first, then longer time, more kills, higher level) and does not change the gold balance.
 `complete_run` records a better best run, adds `stats.gold`, adds the run's kills to `total_kills`,
@@ -213,7 +233,7 @@ Only the first incomplete main quest is active; the three challenges are always 
 when the filter matches. Completing `forest_skeletons` emits `crystals_requested(remaining)`. Crystal
 pickups advance `forest_crystals`; defeating `forest_king` completes `forest_boss` and unlocks the mine.
 `register_level`/`register_survival` store a maximum, while kills/crystals increment. Rewards are credited
-immediately with `SaveManager.add_gold()`. Progress uses `set_quest_progress(..., false)` and is flushed on
+immediately with `SaveManager.add_gold()`. Progress uses `stage_quest_progress()` and is flushed on
 completion, reward save, `stop_run()`, `run_ended`/`run_won` or `run_aborted`.
 
 Cursed crystals: `scenes/quests/cursed_crystal.tscn` (Area3D, layer 5, mask 2, groups `cursed_crystals`
@@ -629,6 +649,8 @@ Upgrades for the slice (id → effect): `magic_bolt` (weapon level +1), `firebal
 then weapon level +1), `orbit_blades` (unlock at first pick, then weapon level +1), `arcane_power`
 (+15 % damage), `swift_hands` (+12 % attack speed), `vitality`
 (+20 max HP), `quick_feet` (+8 % move speed), `magnetism` (+25 % pickup radius). `max_level = 5` each.
+Effects live in the `.tres` files: `weapon_node_name` names the player child to unlock or upgrade, `stat` and
+`stat_bonus` go to `apply_stat_bonus()`. A new upgrade needs no script change.
 `magic_bolt` has `start_level = 1` (owned from the start), so it is offered four times.
 Offers: 3 random, no duplicates, skip maxed-out.
 

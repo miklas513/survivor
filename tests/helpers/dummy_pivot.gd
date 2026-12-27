@@ -1,5 +1,4 @@
 extends Node3D
-## Test double for the weapon pivot: tracks weapon level without firing.
 
 var _weapon_level: int = 1
 

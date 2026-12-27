@@ -1,11 +1,25 @@
 extends CharacterBody3D
-## Skeleton enemy: chases the player, deals contact damage and drops an XP crystal.
 
 signal died
 signal health_changed(current: float, maximum: float)
 
 const XP_CRYSTAL_SCENE: PackedScene = preload("res://scenes/enemies/xp_crystal.tscn")
 const RARE_XP_MULTIPLIER: int = 3
+const WORLD_LAYER := 1
+const MIN_DIFFICULTY := 0.1
+const MIN_CONTACT_INTERVAL := 0.1
+const MAX_DAMAGE_REDUCTION := 0.9
+const MIN_DIRECTION_LENGTH_SQUARED := 0.0001
+const CONTACT_RANGE := 1.1
+const TURN_SPEED := 8.0
+const SEPARATION_INTERVAL := 0.2
+const SEPARATION_DISTANCE := 0.9
+const MIN_SEPARATION_DISTANCE := 0.001
+const SEPARATION_STRENGTH := 0.8
+const FLASH_DURATION := 0.08
+const BURN_TICK_INTERVAL := 0.5
+const MIN_HEALTH_BAR_SCALE := 0.001
+const CRYSTAL_SPAWN_HEIGHT := 0.55
 
 @export var definition: EnemyDefinition
 @export var max_health: float = 30.0
@@ -14,7 +28,7 @@ const RARE_XP_MULTIPLIER: int = 3
 @export var contact_interval: float = 0.8
 @export var xp_value: int = 1
 @export var display_name: String = ""
-@export var rare_drop_chance: float = 0.02 ## base chance; the player's rare_drop_mult bonus is added
+@export var rare_drop_chance: float = 0.02
 
 var health: float = 30.0
 var dead: bool = false
@@ -53,9 +67,8 @@ func _ready() -> void:
 	health_changed.emit(health, max_health)
 
 
-## Called by the spawner; scales health with the current run difficulty.
 func setup(difficulty: float) -> void:
-	max_health *= maxf(0.1, difficulty)
+	max_health *= maxf(MIN_DIFFICULTY, difficulty)
 	health = max_health
 	if is_node_ready():
 		_update_health_bar()
@@ -69,15 +82,17 @@ func _apply_definition() -> void:
 	max_health = definition.max_health
 	move_speed = definition.move_speed
 	contact_damage = definition.contact_damage
-	contact_interval = maxf(0.1, definition.contact_interval)
+	contact_interval = maxf(MIN_CONTACT_INTERVAL, definition.contact_interval)
 	xp_value = definition.xp_value
 	if display_name.is_empty():
 		display_name = definition.display_name
-	damage_reduction = clampf(definition.damage_reduction, 0.0, 0.9)
+	damage_reduction = clampf(definition.damage_reduction, 0.0, MAX_DAMAGE_REDUCTION)
+	if definition.behavior == EnemyDefinition.BEHAVIOR_FLYER:
+		_fly_over_world_geometry()
 
-	# Flyers ignore static world geometry (layer 1) and only collide with the player.
-	if definition.behavior == &"flyer":
-		set_collision_mask_value(1, false)
+
+func _fly_over_world_geometry() -> void:
+	set_collision_mask_value(WORLD_LAYER, false)
 
 
 func is_alive() -> bool:
@@ -106,31 +121,45 @@ func _physics_process(delta: float) -> void:
 		if _player == null:
 			return
 
-	_separation_timer -= delta
-	if _separation_timer <= 0.0:
-		_separation_timer = 0.2
-		_separation = _compute_separation()
-
 	var to_player := _player.global_position - global_position
 	to_player.y = 0.0
+	_update_separation(delta)
+	_move_along(_steering_towards(to_player), delta)
+	_try_contact(to_player.length())
+
+
+func _update_separation(delta: float) -> void:
+	_separation_timer -= delta
+	if _separation_timer <= 0.0:
+		_separation_timer = SEPARATION_INTERVAL
+		_separation = _compute_separation()
+
+
+func _steering_towards(to_player: Vector3) -> Vector3:
 	var direction := Vector3.ZERO
-	if to_player.length_squared() > 0.0001:
+	if to_player.length_squared() > MIN_DIRECTION_LENGTH_SQUARED:
 		direction = to_player.normalized()
 
-	var steering := direction + _separation * 0.8
-	if steering.length_squared() > 0.0001:
-		steering = steering.normalized()
+	var steering := direction + _separation * SEPARATION_STRENGTH
+	if steering.length_squared() > MIN_DIRECTION_LENGTH_SQUARED:
+		return steering.normalized()
+	return steering
 
+
+func _move_along(steering: Vector3, delta: float) -> void:
 	velocity = steering * move_speed
 	move_and_slide()
+	if steering.length_squared() > MIN_DIRECTION_LENGTH_SQUARED:
+		var target_yaw := atan2(steering.x, steering.z)
+		rotation.y = lerp_angle(rotation.y, target_yaw, clampf(delta * TURN_SPEED, 0.0, 1.0))
 
-	if steering.length_squared() > 0.0001:
-		rotation.y = lerp_angle(rotation.y, atan2(steering.x, steering.z), clampf(delta * 8.0, 0.0, 1.0))
 
-	if to_player.length() < 1.1 and _contact_cooldown <= 0.0:
-		if _player.has_method("take_damage"):
-			_player.call("take_damage", contact_damage)
-			_contact_cooldown = contact_interval
+func _try_contact(distance_before_move: float) -> void:
+	if distance_before_move >= CONTACT_RANGE or _contact_cooldown > 0.0:
+		return
+	if _player.has_method("take_damage"):
+		_player.call("take_damage", contact_damage)
+		_contact_cooldown = contact_interval
 
 
 func take_damage(amount: float) -> void:
@@ -138,7 +167,7 @@ func take_damage(amount: float) -> void:
 		return
 
 	health -= maxf(0.0, amount) * (1.0 - damage_reduction)
-	_flash_time = 0.08
+	_flash_time = FLASH_DURATION
 	_flashing = true
 	if _body_material != null:
 		_body_material.albedo_color = Color.WHITE
@@ -159,8 +188,9 @@ func _compute_separation() -> Vector3:
 		var offset := global_position - (other as Node3D).global_position
 		offset.y = 0.0
 		var distance := offset.length()
-		if distance > 0.001 and distance < 0.9:
-			repel += offset.normalized() * ((0.9 - distance) / 0.9)
+		if distance > MIN_SEPARATION_DISTANCE and distance < SEPARATION_DISTANCE:
+			var closeness := (SEPARATION_DISTANCE - distance) / SEPARATION_DISTANCE
+			repel += offset.normalized() * closeness
 	return repel
 
 
@@ -183,15 +213,15 @@ func _update_burn(delta: float) -> void:
 	_burn_time_left -= delta
 	_burn_tick -= delta
 	if _burn_tick <= 0.0:
-		_burn_tick = 0.5
-		take_damage(_burn_dps * 0.5)
+		_burn_tick = BURN_TICK_INTERVAL
+		take_damage(_burn_dps * BURN_TICK_INTERVAL)
 
 
 func _update_health_bar() -> void:
 	if not is_instance_valid(_health_bar):
 		return
 	var ratio := clampf(health / maxf(1.0, max_health), 0.0, 1.0)
-	_health_bar.scale.x = maxf(ratio, 0.001)
+	_health_bar.scale.x = maxf(ratio, MIN_HEALTH_BAR_SCALE)
 
 
 func _die() -> void:
@@ -214,7 +244,7 @@ func _spawn_crystal() -> void:
 	if crystal == null:
 		return
 	parent.add_child(crystal)
-	crystal.global_position = Vector3(global_position.x, 0.55, global_position.z)
+	crystal.global_position = Vector3(global_position.x, CRYSTAL_SPAWN_HEIGHT, global_position.z)
 	if randf() < _rare_drop_chance():
 		crystal.set("value", xp_value * RARE_XP_MULTIPLIER)
 		crystal.call("make_rare")

@@ -1,5 +1,4 @@
 extends Node3D
-## Headless functional test for the auto-attack weapon pivot and magic bolt.
 
 var _target: Node = null
 var _pivot: Node = null

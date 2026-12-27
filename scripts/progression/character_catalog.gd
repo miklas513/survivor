@@ -1,8 +1,9 @@
 extends RefCounted
 class_name CharacterCatalog
-## Loads character definitions and handles selection, unlocks and run-start stats.
 
 const CHARACTER_DIR := "res://data/characters"
+const DEFAULT_CHARACTER_ID := &"mage"
+const PlayerScript := preload("res://scripts/player/player.gd")
 
 var definitions: Array[CharacterDefinition] = []
 
@@ -26,7 +27,7 @@ func get_selected_id() -> StringName:
 	var definition := get_definition(SaveManager.get_selected_character())
 	if definition != null and definition.playable and is_unlocked(definition):
 		return definition.id
-	return &"mage"
+	return DEFAULT_CHARACTER_ID
 
 
 func get_selected_definition() -> CharacterDefinition:
@@ -103,17 +104,21 @@ func apply_to_player(player: Node) -> void:
 	if definition == null:
 		return
 
-	player.set("max_health", float(player.get("max_health")) * definition.health_mult)
-	player.set("health", float(player.get("max_health")))
-	player.set("move_speed", float(player.get("move_speed")) * definition.move_speed_mult)
-	player.set("damage_mult", float(player.get("damage_mult")) * definition.damage_mult)
-	player.set("attack_speed_mult", float(player.get("attack_speed_mult")) * definition.attack_speed_mult)
-	player.set("healing_mult", float(player.get("healing_mult")) * definition.healing_mult)
+	_multiply_stat(player, &"max_health", definition.health_mult)
+	_multiply_stat(player, &"move_speed", definition.move_speed_mult)
+	_multiply_stat(player, &"damage_mult", definition.damage_mult)
+	_multiply_stat(player, &"attack_speed_mult", definition.attack_speed_mult)
+	_multiply_stat(player, &"healing_mult", definition.healing_mult)
 	player.set("critical_chance", float(player.get("critical_chance")) + definition.critical_chance)
-	player.set("armor", clampf(float(player.get("armor")) + definition.armor, 0.0, 0.6))
+	player.set("armor", clampf(float(player.get("armor")) + definition.armor, 0.0, PlayerScript.MAX_ARMOR))
+	player.set("health", player.get("max_health"))
 
 	if player.has_signal("health_changed"):
 		player.emit_signal("health_changed", player.get("health"), player.get("max_health"))
+
+
+func _multiply_stat(player: Node, stat: StringName, factor: float) -> void:
+	player.set(stat, float(player.get(stat)) * factor)
 
 
 func _append_percent(parts: Array[String], factor: float, label: String) -> void:
@@ -136,13 +141,7 @@ func _condition_met(definition: CharacterDefinition) -> bool:
 
 
 func _load_definitions() -> void:
-	# list_directory() also works in exported builds, where .tres files are remapped.
-	for file_name in ResourceLoader.list_directory(CHARACTER_DIR):
-		if not file_name.ends_with(".tres"):
-			continue
-		var resource: Resource = load(CHARACTER_DIR + "/" + file_name)
-		if resource is CharacterDefinition:
-			definitions.append(resource as CharacterDefinition)
+	definitions.assign(ResourceDirectory.load_of_type(CHARACTER_DIR, CharacterDefinition))
 	definitions.sort_custom(_sort_definitions)
 
 

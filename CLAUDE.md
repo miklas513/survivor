@@ -57,7 +57,43 @@ assets/           meshes, materials, effects, audio
 - **Collision layers**: 1 world, 2 player, 3 enemies, 4 player_projectiles, 5 pickups.
 - **Auto-attack**: weapons acquire targets themselves; player only moves and dashes.
 - **Placeholder art**: Godot primitives (capsule/box/sphere) with flat colored materials until real low-poly assets exist.
-- Keep the vertical slice runnable at all times; no half-finished scenes on `main`.
+- Keep the vertical slice runnable at all times; no half-finished scenes on `master`.
+
+## Coding rules
+
+Drawn from *Clean Code* (Martin), *TDD* (Beck) and *Refactoring* (Fowler), adapted to GDScript.
+
+### Write clean code
+
+- **No comments in code.** Code must explain itself through names, small functions and named constants. If something seems to need a comment, rename or extract until it does not. Reasons behind a decision go in `docs/` or the commit message.
+- **One function, one job.** No boolean flag parameters that switch behaviour; no hidden side effects. With more than 3 parameters, pass an object or `Resource`.
+- **One class, one responsibility.** If describing it needs "and" or "or", split it.
+- **Extend through data.** New content comes from `data/` resources, not new `if`/`match` branches on type.
+- **Guard clauses** instead of deep nesting.
+- **No magic numbers.** Use named constants, or resource fields for balancing values.
+- **No reaching through objects** (`a.b.c.do_it()`). Ask the direct collaborator, or use a signal.
+- **Fail loudly.** GDScript has no exceptions: use `push_error()` with context (where, what, which value). Return empty collections instead of `null`; check lookups that may return `null` right where they happen.
+- **Wrap third-party addons and SDKs** in our own adapter. Test the adapter, not the library.
+- **Delete dead code.** Git has the history; never leave commented-out code.
+
+### Test first
+
+- **Red, green, refactor.** Write a small failing test in `tests/`, make it pass, then clean up.
+- **Start from a test list.** Add new ideas to the list instead of switching task.
+- **One red test at a time.**
+- **Every bug fix starts with a test that fails because of the bug.**
+- **A test that is hard to write is a design signal.** Fix the design, not just the test.
+- **Time pressure is no reason to skip tests.**
+
+### Refactor in small steps
+
+- **Refactor first, then build the feature** if the code is not ready for the change. Do not mix the two in one step.
+- **Run the checks after every small change**, so a failure always points to the last step. Commit after each green step.
+- **Boy Scout Rule.** Leave the code you touch a little cleaner; keep unrelated cleanups out of the change.
+- **Rule of Three.** Refactor duplication on its third occurrence.
+- **YAGNI.** Build nothing for hypothetical requirements; optimise only measured hotspots.
+
+When rules compete: tests pass, then no duplication, then clear intent, then fewest classes and functions.
 
 ## Design & planning
 
@@ -65,9 +101,15 @@ assets/           meshes, materials, effects, audio
 - `docs/ROADMAP.md` — persistent prioritized backlog derived from the GDD; check here for what to build next.
 - Read both before starting new feature work.
 
+## Git workflow
+
+- **Never work on `master` directly.** Create a new branch for every change, named `feat/`, `fix/`, `chore/` or `docs/` plus a short topic.
+- **Open a pull request for every branch** once the work is done.
+- **Merge it automatically if it is clean:** all test scenes pass, the import and smoke test show no errors, there are no conflicts with `master` and no open review comments. Otherwise leave it open and say what blocks it.
+- Delete the branch after the merge.
+
 ## Project rules
 
-- Do not commit or push without explicit permission.
 - Keep the repo minimal — no unused scaffold folders.
 - No project journal for this repo (explicitly excluded by the owner).
 - Shared interfaces are defined in `docs/CONTRACTS.md`. Read it before touching scripts that other agents own.

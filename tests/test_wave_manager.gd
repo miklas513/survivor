@@ -1,5 +1,4 @@
 extends Node3D
-## Headless functional test for the 10-minute wave schedule and spawner binding.
 
 var _failures: int = 0
 

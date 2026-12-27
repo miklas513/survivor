@@ -1,6 +1,5 @@
 extends RefCounted
 class_name SafeArea
-## Converts the platform safe area into viewport-space insets.
 
 
 static func get_insets(viewport_size: Vector2) -> Vector4:

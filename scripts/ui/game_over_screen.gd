@@ -1,5 +1,4 @@
 extends CanvasLayer
-## Shows the run summary after death or victory and offers a fresh start.
 
 const HAVEN_SCENE := "res://scenes/haven/haven.tscn"
 
@@ -49,8 +48,7 @@ func _show_result(stats: Dictionary, victory: bool) -> void:
 	CharacterCatalog.new().refresh_unlocks()
 	_title.text = "Sieg!" if victory else "Du bist gefallen"
 	_subtitle.text = "Der Waldkönig ist gefallen." if victory else "Dein Run ist vorbei."
-	var seconds := int(stats.get("time", 0.0))
-	_time_label.text = "Zeit: %02d:%02d" % [seconds / 60, seconds % 60]
+	_time_label.text = "Zeit: " + TimeFormat.minutes_and_seconds(int(stats.get("time", 0.0)))
 	_kills_label.text = "Kills: %d" % int(stats.get("kills", 0))
 	_level_label.text = "Level: %d" % int(stats.get("level", 1))
 	_gold_label.text = "Gold: +%d" % reward

@@ -1,5 +1,4 @@
 extends Node3D
-## Headless test for data-driven enemy types and weighted spawn selection.
 
 var _player: Node3D = null
 var _failures: int = 0

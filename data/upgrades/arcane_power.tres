@@ -9,3 +9,5 @@ display_name = "Arcane Power"
 category = "Passive"
 description = "Erhöht deinen Schaden um 15 %."
 max_level = 5
+stat = &"damage_mult"
+stat_bonus = 0.15

@@ -1,5 +1,4 @@
 extends Node3D
-## Smoothly follows the player on the XZ plane. The Camera3D child holds the offset.
 
 @export var follow_speed: float = 8.0
 

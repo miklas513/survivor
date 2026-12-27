@@ -1,5 +1,8 @@
 extends Area3D
-## Magic bolt projectile with slight homing toward its target.
+
+const HOMING_STRENGTH := 4.0
+const TARGET_CENTER_OFFSET := Vector3(0.0, 0.8, 0.0)
+const MIN_STEERING_LENGTH_SQUARED := 0.0001
 
 @export var speed: float = 18.0
 @export var damage: float = 12.0
@@ -17,7 +20,7 @@ func setup(direction: Vector3, dmg: float, target: Node3D = null) -> void:
 	damage = dmg
 	_target = target
 	_velocity = direction.normalized() * speed
-	if _velocity.length_squared() > 0.0001:
+	if _velocity.length_squared() > MIN_STEERING_LENGTH_SQUARED:
 		look_at(global_position + _velocity, Vector3.UP)
 
 
@@ -27,20 +30,20 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 
-	if is_instance_valid(_target):
-		var target_alive: bool = true
-		if _target.has_method("is_alive"):
-			target_alive = bool(_target.call("is_alive"))
-		if target_alive:
-			var aim := _target.global_position + Vector3(0.0, 0.8, 0.0)
-			var desired := aim - global_position
-			if desired.length_squared() > 0.0001:
-				var desired_velocity := desired.normalized() * speed
-				_velocity = _velocity.lerp(desired_velocity, clampf(4.0 * delta, 0.0, 1.0))
-				if _velocity.length_squared() > 0.0001:
-					_velocity = _velocity.normalized() * speed
-
+	_steer_towards_target(delta)
 	global_position += _velocity * delta
+
+
+func _steer_towards_target(delta: float) -> void:
+	if not EnemyTargeting.is_alive(_target):
+		return
+	var to_target := _target.global_position + TARGET_CENTER_OFFSET - global_position
+	if to_target.length_squared() <= MIN_STEERING_LENGTH_SQUARED:
+		return
+	var desired_velocity := to_target.normalized() * speed
+	_velocity = _velocity.lerp(desired_velocity, clampf(HOMING_STRENGTH * delta, 0.0, 1.0))
+	if _velocity.length_squared() > MIN_STEERING_LENGTH_SQUARED:
+		_velocity = _velocity.normalized() * speed
 
 
 func _on_body_entered(body: Node3D) -> void:

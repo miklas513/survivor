@@ -1,6 +1,5 @@
 extends Resource
 class_name CharacterDefinition
-## Data-driven playable character: stats, start weapon and unlock condition.
 
 @export var id: StringName
 @export var display_name: String

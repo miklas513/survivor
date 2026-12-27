@@ -1,5 +1,4 @@
 extends StaticBody3D
-## Test double for an enemy that records hits and can report death.
 
 var health: float = 30.0
 var hits: int = 0

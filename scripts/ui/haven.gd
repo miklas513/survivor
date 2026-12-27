@@ -1,7 +1,7 @@
 extends Control
-## Haven meta screen: spend gold on permanent upgrades that apply to every run.
 
 const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
+const BUY_BUTTON_SIZE := Vector2(250.0, 52.0)
 
 @onready var _buildings: VBoxContainer = $Margin/Root/Scroll/Buildings
 @onready var _gold_label: Label = $Margin/Root/Header/GoldLabel
@@ -57,73 +57,44 @@ func _build_building(building: StringName) -> void:
 	if definitions.is_empty():
 		return
 
-	var panel := PanelContainer.new()
-	panel.name = "Building_" + String(building)
-	panel.add_theme_stylebox_override("panel", _panel_style())
-
-	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 24)
-	margin.add_theme_constant_override("margin_top", 18)
-	margin.add_theme_constant_override("margin_right", 24)
-	margin.add_theme_constant_override("margin_bottom", 18)
-	panel.add_child(margin)
-
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 12)
-	margin.add_child(box)
-
-	var title := Label.new()
-	title.text = definitions[0].building_name
-	title.add_theme_font_size_override("font_size", 26)
-	title.add_theme_color_override("font_color", Color(0.91, 0.79, 0.36))
-	box.add_child(title)
+	var box := CardBuilder.create_column(12)
+	box.add_child(CardBuilder.create_colored_label(definitions[0].building_name, 26, CardBuilder.ACCENT_COLOR))
 	box.add_child(HSeparator.new())
-
 	for definition in definitions:
-		_build_upgrade(box, definition)
+		box.add_child(_create_upgrade_row(definition))
 
-	_buildings.add_child(panel)
+	var card := CardBuilder.create_card(box, CardBuilder.create_forest_style(), 18)
+	card.name = "Building_" + String(building)
+	_buildings.add_child(card)
 
 
-func _build_upgrade(parent: VBoxContainer, definition: PermanentUpgradeDefinition) -> void:
-	var row := HBoxContainer.new()
+func _create_upgrade_row(definition: PermanentUpgradeDefinition) -> HBoxContainer:
+	var row := CardBuilder.create_row(18)
 	row.name = "Upgrade_" + String(definition.id)
-	row.add_theme_constant_override("separation", 18)
+	row.add_child(_create_upgrade_info(definition))
+	row.add_child(_create_buy_button(definition.id))
+	return row
 
-	var info := VBoxContainer.new()
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.add_theme_constant_override("separation", 2)
 
-	var name_label := Label.new()
-	name_label.text = definition.display_name
-	name_label.add_theme_font_size_override("font_size", 20)
-	info.add_child(name_label)
-
-	var description_label := Label.new()
-	description_label.text = definition.description
-	description_label.add_theme_font_size_override("font_size", 14)
-	description_label.add_theme_color_override("font_color", Color(0.66, 0.69, 0.62))
-	description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info.add_child(description_label)
-
-	var level_label := Label.new()
+func _create_upgrade_info(definition: PermanentUpgradeDefinition) -> VBoxContainer:
+	var level_label := CardBuilder.create_colored_label("", 16, CardBuilder.VALUE_COLOR)
 	level_label.name = "LevelLabel"
-	level_label.add_theme_font_size_override("font_size", 16)
-	level_label.add_theme_color_override("font_color", Color(0.66, 0.83, 0.92))
-	info.add_child(level_label)
-
-	var buy_button := Button.new()
-	buy_button.name = "BuyButton"
-	buy_button.custom_minimum_size = Vector2(250, 52)
-	buy_button.add_theme_font_size_override("font_size", 18)
-	buy_button.pressed.connect(_on_buy_pressed.bind(definition.id))
-
-	row.add_child(info)
-	row.add_child(buy_button)
-	parent.add_child(row)
-
-	_buy_buttons[definition.id] = buy_button
 	_level_labels[definition.id] = level_label
+
+	var info := CardBuilder.create_column(2)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.add_child(CardBuilder.create_label(definition.display_name, 20))
+	info.add_child(CardBuilder.create_paragraph(definition.description, 14, CardBuilder.DESCRIPTION_COLOR))
+	info.add_child(level_label)
+	return info
+
+
+func _create_buy_button(id: StringName) -> Button:
+	var button := CardBuilder.create_button(BUY_BUTTON_SIZE)
+	button.name = "BuyButton"
+	button.pressed.connect(_on_buy_pressed.bind(id))
+	_buy_buttons[id] = button
+	return button
 
 
 func _definitions_for(building: StringName) -> Array[PermanentUpgradeDefinition]:
@@ -168,18 +139,3 @@ func _on_buy_pressed(id: StringName) -> void:
 func _on_back_pressed() -> void:
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
-
-
-func _panel_style() -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.07, 0.09, 0.08, 0.97)
-	style.border_width_left = 1
-	style.border_width_top = 1
-	style.border_width_right = 1
-	style.border_width_bottom = 1
-	style.border_color = Color(0.42, 0.36, 0.2)
-	style.corner_radius_top_left = 12
-	style.corner_radius_top_right = 12
-	style.corner_radius_bottom_right = 12
-	style.corner_radius_bottom_left = 12
-	return style

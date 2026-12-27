@@ -1,6 +1,10 @@
 extends Resource
 class_name WaveDefinition
-## Data-driven wave entry for the 10-minute run schedule.
+
+const KIND_NORMAL := &"normal"
+const KIND_ELITE := &"elite"
+const KIND_MINIBOSS := &"miniboss"
+const KIND_BOSS := &"boss"
 
 @export var id: StringName
 @export var display_name: String
@@ -8,5 +12,5 @@ class_name WaveDefinition
 @export var spawn_interval: float = 2.0
 @export var max_alive: int = 60
 @export var difficulty: float = 1.0
-@export var wave_kind: StringName = &"normal" ## "normal" | "elite" | "miniboss" | "boss"
+@export var wave_kind: StringName = KIND_NORMAL
 @export var enemy_scene: PackedScene

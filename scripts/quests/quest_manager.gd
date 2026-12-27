@@ -1,5 +1,4 @@
 extends Node
-## Autoload "QuestManager": persistent forest main quest and three challenges.
 
 signal quests_changed
 signal quest_progressed(id: StringName, current: int, target: int)
@@ -54,19 +53,17 @@ func get_definition(id: StringName) -> QuestDefinition:
 
 
 func get_main_quests() -> Array[QuestDefinition]:
-	var result: Array[QuestDefinition] = []
-	for definition in _definitions:
-		if definition.category == CATEGORY_MAIN:
-			result.append(definition)
-	return result
+	return _definitions_in_category(CATEGORY_MAIN)
 
 
 func get_challenges() -> Array[QuestDefinition]:
-	var result: Array[QuestDefinition] = []
-	for definition in _definitions:
-		if definition.category == CATEGORY_CHALLENGE:
-			result.append(definition)
-	return result
+	return _definitions_in_category(CATEGORY_CHALLENGE)
+
+
+func _definitions_in_category(category: StringName) -> Array[QuestDefinition]:
+	return _definitions.filter(func(definition: QuestDefinition) -> bool:
+		return definition.category == category
+	)
 
 
 func get_active_main_quest() -> QuestDefinition:
@@ -114,30 +111,24 @@ func register_kill(enemy_id: StringName) -> void:
 		return
 
 	_add_progress(CHALLENGE_KILLS, 1)
-	var active := get_active_main_quest()
-	if active == null or active.objective != OBJECTIVE_KILL_ENEMY:
-		return
-	if not active.filter.is_empty() and active.filter != enemy_id:
-		return
-	_add_progress(active.id, 1)
+	_progress_active_main_quest(OBJECTIVE_KILL_ENEMY, enemy_id)
 
 
 func register_crystal_collected() -> void:
-	if not _tracking:
-		return
-	var active := get_active_main_quest()
-	if active == null or active.objective != OBJECTIVE_COLLECT_CRYSTAL:
-		return
-	_add_progress(active.id, 1)
+	if _tracking:
+		_progress_active_main_quest(OBJECTIVE_COLLECT_CRYSTAL)
 
 
 func register_boss_defeated(boss_id: StringName) -> void:
-	if not _tracking:
-		return
+	if _tracking:
+		_progress_active_main_quest(OBJECTIVE_DEFEAT_BOSS, boss_id)
+
+
+func _progress_active_main_quest(objective: StringName, subject_id: StringName = &"") -> void:
 	var active := get_active_main_quest()
-	if active == null or active.objective != OBJECTIVE_DEFEAT_BOSS:
+	if active == null or active.objective != objective:
 		return
-	if not active.filter.is_empty() and active.filter != boss_id:
+	if not active.filter.is_empty() and active.filter != subject_id:
 		return
 	_add_progress(active.id, 1)
 
@@ -183,7 +174,9 @@ func get_progress_text(definition: QuestDefinition) -> String:
 		OBJECTIVE_REACH_LEVEL:
 			return "Level: %d / %d" % [current, target]
 		OBJECTIVE_SURVIVE_TIME:
-			return "Überlebt: %s / %s" % [_format_time(current), _format_time(target)]
+			return "Überlebt: %s / %s" % [
+				TimeFormat.minutes_and_seconds(current), TimeFormat.minutes_and_seconds(target),
+			]
 	return "%d / %d" % [current, target]
 
 
@@ -221,17 +214,7 @@ func get_tracker_text() -> String:
 
 
 func _load_definitions() -> void:
-	_definitions.clear()
-	# list_directory() also works in exported builds, where .tres files are remapped.
-	var files := ResourceLoader.list_directory(QUEST_DIR)
-	files.sort()
-	for file in files:
-		if not file.ends_with(".tres"):
-			continue
-		var resource := load(QUEST_DIR.path_join(file))
-		if resource is QuestDefinition:
-			_definitions.append(resource)
-
+	_definitions.assign(ResourceDirectory.load_of_type(QUEST_DIR, QuestDefinition))
 	_definitions.sort_custom(func(a: QuestDefinition, b: QuestDefinition) -> bool:
 		if a.sort_order != b.sort_order:
 			return a.sort_order < b.sort_order
@@ -263,7 +246,7 @@ func _advance_to(id: StringName, value: int) -> void:
 	if next_value <= current:
 		return
 
-	SaveManager.set_quest_progress(id, next_value, false)
+	SaveManager.stage_quest_progress(id, next_value)
 	_dirty = true
 	quest_progressed.emit(id, next_value, definition.target)
 
@@ -310,8 +293,3 @@ func _on_run_finished(_stats: Dictionary) -> void:
 
 func _on_run_aborted() -> void:
 	stop_run()
-
-
-func _format_time(seconds: int) -> String:
-	var safe := maxi(0, seconds)
-	return "%02d:%02d" % [safe / 60, safe % 60]

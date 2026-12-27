@@ -1,5 +1,4 @@
 extends Node3D
-## Headless functional test for the enemy spawner and skeleton scene.
 
 var _spawner: Node = null
 

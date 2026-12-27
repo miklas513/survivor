@@ -1,5 +1,4 @@
 extends Node
-## Drives the 10-minute run schedule and exposes the active wave parameters.
 
 signal wave_started(wave: WaveDefinition, index: int)
 
@@ -24,21 +23,12 @@ func _process(_delta: float) -> void:
 
 
 func _load_waves() -> void:
-	waves.clear()
-	# list_directory() also works in exported builds, where .tres files are remapped.
-	for file_name in ResourceLoader.list_directory(WAVE_DIR):
-		if not file_name.ends_with(".tres"):
-			continue
-		var resource: Resource = load(WAVE_DIR + "/" + file_name)
-		if resource is WaveDefinition:
-			waves.append(resource as WaveDefinition)
-
+	waves.assign(ResourceDirectory.load_of_type(WAVE_DIR, WaveDefinition))
 	waves.sort_custom(func(a: WaveDefinition, b: WaveDefinition) -> bool:
 		return a.start_time < b.start_time
 	)
 
 
-## Re-evaluates the active wave for the current run time.
 func refresh() -> void:
 	_refresh()
 

@@ -1,5 +1,4 @@
 extends Node3D
-## Headless test for Orbit Blades: a rotating blade hits a dummy target and scales with level.
 
 var _weapon: Node = null
 var _target: Node = null

@@ -9,3 +9,5 @@ display_name = "Swift Hands"
 category = "Passive"
 description = "Erhöht deine Angriffsgeschwindigkeit um 12 %."
 max_level = 5
+stat = &"attack_speed_mult"
+stat_bonus = 0.12

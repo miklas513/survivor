@@ -1,6 +1,5 @@
 extends RefCounted
 class_name PermanentUpgradeCatalog
-## Loads Haven upgrade definitions and handles pricing, purchases and run-start bonuses.
 
 const HAVEN_DIR := "res://data/haven"
 
@@ -71,13 +70,7 @@ func apply_to_player(player: Node) -> void:
 
 
 func _load_definitions() -> void:
-	# list_directory() also works in exported builds, where .tres files are remapped.
-	for file_name in ResourceLoader.list_directory(HAVEN_DIR):
-		if not file_name.ends_with(".tres"):
-			continue
-		var resource: Resource = load(HAVEN_DIR + "/" + file_name)
-		if resource is PermanentUpgradeDefinition:
-			definitions.append(resource as PermanentUpgradeDefinition)
+	definitions.assign(ResourceDirectory.load_of_type(HAVEN_DIR, PermanentUpgradeDefinition))
 	definitions.sort_custom(_sort_definitions)
 
 

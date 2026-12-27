@@ -1,7 +1,8 @@
 extends Control
-## Character select screen: shows unlocks, stats and the Mage selection.
 
 const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
+const SELECT_BUTTON_SIZE := Vector2(250.0, 50.0)
+const LOCKED_COLOR := Color(0.82, 0.5, 0.42)
 
 @onready var _characters: VBoxContainer = $Margin/Root/Scroll/Characters
 @onready var _selected_label: Label = $Margin/Root/Header/SelectedLabel
@@ -64,75 +65,46 @@ func _build() -> void:
 
 
 func _build_card(definition: CharacterDefinition) -> void:
-	var panel := PanelContainer.new()
-	panel.name = "Character_" + String(definition.id)
-	panel.add_theme_stylebox_override("panel", _panel_style())
+	var row := CardBuilder.create_row(24)
+	row.add_child(_create_character_info(definition))
+	row.add_child(_create_selection_column(definition.id))
 
-	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 24)
-	margin.add_theme_constant_override("margin_top", 18)
-	margin.add_theme_constant_override("margin_right", 24)
-	margin.add_theme_constant_override("margin_bottom", 18)
-	panel.add_child(margin)
+	var card := CardBuilder.create_card(row, CardBuilder.create_slate_style(), 18)
+	card.name = "Character_" + String(definition.id)
+	_characters.add_child(card)
 
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 24)
-	margin.add_child(row)
 
-	var info := VBoxContainer.new()
+func _create_character_info(definition: CharacterDefinition) -> VBoxContainer:
+	var heading := "%s · %s" % [definition.display_name, definition.title]
+	var stats := _catalog.get_stat_summary(definition)
+	var weapon := "Startwaffe: " + definition.start_weapon_name
+
+	var info := CardBuilder.create_column(4)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.add_theme_constant_override("separation", 4)
+	info.add_child(CardBuilder.create_colored_label(heading, 24, CardBuilder.ACCENT_COLOR))
+	info.add_child(CardBuilder.create_paragraph(definition.description, 15, CardBuilder.DESCRIPTION_COLOR))
+	info.add_child(CardBuilder.create_paragraph(stats, 15, CardBuilder.VALUE_COLOR))
+	info.add_child(CardBuilder.create_colored_label(weapon, 14, CardBuilder.HINT_COLOR))
+	return info
 
-	var name_label := Label.new()
-	name_label.text = "%s · %s" % [definition.display_name, definition.title]
-	name_label.add_theme_font_size_override("font_size", 24)
-	name_label.add_theme_color_override("font_color", Color(0.91, 0.79, 0.36))
-	info.add_child(name_label)
 
-	var description_label := Label.new()
-	description_label.text = definition.description
-	description_label.add_theme_font_size_override("font_size", 15)
-	description_label.add_theme_color_override("font_color", Color(0.66, 0.69, 0.62))
-	description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info.add_child(description_label)
-
-	var stats_label := Label.new()
-	stats_label.text = _catalog.get_stat_summary(definition)
-	stats_label.add_theme_font_size_override("font_size", 15)
-	stats_label.add_theme_color_override("font_color", Color(0.66, 0.83, 0.92))
-	stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info.add_child(stats_label)
-
-	var weapon_label := Label.new()
-	weapon_label.text = "Startwaffe: " + definition.start_weapon_name
-	weapon_label.add_theme_font_size_override("font_size", 14)
-	weapon_label.add_theme_color_override("font_color", Color(0.52, 0.6, 0.55))
-	info.add_child(weapon_label)
-
-	var side := VBoxContainer.new()
-	side.custom_minimum_size = Vector2(250, 0)
-	side.add_theme_constant_override("separation", 8)
-
-	var status_label := Label.new()
+func _create_selection_column(id: StringName) -> VBoxContainer:
+	var status_label := CardBuilder.create_label("", 14)
 	status_label.name = "StatusLabel"
-	status_label.add_theme_font_size_override("font_size", 14)
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	side.add_child(status_label)
+	_status_labels[id] = status_label
 
-	var select_button := Button.new()
+	var select_button := CardBuilder.create_button(SELECT_BUTTON_SIZE)
 	select_button.name = "SelectButton"
-	select_button.custom_minimum_size = Vector2(250, 50)
-	select_button.add_theme_font_size_override("font_size", 18)
-	select_button.pressed.connect(_on_select_pressed.bind(definition.id))
-	side.add_child(select_button)
+	select_button.pressed.connect(_on_select_pressed.bind(id))
+	_select_buttons[id] = select_button
 
-	row.add_child(info)
-	row.add_child(side)
-	_characters.add_child(panel)
-
-	_select_buttons[definition.id] = select_button
-	_status_labels[definition.id] = status_label
+	var column := CardBuilder.create_column(8)
+	column.custom_minimum_size = Vector2(SELECT_BUTTON_SIZE.x, 0.0)
+	column.add_child(status_label)
+	column.add_child(select_button)
+	return column
 
 
 func _refresh() -> void:
@@ -154,12 +126,12 @@ func _refresh() -> void:
 
 func _status_color(definition: CharacterDefinition) -> Color:
 	if not _catalog.is_unlocked(definition):
-		return Color(0.82, 0.5, 0.42)
+		return LOCKED_COLOR
 	if not definition.playable:
-		return Color(0.66, 0.83, 0.92)
+		return CardBuilder.VALUE_COLOR
 	if _catalog.get_selected_id() == definition.id:
-		return Color(0.91, 0.79, 0.36)
-	return Color(0.55, 0.78, 0.5)
+		return CardBuilder.ACCENT_COLOR
+	return CardBuilder.SUCCESS_COLOR
 
 
 func _on_select_pressed(id: StringName) -> void:
@@ -170,18 +142,3 @@ func _on_select_pressed(id: StringName) -> void:
 func _on_back_pressed() -> void:
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
-
-
-func _panel_style() -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.07, 0.08, 0.1, 0.97)
-	style.border_width_left = 1
-	style.border_width_top = 1
-	style.border_width_right = 1
-	style.border_width_bottom = 1
-	style.border_color = Color(0.32, 0.34, 0.42)
-	style.corner_radius_top_left = 12
-	style.corner_radius_top_right = 12
-	style.corner_radius_bottom_right = 12
-	style.corner_radius_bottom_left = 12
-	return style

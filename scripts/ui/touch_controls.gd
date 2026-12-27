@@ -1,15 +1,15 @@
 extends CanvasLayer
-## On-screen joystick and dash button. Works with touch and emulated mouse input.
 
 const JOYSTICK_SIZE := 180.0
 const KNOB_SIZE := 70.0
 const KNOB_RADIUS := 55.0
+const JOYSTICK_CENTER := Vector2(JOYSTICK_SIZE, JOYSTICK_SIZE) * 0.5
+const KNOB_REST_POSITION := JOYSTICK_CENTER - Vector2(KNOB_SIZE, KNOB_SIZE) * 0.5
 
 @onready var _joystick: Control = $Root/Joystick
 @onready var _knob: Panel = $Root/Joystick/Knob
 @onready var _dash_button: Button = $Root/DashButton
 
-## Normalized Vector2 (screen space, down is positive). Read by the player.
 var joystick_output: Vector2 = Vector2.ZERO
 
 var _active_touch: int = -1
@@ -19,7 +19,6 @@ var _home_captured: bool = false
 
 
 func _ready() -> void:
-	# Desktop plays with the keyboard unless the overlay is switched on in the settings.
 	var enabled := is_mobile() or SaveManager.is_touch_controls_on_desktop()
 	visible = enabled
 	set_process_unhandled_input(enabled)
@@ -32,7 +31,6 @@ func _ready() -> void:
 
 
 static func is_mobile() -> bool:
-	# DisplayServer.is_touchscreen_available() is always true with emulate_touch_from_mouse.
 	return OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
 
 
@@ -57,7 +55,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _capture_home() -> void:
 	_home_position = _joystick.global_position
-	_center = _home_position + Vector2(JOYSTICK_SIZE, JOYSTICK_SIZE) * 0.5
+	_center = _home_position + JOYSTICK_CENTER
 	_home_captured = true
 	if _active_touch == -1:
 		_reset_knob()
@@ -72,7 +70,7 @@ func _begin_touch(index: int, position: Vector2) -> void:
 
 	_active_touch = index
 	_center = _clamped_center(position)
-	_joystick.global_position = _center - Vector2(JOYSTICK_SIZE, JOYSTICK_SIZE) * 0.5
+	_joystick.global_position = _center - JOYSTICK_CENTER
 	_update_touch(position)
 
 
@@ -91,7 +89,7 @@ func _update_touch(position: Vector2) -> void:
 		offset = offset.normalized() * KNOB_RADIUS
 
 	joystick_output = offset / KNOB_RADIUS
-	_knob.position = Vector2(JOYSTICK_SIZE - KNOB_SIZE, JOYSTICK_SIZE - KNOB_SIZE) * 0.5 + offset
+	_knob.position = KNOB_REST_POSITION + offset
 
 
 func _end_touch() -> void:
@@ -99,12 +97,12 @@ func _end_touch() -> void:
 	joystick_output = Vector2.ZERO
 	if _home_captured:
 		_joystick.global_position = _home_position
-		_center = _home_position + Vector2(JOYSTICK_SIZE, JOYSTICK_SIZE) * 0.5
+		_center = _home_position + JOYSTICK_CENTER
 	_reset_knob()
 
 
 func _reset_knob() -> void:
-	_knob.position = Vector2(JOYSTICK_SIZE - KNOB_SIZE, JOYSTICK_SIZE - KNOB_SIZE) * 0.5
+	_knob.position = KNOB_REST_POSITION
 
 
 func _on_dash_pressed() -> void:

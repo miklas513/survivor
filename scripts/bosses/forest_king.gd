@@ -1,5 +1,4 @@
 extends CharacterBody3D
-## The Forest King: final boss with telegraphed, avoidable attacks.
 
 signal health_changed(current: float, maximum: float)
 signal attack_telegraphed(kind: StringName, delay: float)
@@ -9,6 +8,40 @@ signal boss_died
 const SKELETON_SCENE: PackedScene = preload("res://scenes/enemies/skeleton.tscn")
 
 enum State { CHASE, TELEGRAPH, CHARGE, RECOVERY }
+
+const ATTACK_SPIKES := &"spikes"
+const ATTACK_CHARGE := &"charge"
+const ATTACK_SUMMON := &"summon"
+const ATTACK_RAGE := &"rage"
+const ATTACK_ROTATION: Array[StringName] = [ATTACK_SPIKES, ATTACK_CHARGE, ATTACK_SUMMON]
+
+const MIN_DIRECTION_LENGTH_SQUARED := 0.0001
+const CONTACT_RANGE := 2.0
+const CHARGE_HIT_RANGE := 1.8
+const CHASE_TURN_SPEED := 5.0
+const TELEGRAPH_TURN_SPEED := 4.0
+const RECOVERY_DURATION := 0.55
+const FLASH_DURATION := 0.08
+const BURN_TICK_INTERVAL := 0.5
+
+const SPIKE_RING_RADIUS := 2.4
+const SUMMON_RING_RADIUS := 2.6
+const SUMMON_DIFFICULTY := 2.5
+
+const RAGE_ATTACK_INTERVAL_MULT := 0.65
+const RAGE_MOVE_SPEED_MULT := 1.3
+const RAGE_CONTACT_DAMAGE_MULT := 1.25
+const RAGE_CHARGE_SPEED_MULT := 1.15
+
+const SPIKE_MARKER_COLOR := Color(1.0, 0.16, 0.1, 0.35)
+const CHARGE_MARKER_COLOR := Color(1.0, 0.25, 0.05, 0.32)
+const SUMMON_MARKER_COLOR := Color(0.35, 1.0, 0.35, 0.28)
+const SUMMON_MARKER_RADIUS := 2.4
+const RAGE_MARKER_COLOR := Color(1.0, 0.35, 0.05, 0.4)
+const RAGE_MARKER_RADIUS := 2.8
+const RAGE_AURA_COLOR := Color(1.0, 0.4, 0.05, 0.3)
+const RAGE_AURA_RADIUS := 2.2
+const RAGE_AURA_HEIGHT := 0.06
 
 @export var display_name: String = "Der Waldkönig"
 @export var max_health: float = 2500.0
@@ -62,11 +95,11 @@ var _burn_time_left: float = 0.0
 var _burn_tick: float = 0.0
 
 @onready var _body: MeshInstance3D = $Body
-@onready var _telegraph_root: Node3D = $Telegraphs
+@onready var _telegraphs: Node3D = $Telegraphs
 
 
 func _ready() -> void:
-	_telegraph_root.top_level = true
+	_telegraphs.top_level = true
 	health = max_health
 	_player = get_tree().get_first_node_in_group("player") as Node3D
 
@@ -81,7 +114,6 @@ func _ready() -> void:
 	health_changed.emit(health, max_health)
 
 
-## The boss uses fixed balance values; the signature matches regular enemies.
 func setup(_difficulty: float) -> void:
 	health = max_health
 	if is_node_ready():
@@ -131,19 +163,10 @@ func _physics_process(delta: float) -> void:
 
 func _update_chase(delta: float) -> void:
 	if _rage_pending and not _enraged:
-		_begin_attack(&"rage")
+		_begin_attack(ATTACK_RAGE)
 		return
 
-	var to_player := _horizontal_offset(_player.global_position)
-	if to_player.length_squared() > 0.0001:
-		var direction := to_player.normalized()
-		velocity = direction * move_speed
-		move_and_slide()
-		rotation.y = lerp_angle(rotation.y, atan2(direction.x, direction.z), clampf(delta * 5.0, 0.0, 1.0))
-		_try_contact(contact_damage)
-	else:
-		velocity = Vector3.ZERO
-
+	_move_towards_player(delta)
 	if not auto_attack:
 		return
 
@@ -152,15 +175,28 @@ func _update_chase(delta: float) -> void:
 		_begin_next_attack()
 
 
+func _move_towards_player(delta: float) -> void:
+	var to_player := _horizontal_offset(_player.global_position)
+	if to_player.length_squared() <= MIN_DIRECTION_LENGTH_SQUARED:
+		velocity = Vector3.ZERO
+		return
+
+	velocity = to_player.normalized() * move_speed
+	move_and_slide()
+	_turn_towards(to_player, CHASE_TURN_SPEED * delta)
+	_try_contact()
+
+
+func _turn_towards(direction: Vector3, weight: float) -> void:
+	var target_yaw := atan2(direction.x, direction.z)
+	rotation.y = lerp_angle(rotation.y, target_yaw, clampf(weight, 0.0, 1.0))
+
+
 func _update_telegraph(delta: float) -> void:
 	velocity = Vector3.ZERO
 	var to_player := _horizontal_offset(_player.global_position)
-	if to_player.length_squared() > 0.0001 and _attack_kind != &"charge":
-		rotation.y = lerp_angle(
-			rotation.y,
-			atan2(to_player.x, to_player.z),
-			clampf(delta * 4.0, 0.0, 1.0)
-		)
+	if to_player.length_squared() > MIN_DIRECTION_LENGTH_SQUARED and _attack_kind != ATTACK_CHARGE:
+		_turn_towards(to_player, TELEGRAPH_TURN_SPEED * delta)
 
 	_state_timer -= delta
 	if _state_timer <= 0.0:
@@ -172,16 +208,20 @@ func _update_charge(delta: float) -> void:
 	velocity = _charge_direction * charge_speed
 	move_and_slide()
 
-	if not _charge_hit and _horizontal_offset(_player.global_position).length() <= 1.8:
+	if not _charge_hit and _distance_to_player() <= CHARGE_HIT_RANGE:
 		_charge_hit = true
 		_damage_player(charge_damage)
 
 	if _state_timer <= 0.0:
 		velocity = Vector3.ZERO
-		_attack_kind = &""
-		_attack_cooldown = _current_attack_interval()
-		_state = State.RECOVERY
-		_state_timer = 0.55
+		_begin_recovery()
+
+
+func _begin_recovery() -> void:
+	_state = State.RECOVERY
+	_state_timer = RECOVERY_DURATION
+	_attack_kind = &""
+	_attack_cooldown = _current_attack_interval()
 
 
 func _update_recovery(delta: float) -> void:
@@ -191,13 +231,11 @@ func _update_recovery(delta: float) -> void:
 		_state = State.CHASE
 
 
-func _try_contact(damage: float) -> void:
-	if _contact_cooldown > 0.0:
-		return
-	if _horizontal_offset(_player.global_position).length() > 2.0:
+func _try_contact() -> void:
+	if _contact_cooldown > 0.0 or _distance_to_player() > CONTACT_RANGE:
 		return
 	_contact_cooldown = contact_interval
-	_damage_player(damage)
+	_damage_player(contact_damage)
 
 
 func _damage_player(amount: float) -> void:
@@ -207,28 +245,23 @@ func _damage_player(amount: float) -> void:
 
 func _current_attack_interval() -> float:
 	if _enraged:
-		return attack_interval * 0.65
+		return attack_interval * RAGE_ATTACK_INTERVAL_MULT
 	return attack_interval
 
 
 func _begin_next_attack() -> void:
-	if _rage_pending and not _enraged:
-		_begin_attack(&"rage")
-		return
-
-	var kinds: Array[StringName] = [&"spikes", &"charge", &"summon"]
-	var kind := kinds[_attack_cycle % kinds.size()]
+	var kind := ATTACK_ROTATION[_attack_cycle % ATTACK_ROTATION.size()]
 	_attack_cycle += 1
 	_begin_attack(kind)
 
 
-## Deterministic hook for tests and scripted encounters.
 func force_attack(kind: StringName) -> void:
 	if _dead:
 		return
-	if kind != &"spikes" and kind != &"charge" and kind != &"summon" and kind != &"rage":
+	if kind != ATTACK_RAGE and kind not in ATTACK_ROTATION:
+		push_error("ForestKing: unknown attack %s" % kind)
 		return
-	_clear_telegraphs()
+	_telegraphs.clear()
 	velocity = Vector3.ZERO
 	_begin_attack(kind)
 
@@ -239,122 +272,106 @@ func _begin_attack(kind: StringName) -> void:
 	velocity = Vector3.ZERO
 
 	match kind:
-		&"spikes":
+		ATTACK_SPIKES:
 			_state_timer = spike_telegraph
 			_telegraph_spikes()
-		&"charge":
+		ATTACK_CHARGE:
 			_state_timer = charge_telegraph
 			_telegraph_charge()
-		&"summon":
+		ATTACK_SUMMON:
 			_state_timer = summon_telegraph
-			_telegraph_summon()
-		&"rage":
+			_telegraphs.add_disc(global_position, SUMMON_MARKER_RADIUS, SUMMON_MARKER_COLOR)
+		ATTACK_RAGE:
 			_state_timer = rage_telegraph
-			_telegraph_rage()
+			_telegraphs.add_disc(global_position, RAGE_MARKER_RADIUS, RAGE_MARKER_COLOR)
 
 	attack_telegraphed.emit(kind, _state_timer)
 
 
 func _execute_attack() -> void:
 	var kind := _attack_kind
+	_telegraphs.clear()
 
 	match kind:
-		&"spikes":
+		ATTACK_SPIKES:
 			_execute_spikes()
-		&"charge":
-			_clear_telegraphs()
-		&"summon":
+		ATTACK_SUMMON:
 			_execute_summon()
-		&"rage":
+		ATTACK_RAGE:
 			_execute_rage()
 
 	attack_started.emit(kind)
 
-	if kind == &"charge":
-		_state = State.CHARGE
-		_state_timer = charge_duration
-		_charge_hit = false
+	if kind == ATTACK_CHARGE:
+		_begin_charge()
 	else:
-		_state = State.RECOVERY
-		_state_timer = 0.55
-		_attack_kind = &""
-		_attack_cooldown = _current_attack_interval()
+		_begin_recovery()
+
+
+func _begin_charge() -> void:
+	_state = State.CHARGE
+	_state_timer = charge_duration
+	_charge_hit = false
 
 
 func _telegraph_spikes() -> void:
 	_strike_positions.clear()
-	var origin := _horizontal_offset(_player.global_position) + global_position
-	origin.y = 0.0
-	_strike_positions.append(origin)
+	var center := Vector3(_player.global_position.x, 0.0, _player.global_position.z)
+	_strike_positions.append(center)
+	for i in range(1, spike_count):
+		_strike_positions.append(center + _ring_offset(i, spike_count) * SPIKE_RING_RADIUS)
 
-	var count := maxi(1, spike_count)
-	for i in range(1, count):
-		var angle := TAU * float(i) / float(count)
-		_strike_positions.append(origin + Vector3(cos(angle), 0.0, sin(angle)) * 2.4)
-
-	for position in _strike_positions:
-		_add_disc_marker(position, spike_radius, Color(1.0, 0.16, 0.1, 0.35))
+	for strike_position in _strike_positions:
+		_telegraphs.add_disc(strike_position, spike_radius, SPIKE_MARKER_COLOR)
 
 
 func _execute_spikes() -> void:
-	var strikes: Array[Vector3] = _strike_positions.duplicate()
-	_strike_positions.clear()
-	_clear_telegraphs()
-
-	for position: Vector3 in strikes:
-		_spawn_spike_effect(position)
-		var offset: Vector3 = _player.global_position - position
+	for strike_position in _strike_positions:
+		_telegraphs.add_spike(strike_position)
+		var offset := _player.global_position - strike_position
 		offset.y = 0.0
 		if offset.length() <= spike_radius:
 			_damage_player(spike_damage)
+	_strike_positions.clear()
 
 
 func _telegraph_charge() -> void:
 	var to_player := _horizontal_offset(_player.global_position)
-	if to_player.length_squared() < 0.0001:
-		to_player = Vector3(0.0, 0.0, -1.0)
+	if to_player.length_squared() < MIN_DIRECTION_LENGTH_SQUARED:
+		to_player = Vector3.FORWARD
 	_charge_direction = to_player.normalized()
 	rotation.y = atan2(_charge_direction.x, _charge_direction.z)
-	_add_line_marker(global_position, _charge_direction, charge_speed * charge_duration, Color(1.0, 0.25, 0.05, 0.32))
-
-
-func _telegraph_summon() -> void:
-	_add_disc_marker(global_position, 2.4, Color(0.35, 1.0, 0.35, 0.28))
-
-
-func _telegraph_rage() -> void:
-	_add_disc_marker(global_position, 2.8, Color(1.0, 0.35, 0.05, 0.4))
+	var charge_path := _charge_direction * charge_speed * charge_duration
+	_telegraphs.add_line(global_position, charge_path, CHARGE_MARKER_COLOR)
 
 
 func _execute_summon() -> void:
-	_clear_telegraphs()
-	var parent := get_parent()
-	if parent == null:
-		return
-
 	for i in summon_count:
-		var angle := TAU * float(i) / float(maxi(1, summon_count))
-		var enemy := SKELETON_SCENE.instantiate() as Node3D
-		if enemy == null:
-			continue
-		parent.add_child(enemy)
-		enemy.global_position = global_position + Vector3(cos(angle), 0.0, sin(angle)) * 2.6
-		if enemy.has_signal("died"):
-			enemy.connect("died", Callable(self, "_on_summoned_died"))
-		if enemy.has_method("setup"):
-			enemy.call("setup", 2.5)
+		_summon_skeleton(global_position + _ring_offset(i, summon_count) * SUMMON_RING_RADIUS)
+
+
+func _summon_skeleton(spawn_position: Vector3) -> void:
+	var skeleton := SKELETON_SCENE.instantiate() as Node3D
+	get_parent().add_child(skeleton)
+	skeleton.global_position = spawn_position
+	skeleton.connect("died", _on_summoned_died)
+	skeleton.call("setup", SUMMON_DIFFICULTY)
+
+
+func _ring_offset(index: int, count: int) -> Vector3:
+	var angle := TAU * float(index) / float(count)
+	return Vector3(cos(angle), 0.0, sin(angle))
 
 
 func _execute_rage() -> void:
-	_clear_telegraphs()
 	_rage_pending = false
 	if _enraged:
 		return
 
 	_enraged = true
-	move_speed *= 1.3
-	contact_damage *= 1.25
-	charge_speed *= 1.15
+	move_speed *= RAGE_MOVE_SPEED_MULT
+	contact_damage *= RAGE_CONTACT_DAMAGE_MULT
+	charge_speed *= RAGE_CHARGE_SPEED_MULT
 	_add_rage_aura()
 
 
@@ -368,7 +385,7 @@ func take_damage(amount: float) -> void:
 		return
 
 	health = maxf(0.0, health - maxf(0.0, amount) * (1.0 - damage_reduction))
-	_flash_time = 0.08
+	_flash_time = FLASH_DURATION
 	_flashing = true
 	if _body_material != null:
 		_body_material.albedo_color = Color.WHITE
@@ -384,7 +401,7 @@ func take_damage(amount: float) -> void:
 func _die() -> void:
 	_dead = true
 	velocity = Vector3.ZERO
-	_clear_telegraphs()
+	_telegraphs.clear()
 	AudioManager.play_sfx(&"boss_die", -2.0)
 	RunManager.register_kill()
 	boss_died.emit()
@@ -411,8 +428,12 @@ func _update_burn(delta: float) -> void:
 	_burn_time_left -= delta
 	_burn_tick -= delta
 	if _burn_tick <= 0.0:
-		_burn_tick = 0.5
-		take_damage(_burn_dps * 0.5)
+		_burn_tick = BURN_TICK_INTERVAL
+		take_damage(_burn_dps * BURN_TICK_INTERVAL)
+
+
+func _distance_to_player() -> float:
+	return _horizontal_offset(_player.global_position).length()
 
 
 func _horizontal_offset(target: Vector3) -> Vector3:
@@ -421,95 +442,9 @@ func _horizontal_offset(target: Vector3) -> Vector3:
 	return offset
 
 
-func _add_disc_marker(position: Vector3, radius: float, color: Color) -> void:
-	var material := _make_telegraph_material(color)
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = radius
-	mesh.bottom_radius = radius
-	mesh.height = 0.04
-	mesh.radial_segments = 32
-	mesh.rings = 1
-	mesh.material = material
-
-	var marker := MeshInstance3D.new()
-	marker.mesh = mesh
-	_telegraph_root.add_child(marker)
-	marker.global_position = Vector3(position.x, 0.04, position.z)
-
-
-func _add_line_marker(origin: Vector3, direction: Vector3, length: float, color: Color) -> void:
-	var material := _make_telegraph_material(color)
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(1.2, 0.04, length)
-	mesh.material = material
-
-	var marker := Node3D.new()
-	marker.rotation.y = atan2(direction.x, direction.z)
-	var visual := MeshInstance3D.new()
-	visual.mesh = mesh
-	visual.position = Vector3(0.0, 0.0, length * 0.5)
-	marker.add_child(visual)
-	_telegraph_root.add_child(marker)
-	marker.global_position = Vector3(origin.x, 0.04, origin.z)
-
-
-func _make_telegraph_material(color: Color) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.emission_enabled = true
-	material.emission = Color(color.r, color.g, color.b)
-	material.emission_energy_multiplier = 2.0
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	return material
-
-
-func _spawn_spike_effect(position: Vector3) -> void:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.45, 0.08, 0.06, 1.0)
-	material.emission_enabled = true
-	material.emission = Color(0.9, 0.25, 0.1)
-	material.emission_energy_multiplier = 1.2
-	material.roughness = 0.7
-
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = 0.0
-	mesh.bottom_radius = 0.16
-	mesh.height = 1.2
-	mesh.radial_segments = 8
-	mesh.rings = 1
-	mesh.material = material
-
-	var spike := MeshInstance3D.new()
-	spike.mesh = mesh
-	_telegraph_root.add_child(spike)
-	spike.global_position = Vector3(position.x, 0.6, position.z)
-
-	var tween := spike.create_tween()
-	tween.tween_interval(0.35)
-	tween.tween_callback(spike.queue_free)
-
-
 func _add_rage_aura() -> void:
-	if get_node_or_null("RageAura") != null:
-		return
-
-	var material := _make_telegraph_material(Color(1.0, 0.4, 0.05, 0.3))
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = 2.2
-	mesh.bottom_radius = 2.2
-	mesh.height = 0.06
-	mesh.radial_segments = 32
-	mesh.rings = 1
-	mesh.material = material
-
 	var aura := MeshInstance3D.new()
 	aura.name = "RageAura"
-	aura.mesh = mesh
+	aura.mesh = _telegraphs.create_disc_mesh(RAGE_AURA_RADIUS, RAGE_AURA_HEIGHT, RAGE_AURA_COLOR)
 	add_child(aura)
 	aura.position = Vector3(0.0, 0.05, 0.0)
-
-
-func _clear_telegraphs() -> void:
-	for child in _telegraph_root.get_children():
-		child.queue_free()
