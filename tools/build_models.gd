@@ -22,6 +22,9 @@ const MODEL_NAMES: Array[String] = [
 	"fireball",
 	"magic_bolt",
 	"orbit_blade",
+	"dagger",
+	"nature_orb",
+	"meteor",
 	"health_orb",
 ]
 

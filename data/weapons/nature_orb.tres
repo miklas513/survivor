@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/weapons/weapon_definition.gd" id="1_weapon"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/nature_orb_projectile.tscn" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_weapon")
+id = &"nature_orb"
+display_name = "Nature Orb"
+description = "Eine langsame Kugel, die alles vergiftet, was sie berührt."
+base_damage = 9.0
+damage_bonus_per_level = 0.2
+base_interval = 1.5
+attack_range = 14.0
+projectile_scene = ExtResource("2_projectile")

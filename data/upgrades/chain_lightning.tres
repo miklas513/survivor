@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="UpgradeDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/upgrades/upgrade_definition.gd" id="1_upgrade"]
+[ext_resource type="Texture2D" path="res://assets/icons/chain_lightning.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"chain_lightning"
+display_name = "Chain Lightning"
+category = "Weapon"
+description = "Ein Blitz springt von Gegner zu Gegner."
+icon = ExtResource("2_icon")
+weapon_node_name = "ChainLightning"

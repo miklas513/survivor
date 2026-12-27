@@ -48,6 +48,10 @@ func _roll_damage() -> float:
 	return _damage()
 
 
+func _poison_dps(ratio: float) -> float:
+	return _damage() * ratio * _player_multiplier(&"poison_mult")
+
+
 func _attack_interval() -> float:
 	return definition.base_interval / _player_multiplier(&"attack_speed_mult")
 
