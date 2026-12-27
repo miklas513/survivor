@@ -63,14 +63,21 @@ func _check_unlocking() -> void:
 
 
 func _check_hints() -> void:
+	SaveManager.data["discovered"] = []
 	var player := _add_player()
 	var system := _add_system()
 	var fireball: UpgradeDefinition = system.get_definition(&"fireball")
+	_expect(system.describe_ultra(fireball) == "", "an unknown pair stays secret")
+	SaveManager.discover(&"inferno")
 	_expect(system.describe_ultra(fireball) == "Ultra mit Flame Tome", "partner is shown")
 	_add_weapon(player, fireball)
 	_grant(system, &"flame_tome", 5)
 	_grant(system, &"fireball", 4)
 	_expect(system.describe_ultra(fireball) == "Ultra: Inferno!", "last step is shown")
+	SaveManager.data["discovered"] = []
+	_grant(system, &"fireball", 1)
+	_expect(SaveManager.is_discovered(&"inferno"), "forming the ultra reveals the pair")
+	_expect(SaveManager.is_discovered(&"fireball"), "picking a weapon reveals it")
 	player.free()
 	system.free()
 

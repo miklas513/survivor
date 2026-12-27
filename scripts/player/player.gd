@@ -127,6 +127,14 @@ func try_dash() -> void:
 	AudioManager.play_sfx(&"dash", -4.0, 0.06)
 
 
+func get_dash_charge() -> float:
+	if _dash_ready:
+		return 1.0
+	if _dashing:
+		return 0.0
+	return clampf(1.0 - _dash_cooldown_left / dash_cooldown, 0.0, 1.0)
+
+
 func take_damage(amount: float) -> void:
 	if not _alive or _dashing or _invulnerable_left > 0.0:
 		return

@@ -118,6 +118,8 @@ func _verify_upgrade_overview() -> void:
 	_check(not overview.is_visible_in_tree(), "no overview without an upgrade system")
 	_menu.call("close")
 
+	var saved_data := SaveManager.data.duplicate(true)
+	SaveManager.data["discovered"] = []
 	var system := Node.new()
 	system.set_script(load("res://scripts/progression/upgrade_system.gd"))
 	add_child(system)
@@ -134,15 +136,26 @@ func _verify_upgrade_overview() -> void:
 	_check(
 		rows.size() + weapons.size() == system.definitions.size(), "every upgrade is listed once"
 	)
-	_check(rows[0] == "Vitality | + | Stufe 5/5 | Maximum", "full upgrade first: %s" % rows[0])
-	_check(rows[1] == "Arcane Power | + | Stufe 2/5 | noch 3", "picked upgrade next: %s" % rows[1])
-	_check("Stufe 0/5 | noch 5" in rows[2], "open upgrades last: %s" % rows[2])
+	_check(rows[0] == "Vitality | Stufe 5/5 | Maximum", "full upgrade first: %s" % rows[0])
+	_check(rows[1] == "Arcane Power | Stufe 2/5 | noch 3", "picked upgrade next: %s" % rows[1])
+	_check(rows[2] == "??? | Stufe 0/5 | noch 5", "unknown upgrades last: %s" % rows[2])
 	_check("Stufe 1/5 | noch 4" in weapons[3], "picked weapon can grow: %s" % weapons[3])
-	_check("Stufe 0/5 | kein Platz" in weapons[4], "weapon slots are full: %s" % weapons[4])
+	_check(weapons[4] == "??? | Stufe 0/5 | kein Platz", "weapon slots are full: %s" % weapons[4])
 	var summary := "11 gewählt · noch 29 wählbar"
 	_check(overview.get_summary() == summary, "summary: %s" % overview.get_summary())
 	_menu.call("close")
+
+	SaveManager.discover(&"titan_slash")
+	SaveManager.discover(&"sword_slash")
+	_menu.call("open")
+	rows = overview.get_row_texts(UpgradeDefinition.PASSIVE)
+	weapons = overview.get_row_texts(UpgradeDefinition.WEAPON)
+	_check(rows[0].begins_with("Vitality | + |"), "known pair is shown: %s" % rows[0])
+	_check(weapons[4].begins_with("Sword Slash | + |"), "found weapon is named: %s" % weapons[4])
+	_menu.call("close")
 	system.free()
+	SaveManager.data = saved_data
+	SaveManager.save_game()
 
 
 func _cleanup() -> void:

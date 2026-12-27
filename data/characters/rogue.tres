@@ -19,4 +19,5 @@ critical_chance = 0.1
 unlock_kind = &"kills"
 unlock_value = 500
 unlock_text = "Besiege insgesamt 500 Gegner."
+price = 1000
 sort_order = 30

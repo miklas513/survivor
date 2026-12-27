@@ -120,6 +120,7 @@ func apply(upgrade: UpgradeDefinition) -> void:
 		_improve_weapon(player, upgrade)
 		_improve_stat(player, upgrade)
 	_levels[upgrade.id] = get_level(upgrade.id) + 1
+	SaveManager.discover(upgrade.id)
 	_unlock_ultra(player, upgrade.id)
 
 
@@ -146,8 +147,13 @@ func is_maxed(id: StringName) -> bool:
 	return get_level(id) >= get_definition(id).max_level
 
 
+func get_known_ultra(upgrade_id: StringName) -> UltraWeaponDefinition:
+	var ultra := get_ultra(upgrade_id)
+	return ultra if ultra != null and SaveManager.is_discovered(ultra.id) else null
+
+
 func describe_ultra(upgrade: UpgradeDefinition) -> String:
-	var ultra := get_ultra(upgrade.id)
+	var ultra := get_known_ultra(upgrade.id)
 	if ultra == null:
 		return ""
 	var partner := get_definition(ultra.get_partner(upgrade.id))
@@ -164,6 +170,7 @@ func _unlock_ultra(player: Node, upgrade_id: StringName) -> void:
 	if weapon == null:
 		return
 	weapon.call("evolve", ultra)
+	SaveManager.discover(ultra.id)
 	ultra_unlocked.emit(ultra)
 
 

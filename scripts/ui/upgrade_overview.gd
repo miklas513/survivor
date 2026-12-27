@@ -16,6 +16,8 @@ const COUNT_FONT_SIZE := 15
 const ULTRA_TEXT := "Ultra"
 const OPEN_PREFIX := "noch"
 const UNPICKED_COLOR := Color(1.0, 1.0, 1.0, 0.5)
+const UNKNOWN_NAME := "???"
+const UNKNOWN_ICON: Texture2D = preload("res://assets/icons/unknown.svg")
 
 var _summary := Label.new()
 var _sections := CardBuilder.create_row(SECTION_GAP)
@@ -86,6 +88,9 @@ func _picked_first(system: Node, category: String) -> Array[UpgradeDefinition]:
 			var second_level: int = system.get_level(second.id)
 			if first_level != second_level:
 				return first_level > second_level
+			var first_known := SaveManager.is_discovered(first.id)
+			if first_known != SaveManager.is_discovered(second.id):
+				return first_known
 			return first.display_name < second.display_name
 	)
 	return sorted
@@ -104,7 +109,8 @@ func _create_row(system: Node, definition: UpgradeDefinition) -> Control:
 		row.add_child(_create_counts(definition, level, ULTRA_TEXT))
 		return row
 	var remaining := _remaining_text(definition.max_level - level, system.can_pick(definition))
-	row.add_child(_create_icon(definition.icon, ICON_SIZE))
+	var is_known := SaveManager.is_discovered(definition.id)
+	row.add_child(_create_icon(definition.icon if is_known else UNKNOWN_ICON, ICON_SIZE))
 	row.add_child(_create_name_and_steps(definition, level, _create_name(system, definition)))
 	row.add_child(_create_counts(definition, level, remaining))
 	return row
@@ -121,9 +127,11 @@ func _create_ultra_name(ultra: UltraWeaponDefinition) -> Control:
 
 
 func _create_name(system: Node, definition: UpgradeDefinition) -> Control:
+	if not SaveManager.is_discovered(definition.id):
+		return CardBuilder.create_label(UNKNOWN_NAME, NAME_FONT_SIZE)
 	var line := CardBuilder.create_row(STEP_GAP * 2)
 	line.add_child(CardBuilder.create_label(definition.display_name, NAME_FONT_SIZE))
-	var ultra: UltraWeaponDefinition = system.get_ultra(definition.id)
+	var ultra: UltraWeaponDefinition = system.get_known_ultra(definition.id)
 	if ultra != null:
 		var partner: UpgradeDefinition = system.get_definition(ultra.get_partner(definition.id))
 		line.add_child(CardBuilder.create_label("+", NAME_FONT_SIZE))

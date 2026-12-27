@@ -141,6 +141,17 @@ func set_selected_character(id: StringName) -> void:
 	save_game()
 
 
+func is_discovered(id: StringName) -> bool:
+	return String(id) in _merge_unique([], data.get("discovered"))
+
+
+func discover(id: StringName) -> void:
+	if String(id).is_empty() or is_discovered(id):
+		return
+	data["discovered"] = _merge_unique([String(id)], data.get("discovered"))
+	save_game()
+
+
 func get_total_kills() -> int:
 	return int(data.get("total_kills", 0))
 
@@ -288,6 +299,7 @@ func _default_data() -> Dictionary:
 		"highest_level": 1,
 		"boss_victories": 0,
 		"unlocked_achievements": [],
+		"discovered": [],
 		"master_volume": DEFAULT_MASTER_VOLUME,
 		"sfx_volume": DEFAULT_SFX_VOLUME,
 		"music_volume": DEFAULT_MUSIC_VOLUME,
@@ -341,6 +353,7 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 		"highest_level": maxi(1, int(raw.get("highest_level", best_run["level"]))),
 		"boss_victories": maxi(0, int(raw.get("boss_victories", best_run_victories))),
 		"unlocked_achievements": _merge_unique([], raw.get("unlocked_achievements")),
+		"discovered": _merge_unique([], raw.get("discovered")),
 		"master_volume": _volume_from(raw, "master_volume", DEFAULT_MASTER_VOLUME),
 		"sfx_volume": _volume_from(raw, "sfx_volume", DEFAULT_SFX_VOLUME),
 		"music_volume": _volume_from(raw, "music_volume", DEFAULT_MUSIC_VOLUME),

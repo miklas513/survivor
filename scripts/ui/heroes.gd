@@ -3,6 +3,7 @@ extends Control
 const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
 const SELECT_BUTTON_SIZE := Vector2(250.0, 50.0)
 const LOCKED_COLOR := Color(0.82, 0.5, 0.42)
+const UNKNOWN_ICON: Texture2D = preload("res://assets/icons/unknown.svg")
 
 var _catalog := CharacterCatalog.new()
 var _select_buttons: Dictionary = {}
@@ -10,6 +11,7 @@ var _status_labels: Dictionary = {}
 
 @onready var _characters: VBoxContainer = $Margin/Root/Scroll/Characters
 @onready var _selected_label: Label = $Margin/Root/Header/SelectedLabel
+@onready var _gold_label: Label = $Margin/Root/Header/GoldLabel
 @onready var _back_button: Button = $Margin/Root/Header/BackButton
 @onready var _message_label: Label = $Margin/Root/MessageLabel
 
@@ -18,7 +20,6 @@ func _ready() -> void:
 	get_tree().paused = false
 	_back_button.pressed.connect(_on_back_pressed)
 	SaveManager.save_loaded.connect(_refresh)
-	_catalog.refresh_unlocks()
 	_build()
 	_refresh()
 
@@ -48,12 +49,6 @@ func select_character(id: StringName) -> bool:
 	return true
 
 
-func refresh() -> void:
-	_catalog.refresh_unlocks()
-	_build()
-	_refresh()
-
-
 func _build() -> void:
 	for child in _characters.get_children():
 		child.queue_free()
@@ -66,13 +61,30 @@ func _build() -> void:
 
 func _build_card(definition: CharacterDefinition) -> void:
 	var row := CardBuilder.create_row(24)
-	row.add_child(CardBuilder.create_medallion(definition.icon))
-	row.add_child(_create_character_info(definition))
+	if _catalog.is_revealed(definition):
+		row.add_child(CardBuilder.create_medallion(definition.icon))
+		row.add_child(_create_character_info(definition))
+	else:
+		row.add_child(CardBuilder.create_medallion(UNKNOWN_ICON))
+		row.add_child(_create_unknown_info())
 	row.add_child(_create_selection_column(definition.id))
 
 	var card := CardBuilder.create_card(row)
 	card.name = "Character_" + String(definition.id)
 	_characters.add_child(card)
+
+
+func _create_unknown_info() -> VBoxContainer:
+	var info := CardBuilder.create_column(4)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	info.add_child(CardBuilder.create_colored_label("???", 24, CardBuilder.HINT_COLOR))
+	info.add_child(
+		CardBuilder.create_paragraph(
+			"Erfülle das Ziel, um diesen Helden zu entdecken.", 15, CardBuilder.HINT_COLOR
+		)
+	)
+	return info
 
 
 func _create_character_info(definition: CharacterDefinition) -> VBoxContainer:
@@ -111,6 +123,7 @@ func _create_selection_column(id: StringName) -> VBoxContainer:
 
 
 func _refresh() -> void:
+	_gold_label.text = "Gold: %d" % SaveManager.get_gold()
 	var selected := _catalog.get_selected_definition()
 	_selected_label.text = "Ausgewählt: " + (selected.display_name if selected != null else "—")
 
@@ -124,22 +137,33 @@ func _refresh() -> void:
 		if button == null:
 			continue
 		button.text = _catalog.get_button_text(definition)
-		button.disabled = (
-			not _catalog.can_select(definition.id) or _catalog.get_selected_id() == definition.id
-		)
+		button.disabled = not _can_press(definition)
+
+
+func _can_press(definition: CharacterDefinition) -> bool:
+	if _catalog.is_owned(definition):
+		return _catalog.get_selected_id() != definition.id
+	return _catalog.can_buy(definition)
 
 
 func _status_color(definition: CharacterDefinition) -> Color:
-	if not _catalog.is_unlocked(definition):
+	if not _catalog.is_revealed(definition):
 		return LOCKED_COLOR
+	if not _catalog.is_owned(definition):
+		return CardBuilder.VALUE_COLOR
 	if _catalog.get_selected_id() == definition.id:
 		return CardBuilder.ACCENT_COLOR
 	return CardBuilder.SUCCESS_COLOR
 
 
 func _on_select_pressed(id: StringName) -> void:
-	if not select_character(id):
-		_message_label.text = "Dieser Held ist noch nicht verfügbar."
+	var definition := _catalog.get_definition(id)
+	if _catalog.is_owned(definition):
+		select_character(id)
+		return
+	if _catalog.buy(definition):
+		_message_label.text = "%s gehört jetzt zu dir." % definition.display_name
+	_refresh()
 
 
 func _on_back_pressed() -> void:

@@ -25,7 +25,7 @@ func get_definition(id: StringName) -> CharacterDefinition:
 
 func get_selected_id() -> StringName:
 	var definition := get_definition(SaveManager.get_selected_character())
-	if definition != null and is_unlocked(definition):
+	if definition != null and is_owned(definition):
 		return definition.id
 	return DEFAULT_CHARACTER_ID
 
@@ -34,13 +34,13 @@ func get_selected_definition() -> CharacterDefinition:
 	return get_definition(get_selected_id())
 
 
-func is_unlocked(definition: CharacterDefinition) -> bool:
+func is_owned(definition: CharacterDefinition) -> bool:
 	return definition != null and SaveManager.is_character_unlocked(definition.id)
 
 
 func can_select(id: StringName) -> bool:
 	var definition := get_definition(id)
-	return is_unlocked(definition)
+	return is_owned(definition)
 
 
 func select(id: StringName) -> bool:
@@ -50,28 +50,40 @@ func select(id: StringName) -> bool:
 	return true
 
 
-func refresh_unlocks() -> Array[StringName]:
-	var newly_unlocked: Array[StringName] = []
-	for definition in definitions:
-		if definition.unlock_kind == &"default" or is_unlocked(definition):
-			continue
-		if _condition_met(definition):
-			SaveManager.unlock_character(definition.id)
-			newly_unlocked.append(definition.id)
-	return newly_unlocked
+func is_revealed(definition: CharacterDefinition) -> bool:
+	return is_owned(definition) or _condition_met(definition)
+
+
+func can_buy(definition: CharacterDefinition) -> bool:
+	return (
+		is_revealed(definition)
+		and not is_owned(definition)
+		and SaveManager.get_gold() >= definition.price
+	)
+
+
+func buy(definition: CharacterDefinition) -> bool:
+	if not can_buy(definition) or not SaveManager.spend_gold(definition.price):
+		return false
+	SaveManager.unlock_character(definition.id)
+	return true
 
 
 func get_status_text(definition: CharacterDefinition) -> String:
-	if not is_unlocked(definition):
-		return "Gesperrt: " + definition.unlock_text
+	if not is_revealed(definition):
+		return "Ziel: " + definition.unlock_text
+	if not is_owned(definition):
+		return "Entdeckt"
 	if get_selected_id() == definition.id:
 		return "Ausgewählt"
 	return "Verfügbar"
 
 
 func get_button_text(definition: CharacterDefinition) -> String:
-	if not is_unlocked(definition):
+	if not is_revealed(definition):
 		return "Gesperrt"
+	if not is_owned(definition):
+		return "Kaufen (%d Gold)" % definition.price
 	if get_selected_id() == definition.id:
 		return "Ausgewählt"
 	return "Auswählen"
