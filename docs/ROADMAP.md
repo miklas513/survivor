@@ -226,7 +226,7 @@ Test: `tests/test_quests.tscn`.
 
 ## Später (nach 0.1)
 
-- [ ] Waffen-Evolutionen: Fireball + Flame Tome → **Inferno** (weiteres Beispieldesign).
+- [x] Ultra-Waffen: jede der neun Waffen verschmilzt mit ihrem Passiv, wenn beide Stufe 5 haben (z. B. Fireball + Flame Tome → **Inferno**).
 - [x] Weitere Waffen: Chain Lightning, Poison Nova, Meteor Strike.
 - [x] Zweite Karte: Vergessene Mine mit eigenen Gegnern, Mini-Boss und Endboss.
 - [x] Dritte und vierte Karte: Eislande und Inferno mit eigenen Gegnern, Mini-Bossen und Endbossen.

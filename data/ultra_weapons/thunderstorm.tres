@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UltraWeaponDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/ultra_weapons/ultra_weapon_definition.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/ultra/thunderstorm.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"thunderstorm"
+display_name = "Thunderstorm"
+description = "Der Blitz springt ohne Verlust durch die ganze Horde."
+icon = ExtResource("2_icon")
+weapon = &"chain_lightning"
+passive = &"swift_hands"
+damage_factor = 2.0
+weapon_changes = {"base_targets": 10, "damage_kept_per_jump": 1.0, "jump_range": 8.0, "lightning_color": Color(1, 0.86, 0.35, 1)}

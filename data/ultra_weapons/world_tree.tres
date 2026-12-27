@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UltraWeaponDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/ultra_weapons/ultra_weapon_definition.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/ultra/world_tree.svg" id="2_icon"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/ultra/world_orb.tscn" id="3_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"world_tree"
+display_name = "World Tree"
+description = "Gewaltige Kugeln vergiften alles, und jeder Wurf heilt dich."
+icon = ExtResource("2_icon")
+weapon = &"nature_orb"
+passive = &"regeneration"
+damage_factor = 2.5
+projectile_scene = ExtResource("3_projectile")
+weapon_changes = {"heal_per_attack": 1.0}

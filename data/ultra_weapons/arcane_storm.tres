@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UltraWeaponDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/ultra_weapons/ultra_weapon_definition.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/ultra/arcane_storm.svg" id="2_icon"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/ultra/arcane_comet.tscn" id="3_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"arcane_storm"
+display_name = "Arcane Storm"
+description = "Sieben Geschosse jagen Gegner auf einmal."
+icon = ExtResource("2_icon")
+weapon = &"magic_bolt"
+passive = &"arcane_power"
+damage_factor = 1.4
+projectile_scene = ExtResource("3_projectile")
+weapon_changes = {"extra_projectiles": 4, "spread_degrees": 35.0}

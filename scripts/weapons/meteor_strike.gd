@@ -12,9 +12,9 @@ func _attack() -> bool:
 		return false
 
 	for index in _projectile_count():
-		var meteor := definition.projectile_scene.instantiate() as Node3D
+		var meteor := _projectile_scene().instantiate() as Node3D
 		meteor.set("damage", _roll_damage())
-		meteor.set("blast_radius", blast_radius + _level_bonus(blast_radius_per_level))
+		meteor.set("blast_radius", _area(blast_radius + _level_bonus(blast_radius_per_level)))
 		_projectile_parent().add_child(meteor)
 		meteor.call("fall_on", enemies.pick_random().global_position)
 	return true

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UltraWeaponDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/ultra_weapons/ultra_weapon_definition.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/ultra/titan_slash.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"titan_slash"
+display_name = "Titan Slash"
+description = "Ein Rundumschlag mit riesiger Reichweite."
+icon = ExtResource("2_icon")
+weapon = &"sword_slash"
+passive = &"vitality"
+damage_factor = 2.5
+weapon_changes = {"arc_degrees": 360.0, "arc_degrees_per_level": 0.0, "reach_per_level": 0.5, "slash_color": Color(1, 0.8, 0.3, 0.95)}

@@ -11,6 +11,7 @@ const EXPECTED_PASSIVE_BONUSES := {
 	"stone_skin": [&"armor", 0.05],
 	"regeneration": [&"health_regen", 0.3],
 	"keen_eye": [&"critical_chance", 0.06],
+	"flame_tome": [&"area_mult", 0.08],
 }
 
 var _failures: int = 0

@@ -3,13 +3,14 @@ extends AutoWeapon
 const PLAYER_PROJECTILES_LAYER := 4
 const ENEMIES_LAYER := 3
 const BLADE_MESH: Mesh = preload("res://assets/models/orbit_blade.res")
-const BLADE_MATERIAL: Material = preload("res://assets/materials/projectile.tres")
 
 @export var base_orbit_radius: float = 2.2
 @export var orbit_radius_per_level: float = 0.2
 @export var base_orbit_speed: float = 2.4
 @export var orbit_speed_per_level: float = 0.25
 @export var blade_hit_radius: float = 0.5
+@export var blade_scale: float = 1.0
+@export var blade_material: Material = preload("res://assets/materials/projectile.tres")
 
 var _orbit_angle: float = 0.0
 var _blades: Array[Area3D] = []
@@ -25,6 +26,11 @@ func upgrade_weapon() -> int:
 	super()
 	_rebuild_blades()
 	return _weapon_level
+
+
+func evolve(ultra: UltraWeaponDefinition) -> void:
+	super(ultra)
+	_rebuild_blades()
 
 
 func get_blade_count() -> int:
@@ -72,7 +78,7 @@ func _rebuild_blades() -> void:
 		blade.queue_free()
 	_blades.clear()
 
-	for i in _weapon_level:
+	for i in _weapon_level + extra_projectiles:
 		var blade := _create_blade()
 		blade.name = "Blade%d" % (i + 1)
 		add_child(blade)
@@ -101,12 +107,13 @@ func _create_blade_shape() -> CollisionShape3D:
 func _create_blade_visual() -> MeshInstance3D:
 	var visual := MeshInstance3D.new()
 	visual.mesh = BLADE_MESH
-	visual.material_override = BLADE_MATERIAL
+	visual.scale = Vector3.ONE * blade_scale
+	visual.material_override = blade_material
 	return visual
 
 
 func _orbit_radius() -> float:
-	return base_orbit_radius + _level_bonus(orbit_radius_per_level)
+	return _area(base_orbit_radius + _level_bonus(orbit_radius_per_level))
 
 
 func _orbit_speed() -> float:

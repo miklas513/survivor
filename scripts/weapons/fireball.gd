@@ -3,10 +3,10 @@ extends Area3D
 const HOMING_STRENGTH := 2.0
 const MIN_STEERING_LENGTH_SQUARED := 0.0001
 const MIN_BLAST_RADIUS := 0.5
-const EXPLOSION_COLOR := Color(1.0, 0.45, 0.1, 0.55)
 
 @export var speed: float = 14.0
 @export var lifetime: float = 3.0
+@export var explosion_color: Color = Color(1.0, 0.45, 0.1, 0.55)
 
 var damage: float = 18.0
 var blast_radius: float = 2.8
@@ -78,7 +78,7 @@ func _explode() -> void:
 	for enemy in EnemyTargeting.find_in_radius(get_tree(), global_position, blast_radius):
 		_hit_enemy(enemy)
 
-	get_parent().add_child(WeaponEffects.blast(global_position, blast_radius, EXPLOSION_COLOR))
+	get_parent().add_child(WeaponEffects.blast(global_position, blast_radius, explosion_color))
 	queue_free()
 
 

@@ -24,6 +24,7 @@ var accent_color: Color = FRAME_COLOR
 @onready var _level_label: Label = %LevelLabel
 @onready var _level_steps: HBoxContainer = %LevelSteps
 @onready var _description_label: Label = %DescriptionLabel
+@onready var _ultra_label: Label = %UltraLabel
 
 
 func show_upgrade(upgrade: UpgradeDefinition, next_level: int) -> void:
@@ -36,6 +37,11 @@ func show_upgrade(upgrade: UpgradeDefinition, next_level: int) -> void:
 	_level_label.text = _level_text(next_level, upgrade.max_level)
 	_show_level_steps(next_level, upgrade.max_level)
 	_apply_styles()
+
+
+func show_ultra_hint(hint: String) -> void:
+	_ultra_label.text = hint
+	_ultra_label.visible = not hint.is_empty()
 
 
 func _level_text(next_level: int, max_level: int) -> String:

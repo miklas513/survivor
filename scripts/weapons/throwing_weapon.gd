@@ -6,6 +6,7 @@ const MUZZLE_DISTANCE := 0.5
 @export var pierced_enemies: int = 2
 @export var poison_dps_ratio: float = 0.0
 @export var poison_duration: float = 0.0
+@export var heal_per_attack: float = 0.0
 
 
 func _attack() -> bool:
@@ -23,4 +24,6 @@ func _attack() -> bool:
 		projectile.set("poison_dps", _poison_dps(poison_dps_ratio))
 		projectile.set("poison_duration", poison_duration)
 		projectile.call("launch", shot_direction)
+	if heal_per_attack > 0.0:
+		_player.call("heal", heal_per_attack)
 	return true

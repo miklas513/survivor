@@ -10,8 +10,11 @@ const SECTION_FONT_SIZE := 20
 const ROW_WIDTH := 350.0
 const ICON_SIZE := Vector2(40.0, 40.0)
 const STEP_SIZE := Vector2(22.0, 6.0)
+const PARTNER_ICON_SIZE := Vector2(22.0, 22.0)
 const NAME_FONT_SIZE := 17
 const COUNT_FONT_SIZE := 15
+const ULTRA_TEXT := "Ultra"
+const OPEN_PREFIX := "noch"
 const UNPICKED_COLOR := Color(1.0, 1.0, 1.0, 0.5)
 
 var _summary := Label.new()
@@ -69,8 +72,7 @@ func _create_section(system: Node, category: String) -> Control:
 	var color: Color = UpgradeCard.CATEGORY_COLORS[category]
 	section.add_child(CardBuilder.create_colored_label(title, SECTION_FONT_SIZE, color))
 	for definition in _picked_first(system, category):
-		var level: int = system.get_level(definition.id)
-		section.add_child(_create_row(definition, level, system.can_pick(definition)))
+		section.add_child(_create_row(system, definition))
 	return section
 
 
@@ -89,31 +91,62 @@ func _picked_first(system: Node, category: String) -> Array[UpgradeDefinition]:
 	return sorted
 
 
-func _create_row(definition: UpgradeDefinition, level: int, can_pick: bool) -> Control:
+func _create_row(system: Node, definition: UpgradeDefinition) -> Control:
+	var level: int = system.get_level(definition.id)
 	var row := CardBuilder.create_row(COLUMN_GAP)
 	row.custom_minimum_size.x = ROW_WIDTH
 	if level == 0:
 		row.modulate = UNPICKED_COLOR
-	row.add_child(_create_icon(definition.icon))
-	row.add_child(_create_name_and_steps(definition, level))
-	row.add_child(_create_counts(definition, level, can_pick))
+	if _is_ultra_weapon(system, definition):
+		var ultra: UltraWeaponDefinition = system.get_ultra(definition.id)
+		row.add_child(_create_icon(ultra.icon, ICON_SIZE))
+		row.add_child(_create_name_and_steps(definition, level, _create_ultra_name(ultra)))
+		row.add_child(_create_counts(definition, level, ULTRA_TEXT))
+		return row
+	var remaining := _remaining_text(definition.max_level - level, system.can_pick(definition))
+	row.add_child(_create_icon(definition.icon, ICON_SIZE))
+	row.add_child(_create_name_and_steps(definition, level, _create_name(system, definition)))
+	row.add_child(_create_counts(definition, level, remaining))
 	return row
 
 
-func _create_icon(icon: Texture2D) -> TextureRect:
+func _is_ultra_weapon(system: Node, definition: UpgradeDefinition) -> bool:
+	return definition.category == UpgradeDefinition.WEAPON and system.is_ultra(definition.id)
+
+
+func _create_ultra_name(ultra: UltraWeaponDefinition) -> Control:
+	return CardBuilder.create_colored_label(
+		ultra.display_name, NAME_FONT_SIZE, CardBuilder.ACCENT_COLOR
+	)
+
+
+func _create_name(system: Node, definition: UpgradeDefinition) -> Control:
+	var line := CardBuilder.create_row(STEP_GAP * 2)
+	line.add_child(CardBuilder.create_label(definition.display_name, NAME_FONT_SIZE))
+	var ultra: UltraWeaponDefinition = system.get_ultra(definition.id)
+	if ultra != null:
+		var partner: UpgradeDefinition = system.get_definition(ultra.get_partner(definition.id))
+		line.add_child(CardBuilder.create_label("+", NAME_FONT_SIZE))
+		line.add_child(_create_icon(partner.icon, PARTNER_ICON_SIZE))
+	return line
+
+
+func _create_icon(icon: Texture2D, icon_size: Vector2) -> TextureRect:
 	var picture := TextureRect.new()
 	picture.texture = icon
-	picture.custom_minimum_size = ICON_SIZE
+	picture.custom_minimum_size = icon_size
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	return picture
 
 
-func _create_name_and_steps(definition: UpgradeDefinition, level: int) -> Control:
+func _create_name_and_steps(
+	definition: UpgradeDefinition, level: int, name_line: Control
+) -> Control:
 	var column := CardBuilder.create_column(ROW_GAP)
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
-	column.add_child(CardBuilder.create_label(definition.display_name, NAME_FONT_SIZE))
+	column.add_child(name_line)
 	var steps := CardBuilder.create_row(STEP_GAP)
 	var color: Color = UpgradeCard.CATEGORY_COLORS.get(definition.category, UpgradeCard.FRAME_COLOR)
 	for step in definition.max_level:
@@ -123,16 +156,14 @@ func _create_name_and_steps(definition: UpgradeDefinition, level: int) -> Contro
 	return column
 
 
-func _create_counts(definition: UpgradeDefinition, level: int, can_pick: bool) -> Control:
+func _create_counts(definition: UpgradeDefinition, level: int, state: String) -> Control:
 	var column := CardBuilder.create_column(0)
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	var level_text := "Stufe %d/%d" % [level, definition.max_level]
-	var remaining_text := _remaining_text(definition.max_level - level, can_pick)
-	var remaining_color := CardBuilder.VALUE_COLOR if can_pick else CardBuilder.ACCENT_COLOR
+	var is_open := state.begins_with(OPEN_PREFIX)
+	var state_color := CardBuilder.VALUE_COLOR if is_open else CardBuilder.ACCENT_COLOR
 	column.add_child(CardBuilder.create_label(level_text, COUNT_FONT_SIZE))
-	column.add_child(
-		CardBuilder.create_colored_label(remaining_text, COUNT_FONT_SIZE, remaining_color)
-	)
+	column.add_child(CardBuilder.create_colored_label(state, COUNT_FONT_SIZE, state_color))
 	for label: Label in column.get_children():
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	return column
@@ -140,5 +171,5 @@ func _create_counts(definition: UpgradeDefinition, level: int, can_pick: bool) -
 
 func _remaining_text(remaining: int, can_pick: bool) -> String:
 	if can_pick:
-		return "noch %d" % remaining
+		return "%s %d" % [OPEN_PREFIX, remaining]
 	return "Maximum" if remaining == 0 else "kein Platz"

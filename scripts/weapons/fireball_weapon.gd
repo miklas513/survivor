@@ -32,4 +32,4 @@ func _attack() -> bool:
 
 
 func _blast_radius() -> float:
-	return blast_radius + _level_bonus(blast_radius_per_level)
+	return _area(blast_radius + _level_bonus(blast_radius_per_level))
