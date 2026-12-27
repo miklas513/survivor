@@ -134,8 +134,8 @@ func _verify_upgrade_overview() -> void:
 	_check(
 		rows.size() + weapons.size() == system.definitions.size(), "every upgrade is listed once"
 	)
-	_check(rows[0] == "Vitality | Stufe 5/5 | Maximum", "full upgrade first: %s" % rows[0])
-	_check(rows[1] == "Arcane Power | Stufe 2/5 | noch 3", "picked upgrade next: %s" % rows[1])
+	_check(rows[0] == "Vitality | + | Stufe 5/5 | Maximum", "full upgrade first: %s" % rows[0])
+	_check(rows[1] == "Arcane Power | + | Stufe 2/5 | noch 3", "picked upgrade next: %s" % rows[1])
 	_check("Stufe 0/5 | noch 5" in rows[2], "open upgrades last: %s" % rows[2])
 	_check("Stufe 1/5 | noch 4" in weapons[3], "picked weapon can grow: %s" % weapons[3])
 	_check("Stufe 0/5 | kein Platz" in weapons[4], "weapon slots are full: %s" % weapons[4])

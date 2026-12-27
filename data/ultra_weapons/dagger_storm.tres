@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UltraWeaponDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/ultra_weapons/ultra_weapon_definition.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/ultra/dagger_storm.svg" id="2_icon"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/ultra/phantom_dagger.tscn" id="3_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"dagger_storm"
+display_name = "Dagger Storm"
+description = "Eine Wand aus Klingen durchbohrt ganze Reihen."
+icon = ExtResource("2_icon")
+weapon = &"dagger_throw"
+passive = &"keen_eye"
+damage_factor = 1.4
+projectile_scene = ExtResource("3_projectile")
+weapon_changes = {"extra_projectiles": 4, "pierced_enemies": 8, "spread_degrees": 20.0}

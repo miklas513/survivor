@@ -53,7 +53,7 @@ func _show_offers(system: Node) -> void:
 
 	for upgrade in _offers:
 		var next_level := int(system.call("get_level", upgrade.id)) + 1
-		_add_card(upgrade, next_level)
+		_add_card(upgrade, next_level, system.call("describe_ultra", upgrade))
 	_show_rerolls()
 
 
@@ -71,10 +71,11 @@ func _on_reroll_pressed() -> void:
 	_show_offers(system)
 
 
-func _add_card(upgrade: UpgradeDefinition, next_level: int) -> void:
+func _add_card(upgrade: UpgradeDefinition, next_level: int, ultra_hint: String) -> void:
 	var card := CARD_SCENE.instantiate() as UpgradeCard
 	_cards.add_child(card)
 	card.show_upgrade(upgrade, next_level)
+	card.show_ultra_hint(ultra_hint)
 	card.pressed.connect(_on_offer_selected.bind(upgrade))
 
 

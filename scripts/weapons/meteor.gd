@@ -3,7 +3,8 @@ extends Node3D
 const START_OFFSET := Vector3(3.0, 10.0, -3.0)
 const FALL_DURATION := 0.4
 const SPIN := Vector3(5.0, 3.0, 0.0)
-const BLAST_COLOR := Color(1.0, 0.5, 0.15, 0.6)
+
+@export var blast_color: Color = Color(1.0, 0.5, 0.15, 0.6)
 
 var damage: float = 1.0
 var blast_radius: float = 2.4
@@ -20,5 +21,5 @@ func fall_on(place: Vector3) -> void:
 func _strike() -> void:
 	for enemy in EnemyTargeting.find_in_radius(get_tree(), global_position, blast_radius):
 		enemy.call("take_damage", damage)
-	get_parent().add_child(WeaponEffects.blast(global_position, blast_radius, BLAST_COLOR))
+	get_parent().add_child(WeaponEffects.blast(global_position, blast_radius, blast_color))
 	queue_free()

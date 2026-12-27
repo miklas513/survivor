@@ -1,8 +1,8 @@
 extends CooldownWeapon
 
-const SLASH_COLOR := Color(0.88, 0.95, 1.0, 0.9)
 const SLASH_INNER_RATIO := 0.45
 
+@export var slash_color: Color = Color(0.88, 0.95, 1.0, 0.9)
 @export var arc_degrees: float = 130.0
 @export var arc_degrees_per_level: float = 30.0
 @export var reach_per_level: float = 0.2
@@ -31,7 +31,7 @@ func _is_in_arc(enemy: Node3D, direction: Vector3) -> bool:
 
 
 func _show_slash(direction: Vector3) -> void:
-	var slash := WeaponEffects.sector(SLASH_INNER_RATIO, _arc_degrees(), SLASH_COLOR)
+	var slash := WeaponEffects.sector(SLASH_INNER_RATIO, _arc_degrees(), slash_color)
 	slash.basis = Basis.looking_at(direction).scaled(Vector3.ONE * _reach())
 	slash.grow_from = 0.7
 	slash.duration = 0.22
@@ -43,4 +43,4 @@ func _arc_degrees() -> float:
 
 
 func _reach() -> float:
-	return definition.attack_range + _level_bonus(reach_per_level)
+	return _area(definition.attack_range + _level_bonus(reach_per_level))

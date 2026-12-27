@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UltraWeaponDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/ultra_weapons/ultra_weapon_definition.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/ultra/plague.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"plague"
+display_name = "Plague"
+description = "Eine riesige Seuchenwolke zersetzt alles um dich."
+icon = ExtResource("2_icon")
+weapon = &"poison_nova"
+passive = &"quick_feet"
+damage_factor = 2.5
+weapon_changes = {"cloud_color": Color(0.75, 0.3, 0.95, 0.65), "radius_per_level": 0.75}

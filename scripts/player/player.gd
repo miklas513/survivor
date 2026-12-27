@@ -29,6 +29,7 @@ var critical_chance: float = 0.0
 var critical_damage_mult: float = 1.0
 var poison_mult: float = 1.0
 var armor: float = 0.0
+var area_mult: float = 1.0
 var health_regen: float = 0.0
 
 var joystick_input: Vector2 = Vector2.ZERO
@@ -171,6 +172,8 @@ func apply_stat_bonus(stat: StringName, value: float) -> void:
 			critical_chance += value
 		&"critical_damage_mult":
 			critical_damage_mult += value
+		&"area_mult":
+			area_mult += value
 		&"health_regen":
 			health_regen += value
 		&"armor":

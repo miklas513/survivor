@@ -1,8 +1,8 @@
 extends CooldownWeapon
 
-const LIGHTNING_COLOR := Color(0.62, 0.86, 1.0)
 const HIT_HEIGHT := Vector3(0.0, 0.9, 0.0)
 
+@export var lightning_color: Color = Color(0.62, 0.86, 1.0)
 @export var base_targets: int = 3
 @export var jump_range: float = 5.0
 @export var damage_kept_per_jump: float = 0.9
@@ -23,7 +23,7 @@ func _attack() -> bool:
 		target.call("take_damage", damage)
 		damage *= damage_kept_per_jump
 		target = next
-	_projectile_parent().add_child(WeaponEffects.lightning(path, LIGHTNING_COLOR))
+	_projectile_parent().add_child(WeaponEffects.lightning(path, lightning_color))
 	return true
 
 

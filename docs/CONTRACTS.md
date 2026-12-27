@@ -759,6 +759,26 @@ countdown.
   (`class_name UpgradeDefinition`) + `data/upgrades/*.tres`. A run holds at most 4 weapons (the start weapon counts) and
   4 passives (`SLOTS_PER_CATEGORY`, owner decision). `get_offers()` leaves out what no longer fits and mixes both
   categories; `can_pick()`, `get_used_slots()`, `get_slot_limit()` and `get_remaining_picks()` feed the UI.
+- **Ultra weapons:** `data/ultra_weapons/*.tres` (`UltraWeaponDefinition`) pairs each weapon with one passive. When both are
+  at their maximum level, `UpgradeSystem` calls `AutoWeapon.evolve(ultra)` and emits `ultra_unlocked(ultra)`, which
+  `scenes/ui/ultra_banner.tscn` announces. `damage_factor` multiplies the damage, `projectile_scene` swaps the projectile
+  (`scenes/weapons/ultra/`) and `weapon_changes` sets exported weapon properties, so a new ultra weapon needs no code.
+  In half of all choices one card belongs to the pair with the most levels (`CLOSEST_PAIR_CHANCE`), so that a focused
+  player finishes about one or two ultra weapons per run.
+  The goal is about 2.5 to 4 times the damage of the full weapon (`tests/test_ultra_weapons.tscn` prints it).
+
+| Weapon | Passive | Ultra weapon |
+|---|---|---|
+| Magic Bolt | Arcane Power | Arcane Storm |
+| Fireball | Flame Tome (`area_mult` +8 %) | Inferno |
+| Dagger Throw | Keen Eye | Dagger Storm |
+| Nature Orb | Regeneration | World Tree |
+| Orbit Blades | Stone Skin | Blade Fortress |
+| Sword Slash | Vitality | Titan Slash |
+| Chain Lightning | Swift Hands | Thunderstorm |
+| Meteor Strike | Magnetism | Armageddon |
+| Poison Nova | Quick Feet | Plague |
+
 - `scenes/ui/touch_controls.tscn` is **Agent A's** (joystick + dash button). HUD must not overlap it.
   Root node is in group `touch_controls`; `release()` clears the joystick when the pause menu opens.
   Hidden and input-disabled on desktop unless `SaveManager.is_touch_controls_on_desktop()` (settings screen).

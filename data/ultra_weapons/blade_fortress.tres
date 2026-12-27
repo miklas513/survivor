@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UltraWeaponDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/ultra_weapons/ultra_weapon_definition.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/ultra/blade_fortress.svg" id="2_icon"]
+[ext_resource type="Material" path="res://assets/materials/ultra_projectile.tres" id="4_material"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"blade_fortress"
+display_name = "Blade Fortress"
+description = "Acht große Klingen halten Gegner weit auf Abstand."
+icon = ExtResource("2_icon")
+weapon = &"orbit_blades"
+passive = &"stone_skin"
+damage_factor = 2.5
+weapon_changes = {"base_orbit_radius": 2.1, "base_orbit_speed": 3.2, "blade_hit_radius": 0.95, "blade_material": ExtResource("4_material"), "blade_scale": 1.7, "extra_projectiles": 3}

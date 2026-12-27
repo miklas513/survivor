@@ -8,9 +8,11 @@ const TWO_PROJECTILES_LEVEL := 3
 const THREE_PROJECTILES_LEVEL := 5
 
 @export var definition: WeaponDefinition
+@export var extra_projectiles: int = 0
 
 var _unlocked: bool = false
 var _weapon_level: int = 1
+var _ultra: UltraWeaponDefinition = null
 
 @onready var _player := get_parent() as Node3D
 
@@ -32,13 +34,27 @@ func get_weapon_level() -> int:
 	return _weapon_level
 
 
+func evolve(ultra: UltraWeaponDefinition) -> void:
+	_ultra = ultra
+	for property: String in ultra.weapon_changes:
+		if property not in self:
+			push_error("AutoWeapon: %s has no '%s' for %s" % [name, property, ultra.id])
+			continue
+		set(property, ultra.weapon_changes[property])
+
+
+func is_ultra() -> bool:
+	return _ultra != null
+
+
 func _level_bonus(bonus_per_level: float) -> float:
 	return bonus_per_level * float(_weapon_level - 1)
 
 
 func _damage() -> float:
 	var level_mult := 1.0 + _level_bonus(definition.damage_bonus_per_level)
-	return definition.base_damage * level_mult * _player_multiplier(&"damage_mult")
+	var ultra_factor := _ultra.damage_factor if is_ultra() else 1.0
+	return definition.base_damage * level_mult * ultra_factor * _player_multiplier(&"damage_mult")
 
 
 func _roll_damage() -> float:
@@ -56,6 +72,10 @@ func _attack_interval() -> float:
 	return definition.base_interval / _player_multiplier(&"attack_speed_mult")
 
 
+func _area(radius: float) -> float:
+	return radius * _player_multiplier(&"area_mult")
+
+
 func _player_multiplier(stat: StringName) -> float:
 	var value: Variant = _player.get(stat)
 	if value is float:
@@ -65,10 +85,10 @@ func _player_multiplier(stat: StringName) -> float:
 
 func _projectile_count() -> int:
 	if _weapon_level >= THREE_PROJECTILES_LEVEL:
-		return 3
+		return 3 + extra_projectiles
 	if _weapon_level >= TWO_PROJECTILES_LEVEL:
-		return 2
-	return 1
+		return 2 + extra_projectiles
+	return 1 + extra_projectiles
 
 
 func _horizontal_direction_to(target: Node3D) -> Vector3:
@@ -92,8 +112,14 @@ func _fan_directions(direction: Vector3, spread_degrees: float) -> Array[Vector3
 	return directions
 
 
+func _projectile_scene() -> PackedScene:
+	if is_ultra() and _ultra.projectile_scene != null:
+		return _ultra.projectile_scene
+	return definition.projectile_scene
+
+
 func _launch_projectile(direction: Vector3, muzzle_distance: float) -> Node3D:
-	var projectile := definition.projectile_scene.instantiate() as Node3D
+	var projectile := _projectile_scene().instantiate() as Node3D
 	_projectile_parent().add_child(projectile)
 	projectile.global_position = global_position + direction * muzzle_distance
 	return projectile

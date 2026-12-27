@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/ultra_banner.gd" id="1_script"]
+
+[node name="UltraBanner" type="PanelContainer"]
+theme_type_variation = &"CardPanel"
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -270.0
+offset_top = -164.0
+offset_right = 270.0
+offset_bottom = -68.0
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="Row" type="HBoxContainer" parent="."]
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="UltraIcon" type="TextureRect" parent="Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 72)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="VBoxContainer" parent="Row"]
+size_flags_horizontal = 3
+mouse_filter = 2
+alignment = 1
+
+[node name="UltraName" type="Label" parent="Row/Text"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(1, 0.86, 0.45, 1)
+theme_override_font_sizes/font_size = 24
+
+[node name="UltraDescription" type="Label" parent="Row/Text"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
