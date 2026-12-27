@@ -170,10 +170,9 @@ func take_damage(amount: float) -> void:
 
 func _compute_separation() -> Vector3:
 	var repel := Vector3.ZERO
-	for other in get_tree().get_nodes_in_group("enemies"):
-		if other == self or not is_instance_valid(other):
-			continue
-		var offset := global_position - (other as Node3D).global_position
+	var here := global_position
+	for other_position in EnemyCrowd.get_positions(get_tree()):
+		var offset := here - other_position
 		offset.y = 0.0
 		var distance := offset.length()
 		if distance > MIN_SEPARATION_DISTANCE and distance < SEPARATION_DISTANCE:

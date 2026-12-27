@@ -45,7 +45,7 @@ const RAGE_AURA_HEIGHT := 0.06
 
 @export var display_name: String = "Der Waldkönig"
 @export var max_health: float = 2500.0
-@export var move_speed: float = 2.6
+@export var move_speed: float = 3.25
 @export var contact_damage: float = 20.0
 @export var contact_interval: float = 1.0
 @export var damage_reduction: float = 0.15
