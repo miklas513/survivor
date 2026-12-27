@@ -25,6 +25,7 @@ var pickup_radius_mult: float = 1.0
 var rare_drop_mult: float = 1.0
 var healing_mult: float = 1.0
 var critical_chance: float = 0.0
+var poison_mult: float = 1.0
 var armor: float = 0.0
 
 var joystick_input: Vector2 = Vector2.ZERO
@@ -129,6 +130,10 @@ func heal(amount: float) -> void:
 		return
 	health = minf(max_health, health + amount * healing_mult)
 	health_changed.emit(health, max_health)
+
+
+func show_model(model: Mesh) -> void:
+	_body.mesh = model
 
 
 func apply_stat_bonus(stat: StringName, value: float) -> void:

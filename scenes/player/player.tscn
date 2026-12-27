@@ -1,14 +1,19 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
-[ext_resource type="Script" path="res://scripts/weapons/weapon_manager.gd" id="2_weapon"]
-[ext_resource type="PackedScene" path="res://scenes/weapons/magic_bolt.tscn" id="3_bolt"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/weapon_pivot.tscn" id="2_weapon"]
 [ext_resource type="PackedScene" path="res://scenes/weapons/fireball_weapon.tscn" id="4_fireball"]
 [ext_resource type="PackedScene" path="res://scenes/weapons/orbit_blades.tscn" id="5_orbit"]
 [ext_resource type="ArrayMesh" path="res://assets/models/mage.res" id="6_model"]
 [ext_resource type="Material" path="res://assets/materials/creature.tres" id="7_creature"]
 [ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="8_body"]
 
+[ext_resource type="PackedScene" path="res://scenes/weapons/sword_slash.tscn" id="w_sword_slash"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/dagger_throw.tscn" id="w_dagger_throw"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/nature_orb.tscn" id="w_nature_orb"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/chain_lightning.tscn" id="w_chain_lightning"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/poison_nova.tscn" id="w_poison_nova"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/meteor_strike.tscn" id="w_meteor_strike"]
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
 radius = 0.4
 height = 1.7
@@ -28,13 +33,29 @@ material_override = ExtResource("7_creature")
 script = ExtResource("8_body")
 stride_radians_per_meter = 2.4
 
-[node name="WeaponPivot" type="Node3D" parent="."]
+[node name="WeaponPivot" parent="." instance=ExtResource("2_weapon")]
 position = Vector3(0, 1.2, 0)
-script = ExtResource("2_weapon")
-bolt_scene = ExtResource("3_bolt")
 
 [node name="FireballWeapon" parent="." instance=ExtResource("4_fireball")]
 position = Vector3(0, 1.2, 0)
 
 [node name="OrbitBlades" parent="." instance=ExtResource("5_orbit")]
+position = Vector3(0, 1.2, 0)
+
+[node name="SwordSlash" parent="." instance=ExtResource("w_sword_slash")]
+position = Vector3(0, 1.2, 0)
+
+[node name="DaggerThrow" parent="." instance=ExtResource("w_dagger_throw")]
+position = Vector3(0, 1.2, 0)
+
+[node name="NatureOrb" parent="." instance=ExtResource("w_nature_orb")]
+position = Vector3(0, 1.2, 0)
+
+[node name="ChainLightning" parent="." instance=ExtResource("w_chain_lightning")]
+position = Vector3(0, 1.2, 0)
+
+[node name="PoisonNova" parent="." instance=ExtResource("w_poison_nova")]
+position = Vector3(0, 1.2, 0)
+
+[node name="MeteorStrike" parent="." instance=ExtResource("w_meteor_strike")]
 position = Vector3(0, 1.2, 0)

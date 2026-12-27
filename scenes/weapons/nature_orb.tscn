@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/throwing_weapon.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/nature_orb.tres" id="2_definition"]
+
+[node name="NatureOrb" type="Node3D"]
+script = ExtResource("1_script")
+spread_degrees = 25.0
+pierced_enemies = 100
+poison_dps_ratio = 0.9
+poison_duration = 4.0
+definition = ExtResource("2_definition")

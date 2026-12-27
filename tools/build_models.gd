@@ -8,6 +8,9 @@ const OUTPUT_PATTERN := "res://assets/models/%s.res"
 const GROUND_COVER_VARIANTS := 4
 const MODEL_NAMES: Array[String] = [
 	"mage",
+	"knight",
+	"rogue",
+	"druid",
 	"goblin",
 	"zombie",
 	"shadow_bat",
@@ -22,6 +25,9 @@ const MODEL_NAMES: Array[String] = [
 	"fireball",
 	"magic_bolt",
 	"orbit_blade",
+	"dagger",
+	"nature_orb",
+	"meteor",
 	"health_orb",
 ]
 

@@ -11,5 +11,4 @@ category = "Weapon"
 description = "Mehr Projektile und Schaden."
 icon = ExtResource("2_icon")
 max_level = 5
-start_level = 1
 weapon_node_name = "WeaponPivot"

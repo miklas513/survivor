@@ -2,13 +2,30 @@ extends Node3D
 class_name AutoWeapon
 
 const MIN_STAT_MULTIPLIER := 0.1
+const CRITICAL_DAMAGE_MULTIPLIER := 2.0
 const MIN_AIM_DISTANCE_SQUARED := 0.0001
 const TWO_PROJECTILES_LEVEL := 3
 const THREE_PROJECTILES_LEVEL := 5
 
+@export var definition: WeaponDefinition
+
+var _unlocked: bool = false
 var _weapon_level: int = 1
 
 @onready var _player := get_parent() as Node3D
+
+
+func unlock() -> void:
+	_unlocked = true
+
+
+func is_unlocked() -> bool:
+	return _unlocked
+
+
+func upgrade_weapon() -> int:
+	_weapon_level = mini(_weapon_level + 1, definition.max_level)
+	return _weapon_level
 
 
 func get_weapon_level() -> int:
@@ -19,12 +36,24 @@ func _level_bonus(bonus_per_level: float) -> float:
 	return bonus_per_level * float(_weapon_level - 1)
 
 
-func _damage_mult() -> float:
-	return _player_multiplier(&"damage_mult")
+func _damage() -> float:
+	var level_mult := 1.0 + _level_bonus(definition.damage_bonus_per_level)
+	return definition.base_damage * level_mult * _player_multiplier(&"damage_mult")
 
 
-func _attack_speed_mult() -> float:
-	return _player_multiplier(&"attack_speed_mult")
+func _roll_damage() -> float:
+	var critical_chance: Variant = _player.get("critical_chance")
+	if critical_chance is float and randf() < critical_chance:
+		return _damage() * CRITICAL_DAMAGE_MULTIPLIER
+	return _damage()
+
+
+func _poison_dps(ratio: float) -> float:
+	return _damage() * ratio * _player_multiplier(&"poison_mult")
+
+
+func _attack_interval() -> float:
+	return definition.base_interval / _player_multiplier(&"attack_speed_mult")
 
 
 func _player_multiplier(stat: StringName) -> float:
@@ -63,8 +92,8 @@ func _fan_directions(direction: Vector3, spread_degrees: float) -> Array[Vector3
 	return directions
 
 
-func _launch_projectile(scene: PackedScene, direction: Vector3, muzzle_distance: float) -> Node3D:
-	var projectile := scene.instantiate() as Node3D
+func _launch_projectile(direction: Vector3, muzzle_distance: float) -> Node3D:
+	var projectile := definition.projectile_scene.instantiate() as Node3D
 	_projectile_parent().add_child(projectile)
 	projectile.global_position = global_position + direction * muzzle_distance
 	return projectile

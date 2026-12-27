@@ -196,12 +196,12 @@ Run-Start-Werte (Damage, HP, Move, Pickup-Radius, Rare-Drop).
 ### M2.6 Charaktere & Unlocks (P3) — erledigt
 - [x] Charakter-Definitionen (`data/characters/*.tres`) mit Startwaffe und Stat-Modifikatoren.
 - [x] Mage-Startwerte an GDD §3 anpassen.
-- [x] Knight (Sword Slash), Rogue (Dagger Throw), Druid (Nature Orb) als spätere Inhalte.
+- [x] Knight (Sword Slash), Rogue (Dagger Throw), Druid (Nature Orb) spielbar.
 - [x] Unlock-Bedingungen: Knight = Mage Lv15, Rogue = 500 Kills, Druid = Forest King besiegt.
 
-`CharacterDefinition` + `CharacterCatalog` laden vier datengetriebene Helden. Der Magier ist in 0.1
-spielbar (+20 % Schaden, −10 % max. HP); Ritter, Schurkin und Druidin werden über Lebenszeit-Kills,
-höchstes Level und Boss-Siege freigeschaltet, ihre Startwaffen folgen als spätere Inhalte. Die
+`CharacterDefinition` + `CharacterCatalog` laden vier datengetriebene Helden. Alle vier sind
+spielbar; Magier (+20 % Schaden, −10 % max. HP); Ritter, Schurkin und Druidin werden über Lebenszeit-Kills,
+höchstes Level und Boss-Siege freigeschaltet. Die
 Heldenauswahl (`scenes/heroes/heroes.tscn`) ist über das Hauptmenü erreichbar; die gewählte Figur wird im
 Save gehalten und vor den Haven-Boni auf den Spieler angewendet. Test: `tests/test_heroes.tscn`.
 
@@ -227,7 +227,7 @@ Test: `tests/test_quests.tscn`.
 ## Später (nach 0.1)
 
 - [ ] Waffen-Evolutionen: Fireball + Flame Tome → **Inferno** (weiteres Beispieldesign).
-- [ ] Weitere Waffen: Chain Lightning, Poison Nova, Meteor Strike.
+- [x] Weitere Waffen: Chain Lightning, Poison Nova, Meteor Strike.
 - [ ] Weitere Biome: Vergessene Mine, Eislande, Vulkanregion, Schattenreich.
 - [ ] Weitere Bosse und Elite-Varianten.
 - [ ] Object Pooling für Gegner/Projektile.

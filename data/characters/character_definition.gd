@@ -6,6 +6,7 @@ class_name CharacterDefinition
 @export var title: String
 @export var description: String
 @export var icon: Texture2D
+@export var model: Mesh
 @export var start_weapon: StringName
 @export var start_weapon_name: String
 @export var health_mult: float = 1.0
@@ -15,7 +16,7 @@ class_name CharacterDefinition
 @export var armor: float = 0.0
 @export var healing_mult: float = 1.0
 @export var critical_chance: float = 0.0
-@export var playable: bool = false
+@export var poison_mult: float = 1.0
 @export var unlock_kind: StringName = &"default"
 @export var unlock_value: int = 0
 @export var unlock_text: String

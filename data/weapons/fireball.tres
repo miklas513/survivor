@@ -10,6 +10,7 @@ display_name = "Fireball"
 description = "Explodiert beim Aufprall und entzündet Gegner."
 max_level = 5
 base_damage = 18.0
+damage_bonus_per_level = 0.2
 base_interval = 2.2
 attack_range = 16.0
 projectile_scene = ExtResource("2_projectile")

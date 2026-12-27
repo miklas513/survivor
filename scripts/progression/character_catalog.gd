@@ -25,7 +25,7 @@ func get_definition(id: StringName) -> CharacterDefinition:
 
 func get_selected_id() -> StringName:
 	var definition := get_definition(SaveManager.get_selected_character())
-	if definition != null and definition.playable and is_unlocked(definition):
+	if definition != null and is_unlocked(definition):
 		return definition.id
 	return DEFAULT_CHARACTER_ID
 
@@ -40,7 +40,7 @@ func is_unlocked(definition: CharacterDefinition) -> bool:
 
 func can_select(id: StringName) -> bool:
 	var definition := get_definition(id)
-	return definition != null and definition.playable and is_unlocked(definition)
+	return is_unlocked(definition)
 
 
 func select(id: StringName) -> bool:
@@ -64,8 +64,6 @@ func refresh_unlocks() -> Array[StringName]:
 func get_status_text(definition: CharacterDefinition) -> String:
 	if not is_unlocked(definition):
 		return "Gesperrt: " + definition.unlock_text
-	if not definition.playable:
-		return "Freigeschaltet · Startwaffe folgt"
 	if get_selected_id() == definition.id:
 		return "Ausgewählt"
 	return "Verfügbar"
@@ -74,8 +72,6 @@ func get_status_text(definition: CharacterDefinition) -> String:
 func get_button_text(definition: CharacterDefinition) -> String:
 	if not is_unlocked(definition):
 		return "Gesperrt"
-	if not definition.playable:
-		return "Waffe folgt"
 	if get_selected_id() == definition.id:
 		return "Ausgewählt"
 	return "Auswählen"
@@ -88,6 +84,7 @@ func get_stat_summary(definition: CharacterDefinition) -> String:
 	_append_percent(parts, definition.move_speed_mult, "Tempo")
 	_append_percent(parts, definition.attack_speed_mult, "Angriffstempo")
 	_append_percent(parts, definition.healing_mult, "Heilung")
+	_append_percent(parts, definition.poison_mult, "Gift")
 	if definition.armor > 0.0:
 		_append_percent(parts, 1.0 + definition.armor, "Rüstung")
 	if definition.critical_chance > 0.0:
@@ -109,10 +106,12 @@ func apply_to_player(player: Node) -> void:
 	_multiply_stat(player, &"damage_mult", definition.damage_mult)
 	_multiply_stat(player, &"attack_speed_mult", definition.attack_speed_mult)
 	_multiply_stat(player, &"healing_mult", definition.healing_mult)
+	_multiply_stat(player, &"poison_mult", definition.poison_mult)
 	player.set("critical_chance", float(player.get("critical_chance")) + definition.critical_chance)
 	player.set(
 		"armor", clampf(float(player.get("armor")) + definition.armor, 0.0, PlayerScript.MAX_ARMOR)
 	)
+	player.call("show_model", definition.model)
 	player.set("health", player.get("max_health"))
 
 	if player.has_signal("health_changed"):

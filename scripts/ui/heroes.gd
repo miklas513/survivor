@@ -132,8 +132,6 @@ func _refresh() -> void:
 func _status_color(definition: CharacterDefinition) -> Color:
 	if not _catalog.is_unlocked(definition):
 		return LOCKED_COLOR
-	if not definition.playable:
-		return CardBuilder.VALUE_COLOR
 	if _catalog.get_selected_id() == definition.id:
 		return CardBuilder.ACCENT_COLOR
 	return CardBuilder.SUCCESS_COLOR

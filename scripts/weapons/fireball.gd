@@ -4,10 +4,6 @@ const HOMING_STRENGTH := 2.0
 const MIN_STEERING_LENGTH_SQUARED := 0.0001
 const MIN_BLAST_RADIUS := 0.5
 const EXPLOSION_COLOR := Color(1.0, 0.45, 0.1, 0.55)
-const EXPLOSION_GLOW_COLOR := Color(1.0, 0.35, 0.05)
-const EXPLOSION_GLOW_ENERGY := 3.0
-const EXPLOSION_MESH_RADIUS := 0.5
-const EXPLOSION_DURATION := 0.25
 
 @export var speed: float = 14.0
 @export var lifetime: float = 3.0
@@ -79,18 +75,11 @@ func _explode() -> void:
 		return
 	_exploded = true
 
-	for enemy in EnemyTargeting.get_living_enemies(get_tree()):
-		if _is_in_blast_radius(enemy):
-			_hit_enemy(enemy)
+	for enemy in EnemyTargeting.find_in_radius(get_tree(), global_position, blast_radius):
+		_hit_enemy(enemy)
 
-	_spawn_explosion_visual()
+	get_parent().add_child(WeaponEffects.blast(global_position, blast_radius, EXPLOSION_COLOR))
 	queue_free()
-
-
-func _is_in_blast_radius(enemy: Node3D) -> bool:
-	var offset := enemy.global_position - global_position
-	offset.y = 0.0
-	return offset.length() <= blast_radius
 
 
 func _hit_enemy(enemy: Node3D) -> void:
@@ -98,34 +87,3 @@ func _hit_enemy(enemy: Node3D) -> void:
 		enemy.call("take_damage", damage)
 	if enemy.has_method("apply_burn"):
 		enemy.call("apply_burn", burn_dps, burn_duration)
-
-
-func _spawn_explosion_visual() -> void:
-	var visual := MeshInstance3D.new()
-	visual.mesh = _create_explosion_mesh()
-	get_parent().add_child(visual)
-	visual.global_position = global_position
-
-	var final_scale := Vector3.ONE * (blast_radius / EXPLOSION_MESH_RADIUS)
-	var tween := visual.create_tween()
-	tween.set_parallel(true)
-	tween.tween_property(visual, "scale", final_scale, EXPLOSION_DURATION)
-	tween.tween_property(visual, "transparency", 1.0, EXPLOSION_DURATION)
-	tween.chain().tween_callback(visual.queue_free)
-
-
-func _create_explosion_mesh() -> SphereMesh:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = EXPLOSION_COLOR
-	material.emission_enabled = true
-	material.emission = EXPLOSION_GLOW_COLOR
-	material.emission_energy_multiplier = EXPLOSION_GLOW_ENERGY
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-
-	var sphere := SphereMesh.new()
-	sphere.radius = EXPLOSION_MESH_RADIUS
-	sphere.height = EXPLOSION_MESH_RADIUS * 2.0
-	sphere.radial_segments = 16
-	sphere.rings = 8
-	sphere.material = material
-	return sphere

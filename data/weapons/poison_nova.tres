@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/weapons/weapon_definition.gd" id="1_weapon"]
+
+
+[resource]
+script = ExtResource("1_weapon")
+id = &"poison_nova"
+display_name = "Poison Nova"
+description = "Eine Giftwolke breitet sich um dich aus."
+base_damage = 5.0
+damage_bonus_per_level = 0.2
+base_interval = 2.6
+attack_range = 3.6

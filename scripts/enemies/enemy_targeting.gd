@@ -16,6 +16,16 @@ static func get_living_enemies(tree: SceneTree) -> Array[Node3D]:
 	return enemies
 
 
+static func find_in_radius(tree: SceneTree, center: Vector3, radius: float) -> Array[Node3D]:
+	var enemies: Array[Node3D] = []
+	for enemy in get_living_enemies(tree):
+		var offset := enemy.global_position - center
+		offset.y = 0.0
+		if offset.length() <= radius:
+			enemies.append(enemy)
+	return enemies
+
+
 static func find_nearest(origin: Node3D, max_distance: float) -> Node3D:
 	var nearest: Node3D = null
 	var nearest_distance := max_distance

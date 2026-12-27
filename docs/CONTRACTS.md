@@ -374,7 +374,7 @@ applies all purchased upgrades after `RunManager.start_run()`, so they affect ev
 `data/characters/character_definition.gd` (`class_name CharacterDefinition`) is the data-driven character
 definition: `id`, `display_name`, `title`, `description`, `start_weapon`, `start_weapon_name`,
 `health_mult`, `move_speed_mult`, `damage_mult`, `attack_speed_mult`, `armor`, `healing_mult`,
-`critical_chance`, `playable`, `unlock_kind` (`default`/`level`/`kills`/`boss`), `unlock_value`,
+`critical_chance`, `poison_mult`, `model`, `unlock_kind` (`default`/`level`/`kills`/`boss`), `unlock_value`,
 `unlock_text` and `sort_order`.
 
 | Id | Name | Start weapon | Modifiers | Unlock |
@@ -382,19 +382,19 @@ definition: `id`, `display_name`, `title`, `description`, `start_weapon`, `start
 | `mage` | Magier · Arkanist | Magic Bolt | +20 % damage, −10 % max HP | default |
 | `knight` | Ritter · Wächter | Sword Slash | +25 % max HP, +10 % armor | Mage level 15 |
 | `rogue` | Schurkin · Schattenklinge | Dagger Throw | +20 % move speed, +10 % crit | 500 lifetime kills |
-| `druid` | Druidin · Naturhüterin | Nature Orb | +20 % healing | Forest King defeated |
+| `druid` | Druidin · Naturhüterin | Nature Orb | +20 % healing, +25 % poison | Forest King defeated |
 
-Only the Mage is playable in 0.1 (`playable = true`). The other three can be unlocked and are shown in the
-Heroes screen, but their start weapons are later content.
+Every unlocked hero is playable. `start_weapon` is an upgrade id: `game.gd` calls `UpgradeSystem.grant(start_weapon)`, so the
+weapon starts at level 1 and all other weapons stay locked until picked. `model` replaces the mesh of the player's `Body`.
 
 `scripts/progression/character_catalog.gd` (`class_name CharacterCatalog`) loads and sorts
 `data/characters/*.tres`. `get_selected_definition()` falls back to the Mage when the saved character is
-missing, locked or not playable. `select(id)` persists through `SaveManager.set_selected_character()`.
+missing or locked. `select(id)` persists through `SaveManager.set_selected_character()`.
 `refresh_unlocks()` evaluates lifetime stats and unlocks qualifying characters. `apply_to_player(player)`
 multiplies the player's base stats, sets `health` to the new max and emits `health_changed`.
 
 `scenes/heroes/heroes.tscn` + `scripts/ui/heroes.gd` (`PROCESS_MODE_ALWAYS`) shows one card per character,
-its stats, start weapon, lock reason or „Startwaffe folgt“ state. The main menu's „Helden“ button opens it.
+its stats, start weapon, and lock reason. The main menu's „Helden“ button opens it.
 `scripts/game/game.gd` applies the selected character **before** the Haven upgrades, so the Mage starts at
 90 HP and the permanent Vitality bonus adds on top.
 
@@ -415,6 +415,23 @@ draw call plus its shadow.
 - Scenery uses `scenery.tres` and projectiles `projectile.tres`; both show the vertex colours of built models.
 
 ## Weapons (Agent C)
+
+All weapons extend `AutoWeapon` (`definition`, `unlock()`, `is_unlocked()`, `upgrade_weapon()`, `get_weapon_level()`,
+damage, critical hits, attack interval). Weapons that fire on a timer extend `CooldownWeapon` and implement
+`_attack() -> bool` (false = no target, try again soon). A critical hit deals double damage. Every enemy in group
+`enemies` needs `take_damage`, `apply_burn` and `apply_poison`; burn and poison use `DamageOverTime` and add up.
+Short visuals come from `WeaponEffects` (`blast`, `sector`, `lightning`) as self-freeing `FadingEffect` nodes.
+
+| Weapon | Script | Behaviour (level 1) |
+|---|---|---|
+| Sword Slash | `sword_slash.gd` | 26 damage to all in a 130° swing, reach 3 m, every 0.85 s |
+| Dagger Throw | `throwing_weapon.gd` | 10 damage, each dagger hits 2 enemies, every 0.6 s |
+| Nature Orb | `throwing_weapon.gd` | 9 damage and poison to all it touches, every 1.5 s |
+| Chain Lightning | `chain_lightning.gd` | 16 damage, 3 targets, one more per level, every 1.8 s |
+| Poison Nova | `poison_nova.gd` | 5 damage and poison within 3.6 m, every 2.6 s |
+| Meteor Strike | `meteor_strike.gd` | 34 damage within 2.4 m of a random enemy, every 3.2 s |
+
+Test: `tests/test_new_weapons.tscn`.
 
 `res://scripts/weapons/weapon_manager.gd`, attached to `scenes/weapons/weapon_pivot.tscn` (Node3D):
 
@@ -690,7 +707,7 @@ countdown.
   ("Nächster Run") unpauses, resets `RunManager` and reloads the current scene; `HomeButton`
   ("Zur Heimatbasis") calls `RunManager.abort_run()` and opens the Haven.
 - `scenes/heroes/heroes.tscn` — character select (`PROCESS_MODE_ALWAYS`). Shows stats, start weapon and
-  unlock state; only unlocked and playable characters can be selected. The main menu's „Helden“ button
+  unlock state; only unlocked characters can be selected. The main menu's „Helden“ button
   opens it.
 - `scenes/quests/quests.tscn` — quest overview (`PROCESS_MODE_ALWAYS`). Lists the main quest chain and
   challenges with title, description, progress, status, reward and the mine-unlock state; „Zurück“ returns
@@ -717,7 +734,7 @@ then weapon level +1), `orbit_blades` (unlock at first pick, then weapon level +
 (+20 max HP), `quick_feet` (+8 % move speed), `magnetism` (+25 % pickup radius). `max_level = 5` each.
 Effects live in the `.tres` files: `weapon_node_name` names the player child to unlock or upgrade, `stat` and
 `stat_bonus` go to `apply_stat_bonus()`. A new upgrade needs no script change.
-`magic_bolt` has `start_level = 1` (owned from the start), so it is offered four times.
+The hero's start weapon is granted at the start of the run, so it is offered four times.
 Offers: 3 random, no duplicates, skip maxed-out.
 
 ## Ownership

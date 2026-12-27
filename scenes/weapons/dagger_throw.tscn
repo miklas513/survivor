@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/throwing_weapon.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/dagger_throw.tres" id="2_definition"]
+
+[node name="DaggerThrow" type="Node3D"]
+script = ExtResource("1_script")
+pierced_enemies = 2
+definition = ExtResource("2_definition")

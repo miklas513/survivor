@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://data/characters/character_definition.gd" id="1_character"]
 [ext_resource type="Texture2D" path="res://assets/icons/druid.svg" id="2_icon"]
+[ext_resource type="ArrayMesh" path="res://assets/models/druid.res" id="3_model"]
 
 [resource]
 script = ExtResource("1_character")
@@ -10,9 +11,11 @@ display_name = "Druidin"
 title = "Naturhüterin"
 description = "Eine Hüterin des Waldes, die Heilung und Naturmagie beherrscht."
 icon = ExtResource("2_icon")
+model = ExtResource("3_model")
 start_weapon = &"nature_orb"
 start_weapon_name = "Naturkugel"
 healing_mult = 1.2
+poison_mult = 1.25
 unlock_kind = &"boss"
 unlock_value = 1
 unlock_text = "Besiege den Waldkönig."

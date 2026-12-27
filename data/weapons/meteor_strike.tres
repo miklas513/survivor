@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/weapons/weapon_definition.gd" id="1_weapon"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/meteor.tscn" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_weapon")
+id = &"meteor_strike"
+display_name = "Meteor Strike"
+description = "Meteore stürzen auf Gegnergruppen."
+base_damage = 34.0
+damage_bonus_per_level = 0.2
+base_interval = 3.2
+attack_range = 13.0
+projectile_scene = ExtResource("2_projectile")
