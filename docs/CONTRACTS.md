@@ -395,6 +395,20 @@ its stats, start weapon, lock reason or „Startwaffe folgt“ state. The main m
 `scripts/game/game.gd` applies the selected character **before** the Haven upgrades, so the Mage starts at
 90 HP and the permanent Vitality bonus adds on top.
 
+## Creature models
+
+Creatures are self-made low-poly models with one mesh, one surface and one shared material, so each costs one
+draw call plus its shadow.
+
+- Recipes live in `tools/models/<name>_model.gd` and use `tools/models/low_poly_builder.gd`. After changing one,
+  run `godot --headless --path . -s res://tools/build_models.gd`; it writes `assets/models/<name>.res`. Commit both.
+- Models stand on `y = 0` and look along `+Z`. Vertex alpha 0 makes a part glow. `UV2` holds the swing amplitude and
+  pivot height of a limb, `UV.x` marks parts that bob with each step.
+- `Body` of every enemy is a `CreatureBody` (`scripts/visuals/creature_body.gd`): `start_flash()`, `stop_flash()`,
+  `is_flashing()` and `walk(distance)`. It sets the shader's instance parameters, so the material is never duplicated.
+- `assets/materials/creature.tres` is for built models. Godot primitives lack the swing data and must use
+  `placeholder_creature.tres`, otherwise they are drawn distorted. Headless tests cannot detect this.
+
 ## Weapons (Agent C)
 
 `res://scripts/weapons/weapon_manager.gd`, attached to `scenes/weapons/weapon_pivot.tscn` (Node3D):

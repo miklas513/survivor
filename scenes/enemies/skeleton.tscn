@@ -1,33 +1,14 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/enemy.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/enemies/skeleton.tres" id="2_definition"]
+[ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="3_body"]
+[ext_resource type="Material" path="res://assets/materials/creature.tres" id="4_creature"]
+[ext_resource type="ArrayMesh" path="res://assets/models/skeleton.res" id="5_model"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_skeleton"]
 radius = 0.4
 height = 1.5
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bone"]
-albedo_color = Color(0.8471, 0.8275, 0.7608, 1)
-roughness = 0.9
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
-radius = 0.35
-height = 1.2
-radial_segments = 12
-rings = 6
-material = SubResource("StandardMaterial3D_bone")
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_skull"]
-albedo_color = Color(0.9373, 0.9137, 0.8392, 1)
-roughness = 0.85
-
-[sub_resource type="SphereMesh" id="SphereMesh_skull"]
-radius = 0.22
-height = 0.44
-radial_segments = 12
-rings = 6
-material = SubResource("StandardMaterial3D_skull")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_health"]
 albedo_color = Color(0.25, 0.9, 0.35, 1)
@@ -50,12 +31,9 @@ position = Vector3(0, 0.75, 0)
 shape = SubResource("CapsuleShape3D_skeleton")
 
 [node name="Body" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.6, 0)
-mesh = SubResource("CapsuleMesh_body")
-
-[node name="Skull" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.55, 0)
-mesh = SubResource("SphereMesh_skull")
+mesh = ExtResource("5_model")
+material_override = ExtResource("4_creature")
+script = ExtResource("3_body")
 
 [node name="HealthBar" type="Node3D" parent="."]
 position = Vector3(0, 2.05, 0)

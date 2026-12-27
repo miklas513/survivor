@@ -1,0 +1,33 @@
+extends MeshInstance3D
+class_name CreatureBody
+
+const FLASH_PARAMETER := &"flash"
+const WALK_PHASE_PARAMETER := &"walk_phase"
+const STRIDE_RADIANS_PER_METER := 3.2
+
+var walk_phase: float = randf() * TAU
+
+var _flashing: bool = false
+
+
+func _ready() -> void:
+	set_instance_shader_parameter(WALK_PHASE_PARAMETER, walk_phase)
+
+
+func is_flashing() -> bool:
+	return _flashing
+
+
+func start_flash() -> void:
+	_flashing = true
+	set_instance_shader_parameter(FLASH_PARAMETER, 1.0)
+
+
+func stop_flash() -> void:
+	_flashing = false
+	set_instance_shader_parameter(FLASH_PARAMETER, 0.0)
+
+
+func walk(distance: float) -> void:
+	walk_phase = fposmod(walk_phase + distance * STRIDE_RADIANS_PER_METER, TAU)
+	set_instance_shader_parameter(WALK_PHASE_PARAMETER, walk_phase)

@@ -39,14 +39,11 @@ var _contact_cooldown: float = 0.0
 var _separation_timer: float = 0.0
 var _separation: Vector3 = Vector3.ZERO
 var _flash_time: float = 0.0
-var _flashing: bool = false
-var _body_material: StandardMaterial3D = null
-var _base_color: Color = Color(0.85, 0.83, 0.76)
 var _burn_dps: float = 0.0
 var _burn_time_left: float = 0.0
 var _burn_tick: float = 0.0
 
-@onready var _body: MeshInstance3D = $Body
+@onready var _body: CreatureBody = $Body
 @onready var _health_bar: Node3D = $HealthBar
 
 
@@ -54,14 +51,6 @@ func _ready() -> void:
 	_apply_definition()
 	health = max_health
 	_player = get_tree().get_first_node_in_group("player") as Node3D
-
-	var material := _body.get_active_material(0)
-	if material is StandardMaterial3D:
-		var duplicated := material.duplicate() as StandardMaterial3D
-		if duplicated != null:
-			_body_material = duplicated
-			_base_color = duplicated.albedo_color
-			_body.material_override = duplicated
 
 	_update_health_bar()
 	health_changed.emit(health, max_health)
@@ -149,6 +138,7 @@ func _steering_towards(to_player: Vector3) -> Vector3:
 func _move_along(steering: Vector3, delta: float) -> void:
 	velocity = steering * move_speed
 	move_and_slide()
+	_body.walk(move_speed * delta)
 	if steering.length_squared() > MIN_DIRECTION_LENGTH_SQUARED:
 		var target_yaw := atan2(steering.x, steering.z)
 		rotation.y = lerp_angle(rotation.y, target_yaw, clampf(delta * TURN_SPEED, 0.0, 1.0))
@@ -168,9 +158,7 @@ func take_damage(amount: float) -> void:
 
 	health -= maxf(0.0, amount) * (1.0 - damage_reduction)
 	_flash_time = FLASH_DURATION
-	_flashing = true
-	if _body_material != null:
-		_body_material.albedo_color = Color.WHITE
+	_body.start_flash()
 
 	if health <= 0.0:
 		_die()
@@ -195,13 +183,11 @@ func _compute_separation() -> Vector3:
 
 
 func _update_flash(delta: float) -> void:
-	if not _flashing:
+	if not _body.is_flashing():
 		return
 	_flash_time -= delta
 	if _flash_time <= 0.0:
-		_flashing = false
-		if _body_material != null:
-			_body_material.albedo_color = _base_color
+		_body.stop_flash()
 
 
 func _update_burn(delta: float) -> void:
