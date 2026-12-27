@@ -79,13 +79,11 @@ func _verify_catalog_and_locks() -> void:
 	for id in [&"knight", &"rogue", &"druid"]:
 		var definition := catalog.get_definition(id)
 		_check(
-			definition != null and not catalog.is_owned(definition),
-			String(id) + " starts locked"
+			definition != null and not catalog.is_owned(definition), String(id) + " starts locked"
 		)
 		var status: Label = _heroes.get_status_label(id)
 		_check(
-			status != null and status.text.begins_with("Ziel: "),
-			String(id) + " shows lock reason"
+			status != null and status.text.begins_with("Ziel: "), String(id) + " shows lock reason"
 		)
 		var button: Button = _heroes.get_select_button(id)
 		_check(button != null and button.disabled, String(id) + " button is disabled")
