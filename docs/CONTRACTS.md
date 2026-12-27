@@ -538,7 +538,7 @@ is the dedicated 08:00 mini-boss: large armored skeleton with axe, purple aura, 
 Pickups extend `MagnetPickup` (`scripts/progression/magnet_pickup.gd`): float, fly to the player, then `collect()`.
 
 Health orb: `res://scenes/enemies/health_orb.tscn`, group `health_orbs`, heals 20 % of max health and waits while the player is
-healthy. `EnemyDefinition.health_drop_chance`: 1.5 % for normal enemies, 50 % for elites (owner decision, 2026-12-27).
+healthy. `EnemyDefinition.health_drop_chance`: 1.5 % for normal enemies, 5 % for elites (owner decision, 2026-12-27; 50 % flooded the elite wave).
 Test: `tests/test_health_orbs.tscn`.
 
 XP crystal: `res://scenes/enemies/xp_crystal.tscn`, Area3D, layer 5, mask 2, `@export var value := 1`.
