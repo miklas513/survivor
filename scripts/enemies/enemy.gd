@@ -18,7 +18,6 @@ const SEPARATION_DISTANCE := 0.9
 const MIN_SEPARATION_DISTANCE := 0.001
 const SEPARATION_STRENGTH := 0.8
 const FLASH_DURATION := 0.08
-const BURN_TICK_INTERVAL := 0.5
 const MIN_HEALTH_BAR_SCALE := 0.001
 const HEALTH_ORB_OFFSET := Vector3(0.6, 0.0, 0.0)
 const PICKUP_SPAWN_HEIGHT := 0.55
@@ -42,9 +41,8 @@ var _contact_cooldown: float = 0.0
 var _separation_timer: float = 0.0
 var _separation: Vector3 = Vector3.ZERO
 var _flash_time: float = 0.0
-var _burn_dps: float = 0.0
-var _burn_time_left: float = 0.0
-var _burn_tick: float = 0.0
+var _burn := DamageOverTime.new()
+var _poison := DamageOverTime.new()
 
 @onready var _body: CreatureBody = $Body
 @onready var _health_bar: Node3D = $HealthBar
@@ -93,10 +91,11 @@ func is_alive() -> bool:
 
 
 func apply_burn(dps: float, duration: float) -> void:
-	if dead or dps <= 0.0 or duration <= 0.0:
-		return
-	_burn_dps = maxf(_burn_dps, dps)
-	_burn_time_left = maxf(_burn_time_left, duration)
+	_burn.apply(dps, duration)
+
+
+func apply_poison(dps: float, duration: float) -> void:
+	_poison.apply(dps, duration)
 
 
 func _physics_process(delta: float) -> void:
@@ -105,7 +104,7 @@ func _physics_process(delta: float) -> void:
 
 	_contact_cooldown = maxf(0.0, _contact_cooldown - delta)
 	_update_flash(delta)
-	_update_burn(delta)
+	_suffer_damage_over_time(delta)
 	if dead:
 		return
 
@@ -193,17 +192,10 @@ func _update_flash(delta: float) -> void:
 		_body.stop_flash()
 
 
-func _update_burn(delta: float) -> void:
-	if _burn_time_left <= 0.0:
-		_burn_dps = 0.0
-		_burn_tick = 0.0
-		return
-
-	_burn_time_left -= delta
-	_burn_tick -= delta
-	if _burn_tick <= 0.0:
-		_burn_tick = BURN_TICK_INTERVAL
-		take_damage(_burn_dps * BURN_TICK_INTERVAL)
+func _suffer_damage_over_time(delta: float) -> void:
+	var damage := _burn.tick(delta) + _poison.tick(delta)
+	if damage > 0.0:
+		take_damage(damage)
 
 
 func _update_health_bar() -> void:

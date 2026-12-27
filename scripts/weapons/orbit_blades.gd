@@ -1,43 +1,29 @@
 extends AutoWeapon
 
-const DAMAGE_BONUS_PER_LEVEL := 0.15
 const PLAYER_PROJECTILES_LAYER := 4
 const ENEMIES_LAYER := 3
 const BLADE_MESH: Mesh = preload("res://assets/models/orbit_blade.res")
 const BLADE_MATERIAL: Material = preload("res://assets/materials/projectile.tres")
 
-@export var definition: WeaponDefinition
 @export var base_orbit_radius: float = 2.2
 @export var orbit_radius_per_level: float = 0.2
 @export var base_orbit_speed: float = 2.4
 @export var orbit_speed_per_level: float = 0.25
 @export var blade_hit_radius: float = 0.5
 
-var _unlocked: bool = false
 var _orbit_angle: float = 0.0
 var _blades: Array[Area3D] = []
 var _hit_cooldowns: Dictionary = {}
 
 
-func _ready() -> void:
-	if definition == null:
-		definition = load("res://data/weapons/orbit_blades.tres")
-	set_physics_process(_unlocked)
-
-
 func unlock() -> void:
-	_unlocked = true
-	set_physics_process(true)
+	super()
 	_rebuild_blades()
 
 
-func is_unlocked() -> bool:
-	return _unlocked
-
-
 func upgrade_weapon() -> int:
-	_weapon_level = mini(_weapon_level + 1, definition.max_level)
-	unlock()
+	super()
+	_rebuild_blades()
 	return _weapon_level
 
 
@@ -46,7 +32,7 @@ func get_blade_count() -> int:
 
 
 func _physics_process(delta: float) -> void:
-	if not RunManager.run_active:
+	if not _unlocked or not RunManager.run_active:
 		return
 
 	_tick_hit_cooldowns(delta)
@@ -76,9 +62,9 @@ func _damage_overlapping_enemies(blade: Area3D) -> void:
 		var enemy_id := body.get_instance_id()
 		if _hit_cooldowns.has(enemy_id):
 			continue
-		_hit_cooldowns[enemy_id] = _hit_interval()
+		_hit_cooldowns[enemy_id] = _attack_interval()
 		if body.has_method("take_damage"):
-			body.call("take_damage", _damage())
+			body.call("take_damage", _roll_damage())
 
 
 func _rebuild_blades() -> void:
@@ -125,11 +111,3 @@ func _orbit_radius() -> float:
 
 func _orbit_speed() -> float:
 	return base_orbit_speed + _level_bonus(orbit_speed_per_level)
-
-
-func _damage() -> float:
-	return definition.base_damage * (1.0 + _level_bonus(DAMAGE_BONUS_PER_LEVEL)) * _damage_mult()
-
-
-func _hit_interval() -> float:
-	return definition.base_interval / _attack_speed_mult()

@@ -22,7 +22,6 @@ const CHASE_TURN_SPEED := 5.0
 const TELEGRAPH_TURN_SPEED := 4.0
 const RECOVERY_DURATION := 0.55
 const FLASH_DURATION := 0.08
-const BURN_TICK_INTERVAL := 0.5
 
 const SPIKE_RING_RADIUS := 2.4
 const SUMMON_RING_RADIUS := 2.6
@@ -87,9 +86,8 @@ var _charge_hit: bool = false
 var _strike_positions: Array[Vector3] = []
 var _player: Node3D = null
 var _flash_time: float = 0.0
-var _burn_dps: float = 0.0
-var _burn_time_left: float = 0.0
-var _burn_tick: float = 0.0
+var _burn := DamageOverTime.new()
+var _poison := DamageOverTime.new()
 
 @onready var _body: CreatureBody = $Body
 @onready var _telegraphs: Node3D = $Telegraphs
@@ -118,10 +116,11 @@ func is_enraged() -> bool:
 
 
 func apply_burn(dps: float, duration: float) -> void:
-	if _dead or dps <= 0.0 or duration <= 0.0:
-		return
-	_burn_dps = maxf(_burn_dps, dps)
-	_burn_time_left = maxf(_burn_time_left, duration)
+	_burn.apply(dps, duration)
+
+
+func apply_poison(dps: float, duration: float) -> void:
+	_poison.apply(dps, duration)
 
 
 func _physics_process(delta: float) -> void:
@@ -130,7 +129,7 @@ func _physics_process(delta: float) -> void:
 
 	_contact_cooldown = maxf(0.0, _contact_cooldown - delta)
 	_update_flash(delta)
-	_update_burn(delta)
+	_suffer_damage_over_time(delta)
 	if _dead:
 		return
 
@@ -406,17 +405,10 @@ func _update_flash(delta: float) -> void:
 		_body.stop_flash()
 
 
-func _update_burn(delta: float) -> void:
-	if _burn_time_left <= 0.0:
-		_burn_dps = 0.0
-		_burn_tick = 0.0
-		return
-
-	_burn_time_left -= delta
-	_burn_tick -= delta
-	if _burn_tick <= 0.0:
-		_burn_tick = BURN_TICK_INTERVAL
-		take_damage(_burn_dps * BURN_TICK_INTERVAL)
+func _suffer_damage_over_time(delta: float) -> void:
+	var damage := _burn.tick(delta) + _poison.tick(delta)
+	if damage > 0.0:
+		take_damage(damage)
 
 
 func _distance_to_player() -> float:

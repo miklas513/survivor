@@ -14,6 +14,7 @@ func _ready() -> void:
 
 	_pivot = load("res://scenes/weapons/weapon_pivot.tscn").instantiate()
 	player.add_child(_pivot)
+	_pivot.call("unlock")
 
 	_target = StaticBody3D.new()
 	_target.name = "DummyEnemy"

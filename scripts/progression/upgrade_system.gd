@@ -10,8 +10,6 @@ var _levels: Dictionary = {}
 func _ready() -> void:
 	add_to_group("upgrade_system")
 	definitions.assign(ResourceDirectory.load_of_type(UPGRADE_DIR, UpgradeDefinition))
-	for definition in definitions:
-		_levels[definition.id] = definition.start_level
 
 
 func get_offers(count: int = 3) -> Array[UpgradeDefinition]:
@@ -26,6 +24,14 @@ func get_offers(count: int = 3) -> Array[UpgradeDefinition]:
 
 func get_level(id: StringName) -> int:
 	return int(_levels.get(id, 0))
+
+
+func grant(id: StringName) -> void:
+	for definition in definitions:
+		if definition.id == id:
+			apply(definition)
+			return
+	push_error("UpgradeSystem: no upgrade called '%s'" % id)
 
 
 func apply(upgrade: UpgradeDefinition) -> void:
