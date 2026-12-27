@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/skeleton.tscn" id="2_skeleton"]
@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="12_pause"]
 [ext_resource type="Script" path="res://scripts/quests/cursed_crystal_spawner.gd" id="13_quest_spawner"]
 [ext_resource type="PackedScene" path="res://scenes/game/tree.tscn" id="14_tree"]
+[ext_resource type="Script" path="res://scripts/game/endless_map.gd" id="15_map"]
 
 [sub_resource type="Environment" id="Environment_game"]
 background_mode = 1
@@ -29,10 +30,10 @@ roughness = 1.0
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
 material = SubResource("StandardMaterial3D_ground")
-size = Vector2(60, 60)
+size = Vector2(240, 240)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
-size = Vector3(60, 1, 60)
+size = Vector3(240, 1, 240)
 
 [node name="Game" type="Node3D" groups=["game"]]
 script = ExtResource("11_game")
@@ -45,71 +46,109 @@ rotation_degrees = Vector3(-55, -35, 0)
 light_energy = 1.1
 shadow_enabled = true
 
-[node name="Ground" type="StaticBody3D" parent="."]
+[node name="EndlessMap" type="Node3D" parent="." node_paths=PackedStringArray("focus")]
+process_priority = 1
+script = ExtResource("15_map")
+focus = NodePath("../CameraRig")
+
+[node name="Ground" type="StaticBody3D" parent="EndlessMap"]
 collision_layer = 1
 collision_mask = 0
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="EndlessMap/Ground"]
 mesh = SubResource("PlaneMesh_ground")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EndlessMap/Ground"]
 position = Vector3(0, -0.5, 0)
 shape = SubResource("BoxShape3D_ground")
 
-[node name="Props" type="Node3D" parent="."]
+[node name="Props" type="Node3D" parent="EndlessMap"]
 
-[node name="Tree01" parent="Props" instance=ExtResource("14_tree")]
+[node name="Tree01" parent="EndlessMap/Props" instance=ExtResource("14_tree")]
 position = Vector3(-18, 0, -14)
 scale = Vector3(1.1, 1.15, 1.1)
 
-[node name="Tree02" parent="Props" instance=ExtResource("14_tree")]
+[node name="Tree02" parent="EndlessMap/Props" instance=ExtResource("14_tree")]
 position = Vector3(14, 0, -19)
 scale = Vector3(0.95, 1.0, 0.95)
 
-[node name="Tree03" parent="Props" instance=ExtResource("14_tree")]
+[node name="Tree03" parent="EndlessMap/Props" instance=ExtResource("14_tree")]
 position = Vector3(22, 0, 6)
 scale = Vector3(1.05, 1.05, 1.05)
 
-[node name="Tree04" parent="Props" instance=ExtResource("14_tree")]
+[node name="Tree04" parent="EndlessMap/Props" instance=ExtResource("14_tree")]
 position = Vector3(-21, 0, 12)
 scale = Vector3(1.15, 1.2, 1.15)
 
-[node name="Tree05" parent="Props" instance=ExtResource("14_tree")]
+[node name="Tree05" parent="EndlessMap/Props" instance=ExtResource("14_tree")]
 position = Vector3(-10, 0, 22)
 
-[node name="Tree06" parent="Props" instance=ExtResource("14_tree")]
+[node name="Tree06" parent="EndlessMap/Props" instance=ExtResource("14_tree")]
 position = Vector3(8, 0, 24)
 scale = Vector3(0.9, 0.95, 0.9)
 
-[node name="Tree07" parent="Props" instance=ExtResource("14_tree")]
+[node name="Tree07" parent="EndlessMap/Props" instance=ExtResource("14_tree")]
 position = Vector3(24, 0, -8)
 
-[node name="Tree08" parent="Props" instance=ExtResource("14_tree")]
+[node name="Tree08" parent="EndlessMap/Props" instance=ExtResource("14_tree")]
 position = Vector3(-24, 0, -6)
 scale = Vector3(0.95, 1.0, 0.95)
 
-[node name="Tree09" parent="Props" instance=ExtResource("14_tree")]
+[node name="Tree09" parent="EndlessMap/Props" instance=ExtResource("14_tree")]
 position = Vector3(17, 0, 17)
 scale = Vector3(1.1, 1.1, 1.1)
 
-[node name="Tree10" parent="Props" instance=ExtResource("14_tree")]
+[node name="Tree10" parent="EndlessMap/Props" instance=ExtResource("14_tree")]
 position = Vector3(-16, 0, -20)
 
-[node name="Tree11" parent="Props" instance=ExtResource("14_tree")]
+[node name="Tree11" parent="EndlessMap/Props" instance=ExtResource("14_tree")]
 position = Vector3(6, 0, 10)
 scale = Vector3(0.8, 0.85, 0.8)
 
-[node name="Tree12" parent="Props" instance=ExtResource("14_tree")]
+[node name="Tree12" parent="EndlessMap/Props" instance=ExtResource("14_tree")]
 position = Vector3(-8, 0, 6)
 scale = Vector3(0.85, 0.9, 0.85)
 
-[node name="Tree13" parent="Props" instance=ExtResource("14_tree")]
+[node name="Tree13" parent="EndlessMap/Props" instance=ExtResource("14_tree")]
 position = Vector3(12, 0, -6)
 scale = Vector3(0.9, 0.95, 0.9)
 
-[node name="Tree14" parent="Props" instance=ExtResource("14_tree")]
+[node name="Tree14" parent="EndlessMap/Props" instance=ExtResource("14_tree")]
 position = Vector3(-6, 0, -10)
 scale = Vector3(0.8, 0.85, 0.8)
+
+[node name="Tree15" parent="EndlessMap/Props" instance=ExtResource("14_tree")]
+position = Vector3(-34, 0, -31)
+
+[node name="Tree16" parent="EndlessMap/Props" instance=ExtResource("14_tree")]
+position = Vector3(-12, 0, -34)
+
+[node name="Tree17" parent="EndlessMap/Props" instance=ExtResource("14_tree")]
+position = Vector3(9, 0, -31)
+
+[node name="Tree18" parent="EndlessMap/Props" instance=ExtResource("14_tree")]
+position = Vector3(33, 0, -27)
+
+[node name="Tree19" parent="EndlessMap/Props" instance=ExtResource("14_tree")]
+position = Vector3(36, 0, -2)
+
+[node name="Tree20" parent="EndlessMap/Props" instance=ExtResource("14_tree")]
+position = Vector3(31, 0, 20)
+
+[node name="Tree21" parent="EndlessMap/Props" instance=ExtResource("14_tree")]
+position = Vector3(35, 0, 35)
+
+[node name="Tree22" parent="EndlessMap/Props" instance=ExtResource("14_tree")]
+position = Vector3(13, 0, 36)
+
+[node name="Tree23" parent="EndlessMap/Props" instance=ExtResource("14_tree")]
+position = Vector3(-9, 0, 33)
+
+[node name="Tree24" parent="EndlessMap/Props" instance=ExtResource("14_tree")]
+position = Vector3(-31, 0, 30)
+
+[node name="Tree25" parent="EndlessMap/Props" instance=ExtResource("14_tree")]
+position = Vector3(-36, 0, 3)
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
 
