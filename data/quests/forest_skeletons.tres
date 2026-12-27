@@ -13,3 +13,4 @@ filter = &"skeleton"
 target = 100
 reward_gold = 25
 sort_order = 20
+target_name = "Skelette"

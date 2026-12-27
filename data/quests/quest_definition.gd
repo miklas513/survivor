@@ -10,3 +10,6 @@ class_name QuestDefinition
 @export var target: int = 1
 @export var reward_gold: int = 0
 @export var sort_order: int = 0
+@export var target_name: String
+@export var tracker_text: String
+@export var unlocked_map_name: String

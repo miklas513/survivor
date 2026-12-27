@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/quests/quest_definition.gd" id="1_quest"]
+
+[resource]
+script = ExtResource("1_quest")
+id = &"ice_boss"
+title = "Der Frostdrache"
+description = "Besiege den Frostdrachen in den Eislanden und schalte das Inferno frei."
+category = &"main"
+objective = &"defeat_boss"
+filter = &"frost_dragon"
+target = 1
+reward_gold = 200
+sort_order = 60
+target_name = "Frostdrache"
+tracker_text = "Besiege den Frostdrachen"
+unlocked_map_name = "Inferno"

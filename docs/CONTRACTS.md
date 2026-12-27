@@ -227,6 +227,9 @@ func get_tracker_text() -> String
 | `forest_skeletons` | main | `kill_enemy` | `skeleton` | 100 | 25 |
 | `forest_crystals` | main | `collect_crystal` | – | 3 | 25 |
 | `forest_boss` | main | `defeat_boss` | `forest_king` | 1 | 100 |
+| `mine_boss` | main | `defeat_boss` | `crystal_queen` | 1 | 150 |
+| `ice_boss` | main | `defeat_boss` | `frost_dragon` | 1 | 200 |
+| `inferno_boss` | main | `defeat_boss` | `hell_lord` | 1 | 250 |
 | `challenge_kills` | challenge | `kill_enemy` | – | 100 | 30 |
 | `challenge_level` | challenge | `reach_level` | – | 10 | 30 |
 | `challenge_survive` | challenge | `survive_time` | – | 300 | 30 |
@@ -611,9 +614,11 @@ applies it in `_enter_tree()` and adds the terrain as `EndlessMap`. `MapCatalog`
 |---|---|---|---|---|
 | `cursed_forest` | open | `data/enemies/` | Skeleton Warlord | Forest King |
 | `forgotten_mine` | Forest King (`forest_boss`) | `data/enemies/mine/`: spider, bat, stone golem, crystal golem | Mine Warden | Crystal Queen |
+| `frozen_lands` | Crystal Queen (`mine_boss`) | `data/enemies/ice/`: wolf, wisp, yeti, frost knight | Yeti Chief | Frost Dragon |
+| `inferno` | Frost Dragon (`ice_boss`) | `data/enemies/inferno/`: imp, flame skull, brute, hellhound, hell knight | Infernal Smith | Hell Lord |
 
 The spawner hands its `EnemyDefinition` to the enemy, so several definitions can share one scene (`cave_bat` uses
-`shadow_bat.tscn`). Gaps between solid props in the mine stay wider than 2.2 m, so every boss fits through.
+`shadow_bat.tscn`). Gaps between solid props on the maps after the forest stay wider than 2.2 m, so every boss fits through.
 In simulated runs without permanent upgrades the mine kills a simple bot after 1 to 8 minutes, the forest after 5 or later.
 Test: `tests/test_maps.tscn`.
 
@@ -634,7 +639,8 @@ therefore repeats every 80 m in all directions and the player never reaches an e
 
 ## Boss: `scripts/bosses/boss.gd` + `scenes/bosses/*.tscn`
 
-Both bosses share the script. `attack_rotation` picks from `spikes`, `charge`, `summon` and `shards` (a star of marked lines);
+All bosses share the script. `attack_rotation` picks from `spikes`, `charge`, `summon`, `shards` (a star of marked lines),
+`nova` (a large disc around the boss) and `rain` (many discs around the player);
 `summoned_scene` and `summoned_id` name the helpers. The text below describes the Forest King.
 
 `ForestKing` is a `CharacterBody3D` in groups `boss` and `enemies` (layer 3, mask 1|2). Stats: 4000 HP,

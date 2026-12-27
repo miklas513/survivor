@@ -12,8 +12,16 @@ const ATTACK_CHARGE := &"charge"
 const ATTACK_SUMMON := &"summon"
 const ATTACK_RAGE := &"rage"
 const ATTACK_SHARDS := &"shards"
+const ATTACK_NOVA := &"nova"
+const ATTACK_RAIN := &"rain"
 const ATTACKS: Array[StringName] = [
-	ATTACK_SPIKES, ATTACK_CHARGE, ATTACK_SUMMON, ATTACK_RAGE, ATTACK_SHARDS
+	ATTACK_SPIKES,
+	ATTACK_CHARGE,
+	ATTACK_SUMMON,
+	ATTACK_RAGE,
+	ATTACK_SHARDS,
+	ATTACK_NOVA,
+	ATTACK_RAIN,
 ]
 
 const MIN_DIRECTION_LENGTH_SQUARED := 0.0001
@@ -27,6 +35,8 @@ const FLASH_DURATION := 0.08
 const SPIKE_RING_RADIUS := 2.4
 const SHARD_SPACING := 1.2
 const SHARD_HALF_WIDTH := 0.9
+const NOVA_RINGS: Array[float] = [0.45, 0.9]
+const NOVA_SPIKES_PER_RING := 14
 const SUMMON_RING_RADIUS := 2.6
 const SUMMON_DIFFICULTY := 2.5
 
@@ -72,6 +82,16 @@ const RAGE_AURA_HEIGHT := 0.06
 @export var shard_length: float = 11.0
 @export var shard_damage: float = 25.0
 @export var shard_telegraph: float = 1.0
+
+@export_group("Nova")
+@export var nova_radius: float = 5.5
+@export var nova_damage: float = 32.0
+@export var nova_telegraph: float = 1.25
+
+@export_group("Rain")
+@export var rain_count: int = 12
+@export var rain_spread: float = 7.0
+@export var rain_telegraph: float = 1.1
 
 @export_group("Charge")
 @export var charge_telegraph: float = 0.85
@@ -281,6 +301,12 @@ func _begin_attack(kind: StringName) -> void:
 		ATTACK_SHARDS:
 			_state_timer = shard_telegraph
 			_telegraph_shards()
+		ATTACK_NOVA:
+			_state_timer = nova_telegraph
+			_telegraphs.add_disc(global_position, nova_radius, SPIKE_MARKER_COLOR)
+		ATTACK_RAIN:
+			_state_timer = rain_telegraph
+			_telegraph_rain()
 		ATTACK_CHARGE:
 			_state_timer = charge_telegraph
 			_telegraph_charge()
@@ -299,8 +325,10 @@ func _execute_attack() -> void:
 	_telegraphs.clear()
 
 	match kind:
-		ATTACK_SPIKES:
+		ATTACK_SPIKES, ATTACK_RAIN:
 			_execute_spikes()
+		ATTACK_NOVA:
+			_execute_nova()
 		ATTACK_SHARDS:
 			_execute_shards()
 		ATTACK_SUMMON:
@@ -328,7 +356,20 @@ func _telegraph_spikes() -> void:
 	_strike_positions.append(center)
 	for i in range(1, spike_count):
 		_strike_positions.append(center + _ring_offset(i, spike_count) * SPIKE_RING_RADIUS)
+	_mark_strike_positions()
 
+
+func _telegraph_rain() -> void:
+	_strike_positions.clear()
+	var center := Vector3(_player.global_position.x, 0.0, _player.global_position.z)
+	_strike_positions.append(center)
+	for i in range(1, rain_count):
+		var distance := rain_spread * sqrt(randf())
+		_strike_positions.append(center + _ring_offset(i, rain_count) * distance)
+	_mark_strike_positions()
+
+
+func _mark_strike_positions() -> void:
 	for strike_position in _strike_positions:
 		_telegraphs.add_disc(strike_position, spike_radius, SPIKE_MARKER_COLOR)
 
@@ -341,6 +382,15 @@ func _execute_spikes() -> void:
 		if offset.length() <= spike_radius:
 			_damage_player(spike_damage)
 	_strike_positions.clear()
+
+
+func _execute_nova() -> void:
+	for ring in NOVA_RINGS:
+		for i in NOVA_SPIKES_PER_RING:
+			var offset := _ring_offset(i, NOVA_SPIKES_PER_RING) * nova_radius * ring
+			_telegraphs.add_spike(global_position + offset)
+	if _distance_to_player() <= nova_radius:
+		_damage_player(nova_damage)
 
 
 func _telegraph_shards() -> void:

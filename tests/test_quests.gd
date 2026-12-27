@@ -33,7 +33,7 @@ func _ready() -> void:
 
 	_cleanup()
 	if _failures == 0:
-		print("TEST_QUESTS OK quests=7 completed=7 gold=240 mine=true")
+		print("TEST_QUESTS OK quests=10 completed=10 gold=840 mine=true")
 	else:
 		push_error("TEST_QUESTS FAILED: %d issue(s)" % _failures)
 
@@ -50,8 +50,8 @@ func _setup_world() -> void:
 
 
 func _verify_definitions() -> void:
-	_check(QuestManager.get_definitions().size() == 7, "seven quest definitions")
-	_check(QuestManager.get_main_quests().size() == 4, "four main quests")
+	_check(QuestManager.get_definitions().size() == 10, "ten quest definitions")
+	_check(QuestManager.get_main_quests().size() == 7, "seven main quests")
 	_check(QuestManager.get_challenges().size() == 3, "three challenges")
 
 	var main_ids: Array[StringName] = []
@@ -62,6 +62,9 @@ func _verify_definitions() -> void:
 		QuestManager.MAIN_SKELETONS,
 		QuestManager.MAIN_CRYSTALS,
 		QuestManager.MAIN_BOSS,
+		&"mine_boss",
+		&"ice_boss",
+		&"inferno_boss",
 	]
 	_check(main_ids == expected_main, "main quest order")
 
@@ -203,16 +206,14 @@ func _verify_boss() -> void:
 	)
 	_check(QuestManager.is_mine_unlocked(), "boss completion unlocks the mine")
 	_check(SaveManager.get_gold() == 240, "boss reward")
-	_check(QuestManager.get_active_main_quest() == null, "main quest chain is complete")
-	_check(
-		QuestManager.get_tracker_text().contains("Vergessene Mine"), "tracker announces the mine"
-	)
-
 	var quest_label := _hud.get_node_or_null("QuestLabel") as Label
-	_check(
-		quest_label != null and quest_label.text.contains("Vergessene Mine"),
-		"HUD tracker updates on completion"
-	)
+	_check(quest_label.text.contains("Kristallkönigin"), "HUD tracker names the next boss")
+	for boss_id: StringName in [&"crystal_queen", &"frost_dragon", &"hell_lord"]:
+		_check(QuestManager.get_active_main_quest().filter == boss_id, "%s is next" % boss_id)
+		QuestManager.register_boss_defeated(boss_id)
+	_check(SaveManager.get_gold() == 840, "rewards of all bosses")
+	_check(QuestManager.get_active_main_quest() == null, "main quest chain is complete")
+	_check(quest_label.text.contains("abgeschlossen"), "HUD announces the finished main quest")
 
 
 func _verify_quest_ui() -> void:
@@ -220,7 +221,7 @@ func _verify_quest_ui() -> void:
 	add_child(_quest_ui)
 	await get_tree().process_frame
 
-	_check(int(_quest_ui.call("get_quest_card_count")) == 7, "quest UI shows seven cards")
+	_check(int(_quest_ui.call("get_quest_card_count")) == 10, "quest UI shows ten cards")
 
 	var boss_progress := _quest_ui.call("get_progress_label", QuestManager.MAIN_BOSS) as Label
 	_check(
@@ -241,7 +242,7 @@ func _verify_quest_ui() -> void:
 	_check(mine_label != null and mine_label.visible, "quest UI shows the mine unlocked")
 
 	var gold_label := _quest_ui.get_node_or_null("Margin/Root/Header/GoldLabel") as Label
-	_check(gold_label != null and gold_label.text == "Gold: 240", "quest UI shows gold")
+	_check(gold_label != null and gold_label.text == "Gold: 840", "quest UI shows gold")
 
 
 func _verify_persistence() -> void:
@@ -264,7 +265,7 @@ func _verify_persistence() -> void:
 		QuestManager.get_progress(QuestManager.CHALLENGE_SURVIVE) == 300,
 		"survival challenge persists"
 	)
-	_check(SaveManager.get_gold() == 240, "quest rewards persist")
+	_check(SaveManager.get_gold() == 840, "quest rewards persist")
 	_check(QuestManager.is_mine_unlocked(), "mine unlock persists")
 
 
@@ -272,7 +273,7 @@ func _verify_abort() -> void:
 	QuestManager.start_run()
 	_check(not QuestManager.get_tracker_text().is_empty(), "restarted run tracks the tracker")
 	QuestManager.register_boss_defeated(&"forest_king")
-	_check(SaveManager.get_gold() == 240, "completed quests do not reward twice")
+	_check(SaveManager.get_gold() == 840, "completed quests do not reward twice")
 	RunManager.start_run()
 	RunManager.abort_run()
 	_check(QuestManager.get_tracker_text().is_empty(), "aborting a run stops quest tracking")

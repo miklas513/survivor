@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WaveDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/waves/wave_definition.gd" id="1_wave"]
+
+[resource]
+script = ExtResource("1_wave")
+id = &"ice_elites"
+display_name = "Eisritter"
+start_time = 240.0
+spawn_interval = 0.64
+max_alive = 95
+difficulty = 1.95
+wave_kind = &"elite"

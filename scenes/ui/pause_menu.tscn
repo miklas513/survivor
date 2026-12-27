@@ -35,7 +35,7 @@ horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="Center/Columns/Panel/VBox"]
 theme_type_variation = &"SubtitleLabel"
-text = "Der Wald wartet."
+text = "Der Kampf wartet auf dich."
 horizontal_alignment = 1
 
 [node name="Divider" type="HSeparator" parent="Center/Columns/Panel/VBox"]

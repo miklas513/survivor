@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/quests/quest_definition.gd" id="1_quest"]
+
+[resource]
+script = ExtResource("1_quest")
+id = &"inferno_boss"
+title = "Der Höllenfürst"
+description = "Besiege den Höllenfürsten im Inferno."
+category = &"main"
+objective = &"defeat_boss"
+filter = &"hell_lord"
+target = 1
+reward_gold = 250
+sort_order = 70
+target_name = "Höllenfürst"
+tracker_text = "Besiege den Höllenfürsten"

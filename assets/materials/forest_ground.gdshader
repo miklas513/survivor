@@ -5,6 +5,7 @@ uniform vec3 moss_color : source_color = vec3(0.145, 0.265, 0.205);
 uniform vec3 grass_color : source_color = vec3(0.17, 0.305, 0.215);
 uniform vec3 meadow_color : source_color = vec3(0.2, 0.345, 0.225);
 uniform vec3 soil_color : source_color = vec3(0.245, 0.235, 0.19);
+uniform float soil_glow = 0.0;
 uniform float patch_size = 40.0;
 uniform float detail_size = 9.0;
 uniform float edge_softness = 0.02;
@@ -27,8 +28,10 @@ void fragment() {
 
 	vec3 color = mix(moss_color, grass_color, layer(grass_height, 0.44));
 	color = mix(color, meadow_color, layer(grass_height, 0.6));
-	color = mix(color, soil_color, layer(soil_height, 0.7));
+	float soil = layer(soil_height, 0.7);
+	color = mix(color, soil_color, soil);
 	ALBEDO = color;
+	EMISSION = soil_color * soil * soil_glow;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.1;
 }
