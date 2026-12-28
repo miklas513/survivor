@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/menu_background.tscn" id="bg_forest"]
 [ext_resource type="Script" path="res://scripts/ui/hero_tabs.gd" id="2_tabs"]
 [ext_resource type="Script" path="res://scripts/ui/slot_filter.gd" id="3_filter"]
+[ext_resource type="PackedScene" path="res://scenes/equipment/boss_treasures.tscn" id="4_treasures"]
 
 [node name="Equipment" type="Control"]
 process_mode = 3
@@ -46,6 +47,13 @@ text = "Ausrüstung"
 [node name="Spacer" type="Control" parent="Margin/Root/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="TreasureButton" type="Button" parent="Margin/Root/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(230, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Boss-Schätze 0/8"
 
 [node name="GoldLabel" type="Label" parent="Margin/Root/Header"]
 unique_name_in_owner = true
@@ -124,3 +132,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
+
+[node name="BossTreasures" parent="." instance=ExtResource("4_treasures")]
+unique_name_in_owner = true
+layout_mode = 1

@@ -482,7 +482,12 @@ func _on_summoned_died() -> void:
 func take_damage(amount: float) -> void:
 	if _dead:
 		return
+	_lose_health(amount)
+	if not _dead:
+		get_tree().call_group("hit_listeners", "on_enemy_hit", self)
 
+
+func _lose_health(amount: float) -> void:
 	health = maxf(0.0, health - maxf(0.0, amount) * (1.0 - damage_reduction))
 	_flash_time = FLASH_DURATION
 	_body.start_flash()
@@ -517,7 +522,7 @@ func _update_flash(delta: float) -> void:
 func _suffer_damage_over_time(delta: float) -> void:
 	var damage := _burn.tick(delta) + _poison.tick(delta)
 	if damage > 0.0:
-		take_damage(damage)
+		_lose_health(damage)
 
 
 func _distance_to_player() -> float:

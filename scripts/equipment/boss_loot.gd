@@ -11,6 +11,7 @@ func drop_from_miniboss() -> void:
 
 func drop_from_boss() -> void:
 	_drop(BOSS_ROLLS)
+	_drop_treasure()
 
 
 func get_dropped_names() -> PackedStringArray:
@@ -28,7 +29,24 @@ func _drop(rolls: int) -> void:
 		text = "Inventar voll: für %d Gold verkauft." % rarity.sell_price
 	_dropped_names.append(item_name)
 	get_tree().call_group(
-		"announcements", "announce", catalog.get_slot(best.slot).icon, item_name, text
+		"announcements", "announce", catalog.get_item_icon(best), item_name, text
+	)
+
+
+func _drop_treasure() -> void:
+	var treasure := BossTreasure.roll(
+		EquipmentInventory.new(), RunManager.map.boss_id, RunManager.difficulty
+	)
+	if treasure == null:
+		return
+	treasure.hand_over()
+	_dropped_names.append(treasure.get_summary())
+	get_tree().call_group(
+		"announcements",
+		"announce",
+		treasure.definition.icon,
+		treasure.get_title(),
+		treasure.get_text()
 	)
 
 

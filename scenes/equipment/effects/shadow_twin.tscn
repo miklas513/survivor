@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/heroes/bone_servant.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="2_body"]
+[ext_resource type="Material" path="res://assets/materials/creature.tres" id="3_creature"]
+[ext_resource type="ArrayMesh" path="res://assets/models/mage.res" id="4_model"]
+
+[node name="ShadowTwin" type="Node3D"]
+script = ExtResource("1_script")
+move_speed = 9.0
+damage = 18.0
+strike_interval = 0.5
+strike_range = 1.6
+hunting_range = 8.0
+lifetime = 3.5
+
+[node name="Body" type="MeshInstance3D" parent="."]
+mesh = ExtResource("4_model")
+material_override = ExtResource("3_creature")
+instance_shader_parameters/tint = Color(0.3, 0.12, 0.7, 1)
+script = ExtResource("2_body")

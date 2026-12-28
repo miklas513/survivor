@@ -5,6 +5,7 @@ var id: int = 0
 var slot: StringName = &""
 var rarity: StringName = &""
 var set_id: StringName = &""
+var unique_id: StringName = &""
 var stats: Dictionary[StringName, float] = {}
 
 
@@ -14,6 +15,7 @@ static func from_dictionary(raw: Dictionary) -> EquipmentItem:
 	item.slot = StringName(str(raw.get("slot", "")))
 	item.rarity = StringName(str(raw.get("rarity", "")))
 	item.set_id = StringName(str(raw.get("set", "")))
+	item.unique_id = StringName(str(raw.get("unique", "")))
 	var raw_stats: Variant = raw.get("stats")
 	if raw_stats is Dictionary:
 		for stat in raw_stats:
@@ -25,13 +27,20 @@ func to_dictionary() -> Dictionary:
 	var raw_stats := {}
 	for stat in stats:
 		raw_stats[String(stat)] = stats[stat]
-	return {
+	var raw := {
 		"id": id,
 		"slot": String(slot),
 		"rarity": String(rarity),
 		"set": String(set_id),
 		"stats": raw_stats,
 	}
+	if is_unique():
+		raw["unique"] = String(unique_id)
+	return raw
+
+
+func is_unique() -> bool:
+	return not unique_id.is_empty()
 
 
 static func _read_number(raw: Variant) -> float:

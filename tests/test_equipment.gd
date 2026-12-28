@@ -105,7 +105,7 @@ func _check_run() -> void:
 	spawner.call("_on_miniboss_died")
 	_expect(EquipmentInventory.new().items.size() == 1, "a mini-boss drops an item")
 	spawner.call("_on_boss_died")
-	_expect(EquipmentInventory.new().items.size() == 2, "a boss drops an item")
+	_expect(EquipmentInventory.new().items.size() == 3, "a boss drops an item and its treasure")
 	RunManager.end_run(true)
 	var label := game.get_node("GameOverScreen/Center/Panel/VBox/StatsBox/LootLabel") as Label
 	_expect(label.visible and label.text.begins_with("Beute: "), "the result lists the loot")
@@ -117,8 +117,8 @@ func _check_screen() -> void:
 	var screen: Node = load("res://scenes/equipment/equipment.tscn").instantiate()
 	add_child(screen)
 	_expect(screen.get_node("%Worn").get_child_count() == 7, "six slots and one set are listed")
-	_expect(screen.get_node("%Items").get_child_count() == 2, "the bag is listed")
-	_expect(screen.get_node("%BagLabel").text == "Inventar: 2/60", "the bag size is shown")
+	_expect(screen.get_node("%Items").get_child_count() == 3, "the bag is listed")
+	_expect(screen.get_node("%BagLabel").text == "Inventar: 3/60", "the bag size is shown")
 	screen.free()
 
 

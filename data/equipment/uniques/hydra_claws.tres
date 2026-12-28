@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="UniqueItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/equipment/unique_item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/equipment/uniques/hydra_claws.svg" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/equipment/effects/hydra_claws.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"hydra_claws"
+display_name = "Hydraklauen"
+flavour = "Schlag einen Kopf ab, und zwei greifen nach dir."
+boss_id = &"hydra"
+boss_name = "Hydra"
+slot = &"gloves"
+icon = ExtResource("2")
+accent_color = Color(0.6, 0.95, 0.25, 1)
+sort_order = 50
+stats = Dictionary[StringName, float]({
+&"attack_speed_mult": 0.08,
+&"damage_mult": 0.09,
+&"pickup_radius": 0.19
+})
+effect_text = "Alle 3,5 Sekunden spucken drei Giftköpfe auf die nächsten Gegner."
+effect_scene = ExtResource("3")

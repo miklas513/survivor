@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="UniqueItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/equipment/unique_item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/equipment/uniques/sun_plate.svg" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/equipment/effects/sun_plate.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"sun_plate"
+display_name = "Sonnenpanzer"
+flavour = "Für einen König ist der Tod nur eine Formalität."
+boss_id = &"pharaoh"
+boss_name = "Pharao"
+slot = &"chest"
+icon = ExtResource("2")
+accent_color = Color(1, 0.82, 0.3, 1)
+sort_order = 60
+stats = Dictionary[StringName, float]({
+&"max_health": 17.0,
+&"armor": 0.04,
+&"gold_mult": 0.13
+})
+effect_text = "Einmal pro Run überlebst du einen tödlichen Treffer. Sonnenlicht verbrennt dabei alle Gegner um dich."
+effect_scene = ExtResource("3")
