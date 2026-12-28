@@ -59,7 +59,11 @@ func _on_claimed(definition: ShrineDefinition) -> void:
 		_:
 			push_error("ShrineKeeper: unknown effect '%s'" % definition.effect)
 	get_tree().call_group(
-		"announcements", "announce", definition.icon, definition.display_name, definition.description
+		"announcements",
+		"announce",
+		definition.icon,
+		definition.display_name,
+		definition.description
 	)
 
 

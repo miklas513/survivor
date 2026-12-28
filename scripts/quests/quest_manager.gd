@@ -92,7 +92,9 @@ func is_active(definition: QuestDefinition) -> bool:
 		return false
 	if definition.category == CATEGORY_MAIN:
 		return get_active_main_quest() == definition
-	return definition.prerequisite.is_empty() or is_completed(get_definition(definition.prerequisite))
+	return (
+		definition.prerequisite.is_empty() or is_completed(get_definition(definition.prerequisite))
+	)
 
 
 func is_mine_unlocked() -> bool:
