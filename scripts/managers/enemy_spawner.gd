@@ -119,6 +119,7 @@ func _spawn_miniboss() -> void:
 		return
 	miniboss.connect("died", _on_miniboss_died)
 	_miniboss = miniboss
+	GameLog.write("mini-boss spawned", {"id": miniboss_id})
 	wave_changed.emit(alive_count)
 
 
@@ -141,6 +142,7 @@ func _spawn_near_player(
 
 
 func _on_miniboss_died() -> void:
+	GameLog.write("mini-boss killed", {"id": miniboss_id})
 	QuestManager.register_kill(miniboss_id)
 	RunManager.register_kill()
 	get_tree().call_group("boss_loot", "drop_from_miniboss")
@@ -176,10 +178,12 @@ func _spawn_boss() -> void:
 		boss.call("strengthen", RunManager.get_health_factor())
 	boss.connect("boss_died", _on_boss_died)
 	_boss = boss
+	GameLog.write("boss spawned", {"id": boss_id})
 	wave_changed.emit(alive_count)
 
 
 func _on_boss_died() -> void:
+	GameLog.write("boss killed", {"id": boss_id})
 	QuestManager.register_kill(boss_id)
 	QuestManager.register_boss_defeated(boss_id)
 	get_tree().call_group("boss_loot", "drop_from_boss")
