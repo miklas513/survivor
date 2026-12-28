@@ -239,6 +239,9 @@ Noch nichts davon ist gebaut. Offene Fragen vor dem Bauen mit Miklas klären.
   Items in Spielständen müssen erhalten bleiben.
 - [ ] **Haustiere:** begleiten den Helden und sammeln zum Beispiel XP ein, heilen oder machen Schaden. Offen: welche Tiere, wie man sie
   bekommt, ob sie aufsteigen.
+- [ ] **Mehr und andere Hindernisse:** jede Karte soll sich beim Spielen anders anfühlen. Bisher hat jede nur zwei bis vier Sorten,
+  und die meisten stehen einfach im Weg. Mögliche Richtungen: andere Anordnungen (Schluchten, Ruinen, Flüsse mit Brücken),
+  zerstörbare Hindernisse, Hindernisse mit Wirkung (Eisflächen, Stacheln, Explosives). Offen: welche davon auf welche Karte?
 
 ### Weitere Punkte
 
