@@ -9,6 +9,8 @@ class_name CharacterDefinition
 @export var model: Mesh
 @export var start_weapon: StringName
 @export var start_weapon_name: String
+@export var trait_scene: PackedScene
+@export var trait_text: String
 @export var health_mult: float = 1.0
 @export var move_speed_mult: float = 1.0
 @export var damage_mult: float = 1.0

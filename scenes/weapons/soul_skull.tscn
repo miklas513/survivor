@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/throwing_weapon.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/soul_skull.tres" id="2_definition"]
+
+[node name="SoulSkull" type="Node3D"]
+script = ExtResource("1_script")
+pierced_enemies = 3
+spread_degrees = 25.0
+definition = ExtResource("2_definition")

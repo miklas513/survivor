@@ -31,6 +31,7 @@ const CHASE_TURN_SPEED := 5.0
 const TELEGRAPH_TURN_SPEED := 4.0
 const RECOVERY_DURATION := 0.55
 const FLASH_DURATION := 0.08
+const SLOW_PER_CHILL := 0.04
 
 const SPIKE_RING_RADIUS := 2.4
 const SHARD_SPACING := 1.2
@@ -121,6 +122,7 @@ var _player: Node3D = null
 var _flash_time: float = 0.0
 var _burn := DamageOverTime.new()
 var _poison := DamageOverTime.new()
+var _chill := Chill.new(SLOW_PER_CHILL, false)
 
 @onready var _body: CreatureBody = $Body
 @onready var _telegraphs: Node3D = $Telegraphs
@@ -156,6 +158,10 @@ func apply_poison(dps: float, duration: float) -> void:
 	_poison.apply(dps, duration)
 
 
+func apply_chill(stacks: int) -> void:
+	_chill.apply(stacks)
+
+
 func _physics_process(delta: float) -> void:
 	if _dead:
 		return
@@ -163,6 +169,8 @@ func _physics_process(delta: float) -> void:
 	_contact_cooldown = maxf(0.0, _contact_cooldown - delta)
 	_update_flash(delta)
 	_suffer_damage_over_time(delta)
+	_chill.tick(delta)
+	_body.show_frost(_chill.get_strength())
 	if _dead:
 		return
 
@@ -202,11 +210,15 @@ func _move_towards_player(delta: float) -> void:
 		velocity = Vector3.ZERO
 		return
 
-	velocity = ObstacleSteering.around(self, to_player.normalized()) * move_speed
+	velocity = ObstacleSteering.around(self, to_player.normalized()) * _current_speed()
 	move_and_slide()
-	_body.walk(move_speed * delta)
+	_body.walk(_current_speed() * delta)
 	_turn_towards(to_player, CHASE_TURN_SPEED * delta)
 	_try_contact()
+
+
+func _current_speed() -> float:
+	return move_speed * _chill.get_speed_factor()
 
 
 func _turn_towards(direction: Vector3, weight: float) -> void:

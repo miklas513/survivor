@@ -14,3 +14,4 @@ const DEFAULT_MAX_LEVEL := 5
 @export var weapon_node_name: String = ""
 @export var stat: StringName = &""
 @export var stat_bonus: float = 0.0
+@export var applies_to_run: bool = false

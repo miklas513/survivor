@@ -344,6 +344,10 @@ func apply_stat_bonus(stat: StringName, value: float) -> void
 | `pickup_radius` | fraction, adds to `pickup_radius_mult` |
 | `rare_drop` | fraction, adds to `rare_drop_mult`; the part above 1.0 is added to the rare-crystal chance |
 | `armor` | fraction, adds to `armor`, clamp 0.6 |
+| `kill_heal` | flat HP healed per kill |
+| `dash_recharge` | fraction, shortens `dash_cooldown` |
+
+An upgrade with `applies_to_run` (Soul Lantern, `xp_mult`) goes to `RunManager.apply_stat_bonus()` instead.
 
 The player scene **must** contain a child `WeaponPivot` instancing `res://scenes/weapons/weapon_pivot.tscn`
 at `position = Vector3(0, 1.2, 0)`. It calls `upgrade_weapon()` on it for the "Magic Bolt" upgrade.
@@ -399,8 +403,15 @@ definition: `id`, `display_name`, `title`, `description`, `start_weapon`, `start
 | `knight` | Ritter · Wächter | Sword Slash | +25 % max HP, +10 % armor | Mage level 15 |
 | `rogue` | Schurkin · Schattenklinge | Dagger Throw | +20 % move speed, +10 % crit | 500 lifetime kills |
 | `druid` | Druidin · Naturhüterin | Nature Orb | +20 % healing, +25 % poison | Forest King defeated |
+| `necromancer` | Totenbeschwörer · Seelenrufer | Soul Skull | −10 % max HP, `raise_dead` | 2000 lifetime kills |
+| `frost_witch` | Frosthexe · Herrin des Winters | Ice Shards | −10 % max HP, +10 % attack speed, `frost_aura` | level 25 in one run |
+| `berserker` | Berserker · Blutaxt | Axe Throw | +15 % max HP, `berserker_rage` | 5000 lifetime kills |
 
-Reaching the goal only reveals a hero. It is playable once bought: Knight 500, Rogue 1000, Druid 1500 gold (`price`).
+`trait_scene` is added to the player at run start, `trait_text` describes it. `RaiseDead`: 12 % of kills rise as a servant (at most 6, 15 s).
+`FrostAura`: chills enemies within 3.2 m every 0.8 s. `BerserkerRage`: up to +60 % damage as health falls.
+Enemies call `on_enemy_killed(place)` on the group `kill_listeners` when they die.
+
+Reaching the goal only reveals a hero. It is playable once bought: Knight 500, Rogue 1000, Druid 1500, Necromancer 2000, Frost Witch 2500, Berserker 3000 gold (`price`).
 Heroes owned before this rule stay owned. `start_weapon` is an upgrade id: `game.gd` calls `UpgradeSystem.grant(start_weapon)`, so the
 weapon starts at level 1 and all other weapons stay locked until picked. `model` replaces the mesh of the player's `Body`.
 
@@ -436,7 +447,7 @@ draw call plus its shadow.
 All weapons extend `AutoWeapon` (`definition`, `unlock()`, `is_unlocked()`, `upgrade_weapon()`, `get_weapon_level()`,
 damage, critical hits, attack interval). Weapons that fire on a timer extend `CooldownWeapon` and implement
 `_attack() -> bool` (false = no target, try again soon). A critical hit deals double damage. Every enemy in group
-`enemies` needs `take_damage`, `apply_burn` and `apply_poison`; burn and poison use `DamageOverTime` and add up.
+`enemies` needs `take_damage`, `apply_burn`, `apply_poison` and `apply_chill`; burn and poison use `DamageOverTime` and add up.
 Short visuals come from `WeaponEffects` (`blast`, `sector`, `lightning`) as self-freeing `FadingEffect` nodes.
 
 | Weapon | Script | Behaviour (level 1) |
@@ -447,6 +458,12 @@ Short visuals come from `WeaponEffects` (`blast`, `sector`, `lightning`) as self
 | Chain Lightning | `chain_lightning.gd` | 16 damage, 3 targets, one more per level, every 1.8 s |
 | Poison Nova | `poison_nova.gd` | 5 damage and poison within 3.6 m, every 2.6 s |
 | Meteor Strike | `meteor_strike.gd` | 34 damage within 2.4 m of a random enemy, every 3.2 s |
+| Soul Skull | `throwing_weapon.gd` + `seeking_projectile.gd` | 9.5 damage, jumps to 3 enemies, every 1.15 s |
+| Ice Shards | `throwing_weapon.gd` | 11 damage and 1 chill to 2 enemies, every 0.75 s |
+| Axe Throw | `throwing_weapon.gd` + `returning_projectile.gd` | 17 damage to all it touches, also on the way back, every 1.3 s |
+
+`Chill`: each stack slows by 10 % (bosses 4 %) for 3 s; five stacks freeze for 1.5 s and raise damage taken by 30 %.
+Mini-bosses and bosses never freeze.
 
 Test: `tests/test_new_weapons.tscn`.
 
@@ -776,6 +793,9 @@ countdown.
 
 | Weapon | Passive | Ultra weapon |
 |---|---|---|
+| Soul Skull | Soul Lantern | Soul Legion |
+| Ice Shards | Winter Cloak | Absolute Zero |
+| Axe Throw | Blood Pact | Ragnarok |
 | Magic Bolt | Arcane Power | Arcane Storm |
 | Fireball | Flame Tome (`area_mult` +8 %) | Inferno |
 | Dagger Throw | Keen Eye | Dagger Storm |

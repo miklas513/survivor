@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/upgrades/upgrade_definition.gd" id="1_upgrade"]
+[ext_resource type="Texture2D" path="res://assets/icons/blood_pact.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"blood_pact"
+display_name = "Blood Pact"
+category = "Passive"
+description = "Jeder besiegte Gegner heilt dich um 0,08 Lebenspunkte."
+icon = ExtResource("2_icon")
+stat = &"kill_heal"
+stat_bonus = 0.08

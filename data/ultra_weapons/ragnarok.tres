@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UltraWeaponDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/ultra_weapons/ultra_weapon_definition.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/ultra/ragnarok.svg" id="2_icon"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/ultra/giant_axe.tscn" id="3_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"ragnarok"
+display_name = "Ragnarok"
+description = "Riesige Äxte zermalmen alles in jeder Richtung."
+icon = ExtResource("2_icon")
+weapon = &"axe_throw"
+passive = &"blood_pact"
+damage_factor = 1.6
+projectile_scene = ExtResource("3_projectile")
+weapon_changes = {"extra_projectiles": 3, "spread_degrees": 150.0}

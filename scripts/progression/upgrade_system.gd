@@ -187,5 +187,7 @@ func _improve_weapon(player: Node, upgrade: UpgradeDefinition) -> void:
 
 
 func _improve_stat(player: Node, upgrade: UpgradeDefinition) -> void:
-	if not upgrade.stat.is_empty():
-		player.call("apply_stat_bonus", upgrade.stat, upgrade.stat_bonus)
+	if upgrade.stat.is_empty():
+		return
+	var receiver: Node = RunManager if upgrade.applies_to_run else player
+	receiver.call("apply_stat_bonus", upgrade.stat, upgrade.stat_bonus)
