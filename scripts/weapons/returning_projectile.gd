@@ -3,6 +3,7 @@ extends PiercingProjectile
 const CATCH_DISTANCE := 0.8
 
 @export var outward_time: float = 0.55
+@export var return_acceleration: float = 60.0
 
 var _time_flying: float = 0.0
 var _is_returning: bool = false
@@ -15,9 +16,11 @@ func _physics_process(delta: float) -> void:
 	if not _is_returning and _time_flying >= outward_time:
 		_turn_back()
 	if _is_returning:
+		speed += return_acceleration * delta
 		_velocity = _direction_home() * speed
-		if _distance_home() <= CATCH_DISTANCE:
+		if _distance_home() <= maxf(CATCH_DISTANCE, speed * delta):
 			queue_free()
+			return
 	super(delta)
 
 
