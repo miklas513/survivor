@@ -226,6 +226,25 @@ Test: `tests/test_quests.tscn`.
 
 ## Später (nach 0.1)
 
+### Als Nächstes (Wünsche von Miklas, 28.12.2026)
+
+Noch nichts davon ist gebaut. Offene Fragen vor dem Bauen mit Miklas klären.
+
+- [ ] **Ziele, zu denen man hinläuft:** deutlich sichtbar in der Welt und mit Wegweiser am Bildschirmrand. Sie geben Boni und auch
+  Items. Schreine und Nebenaufträge gibt es schon, Miklas hat sie im Spiel aber nicht bemerkt: zuerst prüfen, warum.
+- [ ] **Eigenes Item pro Boss:** jeder Boss lässt ein Item fallen, das es nur bei ihm gibt.
+- [ ] **Ausrüstung sichtbar machen:** Miklas findet seine Items bisher nicht. Beute und angelegte Ausrüstung deutlicher zeigen.
+  Offen: nur in den Menüs oder auch am Modell des Helden?
+- [ ] **Ausrüstung pro Held:** jeder Held trägt seine eigene Ausrüstung. Offen: gemeinsames Inventar oder eines pro Held? Vorhandene
+  Items in Spielständen müssen erhalten bleiben.
+- [ ] **Haustiere:** begleiten den Helden und sammeln zum Beispiel XP ein, heilen oder machen Schaden. Offen: welche Tiere, wie man sie
+  bekommt, ob sie aufsteigen.
+- [ ] **Mehr und andere Hindernisse:** jede Karte soll sich beim Spielen anders anfühlen. Bisher hat jede nur zwei bis vier Sorten,
+  und die meisten stehen einfach im Weg. Mögliche Richtungen: andere Anordnungen (Schluchten, Ruinen, Flüsse mit Brücken),
+  zerstörbare Hindernisse, Hindernisse mit Wirkung (Eisflächen, Stacheln, Explosives). Offen: welche davon auf welche Karte?
+
+### Weitere Punkte
+
 - [x] Ultra-Waffen: jede der neun Waffen verschmilzt mit ihrem Passiv, wenn beide Stufe 5 haben (z. B. Fireball + Flame Tome → **Inferno**).
 - [x] Weitere Waffen: Chain Lightning, Poison Nova, Meteor Strike.
 - [x] Zweite Karte: Vergessene Mine mit eigenen Gegnern, Mini-Boss und Endboss.
