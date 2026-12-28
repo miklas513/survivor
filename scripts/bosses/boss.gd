@@ -123,6 +123,7 @@ var _flash_time: float = 0.0
 var _burn := DamageOverTime.new()
 var _poison := DamageOverTime.new()
 var _chill := Chill.new(SLOW_PER_CHILL, false)
+var _weak_spot := WeakSpot.new()
 var _steering := ObstacleSteering.new()
 
 @onready var _body: CreatureBody = $Body
@@ -168,6 +169,10 @@ func apply_chill(stacks: int) -> void:
 	_chill.apply(stacks)
 
 
+func expose(bonus: float, duration: float) -> void:
+	_weak_spot.expose(bonus, duration)
+
+
 func _physics_process(delta: float) -> void:
 	if _dead:
 		return
@@ -176,6 +181,7 @@ func _physics_process(delta: float) -> void:
 	_update_flash(delta)
 	_suffer_damage_over_time(delta)
 	_chill.tick(delta)
+	_weak_spot.tick(delta)
 	_body.show_frost(_chill.get_strength())
 	if _dead:
 		return
@@ -483,7 +489,8 @@ func take_damage(amount: float) -> void:
 	if _dead:
 		return
 
-	health = maxf(0.0, health - maxf(0.0, amount) * (1.0 - damage_reduction))
+	var damage := maxf(0.0, amount) * (1.0 - damage_reduction) * _weak_spot.get_damage_factor()
+	health = maxf(0.0, health - damage)
 	_flash_time = FLASH_DURATION
 	_body.start_flash()
 

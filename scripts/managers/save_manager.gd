@@ -141,6 +141,27 @@ func set_selected_character(id: StringName) -> void:
 	save_game()
 
 
+func get_pet_level(id: StringName) -> int:
+	var pets: Dictionary = data.get("pets", {})
+	return int(pets.get(String(id), 0))
+
+
+func set_pet_level(id: StringName, level: int) -> void:
+	var pets: Dictionary = data.get("pets", {}).duplicate()
+	pets[String(id)] = level
+	data["pets"] = pets
+	save_game()
+
+
+func get_selected_pet() -> StringName:
+	return StringName(str(data.get("selected_pet", "")))
+
+
+func set_selected_pet(id: StringName) -> void:
+	data["selected_pet"] = String(id)
+	save_game()
+
+
 func is_discovered(id: StringName) -> bool:
 	return String(id) in _merge_unique([], data.get("discovered"))
 
@@ -321,6 +342,8 @@ func _default_data() -> Dictionary:
 		"boss_victories": 0,
 		"unlocked_achievements": [],
 		"discovered": [],
+		"pets": {},
+		"selected_pet": "",
 		"master_volume": DEFAULT_MASTER_VOLUME,
 		"sfx_volume": DEFAULT_SFX_VOLUME,
 		"music_volume": DEFAULT_MUSIC_VOLUME,
@@ -378,6 +401,8 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 		"boss_victories": maxi(0, int(raw.get("boss_victories", best_run_victories))),
 		"unlocked_achievements": _merge_unique([], raw.get("unlocked_achievements")),
 		"discovered": _merge_unique([], raw.get("discovered")),
+		"pets": _positive_counts(_dictionary_from(raw, "pets")),
+		"selected_pet": str(raw.get("selected_pet", "")),
 		"master_volume": _volume_from(raw, "master_volume", DEFAULT_MASTER_VOLUME),
 		"sfx_volume": _volume_from(raw, "sfx_volume", DEFAULT_SFX_VOLUME),
 		"music_volume": _volume_from(raw, "music_volume", DEFAULT_MUSIC_VOLUME),

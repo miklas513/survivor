@@ -23,7 +23,14 @@ func _ready() -> void:
 	permanent_upgrades.apply_to_run()
 	EquipmentInventory.new().apply_to(player)
 	player.call("remember_start_speed")
+	_add_pet(player)
 	RunManager.grant_start_levels()
+
+
+func _add_pet(player: Node3D) -> void:
+	var pet := PetCatalog.new().create_active_pet(player)
+	if pet != null:
+		add_child(pet)
 
 
 func _add_terrain(scene: PackedScene) -> void:

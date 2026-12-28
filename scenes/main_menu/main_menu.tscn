@@ -106,6 +106,13 @@ tooltip_text = "Beute von Bossen anlegen oder verkaufen."
 theme_override_font_sizes/font_size = 20
 text = "Ausrüstung"
 
+[node name="PetsButton" type="Button" parent="Center/Panel/VBox/Buttons"]
+custom_minimum_size = Vector2(340, 46)
+layout_mode = 2
+tooltip_text = "Wähle ein Haustier, das dich begleitet."
+theme_override_font_sizes/font_size = 20
+text = "Haustiere"
+
 [node name="UpgradesButton" type="Button" parent="Center/Panel/VBox/Buttons"]
 custom_minimum_size = Vector2(340, 46)
 layout_mode = 2

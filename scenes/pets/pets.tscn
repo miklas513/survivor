@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/pets.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_background.tscn" id="bg_forest"]
+
+[node name="Pets" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" parent="." instance=ExtResource("bg_forest")]
+layout_mode = 1
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 32
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 28
+
+[node name="Root" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Header" type="HBoxContainer" parent="Margin/Root"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Title" type="Label" parent="Margin/Root/Header"]
+theme_type_variation = &"TitleLabel"
+layout_mode = 2
+text = "Haustiere"
+
+[node name="Spacer" type="Control" parent="Margin/Root/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ActiveLabel" type="Label" parent="Margin/Root/Header"]
+theme_type_variation = &"GoldLabel"
+layout_mode = 2
+text = "Begleiter: —"
+horizontal_alignment = 2
+
+[node name="GoldLabel" type="Label" parent="Margin/Root/Header"]
+theme_type_variation = &"GoldLabel"
+layout_mode = 2
+text = "Gold: 0"
+horizontal_alignment = 2
+
+[node name="BackButton" type="Button" parent="Margin/Root/Header"]
+custom_minimum_size = Vector2(220, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Zurück"
+
+[node name="Subtitle" type="Label" parent="Margin/Root"]
+theme_type_variation = &"SubtitleLabel"
+layout_mode = 2
+text = "Ein Haustier begleitet dich in jeden Run. Erreichte Ziele decken neue Tiere auf, Gold macht sie stärker."
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/Root"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Pets" type="VBoxContainer" parent="Margin/Root/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="MessageLabel" type="Label" parent="Margin/Root"]
+theme_type_variation = &"HintLabel"
+layout_mode = 2
+text = "Kein Tier kann verletzt werden, und keines steht dir im Weg."
+horizontal_alignment = 1

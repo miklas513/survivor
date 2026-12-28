@@ -7,7 +7,7 @@
 [sub_resource type="SphereShape3D" id="SphereShape3D_pickup"]
 radius = 0.45
 
-[node name="XPCrystal" type="Area3D" groups=["pickups"]]
+[node name="XPCrystal" type="Area3D" groups=["pickups", "xp_crystals"]]
 collision_layer = 16
 collision_mask = 2
 script = ExtResource("1_script")
