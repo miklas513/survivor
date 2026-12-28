@@ -70,24 +70,16 @@ position = Vector3(-16.6, 0.0, -30.0)
 rotation_degrees = Vector3(0, 180.0, 0)
 
 [node name="RuinWall03" parent="Props" instance=ExtResource("ruin_wall")]
-position = Vector3(10.0, 0.0, -25.4)
-rotation_degrees = Vector3(0, 270.0, 0)
-
-[node name="RuinWall04" parent="Props" instance=ExtResource("ruin_wall")]
 position = Vector3(15.6, 0.0, -31.0)
 
-[node name="RuinWall05" parent="Props" instance=ExtResource("ruin_wall")]
+[node name="RuinWall04" parent="Props" instance=ExtResource("ruin_wall")]
 position = Vector3(-24.4, 0.0, 31.0)
 
-[node name="RuinWall06" parent="Props" instance=ExtResource("ruin_wall")]
+[node name="RuinWall05" parent="Props" instance=ExtResource("ruin_wall")]
 position = Vector3(-10.0, 0.0, 16.6)
 rotation_degrees = Vector3(0, 270.0, 0)
 
-[node name="RuinWall07" parent="Props" instance=ExtResource("ruin_wall")]
-position = Vector3(25.4, 0.0, 30.0)
-rotation_degrees = Vector3(0, 180.0, 0)
-
-[node name="RuinWall08" parent="Props" instance=ExtResource("ruin_wall")]
+[node name="RuinWall06" parent="Props" instance=ExtResource("ruin_wall")]
 position = Vector3(31.0, 0.0, 24.4)
 rotation_degrees = Vector3(0, 90.0, 0)
 

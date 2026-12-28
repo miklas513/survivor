@@ -698,13 +698,14 @@ Each map has one identity made of three kinds of building blocks:
 | `frozen_lands` | `ice_lake` to slide on (20 % faster, hard to turn) | `ice_pillar` to break |
 | `inferno` | `lava_river` with a `stone_bridge` every 20 m | - |
 | `poison_swamp` | large `mud_pool` fields with firm paths between them; they slow walkers too | `spore_pod` |
-| `desert_tombs` | ruins of `ruin_wall` with openings | `spike_trap` |
+| `desert_tombs` | fields of `spike_trap` around short pieces of `ruin_wall` | - |
 | `haunted_castle` | 20 m rooms of `castle_wall` with doorways at the corners | `cracked_wall` to collapse |
 | `shadow_realm` | two pairs of rifts (`rift_violet`, `rift_cyan`) | - |
 
 - **Layout rule:** every solid prop is one convex shape, and gaps between two solid props stay wider than 2.2 m, the widest boss. That is why
   nothing can be trapped or cut off, although enemies have no path finding. `tests/test_maps.tscn` checks the gaps and
   `tests/test_map_layouts.tscn` floods each repeating tile from the start. Build "rooms" and "tunnels" from walls with gaps, never from touching walls.
+  Long flat walls raise the damage a fleeing hero takes the most, so use few of them and keep them short.
 - The hero starts at the origin: no solid prop within 3.5 m, no danger within 6 m.
 - `EndlessMap` moves everything under `Props` (solid), `Hazards` (walkable) and `Decor`, and calls `restore()` on a node when its tile moves.
 - `Breakable` breaks after `hits` projectile hits or area attacks (`Breakable.hit_all_near()`), and at once when a dashing hero or a charging boss

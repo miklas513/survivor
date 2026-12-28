@@ -70,22 +70,10 @@ position = Vector3(29.0, 0.0, -20.0)
 rotation_degrees = Vector3(0, 295.0, 0)
 
 [node name="FallenLog03" parent="Props" instance=ExtResource("fallen_log")]
-position = Vector3(-15.0, 0.0, 14.5)
-rotation_degrees = Vector3(0, 70.0, 0)
-
-[node name="FallenLog04" parent="Props" instance=ExtResource("fallen_log")]
 position = Vector3(16.0, 0.0, 24.0)
 rotation_degrees = Vector3(0, 10.0, 0)
 
-[node name="FallenLog05" parent="Props" instance=ExtResource("fallen_log")]
-position = Vector3(2.0, 0.0, -25.0)
-rotation_degrees = Vector3(0, 345.0, 0)
-
-[node name="FallenLog06" parent="Props" instance=ExtResource("fallen_log")]
-position = Vector3(-31.0, 0.0, 37.0)
-rotation_degrees = Vector3(0, 40.0, 0)
-
-[node name="FallenLog07" parent="Props" instance=ExtResource("fallen_log")]
+[node name="FallenLog04" parent="Props" instance=ExtResource("fallen_log")]
 position = Vector3(28.0, 0.0, 31.0)
 rotation_degrees = Vector3(0, 80.0, 0)
 
@@ -106,41 +94,30 @@ position = Vector3(2.0, 0.0, 15.0)
 rotation_degrees = Vector3(0, 10.0, 0)
 
 [node name="Thicket05" parent="Props" instance=ExtResource("thicket")]
-position = Vector3(-3.0, 0.0, 21.0)
-rotation_degrees = Vector3(0, 75.0, 0)
-
-[node name="Thicket06" parent="Props" instance=ExtResource("thicket")]
 position = Vector3(-25.0, 0.0, 3.0)
 rotation_degrees = Vector3(0, 80.0, 0)
 
-[node name="Thicket07" parent="Props" instance=ExtResource("thicket")]
-position = Vector3(-7.0, 0.0, -27.0)
-rotation_degrees = Vector3(0, 60.0, 0)
-
-[node name="Thicket08" parent="Props" instance=ExtResource("thicket")]
+[node name="Thicket06" parent="Props" instance=ExtResource("thicket")]
 position = Vector3(16.0, 0.0, -26.0)
 rotation_degrees = Vector3(0, 30.0, 0)
 
-[node name="Thicket09" parent="Props" instance=ExtResource("thicket")]
+[node name="Thicket07" parent="Props" instance=ExtResource("thicket")]
 position = Vector3(28.0, 0.0, 5.0)
 rotation_degrees = Vector3(0, 10.0, 0)
 
-[node name="Thicket10" parent="Props" instance=ExtResource("thicket")]
+[node name="Thicket08" parent="Props" instance=ExtResource("thicket")]
 position = Vector3(7.0, 0.0, 31.0)
 rotation_degrees = Vector3(0, 85.0, 0)
 
-[node name="Thicket11" parent="Props" instance=ExtResource("thicket")]
+[node name="Thicket09" parent="Props" instance=ExtResource("thicket")]
 position = Vector3(-20.0, 0.0, 28.0)
 rotation_degrees = Vector3(0, 30.0, 0)
 
-[node name="Thicket12" parent="Props" instance=ExtResource("thicket")]
-position = Vector3(3.0, 0.0, -37.0)
-
-[node name="Thicket13" parent="Props" instance=ExtResource("thicket")]
+[node name="Thicket10" parent="Props" instance=ExtResource("thicket")]
 position = Vector3(36.0, 0.0, 14.0)
 rotation_degrees = Vector3(0, 20.0, 0)
 
-[node name="Thicket14" parent="Props" instance=ExtResource("thicket")]
+[node name="Thicket11" parent="Props" instance=ExtResource("thicket")]
 position = Vector3(24.0, 0.0, 37.0)
 
 [node name="Tree01" parent="Props" instance=ExtResource("14_pine")]
