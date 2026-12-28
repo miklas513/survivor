@@ -22,9 +22,9 @@ func _ready() -> void:
 	_expect(tags.map == "cursed_forest", "map tag is %s" % tags.map)
 	_expect(tags.has("hero") and tags.has("difficulty"), "hero and difficulty tags")
 	if _failures.is_empty():
-		print("TEST_ERROR_REPORTER OK")
+		print("TEST_SENTRY OK")
 	else:
-		push_error("TEST_ERROR_REPORTER FAILED: " + ", ".join(_failures))
+		push_error("TEST_SENTRY FAILED: " + ", ".join(_failures))
 	get_tree().quit(0 if _failures.is_empty() else 1)
 
 
