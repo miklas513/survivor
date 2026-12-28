@@ -595,7 +595,7 @@ spawner/game does it on `died` (Agent B wires it in `enemy_spawner.gd`).
 | `zombie` | 80 | 2.5 | 12 | 2 | chaser | – | 0 | 240 s | 0.7 |
 | `skeleton_champion` | 240 | 3.5 | 18 | 6 | chaser | yes | 30 % | 240 s | 0.25 |
 | `shadow_bat` | 22 | 5.25 | 7 | 1 | flyer | – | 0 | 360 s | 0.8 |
-| `skeleton_warlord` | 1120 | 3.25 | 30 | 30 | chaser | yes | 25 % | 480 s | 0.0 |
+| `skeleton_warlord` | 1792 | 5.5 | 30 | 30 | chaser | yes | 25 % | 480 s | 0.0 |
 
 Scenes: `scenes/enemies/{skeleton,goblin,zombie,skeleton_champion,shadow_bat,skeleton_warlord}.tscn`. The
 shadow bat's collision mask loses layer 1 at runtime (trees/ground), so it can fly through obstacles. The
@@ -629,6 +629,10 @@ func get_spawn_weight(definition: EnemyDefinition) -> float
 func get_boss() -> Node3D                # active final boss or null
 func get_miniboss() -> Node3D            # active 08:00 mini-boss or null
 ```
+
+Enemies and bosses walk `move_speed * hero speed gained during the run` (`HeroPace`), so speed upgrades never let the hero
+outrun everything. Speed from the Haven, equipment and the hero itself counts only for mini-bosses, which have speed 5.5
+(hero: 6). A living mini-boss calls 6 regular enemies to its side every 8 s, the first after 4 s.
 
 `WaveDefinition.enemy_scene` and the spawner's `skeleton_scene` remain as fallbacks when no definitions
 are loaded. On death the spawner calls `QuestManager.register_kill(definition.id)` before

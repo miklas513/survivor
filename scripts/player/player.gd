@@ -46,6 +46,8 @@ var _dash_direction: Vector3 = Vector3(0.0, 0.0, -1.0)
 var _invulnerable_left: float = 0.0
 var _slow_factor: float = 1.0
 var _slow_left: float = 0.0
+var _speed_growth: float = 1.0
+var _start_speed_growth: float = 1.0
 var _regeneration_left: float = REGENERATION_INTERVAL
 
 @onready var _body: CreatureBody = $Body
@@ -143,6 +145,18 @@ func try_dash() -> void:
 	AudioManager.play_sfx(&"dash", -4.0, 0.06)
 
 
+func get_speed_growth() -> float:
+	return _speed_growth
+
+
+func get_run_speed_growth() -> float:
+	return _speed_growth / _start_speed_growth
+
+
+func remember_start_speed() -> void:
+	_start_speed_growth = _speed_growth
+
+
 func get_dash_charge() -> float:
 	if _dash_ready:
 		return 1.0
@@ -196,6 +210,7 @@ func apply_stat_bonus(stat: StringName, value: float) -> void:
 			health_changed.emit(health, max_health)
 		&"move_speed":
 			move_speed *= 1.0 + value
+			_speed_growth *= 1.0 + value
 		&"damage_mult":
 			damage_mult += value
 		&"attack_speed_mult":

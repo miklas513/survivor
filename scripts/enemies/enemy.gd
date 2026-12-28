@@ -149,16 +149,22 @@ func _steering_towards(to_player: Vector3) -> Vector3:
 
 
 func _move_along(steering: Vector3, delta: float) -> void:
-	velocity = _steering.steer(self, steering, delta) * _current_speed()
+	velocity = _steering.steer(self, steering, delta) * get_walk_speed()
 	move_and_slide()
-	_body.walk(_current_speed() * delta)
+	_body.walk(get_walk_speed() * delta)
 	if steering.length_squared() > MIN_DIRECTION_LENGTH_SQUARED:
 		var target_yaw := atan2(steering.x, steering.z)
 		rotation.y = lerp_angle(rotation.y, target_yaw, clampf(delta * TURN_SPEED, 0.0, 1.0))
 
 
-func _current_speed() -> float:
-	return move_speed * _chill.get_speed_factor()
+func get_walk_speed() -> float:
+	return move_speed * _hero_pace() * _chill.get_speed_factor()
+
+
+func _hero_pace() -> float:
+	if is_in_group("miniboss"):
+		return HeroPace.get_full_growth(_player)
+	return HeroPace.get_run_growth(_player)
 
 
 func _try_contact(distance_before_move: float) -> void:

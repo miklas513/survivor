@@ -6,6 +6,11 @@ const MINIBOSS_SPAWN_OFFSET := Vector3(0.0, 0.0, -10.0)
 const BOSS_SPAWN_OFFSET := Vector3(0.0, 0.0, -12.0)
 const FIRST_SPAWN_DELAY := 0.3
 const ENDLESS_MINIBOSS_INTERVAL := 120.0
+const REINFORCEMENT_INTERVAL := 8.0
+const FIRST_REINFORCEMENT_DELAY := 4.0
+const REINFORCEMENT_COUNT := 6
+const REINFORCEMENT_RADIUS := 3.0
+const REINFORCEMENT_EXTRA_ROOM := 24
 const FALLBACK_DIFFICULTY_DOUBLING_SECONDS := 120.0
 
 @export_dir var enemy_directory: String = "res://data/enemies"
@@ -24,6 +29,7 @@ var alive_count: int = 0
 
 var _spawn_timer: float = 0.5
 var _until_endless_miniboss: float = ENDLESS_MINIBOSS_INTERVAL
+var _until_reinforcements: float = FIRST_REINFORCEMENT_DELAY
 var _wave_manager: Node = null
 var _wave: WaveDefinition = null
 var _boss: Node3D = null
@@ -54,6 +60,9 @@ func _physics_process(delta: float) -> void:
 	if RunManager.endless:
 		_send_endless_miniboss(delta)
 
+	if EnemyTargeting.is_alive(_miniboss):
+		_send_reinforcements(delta)
+
 	_spawn_timer -= delta
 	if _spawn_timer > 0.0:
 		return
@@ -62,7 +71,7 @@ func _physics_process(delta: float) -> void:
 	if alive_count >= _current_max_alive():
 		return
 
-	_spawn_enemy()
+	_spawn_enemy(_random_ring_offset())
 
 
 func _send_endless_miniboss(delta: float) -> void:
@@ -70,6 +79,22 @@ func _send_endless_miniboss(delta: float) -> void:
 	if _until_endless_miniboss <= 0.0:
 		_until_endless_miniboss = ENDLESS_MINIBOSS_INTERVAL
 		_spawn_miniboss()
+
+
+func _send_reinforcements(delta: float) -> void:
+	_until_reinforcements -= delta
+	if _until_reinforcements > 0.0:
+		return
+	_until_reinforcements = REINFORCEMENT_INTERVAL
+	if alive_count >= _current_max_alive() + REINFORCEMENT_EXTRA_ROOM:
+		return
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if player == null:
+		return
+	var center := _miniboss.global_position - player.global_position
+	for i in REINFORCEMENT_COUNT:
+		var angle := TAU * float(i) / float(REINFORCEMENT_COUNT)
+		_spawn_enemy(center + Vector3(cos(angle), 0.0, sin(angle)) * REINFORCEMENT_RADIUS)
 
 
 func _bind_wave_manager() -> void:
@@ -119,6 +144,7 @@ func _spawn_miniboss() -> void:
 		return
 	miniboss.connect("died", _on_miniboss_died)
 	_miniboss = miniboss
+	_until_reinforcements = FIRST_REINFORCEMENT_DELAY
 	GameLog.write("mini-boss spawned", {"id": miniboss_id})
 	wave_changed.emit(alive_count)
 
@@ -266,14 +292,14 @@ func _scene_for_definition(definition: EnemyDefinition) -> PackedScene:
 	return scene
 
 
-func _spawn_enemy() -> void:
+func _spawn_enemy(offset: Vector3) -> void:
 	var definition := pick_definition_for_time(RunManager.elapsed)
 	var scene := _scene_for_definition(definition) if definition != null else null
 	var enemy_id := definition.id if scene != null else &""
 	if scene == null:
 		scene = _fallback_enemy_scene()
 
-	var enemy := _spawn_near_player(scene, _random_ring_offset(), definition)
+	var enemy := _spawn_near_player(scene, offset, definition)
 	if enemy == null:
 		return
 	if enemy.has_signal("died"):
