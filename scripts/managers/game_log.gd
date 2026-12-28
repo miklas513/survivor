@@ -28,7 +28,9 @@ func write(event: String, details: Dictionary = {}) -> void:
 
 func _run_time() -> String:
 	var seconds := int(RunManager.elapsed)
-	return "[%02d:%02d]" % [floori(seconds / float(SECONDS_PER_MINUTE)), seconds % SECONDS_PER_MINUTE]
+	return (
+		"[%02d:%02d]" % [floori(seconds / float(SECONDS_PER_MINUTE)), seconds % SECONDS_PER_MINUTE]
+	)
 
 
 func _on_run_started() -> void:
