@@ -20,7 +20,8 @@ Engine: Godot 4.7.2, GDScript, mobile renderer. Project root: `res://`.
 
 ## Global identifiers
 
-- Collision layers: **1** world, **2** player, **3** enemies, **4** player_projectiles, **5** pickups.
+- Collision layers: **1** world, **2** player, **3** enemies, **4** player_projectiles, **5** pickups, **6** reserved_ground (nothing collides
+  with it, but nothing is placed there either).
 - Groups: `player`, `enemies`, `pickups`, `game`.
 - Project main scene is `scenes/main_menu/main_menu.tscn`; `scenes/game/game.tscn` stays directly runnable and starts its own run.
 - Movement plane is XZ, camera looks down at -50°. Units are meters.
@@ -572,10 +573,11 @@ Chase AI: move toward the node in group `player`; contact damage every `contact_
 `definition.behavior == &"flyer"` disables world-layer collision so flyers ignore obstacles.
 Ground enemies and bosses slide around obstacles with `ObstacleSteering`. Each walker owns one and calls `steer(walker, direction, delta)`; at a long wall (box shape) it walks to the nearest end first.
 
-Obstacles: `pine`, `oak`, `dead_tree` and `boulder` in `scenes/game/` each contain a `Solid` StaticBody3D on the world
-layer. They block the player, ground enemies and fireballs; magic bolts and flyers pass. `Obstacles.is_free(world, position)` and
-`Obstacles.find_free_offset(world, center, offset)` keep spawned and returning enemies out of them.
-Test: `tests/test_obstacles.tscn`.
+Obstacles: every solid prop under `Props` of a map contains a `Solid` StaticBody3D on the world layer (trees and boulders too). It blocks the
+player, ground enemies and fireballs; magic bolts and flyers pass. `Obstacles.is_free(world, position)` and
+`Obstacles.find_free_offset(world, center, offset)` keep spawned, summoned and returning enemies, shrines, missions and quest crystals out of
+solid props and off reserved ground. Test: `tests/test_obstacles.tscn`.
+`slow_down(factor, duration)` slows ground enemies (mud); flyers ignore it.
 On death: emit `died`, spawn XP crystal at own position with `definition.xp_value`, `queue_free()`.
 Rare crystals (golden, 3× XP) drop with `rare_drop_chance` (2 %) plus the player's `rare_drop_mult - 1.0`.
 Load `xp_crystal.tscn` via `preload`; do **not** call `RunManager.register_kill()` in the enemy — the
@@ -675,15 +677,45 @@ applies it in `_enter_tree()` and adds the terrain as `EndlessMap`. `MapCatalog`
 Special rules live in the terrain scene as nodes from `scenes/hazards/`:
 
 - `GroundZone` (`mud_pool`, `toxic_pool`) under `Hazards`: slows or hurts the hero (`slow_down()`, `suffer()`, no invulnerability
-  frames) and poisons enemies. `EndlessMap` wraps `Hazards` like `Props`.
+  frames), slows or poisons enemies and lets the hero slide (`glide()`). `half_length` stretches the circle into a lane.
 - `sandstorm.tscn`: 35 s calm, 3 s warning, 10 s storm; the storm sets `player.wind`.
 - `darkness.tscn`: covers the screen below the HUD except around the hero and the nodes in group `light_sources`.
-- `castle_wall.tscn`: long walls (box shape). Walls never touch each other, so nothing gets stuck in a corner.
+- `castle_wall.tscn`: long walls (box shape).
 
 The spawner hands its `EnemyDefinition` to the enemy, so several definitions can share one scene (`cave_bat` uses
-`shadow_bat.tscn`). Gaps between solid props on the maps after the forest stay wider than 2.2 m, so every boss fits through.
+`shadow_bat.tscn`).
 In simulated runs without permanent upgrades the mine kills a simple bot after 1 to 8 minutes, the forest after 5 or later.
 Test: `tests/test_maps.tscn`.
+
+## Obstacles of the maps: `scenes/game/`, `scenes/hazards/`
+
+Each map has one identity made of three kinds of building blocks:
+
+| Map | Identity | Extra |
+|---|---|---|
+| `cursed_forest` | `thicket` hedges to break | `fallen_log` |
+| `forgotten_mine` | tunnels of `mine_wall` | `explosive_barrel` |
+| `frozen_lands` | `ice_lake` to slide on (20 % faster, hard to turn) | `ice_pillar` to break |
+| `inferno` | `lava_river` with a `stone_bridge` every 20 m | - |
+| `poison_swamp` | large `mud_pool` fields with firm paths between them; they slow walkers too | `spore_pod` |
+| `desert_tombs` | ruins of `ruin_wall` with openings | `spike_trap` |
+| `haunted_castle` | 20 m rooms of `castle_wall` with doorways at the corners | `cracked_wall` to collapse |
+| `shadow_realm` | two pairs of rifts (`rift_violet`, `rift_cyan`) | - |
+
+- **Layout rule:** every solid prop is one convex shape, and gaps between two solid props stay wider than 2.2 m, the widest boss. That is why
+  nothing can be trapped or cut off, although enemies have no path finding. `tests/test_maps.tscn` checks the gaps and
+  `tests/test_map_layouts.tscn` floods each repeating tile from the start. Build "rooms" and "tunnels" from walls with gaps, never from touching walls.
+- The hero starts at the origin: no solid prop within 3.5 m, no danger within 6 m.
+- `EndlessMap` moves everything under `Props` (solid), `Hazards` (walkable) and `Decor`, and calls `restore()` on a node when its tile moves.
+- `Breakable` breaks after `hits` projectile hits or area attacks (`Breakable.hit_all_near()`), and at once when a dashing hero or a charging boss
+  runs into it (`Breakable.smash_touched_by()`). It is not in group `enemies`, so weapons never aim at it. `xp_value`, `gold` and
+  `health_orb_chance` are its loot. While broken it reserves its place until `restore()`.
+- `bursting_obstacle.gd` is a `Breakable` with a fuse (`DangerCircle` shows the blast) and a `Blast`. A `Blast` takes a share of the enemy's full
+  health, a smaller one from mini-bosses and bosses, fixed damage from the hero, and hits other breakables, so barrels chain.
+- `spike_trap`: only the hero sets it off. Warning for 0.8 s, then it hurts everyone on it, so running across is safe and lures chasers in.
+- `lava_river`: stops ground enemies. The hero can wade through (14 damage per second) or dash across unhurt; `hero_passage.gd` lets them pass.
+- Rifts name each other in `partner_path`, close for 8 s after use and never send the hero back before they have left. The camera jumps along.
+- Tests: `tests/test_breakables.tscn`, `tests/test_hazards.tscn`, shared base `tests/helpers/hazard_stage.gd`.
 
 ## Equipment: `scripts/equipment/`, `data/equipment/`
 
@@ -727,7 +759,7 @@ therefore repeats every 80 m in all directions and the player never reaches an e
 
 - `tile_size` must stay larger than the visible width (about 73 m on a 21:9 screen), or trees pop into view.
 - `Ground` is three tiles wide, so it still covers the view when the focus is at the border of a tile.
-- New scenery goes under `Props` with x and z between -40 and 40. Trees and boulders have no collision.
+- New scenery goes under `Props`, `Hazards` or `Decor` with x and z between -40 and 40.
 - `Props` runs `scripts/game/ground_cover.gd`: it fills the tile with 10 m plant chunks (group `ground_cover`), one draw
   call each. The layout is fixed by `layout_seed`. Trees are in group `trees`.
 - `forest_ground.gdshader` colours the ground by world position, so moving `Ground` never shows a seam.
