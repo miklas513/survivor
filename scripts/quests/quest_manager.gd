@@ -37,6 +37,7 @@ func _ready() -> void:
 	RunManager.elapsed_changed.connect(_on_elapsed_changed)
 	RunManager.run_ended.connect(_on_run_finished)
 	RunManager.run_won.connect(_on_run_finished)
+	RunManager.endless_started.connect(start_run)
 	RunManager.run_aborted.connect(_on_run_aborted)
 
 
@@ -98,6 +99,13 @@ func is_active(definition: QuestDefinition) -> bool:
 
 func is_mine_unlocked() -> bool:
 	return is_completed(get_definition(MAIN_BOSS))
+
+
+func is_boss_defeated(boss_id: StringName) -> bool:
+	for definition in get_definitions():
+		if definition.objective == OBJECTIVE_DEFEAT_BOSS and definition.filter == boss_id:
+			return is_completed(definition)
+	return false
 
 
 func start_run() -> void:

@@ -39,8 +39,12 @@ func _physics_process(delta: float) -> void:
 		_continue_mission(delta)
 		return
 	_until_next -= delta
-	if _until_next <= 0.0 and RunManager.elapsed < last_mission_start:
+	if _until_next <= 0.0 and _may_start():
 		start(_pick_mission())
+
+
+func _may_start() -> bool:
+	return RunManager.endless or RunManager.elapsed < last_mission_start
 
 
 func start(definition: MissionDefinition) -> void:
@@ -84,7 +88,9 @@ func _open_portal() -> void:
 	add_child(portal)
 	var wave_manager := get_tree().get_first_node_in_group("wave_manager")
 	var wave := wave_manager.get("current_wave") as WaveDefinition if wave_manager != null else null
-	portal.call("setup", wave.difficulty if wave != null else 1.0)
+	portal.call(
+		"setup", (wave.difficulty if wave != null else 1.0) * RunManager.get_health_factor()
+	)
 	portal.connect("died", func() -> void: _progress += 1.0)
 
 
