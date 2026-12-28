@@ -117,7 +117,8 @@ func _check_screen() -> void:
 	var screen: Node = load("res://scenes/equipment/equipment.tscn").instantiate()
 	add_child(screen)
 	_expect(screen.get_node("%Worn").get_child_count() == 7, "six slots and one set are listed")
-	_expect(screen.get_node("%Items").get_child_count() == 3, "the bag is listed")
+	_expect(screen.get_node("%Items").get_child_count() == 2, "the bag is listed")
+	_expect(screen.get_node("%BagLabel").text == "Inventar: 2/60", "the bag size is shown")
 	screen.free()
 
 

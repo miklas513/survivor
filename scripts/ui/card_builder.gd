@@ -8,6 +8,7 @@ const HINT_COLOR := Color(0.66, 0.65, 0.72)
 const SUCCESS_COLOR := Color(0.55, 0.78, 0.5)
 
 const CARD_VARIATION := &"CardPanel"
+const COMPACT_CARD_VARIATION := &"CompactCardPanel"
 const MEDALLION_VARIATION := &"MedallionPanel"
 const MEDALLION_SIZE := Vector2(84.0, 84.0)
 
@@ -16,6 +17,12 @@ static func create_card(content: Control) -> PanelContainer:
 	var card := PanelContainer.new()
 	card.theme_type_variation = CARD_VARIATION
 	card.add_child(content)
+	return card
+
+
+static func create_compact_card(content: Control) -> PanelContainer:
+	var card := create_card(content)
+	card.theme_type_variation = COMPACT_CARD_VARIATION
 	return card
 
 

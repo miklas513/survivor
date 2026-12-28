@@ -6,6 +6,7 @@ const SAVE_KEY := "equipment"
 const ITEMS := "items"
 const LOADOUTS := "loadouts"
 const NO_ID := 0
+const MIN_SET_PIECES := 2
 
 static var _hero_ids: Array[StringName] = []
 
@@ -114,6 +115,16 @@ func get_totals(hero_id: StringName) -> Dictionary[StringName, float]:
 			if pieces >= bonus.pieces:
 				totals[bonus.stat] = totals.get(bonus.stat, 0.0) + bonus.value
 	return totals
+
+
+func describe_gear(hero_id: StringName) -> String:
+	var parts := PackedStringArray()
+	parts.append("Ausrüstung: %d/%d" % [get_worn(hero_id).size(), catalog.slots.size()])
+	for definition in catalog.sets:
+		var pieces := count_pieces(hero_id, definition.id)
+		if pieces >= MIN_SET_PIECES:
+			parts.append("%d× %s" % [pieces, definition.display_name])
+	return " · ".join(parts)
 
 
 func apply_to(player: Node, hero_id: StringName) -> void:

@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/ui/equipment.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu_background.tscn" id="bg_forest"]
+[ext_resource type="Script" path="res://scripts/ui/hero_tabs.gd" id="2_tabs"]
+[ext_resource type="Script" path="res://scripts/ui/slot_filter.gd" id="3_filter"]
 
 [node name="Equipment" type="Control"]
 process_mode = 3
@@ -30,7 +32,7 @@ theme_override_constants/margin_bottom = 28
 
 [node name="Root" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 10
 
 [node name="Header" type="HBoxContainer" parent="Margin/Root"]
 layout_mode = 2
@@ -58,13 +60,27 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Zurück"
 
+[node name="HeroTabs" type="HBoxContainer" parent="Margin/Root"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+script = ExtResource("2_tabs")
+
+[node name="Totals" type="Label" parent="Margin/Root"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.83, 0.92, 1)
+theme_override_font_sizes/font_size = 15
+autowrap_mode = 3
+
 [node name="Columns" type="HBoxContainer" parent="Margin/Root"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 20
 
 [node name="WornScroll" type="ScrollContainer" parent="Margin/Root/Columns"]
-custom_minimum_size = Vector2(430, 0)
+unique_name_in_owner = true
+custom_minimum_size = Vector2(510, 0)
 layout_mode = 2
 horizontal_scroll_mode = 0
 
@@ -74,12 +90,36 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="ItemScroll" type="ScrollContainer" parent="Margin/Root/Columns"]
+[node name="Bag" type="VBoxContainer" parent="Margin/Root/Columns"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="BagHeader" type="HBoxContainer" parent="Margin/Root/Columns/Bag"]
+layout_mode = 2
+
+[node name="BagLabel" type="Label" parent="Margin/Root/Columns/Bag/BagHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.86, 0.45, 1)
+theme_override_font_sizes/font_size = 20
+text = "Inventar: 0/60"
+
+[node name="SlotFilter" type="HBoxContainer" parent="Margin/Root/Columns/Bag/BagHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+script = ExtResource("3_filter")
+
+[node name="ItemScroll" type="ScrollContainer" parent="Margin/Root/Columns/Bag"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="Items" type="VBoxContainer" parent="Margin/Root/Columns/ItemScroll"]
+[node name="Items" type="VBoxContainer" parent="Margin/Root/Columns/Bag/ItemScroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3

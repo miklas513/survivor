@@ -5,6 +5,7 @@ const SLOT_DIR := "res://data/equipment/slots"
 const RARITY_DIR := "res://data/equipment/rarities"
 const STAT_DIR := "res://data/equipment/stats"
 const SET_DIR := "res://data/equipment/sets"
+const NO_BREAK_SPACE := "\u00a0"
 
 var slots: Array[EquipmentSlotDefinition] = []
 var rarities: Array[EquipmentRarityDefinition] = []
@@ -70,7 +71,11 @@ func get_item_name(item: EquipmentItem) -> String:
 
 
 func describe_stats(item: EquipmentItem) -> String:
+	return describe_values(item.stats)
+
+
+func describe_values(values: Dictionary[StringName, float]) -> String:
 	var lines := PackedStringArray()
-	for stat in item.stats:
-		lines.append(get_stat(stat).describe(item.stats[stat]))
-	return " · ".join(lines)
+	for stat in values:
+		lines.append(get_stat(stat).describe(values[stat]).replace(" ", NO_BREAK_SPACE))
+	return (NO_BREAK_SPACE + "· ").join(lines)
