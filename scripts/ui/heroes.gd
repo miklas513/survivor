@@ -2,12 +2,18 @@ extends Control
 
 const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
 const SELECT_BUTTON_SIZE := Vector2(250.0, 50.0)
+const GEAR_BUTTON_SIZE := Vector2(250.0, 42.0)
 const LOCKED_COLOR := Color(0.82, 0.5, 0.42)
 const UNKNOWN_ICON: Texture2D = preload("res://assets/icons/unknown.svg")
+const HEROES_SCENE := "res://scenes/heroes/heroes.tscn"
+const EquipmentScreen := preload("res://scripts/ui/equipment.gd")
 
 var _catalog := CharacterCatalog.new()
+var _inventory := EquipmentInventory.new()
 var _select_buttons: Dictionary = {}
 var _status_labels: Dictionary = {}
+var _gear_labels: Dictionary = {}
+var _gear_buttons: Dictionary = {}
 
 @onready var _characters: VBoxContainer = $Margin/Root/Scroll/Characters
 @onready var _selected_label: Label = $Margin/Root/Header/SelectedLabel
@@ -36,6 +42,14 @@ func get_status_label(id: StringName) -> Label:
 	return _status_labels.get(id) as Label
 
 
+func get_gear_label(id: StringName) -> Label:
+	return _gear_labels.get(id) as Label
+
+
+func get_gear_button(id: StringName) -> Button:
+	return _gear_buttons.get(id) as Button
+
+
 func get_card_count() -> int:
 	return _characters.get_child_count()
 
@@ -54,6 +68,8 @@ func _build() -> void:
 		child.queue_free()
 	_select_buttons.clear()
 	_status_labels.clear()
+	_gear_labels.clear()
+	_gear_buttons.clear()
 
 	for definition in _catalog.get_definitions():
 		_build_card(definition)
@@ -104,7 +120,15 @@ func _create_character_info(definition: CharacterDefinition) -> VBoxContainer:
 			CardBuilder.create_paragraph(definition.trait_text, 15, CardBuilder.SUCCESS_COLOR)
 		)
 	info.add_child(CardBuilder.create_colored_label(weapon, 14, CardBuilder.HINT_COLOR))
+	info.add_child(_create_gear_label(definition.id))
 	return info
+
+
+func _create_gear_label(id: StringName) -> Label:
+	var label := CardBuilder.create_colored_label("", 14, CardBuilder.ACCENT_COLOR)
+	label.name = "GearLabel"
+	_gear_labels[id] = label
+	return label
 
 
 func _create_selection_column(id: StringName) -> VBoxContainer:
@@ -123,7 +147,17 @@ func _create_selection_column(id: StringName) -> VBoxContainer:
 	column.custom_minimum_size = Vector2(SELECT_BUTTON_SIZE.x, 0.0)
 	column.add_child(status_label)
 	column.add_child(select_button)
+	column.add_child(_create_gear_button(id))
 	return column
+
+
+func _create_gear_button(id: StringName) -> Button:
+	var button := CardBuilder.create_button(GEAR_BUTTON_SIZE)
+	button.name = "GearButton"
+	button.text = "Ausrüstung"
+	button.pressed.connect(_on_gear_pressed.bind(id))
+	_gear_buttons[id] = button
+	return button
 
 
 func _refresh() -> void:
@@ -132,6 +166,7 @@ func _refresh() -> void:
 	_selected_label.text = "Ausgewählt: " + (selected.display_name if selected != null else "—")
 
 	for definition in _catalog.get_definitions():
+		_refresh_gear(definition)
 		var status_label := get_status_label(definition.id)
 		if status_label != null:
 			status_label.text = _catalog.get_status_text(definition)
@@ -142,6 +177,15 @@ func _refresh() -> void:
 			continue
 		button.text = _catalog.get_button_text(definition)
 		button.disabled = not _can_press(definition)
+
+
+func _refresh_gear(definition: CharacterDefinition) -> void:
+	var is_owned := _catalog.is_owned(definition)
+	get_gear_button(definition.id).visible = is_owned
+	var label := get_gear_label(definition.id)
+	if label != null:
+		label.visible = is_owned
+		label.text = _inventory.describe_gear(definition.id)
 
 
 func _can_press(definition: CharacterDefinition) -> bool:
@@ -168,6 +212,10 @@ func _on_select_pressed(id: StringName) -> void:
 	if _catalog.buy(definition):
 		_message_label.text = "%s gehört jetzt zu dir." % definition.display_name
 	_refresh()
+
+
+func _on_gear_pressed(id: StringName) -> void:
+	EquipmentScreen.open_for_hero(get_tree(), id, HEROES_SCENE)
 
 
 func _on_back_pressed() -> void:

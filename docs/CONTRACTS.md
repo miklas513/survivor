@@ -123,6 +123,7 @@ unlocked.
 signal save_loaded
 signal game_saved
 signal audio_settings_changed
+signal equipment_item_added(item: EquipmentItem)
 
 const SAVE_VERSION: int = 1
 const DEFAULT_SAVE_PATH := "user://save.cfg"
@@ -691,9 +692,33 @@ Test: `tests/test_maps.tscn`.
   with bonuses at 2, 4 and 6 pieces. All of it is data; a new stat must be known to `apply_stat_bonus()` of the hero or `RunManager`.
 - `BossLoot` (in `game.tscn`, group `boss_loot`): a mini-boss drops one item, the final boss the better one of two rolls. Items are
   saved at once, so a lost run keeps them.
-- `EquipmentInventory` reads and writes `SaveManager.data["equipment"]` (`items`, `equipped`), holds up to 60 items (more are sold),
-  ignores damaged entries and adds everything up in `get_totals()`. `game.gd` applies it at the start of a run.
-- Screen: `scenes/equipment/equipment.tscn`, opened from the main menu. Test: `tests/test_equipment.tscn`.
+- One shared inventory, one six-slot loadout per hero. `SaveManager.data["equipment"]` holds `items` (every item, worn or not, each with
+  an `id`) and `loadouts` (hero id to a list of item ids). In memory an item is either in the bag (`EquipmentInventory.items`, up to 60)
+  or worn by exactly one hero, so selling and the full-bag sale can never take worn gear. Taking gear off may exceed the 60.
+- `EquipmentMigration.upgrade()` runs in `SaveManager` on every load. It hands the global `equipped` list of old saves to the hero
+  selected in that save and does nothing to newer saves. Damaged entries are skipped. References to missing items are ignored; if an
+  item is listed twice, the first hero keeps it. Gear of locked or unknown heroes goes back to the bag.
+- API of `EquipmentInventory` (create one when needed, it reads the current save; do not keep it while others write):
+
+```gdscript
+var items: Array[EquipmentItem]                      # the bag, without worn items
+func add(item) -> bool                               # false: bag full, sold instead
+func equip(hero_id, item) -> void                    # takes it from another wearer if needed; the old item goes to the bag
+func unequip(hero_id, slot) -> void
+func sell(item) -> void                              # bag items only
+func can_wear(hero_id) -> bool                       # known and unlocked
+func get_worn(hero_id) -> Dictionary[StringName, EquipmentItem]   # slot id -> item, a copy
+func get_wearer(item) -> StringName                  # &"" when it is in the bag
+func get_items_of_others(hero_id) -> Array[EquipmentItem]
+func get_totals(hero_id) -> Dictionary[StringName, float]         # items plus set bonuses
+func describe_gear(hero_id) -> String                # short summary for the hero screen
+func apply_to(player, hero_id) -> void               # called by game.gd for the hero being played
+```
+
+- `SaveManager.equipment_item_added(item)` fires whenever a new item is stored in the bag, not when it is sold or changes its wearer.
+- Screen: `scenes/equipment/equipment.tscn`, with hero tabs (`hero_tabs.gd`) and a slot filter (`slot_filter.gd`). It starts on the
+  selected hero; `open_for_hero(tree, hero_id, return_scene)` of `scripts/ui/equipment.gd` opens it for another one.
+- Tests: `tests/test_equipment.tscn`, `tests/test_equipment_heroes.tscn` (loadouts, migration), `tests/test_equipment_screen.tscn`.
 
 ## Difficulty and endless mode
 

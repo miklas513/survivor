@@ -35,6 +35,22 @@ corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
 
+[sub_resource type="StyleBoxFlat" id="compact_card"]
+content_margin_left = 12.0
+content_margin_top = 7.0
+content_margin_right = 12.0
+content_margin_bottom = 7.0
+bg_color = Color(0.085, 0.08, 0.125, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.62, 0.49, 0.22, 0.6)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
 [sub_resource type="StyleBoxFlat" id="medallion"]
 content_margin_left = 8.0
 content_margin_top = 8.0
@@ -461,6 +477,8 @@ HudLabel/styles/normal = SubResource("hud")
 PanelContainer/styles/panel = SubResource("panel")
 CardPanel/base_type = &"PanelContainer"
 CardPanel/styles/panel = SubResource("card")
+CompactCardPanel/base_type = &"PanelContainer"
+CompactCardPanel/styles/panel = SubResource("compact_card")
 MedallionPanel/base_type = &"PanelContainer"
 MedallionPanel/styles/panel = SubResource("medallion")
 HudPanel/base_type = &"Panel"
