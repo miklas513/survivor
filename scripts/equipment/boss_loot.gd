@@ -32,11 +32,7 @@ func _drop(rolls: int, text_start := "") -> void:
 		text = "Inventar voll: für %d Gold verkauft." % rarity.sell_price
 	_dropped_names.append(item_name)
 	get_tree().call_group(
-		"announcements",
-		"announce",
-		catalog.get_slot(best.slot).icon,
-		item_name,
-		text_start + text
+		"announcements", "announce", catalog.get_slot(best.slot).icon, item_name, text_start + text
 	)
 
 

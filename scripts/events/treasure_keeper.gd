@@ -48,7 +48,9 @@ func spawn_chest() -> void:
 	chest.opened.connect(_on_opened)
 	add_child(chest)
 	for index in definition.guard_count:
-		chest.add_guard(spawner.call("spawn_guard", _guard_place(index), definition.guard_health_mult))
+		chest.add_guard(
+			spawner.call("spawn_guard", _guard_place(index), definition.guard_health_mult)
+		)
 	GoalGuide.introduce(get_tree(), definition.goal)
 
 
