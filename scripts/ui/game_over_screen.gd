@@ -15,7 +15,6 @@ var _result_shown: bool = false
 @onready var _gold_label: Label = $Center/Panel/VBox/StatsBox/GoldLabel
 @onready var _total_gold_label: Label = $Center/Panel/VBox/StatsBox/TotalGoldLabel
 @onready var _achievements_label: Label = $Center/Panel/VBox/StatsBox/AchievementsLabel
-@onready var _loot_label: Label = $Center/Panel/VBox/StatsBox/LootLabel
 @onready var _endless_button: Button = $Center/Panel/VBox/EndlessButton
 @onready var _next_run_button: Button = $Center/Panel/VBox/NextRunButton
 @onready var _home_button: Button = $Center/Panel/VBox/HomeButton
@@ -82,9 +81,6 @@ func _get_loot() -> Node:
 
 func _show_loot() -> void:
 	var loot := _get_loot()
-	var names: PackedStringArray = loot.call("get_dropped_names") if loot != null else []
-	_loot_label.visible = not names.is_empty()
-	_loot_label.text = "Beute: " + ", ".join(names)
 	_loot_panel.hide()
 	if loot != null:
 		_loot_panel.show_items(loot.call("get_found_items"), loot.call("get_sold_items"))

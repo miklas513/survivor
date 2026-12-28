@@ -36,7 +36,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="Joystick" type="Control" parent="Root"]
+[node name="Joystick" type="Control" parent="Root" groups=["waypoint_obstacles"]]
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 40.0
@@ -59,7 +59,7 @@ offset_bottom = 125.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_knob")
 
-[node name="DashButton" type="Button" parent="Root"]
+[node name="DashButton" type="Button" parent="Root" groups=["waypoint_obstacles"]]
 theme_type_variation = &"RoundButton"
 anchor_left = 1.0
 anchor_top = 1.0

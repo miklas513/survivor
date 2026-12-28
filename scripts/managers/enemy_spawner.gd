@@ -156,12 +156,16 @@ func _spawn_near_player(
 	if player == null or scene == null:
 		return null
 
+	var free_offset := Obstacles.find_free_offset(get_world_3d(), player.global_position, offset)
+	return _spawn_at(scene, player.global_position + free_offset, definition)
+
+
+func _spawn_at(scene: PackedScene, place: Vector3, definition: EnemyDefinition = null) -> Node3D:
 	var enemy := scene.instantiate() as Node3D
 	if definition != null:
 		enemy.set("definition", definition)
+	enemy.position = place
 	add_child(enemy)
-	var free_offset := Obstacles.find_free_offset(get_world_3d(), player.global_position, offset)
-	enemy.global_position = player.global_position + free_offset
 	if enemy.has_method("setup"):
 		enemy.call("setup", _current_difficulty())
 	return enemy
@@ -305,6 +309,30 @@ func _spawn_enemy(offset: Vector3) -> void:
 	if enemy.has_signal("died"):
 		enemy.connect("died", _on_enemy_died.bind(enemy_id))
 	_set_alive_count(alive_count + 1)
+
+
+func spawn_guard(place: Vector3, health_mult: float) -> Node3D:
+	var definition := _toughest_common_definition()
+	var guard := _spawn_at(_scene_for_definition(definition), place, definition)
+	guard.call("setup", health_mult)
+	guard.connect("died", _on_enemy_died.bind(definition.id))
+	_set_alive_count(alive_count + 1)
+	return guard
+
+
+func dismiss(enemy: Node3D) -> void:
+	enemy.queue_free()
+	_set_alive_count(maxi(0, alive_count - 1))
+
+
+func _toughest_common_definition() -> EnemyDefinition:
+	var toughest: EnemyDefinition = null
+	for definition in get_available_definitions():
+		if definition.is_elite:
+			continue
+		if toughest == null or definition.max_health > toughest.max_health:
+			toughest = definition
+	return toughest
 
 
 func _fallback_enemy_scene() -> PackedScene:

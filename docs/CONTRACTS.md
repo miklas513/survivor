@@ -678,7 +678,7 @@ Special rules live in the terrain scene as nodes from `scenes/hazards/`:
 - `GroundZone` (`mud_pool`, `toxic_pool`) under `Hazards`: slows or hurts the hero (`slow_down()`, `suffer()`, no invulnerability
   frames) and poisons enemies. `EndlessMap` wraps `Hazards` like `Props`.
 - `sandstorm.tscn`: 35 s calm, 3 s warning, 10 s storm; the storm sets `player.wind`.
-- `darkness.tscn`: covers the screen below the HUD except around the hero and the nodes in group `light_sources`.
+- `darkness.tscn`: covers the screen below the HUD except around the hero, goals and the nodes in group `light_sources`.
 - `castle_wall.tscn`: long walls (box shape). Walls never touch each other, so nothing gets stuck in a corner.
 
 The spawner hands its `EnemyDefinition` to the enemy, so several definitions can share one scene (`cave_bat` uses
@@ -756,17 +756,39 @@ func apply_to(player, hero_id) -> void               # called by game.gd for the
 - Enemies and bosses use `RunManager.get_health_factor()`, the hero's `take_damage()` uses `get_damage_factor()`.
 - Test: `tests/test_difficulty.tscn`.
 
-## Shrines and side missions: `scripts/events/`
+## Shrines, side missions and treasure chests: `scripts/events/`
 
-- `ShrineKeeper` (in `game.tscn`) opens a shrine after 45 s and then every 70 s, at most two at once, 14 to 22 m away. The hero
+- `ShrineKeeper` (in `game.tscn`) opens a shrine after 45 s and then every 70 s, at most two at once, 14 to 22 m away. A third one
+  replaces the farthest shrine if that is more than 28 m away; beyond 60 m a shrine is always given up. The hero
   charges it by standing inside its `ChargeCircle` for 3 s. Effects are data: `data/shrines/*.tres` (`ShrineDefinition`: `heal`,
   `xp`, `gold` or `boost` with `stat`, `amount`, `duration`). `TimedBoost` takes the stat back when it ends.
 - `MissionBoard` (group `mission_board`) starts a mission after 80 s and then every 105 s, the last one before 500 s. Missions are data:
   `data/missions/*.tres` (`MissionDefinition`: `destroy_portals`, `kill_enemies`, `stay_unhurt`, `hold_circle`). Rewards are gold
-  (`RunManager.add_bonus_gold()`) or a free upgrade pick. Goals are in group `mission_goals` and stay on the edge of the minimap.
-- Enemies in group `anchored` (portals) are not moved by `StragglerReturn`.
-- `announce(icon, title, text)` on group `announcements` shows the banner that also announces ultra weapons.
-- Test: `tests/test_events.tscn`.
+  (`RunManager.add_bonus_gold()`) or a free upgrade pick, plus one equipment item with the probability `item_chance` (0.35). Goals
+  are in group `mission_goals` and stay on the edge of the minimap. Only `MissionDefinition` files belong in this folder.
+- `TreasureKeeper` brings a guarded chest about twice per run (`data/treasure/treasure_chest.tres`: time windows, distances, guards;
+  in endless mode every `endless_interval` seconds). `EnemySpawner.spawn_guard(place, health_mult)` picks the toughest unlocked
+  enemy of the map that is not an elite. `ChestGuard` lets a guard sleep until the hero is within `wake_distance` or hits one of
+  them. When all guards are dead, the hero opens the chest by standing at it. If the hero leaves it more than `forget_distance`
+  behind, the chest and its guards vanish (`EnemySpawner.dismiss()`) and a new one comes `return_seconds` later.
+- Enemies in group `anchored` (portals, chest guards) are not moved by `StragglerReturn`. Awake guards out of view go back to
+  their post when the hero is more than `give_up_distance` away from the chest. They keep their wounds.
+- `call_group("boss_loot", "drop_from_goal", giver)` rolls and stores one item and drops it from `giver`, or from the hero if it is `null`.
+- `announce(icon, title, text)` on group `announcements` shows the banner that also announces ultra weapons. Messages queue up.
+- Tests: `tests/test_events.tscn`, `tests/test_goals.tscn`, `tests/test_treasure.tscn`.
+
+### Making goals visible
+
+- Every goal with a place has a `GoalBeacon` (`scenes/events/goal_beacon.tscn`, group `goal_beacons`): light beam, pulsing ground
+  ring and floating icon. `show_as(icon, color)` sets its look. On the dark map a beacon lights its surroundings before any lantern does.
+- `GoalWaypoints` in the HUD draws an arrow with icon and distance for every beacon that is off-screen or below a HUD element. The
+  direction is that of the line from the hero to the goal on screen, which also works for goals behind the camera. The
+  badge sits at the screen edge and slides inwards or along the edge to avoid other badges and every visible `Control` in group
+  `waypoint_obstacles`. Put new HUD elements at the screen edge into that group.
+- `GoalDefinition` (`data/goals/*.tres`) holds the hint, icon and colour of a goal type. `GoalGuide.introduce(tree, goal)` shows the
+  hint the first time per save (`goal_<id>` in the `discovered` list) or always with `always_announced`; otherwise it plays a sound.
+- `EnemySpawner` places an enemy before adding it to the tree. An enemy that was added at the origin and moved afterwards carried
+  away a hero who stood there.
 
 ## Endless map: `scripts/game/endless_map.gd` (Orchestrator)
 

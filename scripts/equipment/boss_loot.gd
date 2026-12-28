@@ -6,7 +6,6 @@ const BOSS_ROLLS := 2
 const LOOT_DROP_SCENE := preload("res://scenes/equipment/loot_drop.tscn")
 const DROP_ANGLES: Array[float] = [0.0, 0.9, -0.9]
 
-var _dropped_names := PackedStringArray()
 var _found: Array[EquipmentItem] = []
 var _sold: Array[EquipmentItem] = []
 var _drops_before_result: int = 0
@@ -23,8 +22,8 @@ func drop_from_boss() -> void:
 	_drop(BOSS_ROLLS, _find_boss())
 
 
-func get_dropped_names() -> PackedStringArray:
-	return _dropped_names
+func drop_from_goal(giver: Node3D) -> void:
+	_drop(1, giver)
 
 
 func get_found_items() -> Array[EquipmentItem]:
@@ -51,12 +50,11 @@ func _drop(rolls: int, giver: Node3D) -> void:
 func _present(item: EquipmentItem, catalog: EquipmentCatalog, giver: Node3D) -> void:
 	var rarity := catalog.get_rarity(item.rarity)
 	_found.append(item)
-	_dropped_names.append("%s (%s)" % [catalog.get_item_name(item), rarity.display_name])
 	var hero := get_tree().get_first_node_in_group("player") as Node3D
 	if hero == null:
 		_announce(item, catalog)
 		return
-	var ends_run := giver != null and not giver.is_in_group("miniboss")
+	var ends_run := giver != null and giver == _find_boss()
 	var drop := LOOT_DROP_SCENE.instantiate() as LootDrop
 	drop.icon = catalog.get_item_icon(item)
 	drop.color = rarity.color

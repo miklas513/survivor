@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="MissionDefinition" format=3]
 
 [ext_resource type="Script" path="res://data/missions/mission_definition.gd" id="1_mission"]
+[ext_resource type="Resource" path="res://data/goals/hold_circle.tres" id="2_goal"]
 
 [resource]
 script = ExtResource("1_mission")
+goal = ExtResource("2_goal")
 id = &"hold_circle"
 title = "Halte den Kreis"
 objective = &"hold_circle"
@@ -11,3 +13,4 @@ target = 15
 time_limit = 45.0
 reward_gold = 0
 reward_upgrade = true
+item_chance = 0.35
