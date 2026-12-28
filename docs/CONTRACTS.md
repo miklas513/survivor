@@ -744,6 +744,27 @@ func apply_to(player, hero_id) -> void               # called by game.gd for the
 - Name, icon and colour of an item always come from `get_item_name()`, `get_item_icon()` and `get_accent_color()` of the catalog.
 - Test: `tests/test_visible_gear.tscn`.
 
+## Pets: `scripts/pets/`, `data/pets/*.tres`
+
+One pet at a time accompanies the hero. `PetDefinition` holds the goal, the price, `upgrade_costs` (levels 2 to 5) and one value per
+level for `power`, `interval` and `reach`; `effect_text` fills them in as `{power}`, `{power_percent}`, `{interval}` and `{reach}`.
+
+| Id | Role | Goal | Price | Levels 2–5 |
+|---|---|---|---|---|
+| `fox` | fetches XP crystals beyond the hero's own pickup range | any boss victory | free | 200 / 400 / 700 / 1100 |
+| `fairy` | heals the hero, only when hurt | `mine_boss` | 1000 | 300 / 600 / 1000 / 1500 |
+| `owl` | marks the enemy with the highest health × contact damage, which takes more damage | 3000 lifetime kills | 1500 | 300 / 600 / 1000 / 1500 |
+| `wolf` | bites; damage grows with run level and `damage_mult` | `ice_boss` | 2000 | 300 / 600 / 1000 / 1500 |
+
+- `PetCatalog`: `is_revealed()`, `is_owned()`, `get_level()`, `buy()` (first purchase and level up), `select()`, `send_home()`, `get_active()`
+  and `create_active_pet(hero)`, which `game.gd` calls at run start. A pet with price 0 is owned as soon as its goal is reached.
+- Save fields: `pets` (id → level) and `selected_pet`. Empty means never chosen, then the free pet comes along; `none` means no pet.
+- `Pet` (`scripts/pets/pet.gd`) follows, keeps up with the hero's speed and returns just out of view beyond 22 m. Subclasses override `_act(delta)`.
+  Pets are plain `Node3D`s without collision or groups, so nothing can hit, target or be blocked by them. They walk through obstacles.
+- `expose(bonus, duration)` on enemies and bosses (`WeakSpot`) raises the damage they take. XP crystals are in group `xp_crystals`.
+- `scenes/pets/pets.tscn` is the „Haustiere“ screen. The main menu button reads „Haustiere (neu!)“ while a revealed pet is not bought.
+- Pets are not on the minimap: they always stay close to the hero. Tests: `tests/test_pets.tscn`, `tests/test_pet_shop.tscn`.
+
 ## Difficulty and endless mode
 
 - `data/difficulties/*.tres` (`DifficultyDefinition`: `rank`, `health_mult`, `damage_mult`, `gold_mult`): Normal, Hard (+50 % health,

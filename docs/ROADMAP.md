@@ -239,8 +239,9 @@ Nur die abgehakten Punkte sind gebaut. Offene Fragen vor dem Bauen mit Miklas kl
   am Helden selbst zu sehen, im Menü und im Run.
 - [x] **Ausrüstung pro Held:** ein gemeinsames Inventar, aber jeder Held trägt seine eigenen sechs Items. Angelegtes aus alten
   Spielständen gehört dem dort gewählten Helden; im Menü wechselt man zwischen den Helden und sieht, wer ein Item gerade trägt.
-- [ ] **Haustiere:** begleiten den Helden und sammeln zum Beispiel XP ein, heilen oder machen Schaden. Offen: welche Tiere, wie man sie
-  bekommt, ob sie aufsteigen.
+- [x] **Haustiere:** Fuchs (sammelt XP), Glühwürmchen-Fee (heilt), Eule (markiert den gefährlichsten Gegner) und Wolf (kämpft mit).
+  Der Fuchs kommt nach dem ersten Boss-Sieg gratis mit, die anderen werden durch Ziele entdeckt und mit Gold gekauft. Im Menü
+  „Haustiere“ steigen sie bis Stufe 5 auf.
 - [ ] **Mehr und andere Hindernisse:** jede Karte soll sich beim Spielen anders anfühlen. Bisher hat jede nur zwei bis vier Sorten,
   und die meisten stehen einfach im Weg. Mögliche Richtungen: andere Anordnungen (Schluchten, Ruinen, Flüsse mit Brücken),
   zerstörbare Hindernisse, Hindernisse mit Wirkung (Eisflächen, Stacheln, Explosives). Offen: welche davon auf welche Karte?

@@ -44,6 +44,14 @@ func _physics_process(delta: float) -> void:
 		_fly_to_player(delta)
 
 
+func is_drawn_to_hero() -> bool:
+	if not is_instance_valid(_player):
+		return false
+	var offset := _player.global_position - global_position
+	offset.y = 0.0
+	return offset.length() < _current_magnet_radius()
+
+
 func collect() -> void:
 	push_error("MagnetPickup: %s does not implement collect()" % name)
 
