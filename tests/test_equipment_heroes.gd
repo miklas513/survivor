@@ -101,8 +101,7 @@ func _check_locked_heroes() -> void:
 
 func _check_migration() -> void:
 	_write_save(
-		KNIGHT,
-		{"items": [_raw(0), _raw(0), _raw(1)], "equipped": [_raw(0, 0.2), _raw(1, 0.3)]}
+		KNIGHT, {"items": [_raw(0), _raw(0), _raw(1)], "equipped": [_raw(0, 0.2), _raw(1, 0.3)]}
 	)
 	SaveManager.load_game()
 	var first: Dictionary = SaveManager.data["equipment"].duplicate(true)

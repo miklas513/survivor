@@ -127,7 +127,9 @@ func _create_set_card(definition: EquipmentSetDefinition, pieces: int) -> PanelC
 	var column := CardBuilder.create_column(2)
 	column.add_child(
 		CardBuilder.create_colored_label(
-			"Set %s: %s" % [definition.display_name, _describe_pieces(pieces)], 17, CardBuilder.ACCENT_COLOR
+			"Set %s: %s" % [definition.display_name, _describe_pieces(pieces)],
+			17,
+			CardBuilder.ACCENT_COLOR
 		)
 	)
 	for bonus in definition.bonuses:
@@ -202,9 +204,7 @@ func _create_bag_actions(item: EquipmentItem) -> VBoxContainer:
 	var actions := CardBuilder.create_column(6)
 	actions.add_child(_create_action("Anlegen", _on_equip_pressed.bind(item)))
 	actions.add_child(
-		_create_action(
-			"Verkaufen +%d" % _inventory.get_price(item), _on_sell_pressed.bind(item)
-		)
+		_create_action("Verkaufen +%d" % _inventory.get_price(item), _on_sell_pressed.bind(item))
 	)
 	return actions
 
