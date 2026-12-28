@@ -158,7 +158,7 @@ func take_damage(amount: float) -> void:
 	_invulnerable_left = HIT_INVULNERABILITY
 	var reduction := clampf(armor, 0.0, MAX_ARMOR)
 	AudioManager.play_sfx(&"player_hit", -2.0, 0.04)
-	_lose_health(maxf(0.0, amount) * (1.0 - reduction))
+	_lose_health(maxf(0.0, amount) * (1.0 - reduction) * RunManager.get_damage_factor())
 
 
 func suffer(amount: float) -> void:

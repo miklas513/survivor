@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DifficultyDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/difficulties/difficulty_definition.gd" id="1_difficulty"]
+
+[resource]
+script = ExtResource("1_difficulty")
+id = &"normal"
+display_name = "Normal"
+description = "Gegner in normaler Stärke."
+rank = 0
+color = Color(0.55, 0.78, 0.5, 1)
+health_mult = 1.0
+damage_mult = 1.0
+gold_mult = 1.0

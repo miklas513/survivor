@@ -53,6 +53,7 @@ func _ready() -> void:
 	SaveManager.save_loaded.connect(apply_saved_settings)
 	SaveManager.audio_settings_changed.connect(apply_saved_settings)
 	RunManager.run_started.connect(_on_run_started)
+	RunManager.endless_started.connect(_on_run_started)
 	RunManager.run_aborted.connect(_on_run_aborted)
 	RunManager.leveled_up.connect(_on_leveled_up)
 	RunManager.boss_reward_opened.connect(play_sfx.bind(&"level_up", -5.0))

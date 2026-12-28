@@ -3,10 +3,13 @@ extends Control
 const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
 const GAME_SCENE := "res://scenes/game/game.tscn"
 const PLAY_BUTTON_SIZE := Vector2(250.0, 60.0)
+const DIFFICULTY_BUTTON_SIZE := Vector2(130.0, 40.0)
 const LOCKED_COLOR := Color(0.82, 0.5, 0.42)
 const LOCKED_ICON_TINT := Color(0.4, 0.4, 0.45)
 
 var _catalog := MapCatalog.new()
+var _difficulties := DifficultyCatalog.new()
+var _chosen_difficulties: Dictionary[StringName, DifficultyDefinition] = {}
 var _play_buttons: Dictionary[StringName, Button] = {}
 
 @onready var _maps: VBoxContainer = $Margin/Root/Scroll/Maps
@@ -27,9 +30,15 @@ func get_play_button(id: StringName) -> Button:
 
 func choose(definition: MapDefinition) -> void:
 	RunManager.map = definition
+	RunManager.difficulty = _chosen_difficulties[definition.id]
+
+
+func choose_difficulty(definition: MapDefinition, difficulty: DifficultyDefinition) -> void:
+	_chosen_difficulties[definition.id] = difficulty
 
 
 func _create_card(definition: MapDefinition) -> PanelContainer:
+	choose_difficulty(definition, _difficulties.definitions[0])
 	var unlocked := _catalog.is_unlocked(definition)
 	var medallion := CardBuilder.create_medallion(definition.icon)
 	if not unlocked:
@@ -57,7 +66,32 @@ func _create_info(definition: MapDefinition) -> VBoxContainer:
 	if not _catalog.is_unlocked(definition):
 		var hint := "Gesperrt: " + definition.unlock_text
 		info.add_child(CardBuilder.create_paragraph(hint, 15, LOCKED_COLOR))
+		return info
+	info.add_child(_create_difficulty_row(definition))
+	var record := SaveManager.get_endless_record(definition.id)
+	if record > 0:
+		var text := "Rekord im Endlosmodus: " + TimeFormat.minutes_and_seconds(record)
+		info.add_child(CardBuilder.create_paragraph(text, 15, CardBuilder.VALUE_COLOR))
 	return info
+
+
+func _create_difficulty_row(definition: MapDefinition) -> HBoxContainer:
+	var row := CardBuilder.create_row(8)
+	row.name = "Difficulties"
+	var group := ButtonGroup.new()
+	for difficulty in _difficulties.definitions:
+		var button := CardBuilder.create_button(DIFFICULTY_BUTTON_SIZE)
+		button.text = difficulty.display_name
+		button.tooltip_text = difficulty.description
+		button.toggle_mode = true
+		button.button_group = group
+		button.button_pressed = difficulty.rank == 0
+		button.disabled = not _difficulties.is_unlocked(difficulty, definition)
+		button.add_theme_font_size_override("font_size", 16)
+		button.add_theme_color_override("font_pressed_color", difficulty.color)
+		button.pressed.connect(choose_difficulty.bind(definition, difficulty))
+		row.add_child(button)
+	return row
 
 
 func _create_play_button(definition: MapDefinition) -> Button:

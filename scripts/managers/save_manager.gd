@@ -250,6 +250,22 @@ func get_best_run() -> Dictionary:
 	return best.duplicate(true)
 
 
+func get_beaten_difficulties(map_id: StringName) -> int:
+	var beaten: Dictionary = data.get("beaten_difficulties", {})
+	return int(beaten.get(String(map_id), 0))
+
+
+func get_endless_record(map_id: StringName) -> int:
+	var records: Dictionary = data.get("endless_records", {})
+	return int(records.get(String(map_id), 0))
+
+
+func _raise_map_value(key: String, map_id: String, value: int) -> void:
+	var values: Dictionary = data.get(key, {}).duplicate()
+	values[map_id] = maxi(value, int(values.get(map_id, 0)))
+	data[key] = values
+
+
 func record_run(stats: Dictionary) -> void:
 	var run := _run_from_stats(stats)
 	if not _is_better_run(run, get_best_run()):
@@ -269,6 +285,11 @@ func complete_run(stats: Dictionary) -> int:
 	data["highest_level"] = maxi(get_highest_level(), int(run["level"]))
 	if run["victory"]:
 		data["boss_victories"] = get_boss_victories() + 1
+	var map_id := String(stats.get("map", &""))
+	if run["victory"] and not map_id.is_empty():
+		_raise_map_value("beaten_difficulties", map_id, int(stats["difficulty_rank"]) + 1)
+	if bool(stats.get("endless", false)):
+		_raise_map_value("endless_records", map_id, int(run["time"]))
 	data["unlocked_achievements"] = _merge_unique(
 		get_unlocked_achievements(), stats.get("achievements")
 	)
@@ -306,6 +327,8 @@ func _default_data() -> Dictionary:
 		"audio_muted": false,
 		"touch_controls_on_desktop": false,
 		"best_run": _run_from_stats({}),
+		"beaten_difficulties": {},
+		"endless_records": {},
 		"quests": {},
 	}
 
@@ -360,6 +383,8 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 		"audio_muted": bool(raw.get("audio_muted", false)),
 		"touch_controls_on_desktop": bool(raw.get("touch_controls_on_desktop", false)),
 		"best_run": best_run,
+		"beaten_difficulties": _positive_counts(_dictionary_from(raw, "beaten_difficulties")),
+		"endless_records": _positive_counts(_dictionary_from(raw, "endless_records")),
 		"quests": _positive_counts(_dictionary_from(raw, "quests")),
 	}
 

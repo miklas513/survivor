@@ -5,6 +5,7 @@ signal wave_changed(count: int)
 const MINIBOSS_SPAWN_OFFSET := Vector3(0.0, 0.0, -10.0)
 const BOSS_SPAWN_OFFSET := Vector3(0.0, 0.0, -12.0)
 const FIRST_SPAWN_DELAY := 0.3
+const ENDLESS_MINIBOSS_INTERVAL := 120.0
 const FALLBACK_DIFFICULTY_DOUBLING_SECONDS := 120.0
 
 @export_dir var enemy_directory: String = "res://data/enemies"
@@ -22,6 +23,7 @@ const FALLBACK_DIFFICULTY_DOUBLING_SECONDS := 120.0
 var alive_count: int = 0
 
 var _spawn_timer: float = 0.5
+var _until_endless_miniboss: float = ENDLESS_MINIBOSS_INTERVAL
 var _wave_manager: Node = null
 var _wave: WaveDefinition = null
 var _boss: Node3D = null
@@ -49,6 +51,9 @@ func _physics_process(delta: float) -> void:
 	if EnemyTargeting.is_alive(_boss):
 		return
 
+	if RunManager.endless:
+		_send_endless_miniboss(delta)
+
 	_spawn_timer -= delta
 	if _spawn_timer > 0.0:
 		return
@@ -58,6 +63,13 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_spawn_enemy()
+
+
+func _send_endless_miniboss(delta: float) -> void:
+	_until_endless_miniboss -= delta
+	if _until_endless_miniboss <= 0.0:
+		_until_endless_miniboss = ENDLESS_MINIBOSS_INTERVAL
+		_spawn_miniboss()
 
 
 func _bind_wave_manager() -> void:
@@ -87,6 +99,7 @@ func _on_wave_started(wave: WaveDefinition, _index: int) -> void:
 func _on_run_started() -> void:
 	_boss = null
 	_miniboss = null
+	_until_endless_miniboss = ENDLESS_MINIBOSS_INTERVAL
 
 
 func get_boss() -> Node3D:
@@ -158,6 +171,8 @@ func _spawn_boss() -> void:
 	var boss := _spawn_near_player(scene, BOSS_SPAWN_OFFSET)
 	if boss == null:
 		return
+	if boss.has_method("strengthen"):
+		boss.call("strengthen", RunManager.get_health_factor())
 	boss.connect("boss_died", _on_boss_died)
 	_boss = boss
 	wave_changed.emit(alive_count)
@@ -185,8 +200,9 @@ func _current_max_alive() -> int:
 
 func _current_difficulty() -> float:
 	if _wave != null:
-		return _wave.difficulty
-	return 1.0 + RunManager.elapsed / FALLBACK_DIFFICULTY_DOUBLING_SECONDS
+		return _wave.difficulty * RunManager.get_health_factor()
+	var growth := RunManager.elapsed / FALLBACK_DIFFICULTY_DOUBLING_SECONDS
+	return (1.0 + growth) * RunManager.get_health_factor()
 
 
 func get_definitions() -> Array[EnemyDefinition]:

@@ -12,6 +12,7 @@ var _result_shown: bool = false
 @onready var _gold_label: Label = $Center/Panel/VBox/StatsBox/GoldLabel
 @onready var _total_gold_label: Label = $Center/Panel/VBox/StatsBox/TotalGoldLabel
 @onready var _achievements_label: Label = $Center/Panel/VBox/StatsBox/AchievementsLabel
+@onready var _endless_button: Button = $Center/Panel/VBox/EndlessButton
 @onready var _next_run_button: Button = $Center/Panel/VBox/NextRunButton
 @onready var _home_button: Button = $Center/Panel/VBox/HomeButton
 
@@ -20,6 +21,7 @@ func _ready() -> void:
 	RunManager.run_started.connect(_on_run_started)
 	RunManager.run_ended.connect(_on_run_ended)
 	RunManager.run_won.connect(_on_run_won)
+	_endless_button.pressed.connect(_on_endless_pressed)
 	_next_run_button.pressed.connect(_on_next_run_pressed)
 	_home_button.pressed.connect(_on_home_pressed)
 	hide()
@@ -43,10 +45,12 @@ func _show_result(stats: Dictionary, victory: bool) -> void:
 		return
 	_result_shown = true
 
+	var old_record := SaveManager.get_endless_record(RunManager.map.id)
 	var reward := int(stats.get("gold", 0))
 	var total_gold := SaveManager.complete_run(stats)
 	_title.text = "Sieg!" if victory else "Du bist gefallen"
-	_subtitle.text = RunManager.map.victory_text if victory else "Dein Run ist vorbei."
+	_subtitle.text = _describe_result(victory, old_record)
+	_endless_button.visible = victory
 	_time_label.text = "Zeit: " + TimeFormat.minutes_and_seconds(int(stats.get("time", 0.0)))
 	_kills_label.text = "Kills: %d" % int(stats.get("kills", 0))
 	_level_label.text = "Level: %d" % int(stats.get("level", 1))
@@ -54,6 +58,18 @@ func _show_result(stats: Dictionary, victory: bool) -> void:
 	_total_gold_label.text = "Bestand: %d" % total_gold
 	_achievements_label.text = _format_achievements(stats.get("achievements", []))
 	show()
+
+
+func _describe_result(victory: bool, old_record: int) -> String:
+	if RunManager.endless:
+		if int(RunManager.elapsed) > old_record:
+			return "Neuer Rekord im Endlosmodus!"
+		return "Rekord im Endlosmodus: " + TimeFormat.minutes_and_seconds(old_record)
+	if not victory:
+		return "Dein Run ist vorbei."
+	if RunManager.difficulty.rank > 0:
+		return "%s (%s)" % [RunManager.map.victory_text, RunManager.difficulty.display_name]
+	return RunManager.map.victory_text
 
 
 func _format_achievements(raw: Variant) -> String:
@@ -67,6 +83,12 @@ func _format_achievements(raw: Variant) -> String:
 	for entry in list:
 		names.append(str(entry))
 	return "Erfolge: " + ", ".join(names)
+
+
+func _on_endless_pressed() -> void:
+	_result_shown = false
+	hide()
+	RunManager.start_endless()
 
 
 func _on_next_run_pressed() -> void:

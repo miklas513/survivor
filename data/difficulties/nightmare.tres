@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DifficultyDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/difficulties/difficulty_definition.gd" id="1_difficulty"]
+
+[resource]
+script = ExtResource("1_difficulty")
+id = &"nightmare"
+display_name = "Albtraum"
+description = "Gegner: +100 % Leben, +60 % Schaden. Du bekommst +100 % Gold."
+rank = 2
+color = Color(0.95, 0.35, 0.4, 1)
+health_mult = 2.0
+damage_mult = 1.6
+gold_mult = 2.0

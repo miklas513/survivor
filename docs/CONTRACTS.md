@@ -667,6 +667,18 @@ The spawner hands its `EnemyDefinition` to the enemy, so several definitions can
 In simulated runs without permanent upgrades the mine kills a simple bot after 1 to 8 minutes, the forest after 5 or later.
 Test: `tests/test_maps.tscn`.
 
+## Difficulty and endless mode
+
+- `data/difficulties/*.tres` (`DifficultyDefinition`: `rank`, `health_mult`, `damage_mult`, `gold_mult`): Normal, Hard (+50 % health,
+  +30 % damage, +50 % gold), Nightmare (twice the step). `RunManager.difficulty` holds the choice of the next run.
+- `DifficultyCatalog.is_unlocked(difficulty, map)`: beating a rank opens the next one on the same map. `SaveManager` keeps
+  `beaten_difficulties` per map; saves from before this feature count a finished boss quest as a victory on Normal.
+- The victory screen offers endless mode: `RunManager.start_endless()` continues the won run without a final boss. Enemies gain
+  25 % health (compounding) and 10 % damage per minute, a mini-boss comes every 120 s. Gold and kills already paid out are not
+  paid twice. `SaveManager.get_endless_record(map_id)` holds the best total time in seconds.
+- Enemies and bosses use `RunManager.get_health_factor()`, the hero's `take_damage()` uses `get_damage_factor()`.
+- Test: `tests/test_difficulty.tscn`.
+
 ## Shrines and side missions: `scripts/events/`
 
 - `ShrineKeeper` (in `game.tscn`) opens a shrine after 45 s and then every 70 s, at most two at once, 14 to 22 m away. The hero

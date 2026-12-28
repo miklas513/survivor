@@ -143,6 +143,11 @@ func setup(_difficulty: float) -> void:
 		health_changed.emit(health, max_health)
 
 
+func strengthen(factor: float) -> void:
+	max_health *= factor
+	setup(factor)
+
+
 func is_alive() -> bool:
 	return not _dead and health > 0.0
 
@@ -449,7 +454,7 @@ func _summon_helper(spawn_position: Vector3) -> void:
 	get_parent().add_child(helper)
 	helper.global_position = spawn_position
 	helper.connect("died", _on_summoned_died)
-	helper.call("setup", SUMMON_DIFFICULTY)
+	helper.call("setup", SUMMON_DIFFICULTY * RunManager.get_health_factor())
 
 
 func _ring_offset(index: int, count: int) -> Vector3:

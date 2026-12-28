@@ -69,5 +69,5 @@ theme_override_constants/separation = 14
 [node name="MessageLabel" type="Label" parent="Margin/Root"]
 theme_type_variation = &"HintLabel"
 layout_mode = 2
-text = "Jede Karte hat eigene Gegner und einen eigenen Boss."
+text = "Schwer und Albtraum: Gegner mit mehr Leben und Schaden, dafür mehr Gold. Ein Sieg schaltet die nächste Stufe frei."
 horizontal_alignment = 1

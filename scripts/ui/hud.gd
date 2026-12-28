@@ -152,6 +152,10 @@ func _on_elapsed_changed(seconds: float) -> void:
 
 
 func _update_wave_label() -> void:
+	if RunManager.endless:
+		_current_wave_label.text = "Endlosmodus"
+		_wave_label.text = "Gegner: %d %% Leben" % roundi(RunManager.get_health_factor() * 100.0)
+		return
 	var wave_manager := get_tree().get_first_node_in_group("wave_manager")
 	if wave_manager == null:
 		_wave_label.text = ""
