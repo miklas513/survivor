@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/player/camera_rig.gd" id="1_script"]
 
-[node name="CameraRig" type="Node3D"]
+[node name="CameraRig" type="Node3D" groups=["camera_rig"]]
 script = ExtResource("1_script")
 
 [node name="Camera3D" type="Camera3D" parent="."]

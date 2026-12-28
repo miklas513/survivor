@@ -7,7 +7,7 @@
 script = ExtResource("1_map")
 id = &"inferno"
 display_name = "Inferno"
-description = "Basalt, Lava und Dämonen. Hier warten die härtesten Kämpfe."
+description = "Dämonen zwischen Lavaflüssen. Nutze die Brücken oder spring mit dem Dash hinüber."
 icon = ExtResource("2_icon")
 sort_order = 40
 scene_path = "res://scenes/maps/inferno.tscn"

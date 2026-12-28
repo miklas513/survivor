@@ -86,6 +86,7 @@ pointing/emulate_touch_from_mouse=true
 3d_physics/layer_3="enemies"
 3d_physics/layer_4="player_projectiles"
 3d_physics/layer_5="pickups"
+3d_physics/layer_6="reserved_ground"
 
 [rendering]
 

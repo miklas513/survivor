@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/lava_river.res" id="model"]
+[ext_resource type="Material" path="res://assets/materials/creature.tres" id="material"]
+[ext_resource type="Script" path="res://scripts/hazards/hero_passage.gd" id="passage"]
+[ext_resource type="Script" path="res://scripts/hazards/ground_zone.gd" id="zone"]
+
+[sub_resource type="BoxShape3D" id="solid"]
+size = Vector3(16, 0.7, 2.4)
+
+[node name="LavaRiver" type="MeshInstance3D"]
+cast_shadow = 0
+mesh = ExtResource("model")
+material_override = ExtResource("material")
+
+[node name="Solid" type="StaticBody3D" parent="."]
+collision_mask = 0
+script = ExtResource("passage")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Solid"]
+position = Vector3(0, 0.35, 0)
+shape = SubResource("solid")
+
+[node name="Burn" type="Node3D" parent="."]
+script = ExtResource("zone")
+radius = 1.1
+half_length = 7.0
+hero_damage_per_second = 14.0

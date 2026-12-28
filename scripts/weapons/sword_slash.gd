@@ -19,6 +19,9 @@ func _attack() -> bool:
 	for enemy in EnemyTargeting.find_in_radius(get_tree(), global_position, _reach()):
 		if _is_in_arc(enemy, direction):
 			enemy.call("take_damage", _roll_damage())
+	for breakable in Breakable.find_near(get_tree(), global_position, _reach()):
+		if _is_in_arc(breakable, direction):
+			breakable.take_hit()
 	_show_slash(direction)
 	return true
 

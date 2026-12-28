@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/hazards/ice_lake.tscn" id="ice_lake"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/ice_pillar.tscn" id="ice_pillar"]
 [ext_resource type="PackedScene" path="res://scenes/game/snow_pine.tscn" id="snow_pine"]
 [ext_resource type="PackedScene" path="res://scenes/game/frozen_rock.tscn" id="frozen_rock"]
 [ext_resource type="PackedScene" path="res://scenes/game/ice_spire.tscn" id="ice_spire"]
@@ -58,6 +60,70 @@ script = ExtResource("cover")
 chunk_meshes = Array[Mesh]([ExtResource("floor_1"), ExtResource("floor_2"), ExtResource("floor_3"), ExtResource("floor_4")])
 material = ExtResource("scenery")
 
+[node name="IcePillar01" parent="Props" instance=ExtResource("ice_pillar")]
+position = Vector3(-18.0, 0.0, -14.0)
+rotation_degrees = Vector3(0, 162.0, 0)
+
+[node name="IcePillar02" parent="Props" instance=ExtResource("ice_pillar")]
+position = Vector3(22.5, 0.0, -11.5)
+rotation_degrees = Vector3(0, 247.5, 0)
+
+[node name="IcePillar03" parent="Props" instance=ExtResource("ice_pillar")]
+position = Vector3(18.5, 0.0, 21.0)
+rotation_degrees = Vector3(0, 203.5, 0)
+
+[node name="IcePillar04" parent="Props" instance=ExtResource("ice_pillar")]
+position = Vector3(-16.5, 0.0, 19.5)
+rotation_degrees = Vector3(0, 178.5, 0)
+
+[node name="IcePillar05" parent="Props" instance=ExtResource("ice_pillar")]
+position = Vector3(-36.0, 0.0, 3.0)
+rotation_degrees = Vector3(0, 324.0, 0)
+
+[node name="IcePillar06" parent="Props" instance=ExtResource("ice_pillar")]
+position = Vector3(-1.5, 0.0, -35.0)
+rotation_degrees = Vector3(0, 343.5, 0)
+
+[node name="IcePillar07" parent="Props" instance=ExtResource("ice_pillar")]
+position = Vector3(10.0, 0.0, -9.0)
+rotation_degrees = Vector3(0, 110.0, 0)
+
+[node name="IcePillar08" parent="Props" instance=ExtResource("ice_pillar")]
+position = Vector3(-9.0, 0.0, 8.5)
+rotation_degrees = Vector3(0, 261.0, 0)
+
+[node name="IcePillar09" parent="Props" instance=ExtResource("ice_pillar")]
+position = Vector3(31.0, 0.0, 10.0)
+rotation_degrees = Vector3(0, 341.0, 0)
+
+[node name="IcePillar10" parent="Props" instance=ExtResource("ice_pillar")]
+position = Vector3(-28.0, 0.0, -29.0)
+rotation_degrees = Vector3(0, 52.0, 0)
+
+[node name="IcePillar11" parent="Props" instance=ExtResource("ice_pillar")]
+position = Vector3(29.0, 0.0, -28.0)
+rotation_degrees = Vector3(0, 319.0, 0)
+
+[node name="IcePillar12" parent="Props" instance=ExtResource("ice_pillar")]
+position = Vector3(-32.0, 0.0, 25.0)
+rotation_degrees = Vector3(0, 8.0, 0)
+
+[node name="IcePillar13" parent="Props" instance=ExtResource("ice_pillar")]
+position = Vector3(7.0, 0.0, 28.0)
+rotation_degrees = Vector3(0, 77.0, 0)
+
+[node name="IcePillar14" parent="Props" instance=ExtResource("ice_pillar")]
+position = Vector3(36.0, 0.0, 31.0)
+rotation_degrees = Vector3(0, 36.0, 0)
+
+[node name="IcePillar15" parent="Props" instance=ExtResource("ice_pillar")]
+position = Vector3(-26.0, 0.0, -9.0)
+rotation_degrees = Vector3(0, 74.0, 0)
+
+[node name="IcePillar16" parent="Props" instance=ExtResource("ice_pillar")]
+position = Vector3(12.0, 0.0, 13.5)
+rotation_degrees = Vector3(0, 132.0, 0)
+
 [node name="Spire01" parent="Props" instance=ExtResource("ice_spire")]
 position = Vector3(-38.0, 0, -36.3)
 rotation_degrees = Vector3(0, 186, 0)
@@ -93,16 +159,6 @@ position = Vector3(-33.6, 0, -28.4)
 rotation_degrees = Vector3(0, 160, 0)
 scale = Vector3(1.09, 1.09, 1.09)
 
-[node name="Pine03" parent="Props" instance=ExtResource("snow_pine")]
-position = Vector3(-25.4, 0, -27.7)
-rotation_degrees = Vector3(0, 38, 0)
-scale = Vector3(1.06, 1.06, 1.06)
-
-[node name="Spire04" parent="Props" instance=ExtResource("ice_spire")]
-position = Vector3(6.3, 0, -28.2)
-rotation_degrees = Vector3(0, 236, 0)
-scale = Vector3(1.21, 1.21, 1.21)
-
 [node name="Pine04" parent="Props" instance=ExtResource("snow_pine")]
 position = Vector3(13.5, 0, -27.7)
 rotation_degrees = Vector3(0, 226, 0)
@@ -112,11 +168,6 @@ scale = Vector3(1.24, 1.24, 1.24)
 position = Vector3(21.5, 0, -27.9)
 rotation_degrees = Vector3(0, 32, 0)
 scale = Vector3(1.13, 1.13, 1.13)
-
-[node name="Pine05" parent="Props" instance=ExtResource("snow_pine")]
-position = Vector3(29.8, 0, -28.2)
-rotation_degrees = Vector3(0, 169, 0)
-scale = Vector3(0.91, 0.91, 0.91)
 
 [node name="Spire05" parent="Props" instance=ExtResource("ice_spire")]
 position = Vector3(38.1, 0, -27.5)
@@ -133,20 +184,10 @@ position = Vector3(-30.2, 0, -19.8)
 rotation_degrees = Vector3(0, 359, 0)
 scale = Vector3(1.09, 1.09, 1.09)
 
-[node name="Spire06" parent="Props" instance=ExtResource("ice_spire")]
-position = Vector3(-21.8, 0, -19.8)
-rotation_degrees = Vector3(0, 59, 0)
-scale = Vector3(1.49, 1.49, 1.49)
-
 [node name="Rock04" parent="Props" instance=ExtResource("frozen_rock")]
 position = Vector3(1.7, 0, -19.8)
 rotation_degrees = Vector3(0, 69, 0)
 scale = Vector3(1.18, 1.18, 1.18)
-
-[node name="Pine08" parent="Props" instance=ExtResource("snow_pine")]
-position = Vector3(17.6, 0, -20.1)
-rotation_degrees = Vector3(0, 119, 0)
-scale = Vector3(1.34, 1.34, 1.34)
 
 [node name="Pine09" parent="Props" instance=ExtResource("snow_pine")]
 position = Vector3(26.2, 0, -20.0)
@@ -163,16 +204,6 @@ position = Vector3(-34.6, 0, -11.8)
 rotation_degrees = Vector3(0, 97, 0)
 scale = Vector3(1.08, 1.08, 1.08)
 
-[node name="Pine11" parent="Props" instance=ExtResource("snow_pine")]
-position = Vector3(-26.1, 0, -12.3)
-rotation_degrees = Vector3(0, 209, 0)
-scale = Vector3(1.32, 1.32, 1.32)
-
-[node name="Rock06" parent="Props" instance=ExtResource("frozen_rock")]
-position = Vector3(-9.4, 0, -12.4)
-rotation_degrees = Vector3(0, 108, 0)
-scale = Vector3(0.99, 0.99, 0.99)
-
 [node name="Pine12" parent="Props" instance=ExtResource("snow_pine")]
 position = Vector3(-2.1, 0, -12.0)
 rotation_degrees = Vector3(0, 2, 0)
@@ -183,30 +214,10 @@ position = Vector3(5.9, 0, -11.7)
 rotation_degrees = Vector3(0, 44, 0)
 scale = Vector3(1.31, 1.31, 1.31)
 
-[node name="Spire07" parent="Props" instance=ExtResource("ice_spire")]
-position = Vector3(13.7, 0, -12.2)
-rotation_degrees = Vector3(0, 44, 0)
-scale = Vector3(1.12, 1.12, 1.12)
-
-[node name="Pine14" parent="Props" instance=ExtResource("snow_pine")]
-position = Vector3(22.6, 0, -12.5)
-rotation_degrees = Vector3(0, 180, 0)
-scale = Vector3(1.20, 1.20, 1.20)
-
-[node name="Spire08" parent="Props" instance=ExtResource("ice_spire")]
-position = Vector3(29.9, 0, -12.5)
-rotation_degrees = Vector3(0, 0, 0)
-scale = Vector3(0.92, 0.92, 0.92)
-
 [node name="Rock07" parent="Props" instance=ExtResource("frozen_rock")]
 position = Vector3(38.4, 0, -12.3)
 rotation_degrees = Vector3(0, 144, 0)
 scale = Vector3(0.85, 0.85, 0.85)
-
-[node name="Rock08" parent="Props" instance=ExtResource("frozen_rock")]
-position = Vector3(-38.1, 0, -3.7)
-rotation_degrees = Vector3(0, 120, 0)
-scale = Vector3(0.80, 0.80, 0.80)
 
 [node name="Spire09" parent="Props" instance=ExtResource("ice_spire")]
 position = Vector3(-21.6, 0, -4.1)
@@ -233,20 +244,10 @@ position = Vector3(18.3, 0, -4.4)
 rotation_degrees = Vector3(0, 63, 0)
 scale = Vector3(1.27, 1.27, 1.27)
 
-[node name="Spire11" parent="Props" instance=ExtResource("ice_spire")]
-position = Vector3(26.5, 0, -3.9)
-rotation_degrees = Vector3(0, 145, 0)
-scale = Vector3(1.07, 1.07, 1.07)
-
 [node name="Spire12" parent="Props" instance=ExtResource("ice_spire")]
 position = Vector3(34.4, 0, -4.0)
 rotation_degrees = Vector3(0, 29, 0)
 scale = Vector3(1.34, 1.34, 1.34)
-
-[node name="Rock10" parent="Props" instance=ExtResource("frozen_rock")]
-position = Vector3(-34.4, 0, 3.7)
-rotation_degrees = Vector3(0, 190, 0)
-scale = Vector3(0.86, 0.86, 0.86)
 
 [node name="Rock11" parent="Props" instance=ExtResource("frozen_rock")]
 position = Vector3(-26.3, 0, 4.4)
@@ -278,11 +279,6 @@ position = Vector3(30.5, 0, 3.7)
 rotation_degrees = Vector3(0, 67, 0)
 scale = Vector3(1.32, 1.32, 1.32)
 
-[node name="Pine21" parent="Props" instance=ExtResource("snow_pine")]
-position = Vector3(38.6, 0, 4.1)
-rotation_degrees = Vector3(0, 39, 0)
-scale = Vector3(1.10, 1.10, 1.10)
-
 [node name="Pine22" parent="Props" instance=ExtResource("snow_pine")]
 position = Vector3(-38.4, 0, 11.8)
 rotation_degrees = Vector3(0, 166, 0)
@@ -298,25 +294,10 @@ position = Vector3(-21.4, 0, 12.1)
 rotation_degrees = Vector3(0, 16, 0)
 scale = Vector3(1.07, 1.07, 1.07)
 
-[node name="Rock13" parent="Props" instance=ExtResource("frozen_rock")]
-position = Vector3(-13.8, 0, 11.7)
-rotation_degrees = Vector3(0, 145, 0)
-scale = Vector3(0.88, 0.88, 0.88)
-
-[node name="Pine24" parent="Props" instance=ExtResource("snow_pine")]
-position = Vector3(-6.3, 0, 11.7)
-rotation_degrees = Vector3(0, 267, 0)
-scale = Vector3(1.28, 1.28, 1.28)
-
 [node name="Spire14" parent="Props" instance=ExtResource("ice_spire")]
 position = Vector3(2.6, 0, 11.5)
 rotation_degrees = Vector3(0, 128, 0)
 scale = Vector3(1.29, 1.29, 1.29)
-
-[node name="Spire15" parent="Props" instance=ExtResource("ice_spire")]
-position = Vector3(10.5, 0, 12.6)
-rotation_degrees = Vector3(0, 262, 0)
-scale = Vector3(1.08, 1.08, 1.08)
 
 [node name="Rock14" parent="Props" instance=ExtResource("frozen_rock")]
 position = Vector3(18.1, 0, 11.5)
@@ -333,11 +314,6 @@ position = Vector3(-34.3, 0, 20.5)
 rotation_degrees = Vector3(0, 293, 0)
 scale = Vector3(1.34, 1.34, 1.34)
 
-[node name="Spire17" parent="Props" instance=ExtResource("ice_spire")]
-position = Vector3(-25.9, 0, 19.5)
-rotation_degrees = Vector3(0, 86, 0)
-scale = Vector3(1.43, 1.43, 1.43)
-
 [node name="Pine26" parent="Props" instance=ExtResource("snow_pine")]
 position = Vector3(-2.1, 0, 20.1)
 rotation_degrees = Vector3(0, 93, 0)
@@ -348,30 +324,10 @@ position = Vector3(5.5, 0, 20.1)
 rotation_degrees = Vector3(0, 218, 0)
 scale = Vector3(0.87, 0.87, 0.87)
 
-[node name="Rock16" parent="Props" instance=ExtResource("frozen_rock")]
-position = Vector3(13.6, 0, 20.1)
-rotation_degrees = Vector3(0, 240, 0)
-scale = Vector3(1.18, 1.18, 1.18)
-
-[node name="Pine27" parent="Props" instance=ExtResource("snow_pine")]
-position = Vector3(22.0, 0, 20.5)
-rotation_degrees = Vector3(0, 78, 0)
-scale = Vector3(1.26, 1.26, 1.26)
-
 [node name="Rock17" parent="Props" instance=ExtResource("frozen_rock")]
 position = Vector3(30.3, 0, 20.1)
 rotation_degrees = Vector3(0, 144, 0)
 scale = Vector3(1.13, 1.13, 1.13)
-
-[node name="Pine28" parent="Props" instance=ExtResource("snow_pine")]
-position = Vector3(-38.3, 0, 28.4)
-rotation_degrees = Vector3(0, 234, 0)
-scale = Vector3(1.12, 1.12, 1.12)
-
-[node name="Pine29" parent="Props" instance=ExtResource("snow_pine")]
-position = Vector3(-30.2, 0, 28.3)
-rotation_degrees = Vector3(0, 9, 0)
-scale = Vector3(0.90, 0.90, 0.90)
 
 [node name="Pine30" parent="Props" instance=ExtResource("snow_pine")]
 position = Vector3(-5.7, 0, 27.9)
@@ -382,21 +338,6 @@ scale = Vector3(1.29, 1.29, 1.29)
 position = Vector3(1.7, 0, 28.5)
 rotation_degrees = Vector3(0, 281, 0)
 scale = Vector3(1.12, 1.12, 1.12)
-
-[node name="Pine31" parent="Props" instance=ExtResource("snow_pine")]
-position = Vector3(17.8, 0, 28.4)
-rotation_degrees = Vector3(0, 346, 0)
-scale = Vector3(1.20, 1.20, 1.20)
-
-[node name="Spire19" parent="Props" instance=ExtResource("ice_spire")]
-position = Vector3(26.4, 0, 27.9)
-rotation_degrees = Vector3(0, 48, 0)
-scale = Vector3(1.35, 1.35, 1.35)
-
-[node name="Rock18" parent="Props" instance=ExtResource("frozen_rock")]
-position = Vector3(33.4, 0, 28.2)
-rotation_degrees = Vector3(0, 354, 0)
-scale = Vector3(1.01, 1.01, 1.01)
 
 [node name="Spire20" parent="Props" instance=ExtResource("ice_spire")]
 position = Vector3(-33.4, 0, 36.5)
@@ -433,7 +374,67 @@ position = Vector3(29.8, 0, 36.4)
 rotation_degrees = Vector3(0, 47, 0)
 scale = Vector3(1.31, 1.31, 1.31)
 
-[node name="Pine34" parent="Props" instance=ExtResource("snow_pine")]
-position = Vector3(38.1, 0, 36.1)
-rotation_degrees = Vector3(0, 288, 0)
-scale = Vector3(1.32, 1.32, 1.32)
+[node name="Hazards" type="Node3D" parent="."]
+
+[node name="IceLake01" parent="Hazards" instance=ExtResource("ice_lake")]
+position = Vector3(-21.0, 0.006, -17.0)
+rotation_degrees = Vector3(0, 207.0, 0)
+scale = Vector3(1.15, 1, 1.15)
+
+[node name="IceLake02" parent="Hazards" instance=ExtResource("ice_lake")]
+position = Vector3(-14.5, 0.012, -12.5)
+rotation_degrees = Vector3(0, 247.5, 0)
+scale = Vector3(0.85, 1, 0.85)
+
+[node name="IceLake03" parent="Hazards" instance=ExtResource("ice_lake")]
+position = Vector3(19.0, 0.018, -14.0)
+rotation_degrees = Vector3(0, 234.0, 0)
+scale = Vector3(1.2, 1, 1.2)
+
+[node name="IceLake04" parent="Hazards" instance=ExtResource("ice_lake")]
+position = Vector3(26.0, 0.024, -9.0)
+rotation_degrees = Vector3(0, 279.0, 0)
+scale = Vector3(0.9, 1, 0.9)
+
+[node name="IceLake05" parent="Hazards" instance=ExtResource("ice_lake")]
+position = Vector3(15.0, 0.03, 19.0)
+rotation_degrees = Vector3(0, 171.0, 0)
+scale = Vector3(1.1, 1, 1.1)
+
+[node name="IceLake06" parent="Hazards" instance=ExtResource("ice_lake")]
+position = Vector3(22.0, 0.036, 24.0)
+rotation_degrees = Vector3(0, 216.0, 0)
+
+[node name="IceLake07" parent="Hazards" instance=ExtResource("ice_lake")]
+position = Vector3(-13.0, 0.042, 17.0)
+rotation_degrees = Vector3(0, 153.0, 0)
+scale = Vector3(0.95, 1, 0.95)
+
+[node name="IceLake08" parent="Hazards" instance=ExtResource("ice_lake")]
+position = Vector3(-20.0, 0.048, 21.5)
+rotation_degrees = Vector3(0, 193.5, 0)
+scale = Vector3(1.15, 1, 1.15)
+
+[node name="IceLake09" parent="Hazards" instance=ExtResource("ice_lake")]
+position = Vector3(-36.0, 0.054, 3.0)
+rotation_degrees = Vector3(0, 27.0, 0)
+scale = Vector3(1.2, 1, 1.2)
+
+[node name="IceLake10" parent="Hazards" instance=ExtResource("ice_lake")]
+position = Vector3(36.5, 0.06, 31.0)
+rotation_degrees = Vector3(0, 279.0, 0)
+
+[node name="IceLake11" parent="Hazards" instance=ExtResource("ice_lake")]
+position = Vector3(2.0, 0.066, -33.0)
+rotation_degrees = Vector3(0, 63.0, 0)
+scale = Vector3(1.2, 1, 1.2)
+
+[node name="IceLake12" parent="Hazards" instance=ExtResource("ice_lake")]
+position = Vector3(-5.5, 0.072, -37.0)
+rotation_degrees = Vector3(0, 27.0, 0)
+scale = Vector3(0.9, 1, 0.9)
+
+[node name="IceLake13" parent="Hazards" instance=ExtResource("ice_lake")]
+position = Vector3(-1.0, 0.078, 38.0)
+rotation_degrees = Vector3(0, 342.0, 0)
+scale = Vector3(0.8, 1, 0.8)

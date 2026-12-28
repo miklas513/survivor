@@ -253,6 +253,7 @@ func _update_charge(delta: float) -> void:
 	_state_timer -= delta
 	velocity = _charge_direction * charge_speed
 	move_and_slide()
+	Breakable.smash_touched_by(self)
 	_body.walk(charge_speed * delta)
 
 	if not _charge_hit and _distance_to_player() <= CHARGE_HIT_RANGE:
@@ -458,7 +459,9 @@ func _execute_summon() -> void:
 func _summon_helper(spawn_position: Vector3) -> void:
 	var helper := summoned_scene.instantiate() as Node3D
 	get_parent().add_child(helper)
-	helper.global_position = spawn_position
+	var offset := spawn_position - global_position
+	var free_offset := Obstacles.find_free_offset(get_world_3d(), global_position, offset)
+	helper.global_position = global_position + free_offset
 	helper.connect("died", _on_summoned_died)
 	helper.call("setup", SUMMON_DIFFICULTY * RunManager.get_health_factor())
 

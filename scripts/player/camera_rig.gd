@@ -18,3 +18,9 @@ func _process(delta: float) -> void:
 	var goal := Vector3(_target.global_position.x, global_position.y, _target.global_position.z)
 	var weight := clampf(follow_speed * delta, 0.0, 1.0)
 	global_position = global_position.lerp(goal, weight)
+
+
+func jump_to_target() -> void:
+	if is_instance_valid(_target):
+		global_position.x = _target.global_position.x
+		global_position.z = _target.global_position.z

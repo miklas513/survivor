@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/game/mine_wall.tscn" id="mine_wall"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/explosive_barrel.tscn" id="explosive_barrel"]
 [ext_resource type="PackedScene" path="res://scenes/game/rock_pillar.tscn" id="pillar"]
 [ext_resource type="PackedScene" path="res://scenes/game/crystal_cluster.tscn" id="crystal"]
 [ext_resource type="PackedScene" path="res://scenes/game/mine_cart.tscn" id="cart"]
@@ -58,134 +60,154 @@ script = ExtResource("cover")
 chunk_meshes = Array[Mesh]([ExtResource("floor_1"), ExtResource("floor_2"), ExtResource("floor_3"), ExtResource("floor_4")])
 material = ExtResource("scenery")
 
+[node name="MineWall01" parent="Props" instance=ExtResource("mine_wall")]
+position = Vector3(-28.0, 0.0, -32.0)
+rotation_degrees = Vector3(0, 90.0, 0)
+
+[node name="MineWall02" parent="Props" instance=ExtResource("mine_wall")]
+position = Vector3(-32.0, 0.0, -20.0)
+rotation_degrees = Vector3(0, 180.0, 0)
+
+[node name="MineWall03" parent="Props" instance=ExtResource("mine_wall")]
+position = Vector3(-32.0, 0.0, -12.0)
+
+[node name="MineWall04" parent="Props" instance=ExtResource("mine_wall")]
+position = Vector3(-36.0, 0.0, 0.0)
+rotation_degrees = Vector3(0, 270.0, 0)
+
+[node name="MineWall05" parent="Props" instance=ExtResource("mine_wall")]
+position = Vector3(-16.0, 0.0, -4.0)
+rotation_degrees = Vector3(0, 180.0, 0)
+
+[node name="MineWall06" parent="Props" instance=ExtResource("mine_wall")]
+position = Vector3(-20.0, 0.0, 16.0)
+rotation_degrees = Vector3(0, 270.0, 0)
+
+[node name="MineWall07" parent="Props" instance=ExtResource("mine_wall")]
+position = Vector3(-12.0, 0.0, 16.0)
+rotation_degrees = Vector3(0, 90.0, 0)
+
+[node name="MineWall08" parent="Props" instance=ExtResource("mine_wall")]
+position = Vector3(-16.0, 0.0, 36.0)
+
+[node name="MineWall09" parent="Props" instance=ExtResource("mine_wall")]
+position = Vector3(-4.0, 0.0, -32.0)
+rotation_degrees = Vector3(0, 270.0, 0)
+
+[node name="MineWall10" parent="Props" instance=ExtResource("mine_wall")]
+position = Vector3(0.0, 0.0, 12.0)
+rotation_degrees = Vector3(0, 180.0, 0)
+
+[node name="MineWall11" parent="Props" instance=ExtResource("mine_wall")]
+position = Vector3(12.0, 0.0, -16.0)
+rotation_degrees = Vector3(0, 270.0, 0)
+
+[node name="MineWall12" parent="Props" instance=ExtResource("mine_wall")]
+position = Vector3(16.0, 0.0, -4.0)
+rotation_degrees = Vector3(0, 180.0, 0)
+
+[node name="MineWall13" parent="Props" instance=ExtResource("mine_wall")]
+position = Vector3(16.0, 0.0, 4.0)
+
+[node name="MineWall14" parent="Props" instance=ExtResource("mine_wall")]
+position = Vector3(20.0, 0.0, 16.0)
+rotation_degrees = Vector3(0, 90.0, 0)
+
+[node name="MineWall15" parent="Props" instance=ExtResource("mine_wall")]
+position = Vector3(32.0, 0.0, -12.0)
+
+[node name="MineWall16" parent="Props" instance=ExtResource("mine_wall")]
+position = Vector3(36.0, 0.0, 32.0)
+rotation_degrees = Vector3(0, 90.0, 0)
+
+[node name="ExplosiveBarrel01" parent="Props" instance=ExtResource("explosive_barrel")]
+position = Vector3(8.0, 0.0, 8.0)
+rotation_degrees = Vector3(0, 56.0, 0)
+
+[node name="ExplosiveBarrel02" parent="Props" instance=ExtResource("explosive_barrel")]
+position = Vector3(-8.0, 0.0, -8.0)
+rotation_degrees = Vector3(0, 304.0, 0)
+
+[node name="ExplosiveBarrel03" parent="Props" instance=ExtResource("explosive_barrel")]
+position = Vector3(-24.0, 0.0, 24.0)
+rotation_degrees = Vector3(0, 192.0, 0)
+
+[node name="ExplosiveBarrel04" parent="Props" instance=ExtResource("explosive_barrel")]
+position = Vector3(24.0, 0.0, -24.0)
+rotation_degrees = Vector3(0, 168.0, 0)
+
+[node name="ExplosiveBarrel05" parent="Props" instance=ExtResource("explosive_barrel")]
+position = Vector3(-8.0, 0.0, 24.0)
+rotation_degrees = Vector3(0, 304.0, 0)
+
+[node name="ExplosiveBarrel06" parent="Props" instance=ExtResource("explosive_barrel")]
+position = Vector3(24.0, 0.0, 8.0)
+rotation_degrees = Vector3(0, 168.0, 0)
+
+[node name="ExplosiveBarrel07" parent="Props" instance=ExtResource("explosive_barrel")]
+position = Vector3(-24.0, 0.0, -8.0)
+rotation_degrees = Vector3(0, 192.0, 0)
+
+[node name="ExplosiveBarrel08" parent="Props" instance=ExtResource("explosive_barrel")]
+position = Vector3(8.0, 0.0, -24.0)
+rotation_degrees = Vector3(0, 56.0, 0)
+
+[node name="ExplosiveBarrel09" parent="Props" instance=ExtResource("explosive_barrel")]
+position = Vector3(-40.0, 0.0, 27.0)
+rotation_degrees = Vector3(0, 280.0, 0)
+
+[node name="ExplosiveBarrel10" parent="Props" instance=ExtResource("explosive_barrel")]
+position = Vector3(-38.0, 0.0, -25.0)
+rotation_degrees = Vector3(0, 94.0, 0)
+
+[node name="ExplosiveBarrel11" parent="Props" instance=ExtResource("explosive_barrel")]
+position = Vector3(8.0, 0.0, -40.0)
+rotation_degrees = Vector3(0, 56.0, 0)
+
+[node name="ExplosiveBarrel12" parent="Props" instance=ExtResource("explosive_barrel")]
+position = Vector3(-33.0, 0.0, 13.0)
+rotation_degrees = Vector3(0, 129.0, 0)
+
+[node name="ExplosiveBarrel13" parent="Props" instance=ExtResource("explosive_barrel")]
+position = Vector3(17.0, 0.0, -34.0)
+rotation_degrees = Vector3(0, 119.0, 0)
+
+[node name="ExplosiveBarrel14" parent="Props" instance=ExtResource("explosive_barrel")]
+position = Vector3(33.0, 0.0, 2.5)
+rotation_degrees = Vector3(0, 231.0, 0)
+
+[node name="ExplosiveBarrel15" parent="Props" instance=ExtResource("explosive_barrel")]
+position = Vector3(-18.0, 0.0, -18.0)
+rotation_degrees = Vector3(0, 234.0, 0)
+
 [node name="Pillar01" parent="Props" instance=ExtResource("pillar")]
 position = Vector3(-37.8, 0, -35.9)
 rotation_degrees = Vector3(0, 190, 0)
 scale = Vector3(1.28, 1.28, 1.28)
-
-[node name="Cart01" parent="Props" instance=ExtResource("cart")]
-position = Vector3(-29.8, 0, -35.8)
-rotation_degrees = Vector3(0, 136, 0)
-scale = Vector3(1.00, 1.00, 1.00)
 
 [node name="Pillar02" parent="Props" instance=ExtResource("pillar")]
 position = Vector3(-22.3, 0, -36.5)
 rotation_degrees = Vector3(0, 171, 0)
 scale = Vector3(1.10, 1.10, 1.10)
 
-[node name="Cart02" parent="Props" instance=ExtResource("cart")]
-position = Vector3(-13.9, 0, -36.3)
-rotation_degrees = Vector3(0, 50, 0)
-scale = Vector3(1.00, 1.00, 1.00)
-
-[node name="Pillar03" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(-6.5, 0, -36.2)
-rotation_degrees = Vector3(0, 140, 0)
-scale = Vector3(1.18, 1.18, 1.18)
-
-[node name="Pillar04" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(1.5, 0, -36.6)
-rotation_degrees = Vector3(0, 318, 0)
-scale = Vector3(1.38, 1.38, 1.38)
-
-[node name="Pillar05" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(10.3, 0, -35.6)
-rotation_degrees = Vector3(0, 173, 0)
-scale = Vector3(1.22, 1.22, 1.22)
-
-[node name="Crystal01" parent="Props" instance=ExtResource("crystal")]
-position = Vector3(18.2, 0, -36.4)
-rotation_degrees = Vector3(0, 194, 0)
-scale = Vector3(1.00, 1.00, 1.00)
-
 [node name="Pillar06" parent="Props" instance=ExtResource("pillar")]
 position = Vector3(25.4, 0, -36.5)
 rotation_degrees = Vector3(0, 347, 0)
 scale = Vector3(1.12, 1.12, 1.12)
-
-[node name="Pillar07" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(34.5, 0, -35.8)
-rotation_degrees = Vector3(0, 338, 0)
-scale = Vector3(1.30, 1.30, 1.30)
-
-[node name="Pillar08" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(-34.4, 0, -28.3)
-rotation_degrees = Vector3(0, 200, 0)
-scale = Vector3(1.12, 1.12, 1.12)
-
-[node name="Pillar09" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(-25.4, 0, -28.6)
-rotation_degrees = Vector3(0, 95, 0)
-scale = Vector3(1.22, 1.22, 1.22)
-
-[node name="Crystal02" parent="Props" instance=ExtResource("crystal")]
-position = Vector3(-18.6, 0, -28.4)
-rotation_degrees = Vector3(0, 311, 0)
-scale = Vector3(1.15, 1.15, 1.15)
 
 [node name="Pillar10" parent="Props" instance=ExtResource("pillar")]
 position = Vector3(-10.4, 0, -28.1)
 rotation_degrees = Vector3(0, 345, 0)
 scale = Vector3(1.02, 1.02, 1.02)
 
-[node name="Pillar11" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(-1.4, 0, -28.0)
-rotation_degrees = Vector3(0, 34, 0)
-scale = Vector3(1.24, 1.24, 1.24)
-
 [node name="Pillar12" parent="Props" instance=ExtResource("pillar")]
 position = Vector3(6.0, 0, -28.6)
 rotation_degrees = Vector3(0, 150, 0)
 scale = Vector3(0.97, 0.97, 0.97)
 
-[node name="Pillar13" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(13.6, 0, -28.1)
-rotation_degrees = Vector3(0, 180, 0)
-scale = Vector3(1.16, 1.16, 1.16)
-
-[node name="Pillar14" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(22.0, 0, -28.0)
-rotation_degrees = Vector3(0, 95, 0)
-scale = Vector3(0.97, 0.97, 0.97)
-
-[node name="Pillar15" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(38.2, 0, -28.0)
-rotation_degrees = Vector3(0, 117, 0)
-scale = Vector3(0.96, 0.96, 0.96)
-
-[node name="Cart03" parent="Props" instance=ExtResource("cart")]
-position = Vector3(-38.0, 0, -20.4)
-rotation_degrees = Vector3(0, 83, 0)
-scale = Vector3(1.00, 1.00, 1.00)
-
 [node name="Cart04" parent="Props" instance=ExtResource("cart")]
 position = Vector3(-22.1, 0, -20.4)
 rotation_degrees = Vector3(0, 77, 0)
-scale = Vector3(1.00, 1.00, 1.00)
-
-[node name="Crystal03" parent="Props" instance=ExtResource("crystal")]
-position = Vector3(-14.1, 0, -20.4)
-rotation_degrees = Vector3(0, 239, 0)
-scale = Vector3(0.87, 0.87, 0.87)
-
-[node name="Pillar16" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(-5.7, 0, -20.3)
-rotation_degrees = Vector3(0, 90, 0)
-scale = Vector3(1.11, 1.11, 1.11)
-
-[node name="Pillar17" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(9.8, 0, -20.0)
-rotation_degrees = Vector3(0, 24, 0)
-scale = Vector3(1.38, 1.38, 1.38)
-
-[node name="Pillar18" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(18.0, 0, -20.5)
-rotation_degrees = Vector3(0, 127, 0)
-scale = Vector3(1.39, 1.39, 1.39)
-
-[node name="Cart05" parent="Props" instance=ExtResource("cart")]
-position = Vector3(25.8, 0, -20.2)
-rotation_degrees = Vector3(0, 329, 0)
 scale = Vector3(1.00, 1.00, 1.00)
 
 [node name="Pillar19" parent="Props" instance=ExtResource("pillar")]
@@ -193,272 +215,62 @@ position = Vector3(33.6, 0, -20.3)
 rotation_degrees = Vector3(0, 95, 0)
 scale = Vector3(1.01, 1.01, 1.01)
 
-[node name="Pillar20" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(-33.9, 0, -11.8)
-rotation_degrees = Vector3(0, 253, 0)
-scale = Vector3(1.11, 1.11, 1.11)
-
-[node name="Pillar21" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(-25.5, 0, -11.7)
-rotation_degrees = Vector3(0, 242, 0)
-scale = Vector3(1.21, 1.21, 1.21)
-
 [node name="Pillar22" parent="Props" instance=ExtResource("pillar")]
 position = Vector3(-18.3, 0, -11.5)
 rotation_degrees = Vector3(0, 158, 0)
 scale = Vector3(1.03, 1.03, 1.03)
-
-[node name="Pillar23" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(-10.2, 0, -12.2)
-rotation_degrees = Vector3(0, 59, 0)
-scale = Vector3(1.37, 1.37, 1.37)
 
 [node name="Crystal04" parent="Props" instance=ExtResource("crystal")]
 position = Vector3(-2.2, 0, -11.5)
 rotation_degrees = Vector3(0, 103, 0)
 scale = Vector3(1.24, 1.24, 1.24)
 
-[node name="Crystal05" parent="Props" instance=ExtResource("crystal")]
-position = Vector3(14.5, 0, -12.4)
-rotation_degrees = Vector3(0, 258, 0)
-scale = Vector3(0.83, 0.83, 0.83)
-
 [node name="Pillar24" parent="Props" instance=ExtResource("pillar")]
 position = Vector3(21.5, 0, -11.9)
 rotation_degrees = Vector3(0, 69, 0)
 scale = Vector3(0.97, 0.97, 0.97)
-
-[node name="Pillar25" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(29.7, 0, -12.4)
-rotation_degrees = Vector3(0, 91, 0)
-scale = Vector3(1.21, 1.21, 1.21)
-
-[node name="Pillar26" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(37.4, 0, -12.3)
-rotation_degrees = Vector3(0, 358, 0)
-scale = Vector3(1.04, 1.04, 1.04)
-
-[node name="Pillar27" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(-21.4, 0, -3.6)
-rotation_degrees = Vector3(0, 92, 0)
-scale = Vector3(1.34, 1.34, 1.34)
-
-[node name="Pillar28" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(-14.1, 0, -4.1)
-rotation_degrees = Vector3(0, 101, 0)
-scale = Vector3(1.36, 1.36, 1.36)
-
-[node name="Pillar29" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(-6.0, 0, -4.4)
-rotation_degrees = Vector3(0, 34, 0)
-scale = Vector3(1.21, 1.21, 1.21)
-
-[node name="Pillar30" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(10.4, 0, -4.0)
-rotation_degrees = Vector3(0, 321, 0)
-scale = Vector3(1.09, 1.09, 1.09)
-
-[node name="Pillar31" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(18.6, 0, -4.5)
-rotation_degrees = Vector3(0, 20, 0)
-scale = Vector3(1.17, 1.17, 1.17)
-
-[node name="Pillar32" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(26.3, 0, -4.5)
-rotation_degrees = Vector3(0, 178, 0)
-scale = Vector3(0.99, 0.99, 0.99)
 
 [node name="Pillar33" parent="Props" instance=ExtResource("pillar")]
 position = Vector3(34.0, 0, -3.9)
 rotation_degrees = Vector3(0, 275, 0)
 scale = Vector3(1.27, 1.27, 1.27)
 
-[node name="Crystal06" parent="Props" instance=ExtResource("crystal")]
-position = Vector3(-33.6, 0, 4.5)
-rotation_degrees = Vector3(0, 46, 0)
-scale = Vector3(0.97, 0.97, 0.97)
-
 [node name="Pillar34" parent="Props" instance=ExtResource("pillar")]
 position = Vector3(-18.2, 0, 3.5)
 rotation_degrees = Vector3(0, 275, 0)
 scale = Vector3(1.25, 1.25, 1.25)
-
-[node name="Pillar35" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(-9.7, 0, 4.0)
-rotation_degrees = Vector3(0, 297, 0)
-scale = Vector3(1.39, 1.39, 1.39)
-
-[node name="Pillar36" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(6.0, 0, 3.8)
-rotation_degrees = Vector3(0, 77, 0)
-scale = Vector3(1.15, 1.15, 1.15)
-
-[node name="Pillar37" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(22.6, 0, 4.4)
-rotation_degrees = Vector3(0, 310, 0)
-scale = Vector3(1.37, 1.37, 1.37)
-
-[node name="Pillar38" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(30.6, 0, 3.7)
-rotation_degrees = Vector3(0, 354, 0)
-scale = Vector3(1.10, 1.10, 1.10)
-
-[node name="Pillar39" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(-30.3, 0, 11.9)
-rotation_degrees = Vector3(0, 223, 0)
-scale = Vector3(1.18, 1.18, 1.18)
-
-[node name="Pillar40" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(-21.9, 0, 12.6)
-rotation_degrees = Vector3(0, 15, 0)
-scale = Vector3(1.35, 1.35, 1.35)
-
-[node name="Crystal07" parent="Props" instance=ExtResource("crystal")]
-position = Vector3(-14.6, 0, 11.4)
-rotation_degrees = Vector3(0, 335, 0)
-scale = Vector3(1.24, 1.24, 1.24)
-
-[node name="Pillar41" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(-6.2, 0, 11.5)
-rotation_degrees = Vector3(0, 260, 0)
-scale = Vector3(1.34, 1.34, 1.34)
-
-[node name="Crystal08" parent="Props" instance=ExtResource("crystal")]
-position = Vector3(2.1, 0, 11.7)
-rotation_degrees = Vector3(0, 52, 0)
-scale = Vector3(1.04, 1.04, 1.04)
 
 [node name="Crystal09" parent="Props" instance=ExtResource("crystal")]
 position = Vector3(9.9, 0, 12.1)
 rotation_degrees = Vector3(0, 72, 0)
 scale = Vector3(1.26, 1.26, 1.26)
 
-[node name="Cart06" parent="Props" instance=ExtResource("cart")]
-position = Vector3(17.9, 0, 11.7)
-rotation_degrees = Vector3(0, 341, 0)
-scale = Vector3(1.00, 1.00, 1.00)
-
 [node name="Pillar42" parent="Props" instance=ExtResource("pillar")]
 position = Vector3(-34.3, 0, 20.5)
 rotation_degrees = Vector3(0, 25, 0)
 scale = Vector3(1.39, 1.39, 1.39)
-
-[node name="Pillar43" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(-25.5, 0, 20.6)
-rotation_degrees = Vector3(0, 246, 0)
-scale = Vector3(1.24, 1.24, 1.24)
-
-[node name="Pillar44" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(-18.6, 0, 19.6)
-rotation_degrees = Vector3(0, 152, 0)
-scale = Vector3(1.27, 1.27, 1.27)
-
-[node name="Pillar45" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(-9.6, 0, 20.4)
-rotation_degrees = Vector3(0, 68, 0)
-scale = Vector3(1.01, 1.01, 1.01)
 
 [node name="Cart07" parent="Props" instance=ExtResource("cart")]
 position = Vector3(-2.3, 0, 19.8)
 rotation_degrees = Vector3(0, 16, 0)
 scale = Vector3(1.00, 1.00, 1.00)
 
-[node name="Crystal10" parent="Props" instance=ExtResource("crystal")]
-position = Vector3(6.3, 0, 20.0)
-rotation_degrees = Vector3(0, 354, 0)
-scale = Vector3(1.21, 1.21, 1.21)
-
-[node name="Crystal11" parent="Props" instance=ExtResource("crystal")]
-position = Vector3(22.6, 0, 19.6)
-rotation_degrees = Vector3(0, 20, 0)
-scale = Vector3(1.14, 1.14, 1.14)
-
 [node name="Pillar46" parent="Props" instance=ExtResource("pillar")]
 position = Vector3(29.9, 0, 20.2)
 rotation_degrees = Vector3(0, 348, 0)
 scale = Vector3(1.10, 1.10, 1.10)
-
-[node name="Crystal12" parent="Props" instance=ExtResource("crystal")]
-position = Vector3(37.7, 0, 19.5)
-rotation_degrees = Vector3(0, 2, 0)
-scale = Vector3(0.88, 0.88, 0.88)
-
-[node name="Cart08" parent="Props" instance=ExtResource("cart")]
-position = Vector3(-37.9, 0, 28.5)
-rotation_degrees = Vector3(0, 202, 0)
-scale = Vector3(1.00, 1.00, 1.00)
-
-[node name="Pillar47" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(-29.9, 0, 28.3)
-rotation_degrees = Vector3(0, 84, 0)
-scale = Vector3(1.03, 1.03, 1.03)
-
-[node name="Crystal13" parent="Props" instance=ExtResource("crystal")]
-position = Vector3(-21.5, 0, 27.5)
-rotation_degrees = Vector3(0, 182, 0)
-scale = Vector3(1.01, 1.01, 1.01)
 
 [node name="Crystal14" parent="Props" instance=ExtResource("crystal")]
 position = Vector3(-13.9, 0, 28.1)
 rotation_degrees = Vector3(0, 245, 0)
 scale = Vector3(0.97, 0.97, 0.97)
 
-[node name="Pillar48" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(-6.1, 0, 28.0)
-rotation_degrees = Vector3(0, 70, 0)
-scale = Vector3(0.99, 0.99, 0.99)
-
-[node name="Pillar49" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(2.5, 0, 27.5)
-rotation_degrees = Vector3(0, 358, 0)
-scale = Vector3(1.27, 1.27, 1.27)
-
 [node name="Pillar50" parent="Props" instance=ExtResource("pillar")]
 position = Vector3(10.2, 0, 27.6)
 rotation_degrees = Vector3(0, 49, 0)
 scale = Vector3(1.16, 1.16, 1.16)
 
-[node name="Pillar51" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(18.2, 0, 28.1)
-rotation_degrees = Vector3(0, 126, 0)
-scale = Vector3(1.37, 1.37, 1.37)
-
-[node name="Cart09" parent="Props" instance=ExtResource("cart")]
-position = Vector3(25.8, 0, 27.5)
-rotation_degrees = Vector3(0, 150, 0)
-scale = Vector3(1.00, 1.00, 1.00)
-
-[node name="Pillar52" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(34.4, 0, 27.8)
-rotation_degrees = Vector3(0, 234, 0)
-scale = Vector3(1.02, 1.02, 1.02)
-
-[node name="Pillar53" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(-17.9, 0, 35.5)
-rotation_degrees = Vector3(0, 171, 0)
-scale = Vector3(1.00, 1.00, 1.00)
-
-[node name="Pillar54" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(-9.9, 0, 36.2)
-rotation_degrees = Vector3(0, 293, 0)
-scale = Vector3(1.26, 1.26, 1.26)
-
 [node name="Pillar55" parent="Props" instance=ExtResource("pillar")]
 position = Vector3(-2.0, 0, 36.4)
 rotation_degrees = Vector3(0, 250, 0)
 scale = Vector3(1.04, 1.04, 1.04)
-
-[node name="Pillar56" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(6.5, 0, 35.7)
-rotation_degrees = Vector3(0, 121, 0)
-scale = Vector3(1.33, 1.33, 1.33)
-
-[node name="Pillar57" parent="Props" instance=ExtResource("pillar")]
-position = Vector3(14.3, 0, 36.0)
-rotation_degrees = Vector3(0, 204, 0)
-scale = Vector3(1.01, 1.01, 1.01)
-
-[node name="Crystal15" parent="Props" instance=ExtResource("crystal")]
-position = Vector3(30.1, 0, 35.9)
-rotation_degrees = Vector3(0, 83, 0)
-scale = Vector3(1.20, 1.20, 1.20)

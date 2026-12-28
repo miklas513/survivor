@@ -42,6 +42,8 @@ var _contact_cooldown: float = 0.0
 var _separation_timer: float = 0.0
 var _separation: Vector3 = Vector3.ZERO
 var _flash_time: float = 0.0
+var _slow_factor: float = 1.0
+var _slow_left: float = 0.0
 var _burn := DamageOverTime.new()
 var _poison := DamageOverTime.new()
 var _chill: Chill = null
@@ -107,6 +109,18 @@ func apply_chill(stacks: int) -> void:
 	_chill.apply(stacks)
 
 
+func slow_down(factor: float, duration: float) -> void:
+	if get_collision_mask_value(WORLD_LAYER):
+		_slow_factor = factor
+		_slow_left = duration
+
+
+func _recover_from_slow(delta: float) -> void:
+	_slow_left -= delta
+	if _slow_left <= 0.0:
+		_slow_factor = 1.0
+
+
 func expose(bonus: float, duration: float) -> void:
 	_weak_spot.expose(bonus, duration)
 
@@ -115,6 +129,7 @@ func _physics_process(delta: float) -> void:
 	if dead:
 		return
 
+	_recover_from_slow(delta)
 	_contact_cooldown = maxf(0.0, _contact_cooldown - delta)
 	_update_flash(delta)
 	_suffer_damage_over_time(delta)
@@ -164,7 +179,7 @@ func _move_along(steering: Vector3, delta: float) -> void:
 
 
 func get_walk_speed() -> float:
-	return move_speed * _hero_pace() * _chill.get_speed_factor()
+	return move_speed * _hero_pace() * _chill.get_speed_factor() * _slow_factor
 
 
 func _hero_pace() -> float:

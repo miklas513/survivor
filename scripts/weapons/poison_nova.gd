@@ -19,6 +19,7 @@ func _attack() -> bool:
 	for enemy in enemies:
 		enemy.call("take_damage", _roll_damage())
 		enemy.call("apply_poison", _poison_dps(poison_dps_ratio), poison_duration)
+	Breakable.hit_all_near(get_tree(), global_position, _radius())
 	_show_cloud()
 	return true
 

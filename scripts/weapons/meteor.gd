@@ -21,5 +21,6 @@ func fall_on(place: Vector3) -> void:
 func _strike() -> void:
 	for enemy in EnemyTargeting.find_in_radius(get_tree(), global_position, blast_radius):
 		enemy.call("take_damage", damage)
+	Breakable.hit_all_near(get_tree(), global_position, blast_radius)
 	get_parent().add_child(WeaponEffects.blast(global_position, blast_radius, blast_color))
 	queue_free()

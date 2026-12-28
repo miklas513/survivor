@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxMesh" id="chunk"]
+size = Vector3(0.26, 0.2, 0.24)
+
+[sub_resource type="StandardMaterial3D" id="material"]
+vertex_color_use_as_albedo = true
+roughness = 1.0
+
+[node name="Rubble" type="CPUParticles3D"]
+emitting = false
+amount = 18
+lifetime = 0.7
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("chunk")
+material_override = SubResource("material")
+emission_shape = 3
+direction = Vector3(0, 1, 0)
+spread = 65.0
+initial_velocity_min = 3.0
+initial_velocity_max = 6.5
+gravity = Vector3(0, -16, 0)
+scale_amount_min = 0.6
+scale_amount_max = 1.5

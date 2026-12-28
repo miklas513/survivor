@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hazards/spike_trap.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/hazards/blast.gd" id="blast"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/danger_circle.tscn" id="circle"]
+[ext_resource type="ArrayMesh" path="res://assets/models/spike_plate.res" id="plate"]
+[ext_resource type="ArrayMesh" path="res://assets/models/spikes.res" id="spikes"]
+[ext_resource type="Material" path="res://assets/materials/scenery.tres" id="material"]
+
+[sub_resource type="CylinderShape3D" id="reserved"]
+height = 2.2
+radius = 1.7
+
+[node name="SpikeTrap" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Plate" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = ExtResource("plate")
+material_override = ExtResource("material")
+
+[node name="Spikes" type="MeshInstance3D" parent="."]
+mesh = ExtResource("spikes")
+material_override = ExtResource("material")
+
+[node name="Blast" type="Node3D" parent="."]
+script = ExtResource("blast")
+radius = 1.8
+enemy_damage_share = 0.5
+strong_enemy_damage_share = 0.015
+hero_damage = 8.0
+color = Color(0, 0, 0, 0)
+sound = &"enemy_hit"
+
+[node name="DangerCircle" parent="." instance=ExtResource("circle")]
+scale = Vector3(1.8, 1, 1.8)
+
+[node name="Reserved" type="StaticBody3D" parent="."]
+collision_layer = 32
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Reserved"]
+position = Vector3(0, 1.1, 0)
+shape = SubResource("reserved")
