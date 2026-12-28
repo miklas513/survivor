@@ -107,8 +107,9 @@ func _check_run() -> void:
 	spawner.call("_on_boss_died")
 	_expect(EquipmentInventory.new().items.size() == 3, "a boss drops an item and its treasure")
 	RunManager.end_run(true)
-	var label := game.get_node("GameOverScreen/Center/Panel/VBox/StatsBox/LootLabel") as Label
-	_expect(label.visible and label.text.begins_with("Beute: "), "the result lists the loot")
+	var found: Array = game.get_node("BossLoot").call("get_found_items")
+	_expect(found.size() == 3, "the run remembers its loot")
+	_expect(game.get_node("GameOverScreen/LootPanel").visible, "the result lists the loot")
 	RunManager.abort_run()
 	game.free()
 

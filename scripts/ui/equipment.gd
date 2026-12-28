@@ -7,11 +7,15 @@ const TAKE_OFF_BUTTON_SIZE := Vector2(90.0, 42.0)
 const WEARER_ICON_SIZE := Vector2(24.0, 24.0)
 const ICON_SIZE := Vector2(46.0, 46.0)
 const EMPTY_TINT := Color(0.4, 0.4, 0.45)
+const NEW_TEXT := "Neu"
 
 static var _requested_hero: StringName = &""
 static var _return_scene: String = MAIN_MENU_SCENE
 
 var _inventory := EquipmentInventory.new()
+var _advisor := EquipmentAdvisor.new(_inventory)
+var _outfit := HeroOutfit.new(_inventory.catalog)
+var _new_items := _inventory.get_new_items()
 var _characters := CharacterCatalog.new()
 var _hero_id: StringName = _characters.get_selected_id()
 var _back_scene: String = _return_scene
@@ -28,6 +32,8 @@ var _slot_filter: StringName = &""
 @onready var _item_scroll: ScrollContainer = %ItemScroll
 @onready var _treasure_button: Button = %TreasureButton
 @onready var _treasures: Control = %BossTreasures
+@onready var _preview: HeroPreview = %HeroPreview
+@onready var _best_button: Button = %BestButton
 
 
 static func open_for_hero(tree: SceneTree, hero_id: StringName, return_scene: String) -> void:
@@ -42,12 +48,14 @@ func _ready() -> void:
 	_back_button.pressed.connect(_on_back_pressed)
 	_treasure_button.pressed.connect(_on_treasures_pressed)
 	_treasures.connect("closed", _treasure_button.grab_focus)
+	_best_button.pressed.connect(_on_best_pressed)
 	_hero_tabs.connect("hero_chosen", _on_hero_chosen)
 	_slot_buttons.connect("slot_chosen", _on_slot_chosen)
 	_hero_tabs.call("show_heroes", _get_owned_heroes(), _hero_id)
 	_slot_buttons.call("show_slots", _inventory.catalog.slots)
 	_refresh()
 	_back_button.grab_focus()
+	_inventory.mark_all_seen()
 
 
 func get_shown_hero() -> StringName:
@@ -74,6 +82,7 @@ func _refresh() -> void:
 			list.remove_child(child)
 			child.queue_free()
 	_caption_tabs()
+	_show_hero()
 	_show_totals()
 	_list_worn()
 	_list_set_bonuses()
@@ -85,6 +94,14 @@ func _caption_tabs() -> void:
 		var pieces := _inventory.get_worn(hero.id).size()
 		var caption := "%s\n%d/%d" % [hero.display_name, pieces, _inventory.catalog.slots.size()]
 		_hero_tabs.call("set_caption", hero.id, caption)
+
+
+func _show_hero() -> void:
+	var hero := _characters.get_definition(_hero_id)
+	_preview.show_hero(hero, _outfit.create_mesh(hero.gear, _inventory.get_worn(_hero_id)))
+	var has_better := _advisor.has_better(_hero_id)
+	_best_button.disabled = not has_better
+	_best_button.text = "Beste anlegen" if has_better else "Beste angelegt"
 
 
 func _show_totals() -> void:
@@ -132,7 +149,9 @@ func _create_set_card(definition: EquipmentSetDefinition, pieces: int) -> PanelC
 	var column := CardBuilder.create_column(2)
 	column.add_child(
 		CardBuilder.create_colored_label(
-			"Set %s: %s" % [definition.display_name, _describe_pieces(pieces)], 17, CardBuilder.ACCENT_COLOR
+			"Set %s: %s" % [definition.display_name, _describe_pieces(pieces)],
+			17,
+			CardBuilder.ACCENT_COLOR
 		)
 	)
 	for bonus in definition.bonuses:
@@ -175,6 +194,8 @@ func _is_in_filter(item: EquipmentItem) -> bool:
 
 
 func _is_better(first: EquipmentItem, second: EquipmentItem) -> bool:
+	if (first in _new_items) != (second in _new_items):
+		return first in _new_items
 	var catalog := _inventory.catalog
 	return catalog.get_rarity(first.rarity).rank > catalog.get_rarity(second.rarity).rank
 
@@ -182,12 +203,25 @@ func _is_better(first: EquipmentItem, second: EquipmentItem) -> bool:
 func _create_item_card(item: EquipmentItem) -> PanelContainer:
 	var wearer := _characters.get_definition(_inventory.get_wearer(item))
 	var row := _create_item_row(item)
+	var info := row.get_node("Info")
+	info.add_child(ItemComparison.new(_advisor.get_changes(_hero_id, item), _inventory.catalog))
+	_warn_about_lost_effect(info, item.slot)
+	if item in _new_items:
+		_mark_as_new(info)
 	if wearer == null:
 		row.add_child(_create_bag_actions(item))
 	else:
-		row.get_node("Info").add_child(_create_wearer_mark(wearer))
+		info.add_child(_create_wearer_mark(wearer))
 		row.add_child(_create_action("Übernehmen", _on_equip_pressed.bind(item)))
 	return _create_framed_card(item, row)
+
+
+func _warn_about_lost_effect(info: Node, slot: StringName) -> void:
+	var worn: EquipmentItem = _inventory.get_worn(_hero_id).get(slot)
+	if worn == null or not worn.is_unique():
+		return
+	var text := "Ersetzt den Effekt von: %s" % _inventory.catalog.get_item_name(worn)
+	info.add_child(CardBuilder.create_colored_label(text, 14, ItemComparison.WORSE_COLOR))
 
 
 func _create_framed_card(item: EquipmentItem, row: HBoxContainer) -> PanelContainer:
@@ -195,6 +229,14 @@ func _create_framed_card(item: EquipmentItem, row: HBoxContainer) -> PanelContai
 	if item.is_unique():
 		UniqueCard.frame(card)
 	return card
+
+
+func _mark_as_new(info: Node) -> void:
+	var badge := CountBadge.new()
+	badge.show_text(NEW_TEXT)
+	badge.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	info.add_child(badge)
+	info.move_child(badge, 0)
 
 
 func _create_wearer_mark(wearer: CharacterDefinition) -> HBoxContainer:
@@ -270,6 +312,11 @@ func _create_icon(icon: Texture2D) -> PanelContainer:
 
 func _on_equip_pressed(item: EquipmentItem) -> void:
 	_inventory.equip(_hero_id, item)
+	_refresh()
+
+
+func _on_best_pressed() -> void:
+	_advisor.wear_best(_hero_id)
 	_refresh()
 
 

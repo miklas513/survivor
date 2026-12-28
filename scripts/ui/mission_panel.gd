@@ -34,4 +34,3 @@ func _on_mission_changed() -> void:
 	visible = _board.mission != null
 	if visible:
 		_title.text = _board.mission.title
-		AudioManager.play_sfx(&"quest_complete", -6.0)

@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/game_over_screen.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/ui/loot_panel.tscn" id="2_loot"]
 
 [node name="GameOverScreen" type="CanvasLayer"]
 process_mode = 3
@@ -62,14 +63,6 @@ theme_override_font_sizes/font_size = 18
 text = "Bestand: 0"
 horizontal_alignment = 1
 
-[node name="LootLabel" type="Label" parent="Center/Panel/VBox/StatsBox"]
-visible = false
-theme_override_colors/font_color = Color(0.8, 0.6, 1, 1)
-theme_override_font_sizes/font_size = 16
-text = "Beute: —"
-horizontal_alignment = 1
-autowrap_mode = 2
-
 [node name="AchievementsLabel" type="Label" parent="Center/Panel/VBox/StatsBox"]
 custom_minimum_size = Vector2(0, 48)
 theme_override_font_sizes/font_size = 16
@@ -99,3 +92,13 @@ text = "Zur Heimatbasis"
 theme_type_variation = &"HintLabel"
 text = "Investiere dein Gold in permanente Verbesserungen."
 horizontal_alignment = 1
+
+[node name="LootPanel" parent="." instance=ExtResource("2_loot")]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 35.0
+offset_right = 475.0
+grow_vertical = 2

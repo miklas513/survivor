@@ -26,4 +26,5 @@ script = ExtResource("1")
 id = &"dragon_slayer"
 display_name = "Drachentöter"
 genitive = "des Drachentöters"
+accent_color = Color(0.88, 0.2, 0.16, 1)
 bonuses = Array[ExtResource("2")]([SubResource("b2"), SubResource("b4"), SubResource("b6")])

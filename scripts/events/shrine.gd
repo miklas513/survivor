@@ -9,6 +9,7 @@ var definition: ShrineDefinition
 
 @onready var _circle: ChargeCircle = $ChargeCircle
 @onready var _gem: MeshInstance3D = $Gem
+@onready var _beacon: GoalBeacon = $GoalBeacon
 
 
 func _ready() -> void:
@@ -18,6 +19,7 @@ func _ready() -> void:
 	material.albedo_color = definition.color
 	material.emission = definition.color
 	_gem.material_override = material
+	_beacon.show_as(definition.icon, definition.color)
 
 
 func _process(delta: float) -> void:

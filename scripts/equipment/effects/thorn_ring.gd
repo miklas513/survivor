@@ -9,7 +9,7 @@ const GROW_FROM := 0.75
 const SHOW_SECONDS := 0.55
 
 @export var radius: float = 3.2
-@export var damage: float = 7.0
+@export var damage: float = 3.5
 @export var pause: float = 2.0
 @export var thorn_color: Color = Color(0.5, 0.8, 0.3, 0.95)
 @export var ground_color: Color = Color(0.35, 0.75, 0.25, 0.45)

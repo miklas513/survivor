@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="PetDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/pets/pet_definition.gd" id="1_pet"]
+[ext_resource type="Texture2D" path="res://assets/icons/pet_wolf.svg" id="2_icon"]
+[ext_resource type="PackedScene" path="res://scenes/pets/wolf.tscn" id="3_scene"]
+
+[resource]
+script = ExtResource("1_pet")
+id = &"wolf"
+icon = ExtResource("2_icon")
+scene = ExtResource("3_scene")
+display_name = "Wolf"
+title = "Kampfgefährte"
+description = "Treu und furchtlos. Sein Biss wächst mit deinem Level und deinem Schaden."
+sort_order = 40
+unlock_kind = &"quest"
+unlock_quest = &"ice_boss"
+unlock_text = "Besiege den Frostdrachen in den Eislanden."
+price = 2000
+upgrade_costs = PackedInt32Array(300, 600, 1000, 1500)
+power = PackedFloat32Array(8, 10, 12, 14, 16)
+interval = PackedFloat32Array(1.2, 1.1, 1, 0.9, 0.8)
+reach = PackedFloat32Array(7, 7.5, 8, 8.5, 9)
+effect_text = "Beißt Gegner im Umkreis von {reach} m, alle {interval} s für {power} Schaden."

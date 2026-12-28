@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="GoalDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/goals/goal_definition.gd" id="1_goal"]
+[ext_resource type="Texture2D" path="res://assets/icons/goals/chest.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_goal")
+id = &"treasure_chest"
+hint_title = "Eine Schatztruhe!"
+hint_text = "Folge dem Pfeil, besiege alle Wächter und stell dich an die Truhe. Darin liegt immer ein Gegenstand."
+icon = ExtResource("2_icon")
+color = Color(1, 0.72, 0.12, 1)
+always_announced = true

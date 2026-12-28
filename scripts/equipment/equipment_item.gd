@@ -7,6 +7,7 @@ var rarity: StringName = &""
 var set_id: StringName = &""
 var unique_id: StringName = &""
 var stats: Dictionary[StringName, float] = {}
+var is_new: bool = false
 
 
 static func from_dictionary(raw: Dictionary) -> EquipmentItem:
@@ -16,6 +17,7 @@ static func from_dictionary(raw: Dictionary) -> EquipmentItem:
 	item.rarity = StringName(str(raw.get("rarity", "")))
 	item.set_id = StringName(str(raw.get("set", "")))
 	item.unique_id = StringName(str(raw.get("unique", "")))
+	item.is_new = raw.get("new") is bool and raw["new"]
 	var raw_stats: Variant = raw.get("stats")
 	if raw_stats is Dictionary:
 		for stat in raw_stats:
@@ -33,6 +35,7 @@ func to_dictionary() -> Dictionary:
 		"rarity": String(rarity),
 		"set": String(set_id),
 		"stats": raw_stats,
+		"new": is_new,
 	}
 	if is_unique():
 		raw["unique"] = String(unique_id)

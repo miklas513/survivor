@@ -217,6 +217,10 @@ func show_model(model: Mesh) -> void:
 	_body.mesh = model
 
 
+func show_gear(gear: Mesh) -> void:
+	_body.wear(gear)
+
+
 func apply_stat_bonus(stat: StringName, value: float) -> void:
 	match stat:
 		&"max_health":

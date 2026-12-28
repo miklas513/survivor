@@ -22,11 +22,13 @@ func _ready() -> void:
 	_check_drop_chances()
 	_check_duplicate()
 	_check_full_bag()
+	_check_best_keeps_worn_treasure()
 	_check_selling_and_finding_again()
 	_check_old_victories()
 	_check_saving()
 	_check_damaged_saves()
 	_check_random_loot_stays_ordinary()
+	_check_lost_effect_warning()
 	_check_equipment_screen()
 	_check_collection()
 	await _check_run()
@@ -96,8 +98,10 @@ func _check_duplicate() -> void:
 	treasure.hand_over()
 	_expect(SaveManager.get_gold() == SELL_PRICE, "a duplicate brings gold")
 	_expect(EquipmentInventory.new().items.is_empty(), "and is not stored")
-	_expect("500 Gold" in treasure.get_text(), "the banner says so")
-	_expect("+500 Gold" in treasure.get_summary(), "the summary says so")
+	_expect(
+		EquipmentCatalog.new().describe_sale(treasure.item) == "Hast du schon: für 500 Gold verkauft.",
+		"the loot display says so"
+	)
 
 
 func _check_full_bag() -> void:
@@ -111,6 +115,21 @@ func _check_full_bag() -> void:
 	var loaded := EquipmentInventory.new()
 	_expect(loaded.owns_unique(CROWN), "a full bag still takes a treasure")
 	_expect(loaded.items.size() == 61 and SaveManager.get_gold() == 0, "nothing else is sold")
+
+
+func _check_best_keeps_worn_treasure() -> void:
+	SaveManager.reset_progress()
+	_give(CROWN)
+	var inventory := EquipmentInventory.new()
+	inventory.equip(MAGE, inventory.items[0])
+	var strong := EquipmentItem.new()
+	strong.slot = &"helmet"
+	strong.rarity = &"legendary"
+	strong.set_id = &"guardian"
+	strong.stats = {&"max_health": 500.0}
+	inventory.add(strong)
+	var best := EquipmentAdvisor.new(inventory).find_best(MAGE)
+	_expect(best[&"helmet"].unique_id == CROWN, "the best gear keeps a worn treasure")
 
 
 func _check_selling_and_finding_again() -> void:
@@ -170,6 +189,23 @@ func _check_random_loot_stays_ordinary() -> void:
 			return
 
 
+func _check_lost_effect_warning() -> void:
+	SaveManager.reset_progress()
+	_give(CROWN)
+	var inventory := EquipmentInventory.new()
+	inventory.equip(MAGE, inventory.items[0])
+	var other := EquipmentItem.new()
+	other.slot = &"helmet"
+	other.rarity = &"legendary"
+	other.set_id = &"guardian"
+	other.stats = {&"max_health": 20.0}
+	inventory.add(other)
+	var screen := _open_equipment()
+	var texts := _get_texts(screen.get_node("%Items"))
+	_expect("Ersetzt den Effekt von: Dornenkrone" in texts, "a swap warns about the lost effect")
+	screen.free()
+
+
 func _check_equipment_screen() -> void:
 	SaveManager.reset_progress()
 	_give(CROWN)
@@ -177,6 +213,7 @@ func _check_equipment_screen() -> void:
 	var texts := _get_texts(screen.get_node("%Items"))
 	var crown := EquipmentCatalog.new().get_unique(CROWN)
 	_expect(crown.effect_text in texts, "the effect is explained")
+	_expect(not "Ersetzt den Effekt von: Dornenkrone" in texts, "nothing worn, no warning")
 	_expect("Einzigartig · Boss: Waldkönig" in texts, "the boss is named")
 	var button := screen.get_node("%Items").find_children("*", "ConfirmButton", true, false)[0]
 	button.pressed.emit()
@@ -229,8 +266,11 @@ func _check_run() -> void:
 	game.get_node("EnemySpawner").call("_on_boss_died")
 	_expect(EquipmentInventory.new().owns_unique(&"hydra_claws"), "the map's boss drops its own")
 	RunManager.end_run(true)
-	var label := game.get_node("GameOverScreen/Center/Panel/VBox/StatsBox/LootLabel") as Label
-	_expect("Hydraklauen (Einzigartig)" in label.text, "the result names the treasure")
+	var texts := _get_texts(game.get_node("GameOverScreen/LootPanel"))
+	_expect("Hydraklauen" in texts, "the result names the treasure")
+	_expect(
+		inventory.catalog.get_unique(&"hydra_claws").effect_text in texts, "and explains its effect"
+	)
 	RunManager.abort_run()
 	RunManager.map = MapCatalog.new().get_definition(&"cursed_forest")
 	game.free()

@@ -27,6 +27,7 @@ func add(item: EquipmentItem) -> bool:
 		SaveManager.add_gold(get_price(item))
 		return false
 	item.id = _next_id()
+	item.is_new = true
 	items.append(item)
 	_save()
 	if item.is_unique():
@@ -103,6 +104,19 @@ func has_found_unique(unique_id: StringName) -> bool:
 	return SaveManager.is_discovered(unique_id) or owns_unique(unique_id)
 
 
+func get_new_items() -> Array[EquipmentItem]:
+	return items.filter(func(item: EquipmentItem) -> bool: return item.is_new)
+
+
+func mark_all_seen() -> void:
+	var unseen := get_new_items()
+	if unseen.is_empty():
+		return
+	for item in unseen:
+		item.is_new = false
+	_save()
+
+
 func get_price(item: EquipmentItem) -> int:
 	return catalog.get_rarity(item.rarity).sell_price
 
@@ -117,14 +131,19 @@ func count_pieces(hero_id: StringName, set_id: StringName) -> int:
 
 
 func get_totals(hero_id: StringName) -> Dictionary[StringName, float]:
+	return sum_up(get_worn(hero_id))
+
+
+func sum_up(worn: Dictionary[StringName, EquipmentItem]) -> Dictionary[StringName, float]:
 	var totals: Dictionary[StringName, float] = {}
-	for item: EquipmentItem in get_worn(hero_id).values():
+	var pieces: Dictionary[StringName, int] = {}
+	for item: EquipmentItem in worn.values():
+		pieces[item.set_id] = pieces.get(item.set_id, 0) + 1
 		for stat in item.stats:
 			totals[stat] = totals.get(stat, 0.0) + item.stats[stat]
 	for definition in catalog.sets:
-		var pieces := count_pieces(hero_id, definition.id)
 		for bonus in definition.bonuses:
-			if pieces >= bonus.pieces:
+			if pieces.get(definition.id, 0) >= bonus.pieces:
 				totals[bonus.stat] = totals.get(bonus.stat, 0.0) + bonus.value
 	return totals
 

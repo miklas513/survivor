@@ -1,5 +1,6 @@
 extends CanvasLayer
 
+const GOAL_GROUP := &"goal_beacons"
 const LIGHT_GROUP := &"light_sources"
 const HERO_LIGHT_RADIUS := 7.0
 const MAX_LIGHTS := 12
@@ -15,7 +16,7 @@ func _process(_delta: float) -> void:
 	if camera == null or hero == null:
 		return
 	var lights: Array[Vector3] = [_on_screen(camera, hero.global_position, HERO_LIGHT_RADIUS)]
-	for source: Node3D in get_tree().get_nodes_in_group(LIGHT_GROUP):
+	for source: Node3D in _get_sources():
 		if lights.size() == MAX_LIGHTS:
 			break
 		if source.global_position.distance_to(hero.global_position) < VISIBLE_DISTANCE:
@@ -24,6 +25,11 @@ func _process(_delta: float) -> void:
 	lights.resize(MAX_LIGHTS)
 	_shade.material.set("shader_parameter/lights", PackedVector3Array(lights))
 	_shade.material.set("shader_parameter/screen_size", _shade.size)
+
+
+func _get_sources() -> Array[Node]:
+	var goals := get_tree().get_nodes_in_group(GOAL_GROUP)
+	return goals + get_tree().get_nodes_in_group(LIGHT_GROUP)
 
 
 func get_light_count() -> int:
