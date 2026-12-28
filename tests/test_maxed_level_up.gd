@@ -43,7 +43,9 @@ func _check_health() -> void:
 	_level_up()
 	_expect(_screen.visible and get_tree().paused, "a maxed hero still gets to choose")
 	_expect(_get_cards().size() == 2, "gold and health are offered")
-	_expect(not _screen.get_node("Center/Panel/VBox/RerollButton").visible, "there is nothing to reroll")
+	_expect(
+		not _screen.get_node("Center/Panel/VBox/RerollButton").visible, "there is nothing to reroll"
+	)
 	_find_card("Lebenskraft").pressed.emit()
 	_expect(_player.get("max_health") == max_health + 10.0, "health raises the maximum")
 	_expect(_player.get("health") > max_health * 0.3, "and heals at once")
