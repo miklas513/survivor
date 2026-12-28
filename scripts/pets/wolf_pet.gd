@@ -19,7 +19,10 @@ func _act(delta: float) -> void:
 		_follow_hero(delta)
 		return
 	_approach(prey.global_position, BITE_RANGE * 0.8, delta)
-	if _until_bite <= 0.0 and _distance_between(global_position, prey.global_position) <= BITE_RANGE:
+	if (
+		_until_bite <= 0.0
+		and _distance_between(global_position, prey.global_position) <= BITE_RANGE
+	):
 		_bite(prey)
 
 

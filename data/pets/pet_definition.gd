@@ -50,13 +50,16 @@ func get_reach(level: int) -> float:
 
 
 func describe_effect(level: int) -> String:
-	return effect_text.format(
-		{
-			"power": _to_german(get_power(level)),
-			"power_percent": str(roundi(get_power(level) * 100.0)),
-			"interval": _to_german(get_interval(level)),
-			"reach": _to_german(get_reach(level)),
-		}
+	return (
+		effect_text
+		. format(
+			{
+				"power": _to_german(get_power(level)),
+				"power_percent": str(roundi(get_power(level) * 100.0)),
+				"interval": _to_german(get_interval(level)),
+				"reach": _to_german(get_reach(level)),
+			}
+		)
 	)
 
 

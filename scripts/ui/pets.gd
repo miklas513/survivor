@@ -60,7 +60,9 @@ func _create_unknown_info(definition: PetDefinition) -> VBoxContainer:
 	var info := _create_info_column()
 	info.alignment = BoxContainer.ALIGNMENT_CENTER
 	info.add_child(CardBuilder.create_colored_label("???", 24, CardBuilder.HINT_COLOR))
-	info.add_child(CardBuilder.create_paragraph("Ziel: " + definition.unlock_text, 16, LOCKED_COLOR))
+	info.add_child(
+		CardBuilder.create_paragraph("Ziel: " + definition.unlock_text, 16, LOCKED_COLOR)
+	)
 	return info
 
 

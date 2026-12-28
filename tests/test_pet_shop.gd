@@ -36,7 +36,9 @@ func _check_definitions() -> void:
 	for definition in catalog.definitions:
 		icons[definition.icon] = true
 		_expect(definition.get_max_level() == MAX_LEVEL, "%s has five levels" % definition.id)
-		_expect(definition.unlock_kind in PetDefinition.UNLOCK_KINDS, "%s has a goal" % definition.id)
+		_expect(
+			definition.unlock_kind in PetDefinition.UNLOCK_KINDS, "%s has a goal" % definition.id
+		)
 		var texts := {}
 		for level in range(1, MAX_LEVEL + 1):
 			var text := definition.describe_effect(level)

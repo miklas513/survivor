@@ -32,7 +32,9 @@ func _ready() -> void:
 func _check_harmless() -> void:
 	for definition in _catalog.definitions:
 		var pet := _add_pet(definition.id)
-		_expect(pet.find_children("*", "CollisionObject3D").is_empty(), "%s blocks nobody" % pet.name)
+		_expect(
+			pet.find_children("*", "CollisionObject3D").is_empty(), "%s blocks nobody" % pet.name
+		)
 		_expect(not pet.has_method("take_damage"), "%s cannot be hurt" % pet.name)
 		_expect(pet.get_groups().is_empty(), "%s is nobody's target" % pet.name)
 		pet.free()
@@ -115,7 +117,9 @@ func _check_owl() -> void:
 	boss.health = 1000.0
 	boss.damage_reduction = 0.0
 	boss.take_damage(100.0)
-	_expect(is_equal_approx(boss.health, 870.0), "a marked boss takes 30 %% more: %.1f" % boss.health)
+	_expect(
+		is_equal_approx(boss.health, 870.0), "a marked boss takes 30 %% more: %.1f" % boss.health
+	)
 	var health: float = weak.health
 	weak.take_damage(10.0)
 	_expect(is_equal_approx(weak.health, health - 10.0), "only one enemy is marked")
