@@ -65,9 +65,12 @@ func get_price(item: EquipmentItem) -> int:
 
 
 func count_pieces(set_id: StringName) -> int:
-	return equipped.values().filter(
-		func(item: EquipmentItem) -> bool: return item.set_id == set_id
-	).size()
+	return (
+		equipped
+		. values()
+		. filter(func(item: EquipmentItem) -> bool: return item.set_id == set_id)
+		. size()
+	)
 
 
 func get_totals() -> Dictionary[StringName, float]:

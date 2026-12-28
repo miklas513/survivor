@@ -44,9 +44,7 @@ func _create_empty_card(slot: EquipmentSlotDefinition) -> PanelContainer:
 	icon.modulate = EMPTY_TINT
 	row.add_child(icon)
 	row.add_child(
-		CardBuilder.create_colored_label(
-			"%s: leer" % slot.display_name, 17, CardBuilder.HINT_COLOR
-		)
+		CardBuilder.create_colored_label("%s: leer" % slot.display_name, 17, CardBuilder.HINT_COLOR)
 	)
 	return CardBuilder.create_card(row)
 
