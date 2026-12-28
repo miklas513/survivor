@@ -329,6 +329,7 @@ func _default_data() -> Dictionary:
 		"best_run": _run_from_stats({}),
 		"beaten_difficulties": {},
 		"endless_records": {},
+		"equipment": {},
 		"quests": {},
 	}
 
@@ -385,6 +386,7 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 		"best_run": best_run,
 		"beaten_difficulties": _positive_counts(_dictionary_from(raw, "beaten_difficulties")),
 		"endless_records": _positive_counts(_dictionary_from(raw, "endless_records")),
+		"equipment": _dictionary_from(raw, "equipment"),
 		"quests": _positive_counts(_dictionary_from(raw, "quests")),
 	}
 

@@ -99,6 +99,13 @@ tooltip_text = "Wähle deinen Helden für den nächsten Run."
 theme_override_font_sizes/font_size = 20
 text = "Helden"
 
+[node name="EquipmentButton" type="Button" parent="Center/Panel/VBox/Buttons"]
+custom_minimum_size = Vector2(340, 46)
+layout_mode = 2
+tooltip_text = "Beute von Bossen anlegen oder verkaufen."
+theme_override_font_sizes/font_size = 20
+text = "Ausrüstung"
+
 [node name="UpgradesButton" type="Button" parent="Center/Panel/VBox/Buttons"]
 custom_minimum_size = Vector2(340, 46)
 layout_mode = 2

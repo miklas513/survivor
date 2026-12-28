@@ -143,6 +143,7 @@ func _spawn_near_player(
 func _on_miniboss_died() -> void:
 	QuestManager.register_kill(miniboss_id)
 	RunManager.register_kill()
+	get_tree().call_group("boss_loot", "drop_from_miniboss")
 	RunManager.grant_boss_reward()
 	_miniboss = null
 	wave_changed.emit(alive_count)
@@ -181,6 +182,7 @@ func _spawn_boss() -> void:
 func _on_boss_died() -> void:
 	QuestManager.register_kill(boss_id)
 	QuestManager.register_boss_defeated(boss_id)
+	get_tree().call_group("boss_loot", "drop_from_boss")
 	_boss = null
 	wave_changed.emit(alive_count)
 

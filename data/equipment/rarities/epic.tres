@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EquipmentRarityDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/equipment/equipment_rarity_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"epic"
+display_name = "Episch"
+rank = 2
+color = Color(0.8, 0.48, 1, 1)
+stat_count = 3
+value_mult = 1.5
+sell_price = 120
+drop_weights = Array[float]([9.0, 23.0, 36.0])

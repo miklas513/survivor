@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EquipmentSetDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/equipment/equipment_set_definition.gd" id="1"]
+[ext_resource type="Script" path="res://data/equipment/equipment_set_bonus.gd" id="2"]
+
+[sub_resource type="Resource" id="b2"]
+script = ExtResource("2")
+pieces = 2
+stat = &"max_health"
+value = 25.0
+
+[sub_resource type="Resource" id="b4"]
+script = ExtResource("2")
+pieces = 4
+stat = &"armor"
+value = 0.08
+
+[sub_resource type="Resource" id="b6"]
+script = ExtResource("2")
+pieces = 6
+stat = &"health_regen"
+value = 1.0
+
+[resource]
+script = ExtResource("1")
+id = &"guardian"
+display_name = "Wächter"
+genitive = "des Wächters"
+bonuses = Array[ExtResource("2")]([SubResource("b2"), SubResource("b4"), SubResource("b6")])

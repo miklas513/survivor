@@ -3,6 +3,7 @@ extends Control
 const MAP_SELECT_SCENE := "res://scenes/map_select/map_select.tscn"
 const HAVEN_SCENE := "res://scenes/haven/haven.tscn"
 const HEROES_SCENE := "res://scenes/heroes/heroes.tscn"
+const EQUIPMENT_SCENE := "res://scenes/equipment/equipment.tscn"
 const QUESTS_SCENE := "res://scenes/quests/quests.tscn"
 const SETTINGS_SCENE := "res://scenes/settings/settings.tscn"
 
@@ -10,6 +11,7 @@ const SETTINGS_SCENE := "res://scenes/settings/settings.tscn"
 @onready var _best_level_label: Label = $Center/Panel/VBox/MetaBox/BestLevelLabel
 @onready var _play_button: Button = $Center/Panel/VBox/Buttons/PlayButton
 @onready var _heroes_button: Button = $Center/Panel/VBox/Buttons/HeroesButton
+@onready var _equipment_button: Button = $Center/Panel/VBox/Buttons/EquipmentButton
 @onready var _upgrades_button: Button = $Center/Panel/VBox/Buttons/UpgradesButton
 @onready var _quests_button: Button = $Center/Panel/VBox/Buttons/QuestsButton
 @onready var _settings_button: Button = $Center/Panel/VBox/Buttons/SettingsButton
@@ -19,6 +21,7 @@ func _ready() -> void:
 	get_tree().paused = false
 	_play_button.pressed.connect(_open_scene.bind(MAP_SELECT_SCENE))
 	_heroes_button.pressed.connect(_open_scene.bind(HEROES_SCENE))
+	_equipment_button.pressed.connect(_open_scene.bind(EQUIPMENT_SCENE))
 	_upgrades_button.pressed.connect(_open_scene.bind(HAVEN_SCENE))
 	_quests_button.pressed.connect(_open_scene.bind(QUESTS_SCENE))
 	_settings_button.pressed.connect(_open_scene.bind(SETTINGS_SCENE))

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EquipmentStatDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/equipment/equipment_stat_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+stat = &"health_regen"
+label = "Lebenspunkte pro Sekunde"
+value_min = 0.1
+value_max = 0.3
+step = 0.1
+is_percent = false
+applies_to_run = false

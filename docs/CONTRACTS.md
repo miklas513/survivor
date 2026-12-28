@@ -667,6 +667,16 @@ The spawner hands its `EnemyDefinition` to the enemy, so several definitions can
 In simulated runs without permanent upgrades the mine kills a simple bot after 1 to 8 minutes, the forest after 5 or later.
 Test: `tests/test_maps.tscn`.
 
+## Equipment: `scripts/equipment/`, `data/equipment/`
+
+- Six slots, four rarities (1 to 4 random stats, value factor, sell price, drop weight per difficulty rank), twelve stats and four sets
+  with bonuses at 2, 4 and 6 pieces. All of it is data; a new stat must be known to `apply_stat_bonus()` of the hero or `RunManager`.
+- `BossLoot` (in `game.tscn`, group `boss_loot`): a mini-boss drops one item, the final boss the better one of two rolls. Items are
+  saved at once, so a lost run keeps them.
+- `EquipmentInventory` reads and writes `SaveManager.data["equipment"]` (`items`, `equipped`), holds up to 60 items (more are sold),
+  ignores damaged entries and adds everything up in `get_totals()`. `game.gd` applies it at the start of a run.
+- Screen: `scenes/equipment/equipment.tscn`, opened from the main menu. Test: `tests/test_equipment.tscn`.
+
 ## Difficulty and endless mode
 
 - `data/difficulties/*.tres` (`DifficultyDefinition`: `rank`, `health_mult`, `damage_mult`, `gold_mult`): Normal, Hard (+50 % health,
