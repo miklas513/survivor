@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="PetDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/pets/pet_definition.gd" id="1_pet"]
+[ext_resource type="Texture2D" path="res://assets/icons/pet_owl.svg" id="2_icon"]
+[ext_resource type="PackedScene" path="res://scenes/pets/owl.tscn" id="3_scene"]
+
+[resource]
+script = ExtResource("1_pet")
+id = &"owl"
+icon = ExtResource("2_icon")
+scene = ExtResource("3_scene")
+display_name = "Eule"
+title = "Späherin"
+description = "Sieht die Schwachstelle des gefährlichsten Gegners und zeigt sie dir."
+sort_order = 30
+unlock_kind = &"kills"
+unlock_value = 3000
+unlock_text = "Besiege insgesamt 3000 Gegner."
+price = 1500
+upgrade_costs = PackedInt32Array(300, 600, 1000, 1500)
+power = PackedFloat32Array(0.1, 0.15, 0.2, 0.25, 0.3)
+interval = PackedFloat32Array(4, 4, 4, 4, 4)
+reach = PackedFloat32Array(12, 13, 14, 15, 16)
+effect_text = "Markiert den gefährlichsten Gegner im Umkreis von {reach} m. Er erleidet {power_percent} % mehr Schaden."

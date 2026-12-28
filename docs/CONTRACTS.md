@@ -124,6 +124,7 @@ unlocked.
 signal save_loaded
 signal game_saved
 signal audio_settings_changed
+signal equipment_item_added(item: EquipmentItem)
 
 const SAVE_VERSION: int = 1
 const DEFAULT_SAVE_PATH := "user://save.cfg"
@@ -679,8 +680,8 @@ Special rules live in the terrain scene as nodes from `scenes/hazards/`:
 - `GroundZone` (`mud_pool`, `toxic_pool`) under `Hazards`: slows or hurts the hero (`slow_down()`, `suffer()`, no invulnerability
   frames), slows or poisons enemies and lets the hero slide (`glide()`). `half_length` stretches the circle into a lane.
 - `sandstorm.tscn`: 35 s calm, 3 s warning, 10 s storm; the storm sets `player.wind`.
-- `darkness.tscn`: covers the screen below the HUD except around the hero and the nodes in group `light_sources`.
 - `castle_wall.tscn`: long walls (box shape).
+- `darkness.tscn`: covers the screen below the HUD except around the hero, goals and the nodes in group `light_sources`.
 
 The spawner hands its `EnemyDefinition` to the enemy, so several definitions can share one scene (`cave_bat` uses
 `shadow_bat.tscn`).
@@ -707,6 +708,7 @@ Each map has one identity made of three kinds of building blocks:
   `tests/test_map_layouts.tscn` floods each repeating tile from the start. Build "rooms" and "tunnels" from walls with gaps, never from touching walls.
   Long flat walls raise the damage a fleeing hero takes the most, so use few of them and keep them short.
 - The hero starts at the origin: no solid prop within 3.5 m, no danger within 6 m.
+- `DangerCircle.color`: red for blasts that hurt the hero, a pale colour for those that only hit enemies (`cracked_wall`, `spore_pod`).
 - `EndlessMap` moves everything under `Props` (solid), `Hazards` (walkable) and `Decor`, and calls `restore()` on a node when its tile moves.
 - `Breakable` breaks after `hits` projectile hits or area attacks (`Breakable.hit_all_near()`), and at once when a dashing hero or a charging boss
   runs into it (`Breakable.smash_touched_by()`). It is not in group `enemies`, so weapons never aim at it. `xp_value`, `gold` and
@@ -724,9 +726,101 @@ Each map has one identity made of three kinds of building blocks:
   with bonuses at 2, 4 and 6 pieces. All of it is data; a new stat must be known to `apply_stat_bonus()` of the hero or `RunManager`.
 - `BossLoot` (in `game.tscn`, group `boss_loot`): a mini-boss drops one item, the final boss the better one of two rolls. Items are
   saved at once, so a lost run keeps them.
-- `EquipmentInventory` reads and writes `SaveManager.data["equipment"]` (`items`, `equipped`), holds up to 60 items (more are sold),
-  ignores damaged entries and adds everything up in `get_totals()`. `game.gd` applies it at the start of a run.
-- Screen: `scenes/equipment/equipment.tscn`, opened from the main menu. Test: `tests/test_equipment.tscn`.
+- One shared inventory, one six-slot loadout per hero. `SaveManager.data["equipment"]` holds `items` (every item, worn or not, each with
+  an `id`) and `loadouts` (hero id to a list of item ids). In memory an item is either in the bag (`EquipmentInventory.items`, up to 60)
+  or worn by exactly one hero, so selling and the full-bag sale can never take worn gear. Taking gear off may exceed the 60.
+- `EquipmentMigration.upgrade()` runs in `SaveManager` on every load. It hands the global `equipped` list of old saves to the hero
+  selected in that save and does nothing to newer saves. Damaged entries are skipped. References to missing items are ignored; if an
+  item is listed twice, the first hero keeps it. Gear of locked or unknown heroes goes back to the bag.
+- API of `EquipmentInventory` (create one when needed, it reads the current save; do not keep it while others write):
+
+```gdscript
+var items: Array[EquipmentItem]                      # the bag, without worn items
+func add(item) -> bool                               # false: bag full, sold instead
+func equip(hero_id, item) -> void                    # takes it from another wearer if needed; the old item goes to the bag
+func unequip(hero_id, slot) -> void
+func sell(item) -> void                              # bag items only
+func can_wear(hero_id) -> bool                       # known and unlocked
+func get_worn(hero_id) -> Dictionary[StringName, EquipmentItem]   # slot id -> item, a copy
+func get_wearer(item) -> StringName                  # &"" when it is in the bag
+func get_items_of_others(hero_id) -> Array[EquipmentItem]
+func get_totals(hero_id) -> Dictionary[StringName, float]         # items plus set bonuses
+func describe_gear(hero_id) -> String                # short summary for the hero screen
+func apply_to(player, hero_id) -> void               # called by game.gd for the hero being played
+```
+
+- `SaveManager.equipment_item_added(item)` fires whenever a new item is stored in the bag, not when it is sold or changes its wearer.
+- Screen: `scenes/equipment/equipment.tscn`, with hero tabs (`hero_tabs.gd`) and a slot filter (`slot_filter.gd`). It starts on the
+  selected hero; `open_for_hero(tree, hero_id, return_scene)` of `scripts/ui/equipment.gd` opens it for another one.
+- Tests: `tests/test_equipment.tscn`, `tests/test_equipment_heroes.tscn` (loadouts, migration), `tests/test_equipment_screen.tscn`.
+
+### Boss treasures (unique items)
+
+- One hand-made item per final boss: `data/equipment/uniques/*.tres` (`UniqueItemDefinition`: `boss_id`, `boss_name`, `slot`, `icon`,
+  `accent_color`, fixed `stats`, `effect_text`, `effect_scene`, `flavour`). The shared rarity look is `data/equipment/unique_rarity.tres`
+  (`EquipmentCatalog.UNIQUE_RARITY`). It is not in `catalog.rarities`, so random loot never rolls it. Uniques belong to no set.
+- `EquipmentItem.unique_id` (`is_unique()`) marks one. The save holds it as `"unique"`; slot, rarity and stats are always restored from the
+  definition, so a balance change reaches owned items and damaged values do not matter. Older builds skip the entry, because its rarity
+  is unknown to them, and drop it when they save.
+- For every item use `catalog.get_item_name(item)`, `get_item_icon(item)` and `get_rarity(item.rarity)`; `catalog.get_unique(item.unique_id)`
+  gives the definition. A new treasure needs data, an icon and an effect scene.
+- Drop: `BossTreasure.roll(inventory, boss_id, difficulty)`, called by `BossLoot` after the normal loot. Certain while the player has never
+  found it (`EquipmentInventory.has_found_unique()`, stored in the `discovered` list), then `DifficultyDefinition.unique_drop_chance`
+  (25 %, 35 %, 50 %). A duplicate is sold for the price of the rarity (500 gold). A unique goes into a full bag too (61/60).
+- Effects: `scenes/equipment/effects/<id>.tscn` with a small script in `scripts/equipment/effects/`, based on `UniqueEffect`.
+  `apply_to()` adds them to the hero at run start. Damage grows with `damage_mult` and 8 % per hero level, radii with `area_mult`.
+- Hooks for effects: hero signals `struck` (a hit got through) and `revived`, hero property `revival_health` (one saved life), and
+  `on_enemy_hit(enemy)` on group `hit_listeners` (direct hits only, no burn or poison, not the killing blow). Do not deal damage in
+  `on_enemy_hit`, it would call itself.
+- Screen: `scenes/equipment/boss_treasures.tscn` lies over the equipment screen. `ConfirmButton` asks before a unique is sold and ignores
+  a double tap.
+- Tests: `tests/test_boss_items.tscn`, `tests/test_boss_item_effects.tscn`.
+
+### Visible equipment
+
+- **Drop:** `BossLoot` saves the item first, then a `LootDrop` (`scenes/equipment/loot_drop.tscn`) jumps out of the giver, rests with a
+  beam in the rarity colour and flies to the hero. When it lands, `LootBanner` names it. A drop of a mini-boss pauses with the game,
+  so it plays after the reward choice. Drops of the final boss ignore the pause: `is_presenting()` is true until `presented` fires,
+  and the result screen waits for that (about 2.8 s). New sources of loot call `_present(item, catalog, giver)`.
+- **Result:** `LootPanel` lists `get_found_items()` (`get_sold_items()` were sold because the bag was full) beside the statistics.
+- **New items:** `EquipmentItem.is_new` is saved as `new` with the item. `EquipmentInventory.add()` sets it, `mark_all_seen()` clears it
+  when the equipment screen opens; the marks stay for that visit. Items of older saves have no field and count as seen.
+  `CountBadge` shows `get_new_items().size()` on the main menu.
+- **Comparison:** `EquipmentAdvisor.get_changes(hero_id, item)` is the difference of the totals after a swap, so gained and lost set
+  bonuses count. The rating of values (`EquipmentCatalog.rate()`) is the sum of `value / value_max`: one perfect common roll is one
+  point, whatever the stat. An item is better when the rating of its changes is above 0.01.
+- **„Beste anlegen“:** `wear_best(hero_id)` puts on the combination with the highest rating including set bonuses, from the bag and
+  the hero's own items, never from other heroes. It keeps only the best plan per combination of set pieces, so it is exact and fast.
+- **On the model:** `CharacterDefinition.gear` is a mesh with one surface per slot, named after the slot id. `HeroOutfit.create_mesh()`
+  merges the surfaces of the worn items into one mesh (one draw call, no shadow) and colours it; `CreatureBody.wear(mesh)` shows it and
+  passes walk phase, flash and tint on. `scenes/ui/hero_preview.tscn` (`HeroPreview`) shows the same in menus.
+- Gear recipes: `tools/models/gear/<hero>_gear.gd`, built with `-s res://tools/build_gear.gd` into `assets/models/gear/`. Their vertex
+  colours are roles, not colours: red is brightness, green marks trim (rarity colour), blue marks glowing gems. Plates get
+  `EquipmentCatalog.get_accent_color(item)` (the set's `accent_color`), times the rarity's `brightness`; `glow` lets the trim shine.
+- A worn unique stays on with „Beste anlegen“, because the rating does not know its effect. `describe_loot()` shows the effect instead of values.
+- Name, icon and colour of an item always come from `get_item_name()`, `get_item_icon()` and `get_accent_color()` of the catalog.
+- Test: `tests/test_visible_gear.tscn`.
+
+## Pets: `scripts/pets/`, `data/pets/*.tres`
+
+One pet at a time accompanies the hero. `PetDefinition` holds the goal, the price, `upgrade_costs` (levels 2 to 5) and one value per
+level for `power`, `interval` and `reach`; `effect_text` fills them in as `{power}`, `{power_percent}`, `{interval}` and `{reach}`.
+
+| Id | Role | Goal | Price | Levels 2–5 |
+|---|---|---|---|---|
+| `fox` | fetches XP crystals beyond the hero's own pickup range | any boss victory | free | 200 / 400 / 700 / 1100 |
+| `fairy` | heals the hero, only when hurt | `mine_boss` | 1000 | 300 / 600 / 1000 / 1500 |
+| `owl` | marks the enemy with the highest health × contact damage, which takes more damage | 3000 lifetime kills | 1500 | 300 / 600 / 1000 / 1500 |
+| `wolf` | bites; damage grows with run level and `damage_mult` | `ice_boss` | 2000 | 300 / 600 / 1000 / 1500 |
+
+- `PetCatalog`: `is_revealed()`, `is_owned()`, `get_level()`, `buy()` (first purchase and level up), `select()`, `send_home()`, `get_active()`
+  and `create_active_pet(hero)`, which `game.gd` calls at run start. A pet with price 0 is owned as soon as its goal is reached.
+- Save fields: `pets` (id → level) and `selected_pet`. Empty means never chosen, then the free pet comes along; `none` means no pet.
+- `Pet` (`scripts/pets/pet.gd`) follows, keeps up with the hero's speed and returns just out of view beyond 22 m. Subclasses override `_act(delta)`.
+  Pets are plain `Node3D`s without collision or groups, so nothing can hit, target or be blocked by them. They walk through obstacles.
+- `expose(bonus, duration)` on enemies and bosses (`WeakSpot`) raises the damage they take. XP crystals are in group `xp_crystals`.
+- `scenes/pets/pets.tscn` is the „Haustiere“ screen. The main menu button reads „Haustiere (neu!)“ while a revealed pet is not bought.
+- Pets are not on the minimap: they always stay close to the hero. Tests: `tests/test_pets.tscn`, `tests/test_pet_shop.tscn`.
 
 ## Difficulty and endless mode
 
@@ -740,17 +834,39 @@ Each map has one identity made of three kinds of building blocks:
 - Enemies and bosses use `RunManager.get_health_factor()`, the hero's `take_damage()` uses `get_damage_factor()`.
 - Test: `tests/test_difficulty.tscn`.
 
-## Shrines and side missions: `scripts/events/`
+## Shrines, side missions and treasure chests: `scripts/events/`
 
-- `ShrineKeeper` (in `game.tscn`) opens a shrine after 45 s and then every 70 s, at most two at once, 14 to 22 m away. The hero
+- `ShrineKeeper` (in `game.tscn`) opens a shrine after 45 s and then every 70 s, at most two at once, 14 to 22 m away. A third one
+  replaces the farthest shrine if that is more than 28 m away; beyond 60 m a shrine is always given up. The hero
   charges it by standing inside its `ChargeCircle` for 3 s. Effects are data: `data/shrines/*.tres` (`ShrineDefinition`: `heal`,
   `xp`, `gold` or `boost` with `stat`, `amount`, `duration`). `TimedBoost` takes the stat back when it ends.
 - `MissionBoard` (group `mission_board`) starts a mission after 80 s and then every 105 s, the last one before 500 s. Missions are data:
   `data/missions/*.tres` (`MissionDefinition`: `destroy_portals`, `kill_enemies`, `stay_unhurt`, `hold_circle`). Rewards are gold
-  (`RunManager.add_bonus_gold()`) or a free upgrade pick. Goals are in group `mission_goals` and stay on the edge of the minimap.
-- Enemies in group `anchored` (portals) are not moved by `StragglerReturn`.
-- `announce(icon, title, text)` on group `announcements` shows the banner that also announces ultra weapons.
-- Test: `tests/test_events.tscn`.
+  (`RunManager.add_bonus_gold()`) or a free upgrade pick, plus one equipment item with the probability `item_chance` (0.35). Goals
+  are in group `mission_goals` and stay on the edge of the minimap. Only `MissionDefinition` files belong in this folder.
+- `TreasureKeeper` brings a guarded chest about twice per run (`data/treasure/treasure_chest.tres`: time windows, distances, guards;
+  in endless mode every `endless_interval` seconds). `EnemySpawner.spawn_guard(place, health_mult)` picks the toughest unlocked
+  enemy of the map that is not an elite. `ChestGuard` lets a guard sleep until the hero is within `wake_distance` or hits one of
+  them. When all guards are dead, the hero opens the chest by standing at it. If the hero leaves it more than `forget_distance`
+  behind, the chest and its guards vanish (`EnemySpawner.dismiss()`) and a new one comes `return_seconds` later.
+- Enemies in group `anchored` (portals, chest guards) are not moved by `StragglerReturn`. Awake guards out of view go back to
+  their post when the hero is more than `give_up_distance` away from the chest. They keep their wounds.
+- `call_group("boss_loot", "drop_from_goal", giver)` rolls and stores one item and drops it from `giver`, or from the hero if it is `null`.
+- `announce(icon, title, text)` on group `announcements` shows the banner that also announces ultra weapons. Messages queue up.
+- Tests: `tests/test_events.tscn`, `tests/test_goals.tscn`, `tests/test_treasure.tscn`.
+
+### Making goals visible
+
+- Every goal with a place has a `GoalBeacon` (`scenes/events/goal_beacon.tscn`, group `goal_beacons`): light beam, pulsing ground
+  ring and floating icon. `show_as(icon, color)` sets its look. On the dark map a beacon lights its surroundings before any lantern does.
+- `GoalWaypoints` in the HUD draws an arrow with icon and distance for every beacon that is off-screen or below a HUD element. The
+  direction is that of the line from the hero to the goal on screen, which also works for goals behind the camera. The
+  badge sits at the screen edge and slides inwards or along the edge to avoid other badges and every visible `Control` in group
+  `waypoint_obstacles`. Put new HUD elements at the screen edge into that group.
+- `GoalDefinition` (`data/goals/*.tres`) holds the hint, icon and colour of a goal type. `GoalGuide.introduce(tree, goal)` shows the
+  hint the first time per save (`goal_<id>` in the `discovered` list) or always with `always_announced`; otherwise it plays a sound.
+- `EnemySpawner` places an enemy before adding it to the tree. An enemy that was added at the origin and moved afterwards carried
+  away a hero who stood there.
 
 ## Endless map: `scripts/game/endless_map.gd` (Orchestrator)
 

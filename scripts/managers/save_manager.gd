@@ -3,6 +3,7 @@ extends Node
 signal save_loaded
 signal game_saved
 signal audio_settings_changed
+signal equipment_item_added(item: EquipmentItem)
 
 const SAVE_VERSION: int = 1
 const DEFAULT_SAVE_PATH := "user://save.cfg"
@@ -321,6 +322,8 @@ func _default_data() -> Dictionary:
 		"boss_victories": 0,
 		"unlocked_achievements": [],
 		"discovered": [],
+		"pets": {},
+		"selected_pet": "",
 		"master_volume": DEFAULT_MASTER_VOLUME,
 		"sfx_volume": DEFAULT_SFX_VOLUME,
 		"music_volume": DEFAULT_MUSIC_VOLUME,
@@ -378,6 +381,8 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 		"boss_victories": maxi(0, int(raw.get("boss_victories", best_run_victories))),
 		"unlocked_achievements": _merge_unique([], raw.get("unlocked_achievements")),
 		"discovered": _merge_unique([], raw.get("discovered")),
+		"pets": _positive_counts(_dictionary_from(raw, "pets")),
+		"selected_pet": str(raw.get("selected_pet", "")),
 		"master_volume": _volume_from(raw, "master_volume", DEFAULT_MASTER_VOLUME),
 		"sfx_volume": _volume_from(raw, "sfx_volume", DEFAULT_SFX_VOLUME),
 		"music_volume": _volume_from(raw, "music_volume", DEFAULT_MUSIC_VOLUME),
@@ -386,7 +391,8 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 		"best_run": best_run,
 		"beaten_difficulties": _positive_counts(_dictionary_from(raw, "beaten_difficulties")),
 		"endless_records": _positive_counts(_dictionary_from(raw, "endless_records")),
-		"equipment": _dictionary_from(raw, "equipment"),
+		"equipment":
+		EquipmentMigration.upgrade(_dictionary_from(raw, "equipment"), selected_character),
 		"quests": _positive_counts(_dictionary_from(raw, "quests")),
 	}
 

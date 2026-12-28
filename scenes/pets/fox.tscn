@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/pets/fox_pet.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="2_body"]
+[ext_resource type="Material" path="res://assets/materials/creature.tres" id="3_creature"]
+[ext_resource type="ArrayMesh" path="res://assets/models/pet_fox.res" id="4_model"]
+[ext_resource type="Material" path="res://assets/materials/pet_ring.tres" id="5_ring"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ring"]
+size = Vector2(1.6, 1.6)
+
+[node name="Fox" type="Node3D"]
+script = ExtResource("1_script")
+run_speed = 9.0
+ring_color = Color(1, 0.72, 0.3, 0.75)
+
+[node name="Body" type="MeshInstance3D" parent="."]
+mesh = ExtResource("4_model")
+material_override = ExtResource("3_creature")
+script = ExtResource("2_body")
+stride_radians_per_meter = 4.5
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.07, 0)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_ring")
+material_override = ExtResource("5_ring")

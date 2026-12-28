@@ -12,10 +12,10 @@ const LAMP := Color(1.0, 0.75, 0.3)
 
 func build(builder: RefCounted) -> void:
 	var colors: Array[Color] = [ROCK, DARK_ROCK, LIGHT_ROCK]
-	builder.add_tapered_box(Vector3(0.0, 0.9, 0.0), Vector3(LENGTH - 0.4, 1.8, 2.1), 0.9, DARK_ROCK)
+	builder.add_tapered_box(Vector3(0.0, 0.55, 0.0), Vector3(LENGTH - 0.4, 1.1, 2.1), 0.9, DARK_ROCK)
 	for boulder in BOULDERS:
 		var x := (LENGTH - 1.6) * (boulder / float(BOULDERS - 1) - 0.5)
-		var tall := 1.9 + 0.3 * (boulder * 3 % 4)
+		var tall := 1.1 + 0.15 * (boulder * 3 % 4)
 		var turn := Vector3(0.0, boulder * 37.0, 0.0)
 		var size := Vector3(1.75, tall, 1.75)
 		builder.add_tapered_box(Vector3(x, tall * 0.5, 0.0), size, 0.72, colors[boulder % 3], turn)
@@ -23,6 +23,6 @@ func build(builder: RefCounted) -> void:
 	for side in [-1.0, 1.0]:
 		var end: float = side * (LENGTH * 0.5 - 0.35)
 		for edge in [-0.95, 0.95]:
-			builder.add_box(Vector3(end, 1.15, edge), Vector3(0.3, 2.3, 0.3), TIMBER)
-		builder.add_box(Vector3(end, 2.4, 0.0), Vector3(0.36, 0.3, 2.5), TIMBER)
-		builder.add_gem(Vector3(end + side * 0.3, 1.9, 0.0), 0.16, 0.45, builder.glowing(LAMP), 5)
+			builder.add_box(Vector3(end, 0.8, edge), Vector3(0.3, 1.6, 0.3), TIMBER)
+		builder.add_box(Vector3(end, 1.7, 0.0), Vector3(0.36, 0.3, 2.5), TIMBER)
+		builder.add_gem(Vector3(end + side * 0.3, 1.3, 0.0), 0.16, 0.45, builder.glowing(LAMP), 5)

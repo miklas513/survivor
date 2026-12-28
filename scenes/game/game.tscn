@@ -1,8 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/equipment/boss_loot.gd" id="19_loot"]
+[ext_resource type="PackedScene" path="res://scenes/equipment/loot_banner.tscn" id="20_loot_banner"]
 [ext_resource type="Script" path="res://scripts/events/shrine_keeper.gd" id="17_shrines"]
 [ext_resource type="Script" path="res://scripts/events/mission_board.gd" id="18_missions"]
+[ext_resource type="Script" path="res://scripts/events/treasure_keeper.gd" id="20_treasure"]
+[ext_resource type="Resource" path="res://data/treasure/treasure_chest.tres" id="21_chest"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/skeleton.tscn" id="2_skeleton"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3_hud"]
@@ -45,8 +48,15 @@ script = ExtResource("17_shrines")
 [node name="MissionBoard" type="Node3D" parent="." groups=["mission_board"]]
 script = ExtResource("18_missions")
 
+[node name="TreasureKeeper" type="Node3D" parent="." node_paths=PackedStringArray("spawner")]
+script = ExtResource("20_treasure")
+definition = ExtResource("21_chest")
+spawner = NodePath("../EnemySpawner")
+
 [node name="BossLoot" type="Node" parent="." groups=["boss_loot"]]
 script = ExtResource("19_loot")
+
+[node name="LootBanner" parent="BossLoot" instance=ExtResource("20_loot_banner")]
 
 [node name="UpgradeSystem" type="Node" parent="."]
 script = ExtResource("8_upgrades")

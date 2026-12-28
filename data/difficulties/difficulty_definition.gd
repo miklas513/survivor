@@ -9,3 +9,4 @@ class_name DifficultyDefinition
 @export var health_mult: float = 1.0
 @export var damage_mult: float = 1.0
 @export var gold_mult: float = 1.0
+@export var unique_drop_chance: float = 0.25

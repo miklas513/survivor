@@ -21,9 +21,16 @@ func _ready() -> void:
 	var permanent_upgrades := PermanentUpgradeCatalog.new()
 	permanent_upgrades.apply_to_player(player)
 	permanent_upgrades.apply_to_run()
-	EquipmentInventory.new().apply_to(player)
+	_equip(player, characters.get_selected_definition())
 	player.call("remember_start_speed")
+	_add_pet(player)
 	RunManager.grant_start_levels()
+
+
+func _add_pet(player: Node3D) -> void:
+	var pet := PetCatalog.new().create_active_pet(player)
+	if pet != null:
+		add_child(pet)
 
 
 func _add_terrain(scene: PackedScene) -> void:
@@ -31,3 +38,10 @@ func _add_terrain(scene: PackedScene) -> void:
 	terrain.set("focus", $CameraRig)
 	add_child(terrain)
 	move_child(terrain, 0)
+
+
+func _equip(player: Node, hero: CharacterDefinition) -> void:
+	var inventory := EquipmentInventory.new()
+	inventory.apply_to(player, hero.id)
+	var outfit := HeroOutfit.new(inventory.catalog)
+	player.call("show_gear", outfit.create_mesh(hero.gear, inventory.get_worn(hero.id)))

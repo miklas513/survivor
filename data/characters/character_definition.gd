@@ -7,6 +7,7 @@ class_name CharacterDefinition
 @export var description: String
 @export var icon: Texture2D
 @export var model: Mesh
+@export var gear: Mesh
 @export var start_weapon: StringName
 @export var start_weapon_name: String
 @export var trait_scene: PackedScene

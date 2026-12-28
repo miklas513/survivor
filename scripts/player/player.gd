@@ -2,6 +2,8 @@ extends CharacterBody3D
 
 signal health_changed(current: float, maximum: float)
 signal died
+signal struck
+signal revived
 signal dash_state_changed(ready: bool)
 
 const MAX_ARMOR := 0.6
@@ -11,6 +13,7 @@ const MIN_DIRECTION_LENGTH_SQUARED := 0.0001
 const TURN_SPEED := 12.0
 const REGENERATION_INTERVAL := 1.0
 const FIRM_GROUND_ACCELERATION := INF
+const REVIVAL_INVULNERABILITY := 1.5
 
 @export var move_speed: float = 6.0
 @export var max_health: float = 100.0
@@ -33,6 +36,7 @@ var armor: float = 0.0
 var area_mult: float = 1.0
 var health_regen: float = 0.0
 var kill_heal: float = 0.0
+var revival_health: float = 0.0
 
 var joystick_input: Vector2 = Vector2.ZERO
 var wind: Vector3 = Vector3.ZERO
@@ -191,6 +195,8 @@ func take_damage(amount: float) -> void:
 	var reduction := clampf(armor, 0.0, MAX_ARMOR)
 	AudioManager.play_sfx(&"player_hit", -2.0, 0.04)
 	_lose_health(maxf(0.0, amount) * (1.0 - reduction) * RunManager.get_damage_factor())
+	if _alive:
+		struck.emit()
 
 
 func suffer(amount: float) -> void:
@@ -200,9 +206,18 @@ func suffer(amount: float) -> void:
 
 func _lose_health(amount: float) -> void:
 	health = maxf(0.0, health - amount)
+	if health <= 0.0 and revival_health > 0.0:
+		_revive()
 	health_changed.emit(health, max_health)
 	if health <= 0.0:
 		_die()
+
+
+func _revive() -> void:
+	health = minf(max_health, revival_health)
+	revival_health = 0.0
+	_invulnerable_left = REVIVAL_INVULNERABILITY
+	revived.emit()
 
 
 func heal(amount: float) -> void:
@@ -218,6 +233,10 @@ func on_enemy_killed(_place: Vector3) -> void:
 
 func show_model(model: Mesh) -> void:
 	_body.mesh = model
+
+
+func show_gear(gear: Mesh) -> void:
+	_body.wear(gear)
 
 
 func apply_stat_bonus(stat: StringName, value: float) -> void:

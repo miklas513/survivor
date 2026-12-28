@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PetDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/pets/pet_definition.gd" id="1_pet"]
+[ext_resource type="Texture2D" path="res://assets/icons/pet_fairy.svg" id="2_icon"]
+[ext_resource type="PackedScene" path="res://scenes/pets/fairy.tscn" id="3_scene"]
+
+[resource]
+script = ExtResource("1_pet")
+id = &"fairy"
+icon = ExtResource("2_icon")
+scene = ExtResource("3_scene")
+display_name = "Glühwürmchen-Fee"
+title = "Heilerin"
+description = "Ihr warmes Licht schließt auch tiefe Wunden."
+sort_order = 20
+unlock_kind = &"quest"
+unlock_quest = &"mine_boss"
+unlock_text = "Besiege die Kristallkönigin in der Vergessenen Mine."
+price = 1000
+upgrade_costs = PackedInt32Array(300, 600, 1000, 1500)
+power = PackedFloat32Array(1, 1.4, 1.8, 2.2, 2.6)
+interval = PackedFloat32Array(6, 5.5, 5, 4.5, 4)
+effect_text = "Heilt alle {interval} s {power} HP, solange du verletzt bist."

@@ -228,17 +228,21 @@ Test: `tests/test_quests.tscn`.
 
 ### Als Nächstes (Wünsche von Miklas, 28.12.2026)
 
-Noch nichts davon ist gebaut. Offene Fragen vor dem Bauen mit Miklas klären.
+Nur die abgehakten Punkte sind gebaut. Offene Fragen vor dem Bauen mit Miklas klären.
 
-- [ ] **Ziele, zu denen man hinläuft:** deutlich sichtbar in der Welt und mit Wegweiser am Bildschirmrand. Sie geben Boni und auch
-  Items. Schreine und Nebenaufträge gibt es schon, Miklas hat sie im Spiel aber nicht bemerkt: zuerst prüfen, warum.
-- [ ] **Eigenes Item pro Boss:** jeder Boss lässt ein Item fallen, das es nur bei ihm gibt.
-- [ ] **Ausrüstung sichtbar machen:** Miklas findet seine Items bisher nicht. Beute und angelegte Ausrüstung deutlicher zeigen.
-  Offen: nur in den Menüs oder auch am Modell des Helden?
-- [ ] **Ausrüstung pro Held:** jeder Held trägt seine eigene Ausrüstung. Offen: gemeinsames Inventar oder eines pro Held? Vorhandene
-  Items in Spielständen müssen erhalten bleiben.
-- [ ] **Haustiere:** begleiten den Helden und sammeln zum Beispiel XP ein, heilen oder machen Schaden. Offen: welche Tiere, wie man sie
-  bekommt, ob sie aufsteigen.
+- [x] **Ziele, zu denen man hinläuft:** Lichtsäule, leuchtender Bodenring und Symbol über jedem Ziel, dazu Pfeile mit Entfernung am
+  Bildschirmrand und eine kurze Erklärung beim ersten Mal. Aufträge geben mit 35 % Chance ein Item, und etwa zweimal pro Run
+  erscheint eine bewachte Schatztruhe, die immer ein Item enthält.
+- [x] **Eigenes Item pro Boss:** jeder der acht Endbosse hat einen einzigartigen Schatz mit eigenem Effekt, zum Beispiel Dornen bei Treffern
+  oder eine Feuerspur beim Dash. Der erste Sieg bringt ihn sicher; die Sammlung „Boss-Schätze“ im Ausrüstungsmenü zeigt, was noch fehlt.
+- [x] **Ausrüstung sichtbar machen:** Beute springt mit Lichtstrahl aus dem Boss, ein Banner nennt das Item, das Rundenende listet
+  alles auf und das Hauptmenü zeigt neue Items an. Die Ausrüstung vergleicht jedes Item, legt auf Knopfdruck die besten an und ist
+  am Helden selbst zu sehen, im Menü und im Run.
+- [x] **Ausrüstung pro Held:** ein gemeinsames Inventar, aber jeder Held trägt seine eigenen sechs Items. Angelegtes aus alten
+  Spielständen gehört dem dort gewählten Helden; im Menü wechselt man zwischen den Helden und sieht, wer ein Item gerade trägt.
+- [x] **Haustiere:** Fuchs (sammelt XP), Glühwürmchen-Fee (heilt), Eule (markiert den gefährlichsten Gegner) und Wolf (kämpft mit).
+  Der Fuchs kommt nach dem ersten Boss-Sieg gratis mit, die anderen werden durch Ziele entdeckt und mit Gold gekauft. Im Menü
+  „Haustiere“ steigen sie bis Stufe 5 auf.
 - [x] **Mehr und andere Hindernisse:** jede Karte spielt sich jetzt anders: Dornenhecken, Stollen mit Sprengfässern, Eisflächen, Lavaflüsse mit
   Brücken, Schlammfelder, Ruinen mit Stachelfallen, Schlossräume mit einstürzenden Mauern und Risse zum Teleportieren. Nichts kann stecken bleiben;
   Zerstörtes kommt erst wieder, wenn es außer Sicht ist.
@@ -259,6 +263,39 @@ Noch nichts davon ist gebaut. Offene Fragen vor dem Bauen mit Miklas klären.
 - [ ] Object Pooling für Gegner/Projektile.
 - [ ] Finaler Audio-Mix, Animationen, Partikel, echte Audio- und Low-Poly-Assets.
 - [ ] Performance-Profiling und Test auf echtem Android-Gerät; danach iOS.
+
+### Neue Ideen (Vorschläge vom 28.12.2026, noch nicht freigegeben)
+
+Vorschläge aus der Umsetzung der Wünsche oben. Nichts davon wird gebaut, bevor Miklas es ausgewählt hat.
+Aufwand: **S** klein, **M** mittel.
+
+Empfohlen als Erstes:
+
+- **Test auf einem echten Android-Handy (S):** alle neuen Inhalte liefen bisher nur auf dem PC und in Simulationen.
+  Lesbarkeit, Bildrate und Bedienung mit dem Daumen sind offen.
+- **Wüstengräber und Geisterschloss prüfen (S):** Test-Bots haben dort nie gewonnen. Vielleicht sind die beiden Karten zu schwer;
+  das zeigt nur Spielen von Hand.
+- **Aufräumen im Inventar (S):** alle gewöhnlichen oder schwächeren Items auf einmal verkaufen, Lieblingsitems sperren.
+- **Hinweis nach dem Run (S):** das Ergebnis zeigt auch neu entdeckte Haustiere, nicht nur Items.
+
+Mehr Gründe zu spielen:
+
+- **Mini-Boss-Schätze (M):** auch jeder Mini-Boss bekommt ein eigenes Item, etwas schwächer als die der Endbosse.
+- **Belohnung für alle acht Boss-Schätze (S):** zum Beispiel ein besonderes Aussehen für den Helden.
+- **Truhen in drei Stufen (S):** Holz, Silber und Gold, mit stärkeren Wächtern und besserer Beute.
+- **Tägliche Herausforderung (M):** jeden Tag eine feste Karte mit einer Sonderregel und einer Belohnung.
+- **Items verbessern (M):** überflüssige Items zerlegen und mit dem Material Lieblingsitems aufwerten.
+
+Mehr Abwechslung im Run:
+
+- **Aufträge mit einem Ort (M):** eine Karawane begleiten, ein Dorf verteidigen oder Gefangene befreien.
+- **Zufällige Ereignisse (M):** Goldregen, Nebel oder ein Händler, bei dem man im Run Gold ausgibt.
+
+Aussehen:
+
+- **Fee als Licht im Schattenreich (S):** sie vergrößert dort die Sicht, damit die Wahl des Haustiers von der Karte abhängt.
+- **Held mit Ausrüstung im Heldenmenü (S):** dort ist er bisher nur ohne seine Items zu sehen.
+- **Farben für Haustiere (S):** freischaltbar durch gemeinsame Siege.
 
 ---
 

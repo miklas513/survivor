@@ -12,3 +12,4 @@ color = Color(0.95, 0.35, 0.4, 1)
 health_mult = 2.0
 damage_mult = 1.6
 gold_mult = 2.0
+unique_drop_chance = 0.5

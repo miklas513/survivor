@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="UniqueItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/equipment/unique_item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/equipment/uniques/blood_ruby.svg" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/equipment/effects/blood_ruby.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"blood_ruby"
+display_name = "Blutrubin"
+flavour = "Er schlägt noch. Leg ihn dir nicht zu nah ans Herz."
+boss_id = &"vampire_count"
+boss_name = "Vampirgraf"
+slot = &"amulet"
+icon = ExtResource("2")
+accent_color = Color(1, 0.25, 0.35, 1)
+sort_order = 70
+stats = Dictionary[StringName, float]({
+&"critical_chance": 0.05,
+&"max_health": 17.0,
+&"move_speed": 0.05
+})
+effect_text = "Saugt nahen Gegnern Leben ab und heilt dich damit. Unter halbem Leben doppelt so schnell."
+effect_scene = ExtResource("3")

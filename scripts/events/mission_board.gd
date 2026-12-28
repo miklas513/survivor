@@ -7,7 +7,7 @@ signal mission_finished(mission: MissionDefinition, successful: bool)
 const MISSION_DIRECTORY := "res://data/missions"
 const PORTAL_SCENE := preload("res://scenes/events/portal.tscn")
 const CIRCLE_SCENE := preload("res://scenes/events/charge_circle.tscn")
-const CIRCLE_COLOR := Color(1.0, 0.8, 0.35)
+const BEACON_SCENE := preload("res://scenes/events/goal_beacon.tscn")
 const REWARD_ICON := preload("res://assets/icons/coin.svg")
 const FAILURE_ICON := preload("res://assets/icons/skull.svg")
 
@@ -53,6 +53,7 @@ func start(definition: MissionDefinition) -> void:
 	_until_next = mission_interval
 	_progress = 0.0
 	_prepare_objective()
+	GoalGuide.introduce(get_tree(), definition.goal)
 	mission_changed.emit()
 
 
@@ -100,7 +101,10 @@ func _draw_circle() -> void:
 	_circle.position = EventPlace.find_near(_get_hero(), distance_min, distance_max)
 	_circle.add_to_group("mission_goals")
 	add_child(_circle)
-	_circle.set_color(CIRCLE_COLOR)
+	_circle.set_color(mission.goal.color)
+	var beacon := BEACON_SCENE.instantiate() as GoalBeacon
+	_circle.add_child(beacon)
+	beacon.show_as(mission.goal.icon, mission.goal.color)
 
 
 func _continue_mission(delta: float) -> void:
@@ -132,8 +136,7 @@ func _finish(successful: bool) -> void:
 	var finished := mission
 	mission = null
 	_circle = null
-	for child in get_children():
-		child.queue_free()
+	_remove_goals()
 	_announce(finished, successful)
 	mission_changed.emit()
 	mission_finished.emit(finished, successful)
@@ -141,10 +144,18 @@ func _finish(successful: bool) -> void:
 		_grant_reward(finished)
 
 
+func _remove_goals() -> void:
+	for child in get_children():
+		if child.is_in_group("mission_goals"):
+			child.queue_free()
+
+
 func _grant_reward(finished: MissionDefinition) -> void:
 	RunManager.add_bonus_gold(finished.reward_gold)
 	if finished.reward_upgrade:
 		RunManager.grant_boss_reward()
+	if randf() < finished.item_chance:
+		get_tree().call_group("boss_loot", "drop_from_goal", null)
 
 
 func _announce(finished: MissionDefinition, successful: bool) -> void:
