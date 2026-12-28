@@ -1,9 +1,9 @@
 extends PanelContainer
 
+var _board: MissionBoard = null
+
 @onready var _title: Label = %MissionTitle
 @onready var _status: Label = %MissionStatus
-
-var _board: MissionBoard = null
 
 
 func _ready() -> void:
