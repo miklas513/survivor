@@ -141,27 +141,6 @@ func set_selected_character(id: StringName) -> void:
 	save_game()
 
 
-func get_pet_level(id: StringName) -> int:
-	var pets: Dictionary = data.get("pets", {})
-	return int(pets.get(String(id), 0))
-
-
-func set_pet_level(id: StringName, level: int) -> void:
-	var pets: Dictionary = data.get("pets", {}).duplicate()
-	pets[String(id)] = level
-	data["pets"] = pets
-	save_game()
-
-
-func get_selected_pet() -> StringName:
-	return StringName(str(data.get("selected_pet", "")))
-
-
-func set_selected_pet(id: StringName) -> void:
-	data["selected_pet"] = String(id)
-	save_game()
-
-
 func is_discovered(id: StringName) -> bool:
 	return String(id) in _merge_unique([], data.get("discovered"))
 

@@ -22,7 +22,7 @@ func get_definition(id: StringName) -> PetDefinition:
 
 
 func get_level(definition: PetDefinition) -> int:
-	var saved_level := SaveManager.get_pet_level(definition.id)
+	var saved_level := _get_saved_level(definition.id)
 	if saved_level == 0 and definition.price == 0 and _is_goal_reached(definition):
 		return 1
 	return mini(saved_level, definition.get_max_level())
@@ -67,12 +67,12 @@ func buy(definition: PetDefinition) -> bool:
 	var next_level := get_level(definition) + 1
 	if not SaveManager.spend_gold(get_next_cost(definition)):
 		return false
-	SaveManager.set_pet_level(definition.id, next_level)
+	_save_level(definition.id, next_level)
 	return true
 
 
 func get_active() -> PetDefinition:
-	var chosen := SaveManager.get_selected_pet()
+	var chosen := StringName(str(SaveManager.data.get("selected_pet", "")))
 	if chosen.is_empty():
 		return _first_free_pet()
 	var definition := get_definition(chosen)
@@ -82,12 +82,12 @@ func get_active() -> PetDefinition:
 func select(definition: PetDefinition) -> bool:
 	if not is_owned(definition):
 		return false
-	SaveManager.set_selected_pet(definition.id)
+	_save_choice(definition.id)
 	return true
 
 
 func send_home() -> void:
-	SaveManager.set_selected_pet(NO_PET)
+	_save_choice(NO_PET)
 
 
 func create_active_pet(hero: Node3D) -> Pet:
@@ -97,6 +97,23 @@ func create_active_pet(hero: Node3D) -> Pet:
 	var pet := definition.scene.instantiate() as Pet
 	pet.accompany(hero, definition, get_level(definition))
 	return pet
+
+
+func _get_saved_level(id: StringName) -> int:
+	var levels: Dictionary = SaveManager.data.get("pets", {})
+	return int(levels.get(String(id), 0))
+
+
+func _save_level(id: StringName, level: int) -> void:
+	var levels: Dictionary = SaveManager.data.get("pets", {}).duplicate()
+	levels[String(id)] = level
+	SaveManager.data["pets"] = levels
+	SaveManager.save_game()
+
+
+func _save_choice(id: StringName) -> void:
+	SaveManager.data["selected_pet"] = String(id)
+	SaveManager.save_game()
 
 
 func _first_free_pet() -> PetDefinition:
