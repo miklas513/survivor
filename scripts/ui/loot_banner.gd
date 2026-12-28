@@ -47,9 +47,7 @@ func _create_content(
 
 func _create_fate(sale: String) -> Label:
 	if not sale.is_empty():
-		return CardBuilder.create_paragraph(
-			sale, 14, CardBuilder.ACCENT_COLOR
-		)
+		return CardBuilder.create_paragraph(sale, 14, CardBuilder.ACCENT_COLOR)
 	return CardBuilder.create_paragraph(
 		"Gespeichert. Anlegen im Hauptmenü unter „Ausrüstung“.", 14, CardBuilder.SUCCESS_COLOR
 	)

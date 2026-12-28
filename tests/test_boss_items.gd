@@ -99,7 +99,10 @@ func _check_duplicate() -> void:
 	_expect(SaveManager.get_gold() == SELL_PRICE, "a duplicate brings gold")
 	_expect(EquipmentInventory.new().items.is_empty(), "and is not stored")
 	_expect(
-		EquipmentCatalog.new().describe_sale(treasure.item) == "Hast du schon: für 500 Gold verkauft.",
+		(
+			EquipmentCatalog.new().describe_sale(treasure.item)
+			== "Hast du schon: für 500 Gold verkauft."
+		),
 		"the loot display says so"
 	)
 
@@ -281,9 +284,7 @@ func _roll(
 	difficulty_id: StringName,
 	inventory: EquipmentInventory = EquipmentInventory.new()
 ) -> BossTreasure:
-	var difficulty: DifficultyDefinition = load(
-		"res://data/difficulties/%s.tres" % difficulty_id
-	)
+	var difficulty: DifficultyDefinition = load("res://data/difficulties/%s.tres" % difficulty_id)
 	return BossTreasure.roll(inventory, boss_id, difficulty)
 
 
