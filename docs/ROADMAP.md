@@ -233,6 +233,7 @@ Test: `tests/test_quests.tscn`.
 - [x] Zweiter Pfad: Giftsumpf, Wüstengräber, Geisterschloss und Schattenreich mit eigenen Gegnern, Bossen und je einer Sonderregel.
 - [x] Gold-Shop erweitert: Angriffstempo, Präzision, Brutalität, Goldgier, Weisheit, Neue Karten und Startlevel.
 - [x] Entdecken: Waffen, Passive, Ultra-Paare und Helden bleiben bis zum Fund geheim; Helden kosten Gold; Dash-Anzeige.
+- [x] Schreine und Nebenaufträge im Run (Portale, Jagd, Unverletzt, Kreis halten).
 - [ ] Weitere Bosse und Elite-Varianten.
 - [ ] Object Pooling für Gegner/Projektile.
 - [ ] Finaler Audio-Mix, Animationen, Partikel, echte Audio- und Low-Poly-Assets.

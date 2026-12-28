@@ -21,6 +21,7 @@ var _base_offsets: Dictionary = {}
 @onready var _boss_name: Label = $BossBox/BossName
 @onready var _boss_bar: ProgressBar = $BossBox/BossBar
 @onready var _quest_label: Label = $QuestLabel
+@onready var _mission_panel: PanelContainer = $MissionPanel
 @onready var _dash_indicator: DashIndicator = $DashIndicator
 
 
@@ -205,6 +206,7 @@ func _apply_safe_area() -> void:
 	var insets := SafeArea.get_insets(get_viewport().get_visible_rect().size)
 	_shift_offsets(_hp_box, insets.x, insets.y)
 	_shift_offsets(_quest_label, insets.x, insets.y)
+	_shift_offsets(_mission_panel, insets.x, insets.y)
 	_shift_offsets(_timer_panel, 0.0, insets.y)
 	_shift_offsets(_timer_label, 0.0, insets.y)
 	_shift_offsets(_current_wave_label, 0.0, insets.y)
@@ -223,6 +225,7 @@ func _capture_base_offsets() -> void:
 	for control in [
 		_hp_box,
 		_quest_label,
+		_mission_panel,
 		_timer_panel,
 		_timer_label,
 		_current_wave_label,

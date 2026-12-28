@@ -44,6 +44,7 @@ var pending_level_ups: int = 0
 var pending_boss_rewards: int = 0
 var level_up_active: bool = false
 
+var _bonus_gold: int = 0
 var _bonuses: Dictionary = DEFAULT_BONUSES.duplicate()
 var _elapsed_emit_accumulator: float = 0.0
 
@@ -70,6 +71,7 @@ func start_run() -> void:
 	gold = 0
 	victory = false
 	achievements.clear()
+	_bonus_gold = 0
 	_bonuses = DEFAULT_BONUSES.duplicate()
 	pending_level_ups = 0
 	pending_boss_rewards = 0
@@ -152,6 +154,15 @@ func add_xp(amount: float) -> void:
 		_open_next_level_up()
 
 
+func add_level_share(share: float) -> void:
+	add_xp(xp_to_next * share / float(_bonuses[&"xp_mult"]))
+
+
+func add_bonus_gold(amount: int) -> void:
+	_bonus_gold += amount
+	_refresh_gold_preview()
+
+
 func apply_stat_bonus(stat: StringName, value: float) -> void:
 	if not _bonuses.has(stat):
 		push_error("RunManager: unknown run bonus '%s'" % stat)
@@ -207,7 +218,7 @@ func calculate_gold_reward(won: bool = false) -> int:
 	)
 	if won:
 		reward += GOLD_VICTORY_BONUS
-	return maxi(0, roundi(reward * float(_bonuses[&"gold_mult"])))
+	return maxi(0, roundi(reward * float(_bonuses[&"gold_mult"])) + _bonus_gold)
 
 
 func xp_for_level(target_level: int) -> float:

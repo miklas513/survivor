@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/events/shrine_keeper.gd" id="17_shrines"]
+[ext_resource type="Script" path="res://scripts/events/mission_board.gd" id="18_missions"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/skeleton.tscn" id="2_skeleton"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3_hud"]
@@ -35,6 +37,12 @@ player = NodePath("../Player")
 
 [node name="QuestSpawner" type="Node3D" parent="."]
 script = ExtResource("13_quest_spawner")
+
+[node name="ShrineKeeper" type="Node3D" parent="."]
+script = ExtResource("17_shrines")
+
+[node name="MissionBoard" type="Node3D" parent="." groups=["mission_board"]]
+script = ExtResource("18_missions")
 
 [node name="UpgradeSystem" type="Node" parent="."]
 script = ExtResource("8_upgrades")
