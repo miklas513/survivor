@@ -7,6 +7,7 @@ var _progress_labels: Dictionary = {}
 var _status_labels: Dictionary = {}
 
 @onready var _main_quests: VBoxContainer = $Margin/Root/Scroll/Content/MainQuests
+@onready var _side_quests: VBoxContainer = $Margin/Root/Scroll/Content/SideQuests
 @onready var _challenges: VBoxContainer = $Margin/Root/Scroll/Content/Challenges
 @onready var _mine_label: Label = $Margin/Root/Scroll/Content/MineLabel
 @onready var _gold_label: Label = $Margin/Root/Header/GoldLabel
@@ -28,7 +29,11 @@ func refresh() -> void:
 
 
 func get_quest_card_count() -> int:
-	return _main_quests.get_child_count() + _challenges.get_child_count()
+	return (
+		_main_quests.get_child_count()
+		+ _side_quests.get_child_count()
+		+ _challenges.get_child_count()
+	)
 
 
 func get_progress_label(id: StringName) -> Label:
@@ -44,15 +49,16 @@ func get_mine_label() -> Label:
 
 
 func _build() -> void:
-	for child in _main_quests.get_children():
-		child.queue_free()
-	for child in _challenges.get_children():
-		child.queue_free()
+	for list: VBoxContainer in [_main_quests, _side_quests, _challenges]:
+		for child in list.get_children():
+			child.queue_free()
 	_progress_labels.clear()
 	_status_labels.clear()
 
 	for definition in QuestManager.get_main_quests():
 		_build_card(definition, _main_quests)
+	for definition in QuestManager.get_side_quests():
+		_build_card(definition, _side_quests)
 	for definition in QuestManager.get_challenges():
 		_build_card(definition, _challenges)
 

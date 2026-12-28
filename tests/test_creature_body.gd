@@ -1,17 +1,6 @@
 extends Node3D
 
-const ENEMY_DIRECTORIES: Array[String] = [
-	"res://data/enemies",
-	"res://data/enemies/mine",
-	"res://data/enemies/ice",
-	"res://data/enemies/inferno",
-]
-const BOSS_SCENES: Array[String] = [
-	"res://scenes/bosses/forest_king.tscn",
-	"res://scenes/bosses/crystal_queen.tscn",
-	"res://scenes/bosses/frost_dragon.tscn",
-	"res://scenes/bosses/hell_lord.tscn",
-]
+const BOSS_SCENE_PATTERN := "res://scenes/bosses/%s.tscn"
 const SKELETON_SCENE := "res://scenes/enemies/skeleton.tscn"
 const FOREST_KING_SCENE := "res://scenes/bosses/forest_king.tscn"
 const PLAYER_SCENE := "res://scenes/player/player.tscn"
@@ -33,9 +22,10 @@ func _ready() -> void:
 	add_child(player)
 	player.global_position = Vector3(0.0, 0.0, 20.0)
 
-	var scene_paths: Array[String] = BOSS_SCENES.duplicate()
-	for directory in ENEMY_DIRECTORIES:
-		for definition in ResourceDirectory.load_of_type(directory, EnemyDefinition):
+	var scene_paths: Array[String] = []
+	for map in MapCatalog.new().definitions:
+		scene_paths.append(BOSS_SCENE_PATTERN % map.boss_id)
+		for definition in ResourceDirectory.load_of_type(map.enemy_directory, EnemyDefinition):
 			scene_paths.append(definition.scene_path)
 	for scene_path in scene_paths:
 		_check_model(scene_path)

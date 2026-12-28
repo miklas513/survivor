@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MapDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/maps/map_definition.gd" id="1_map"]
+[ext_resource type="Texture2D" path="res://assets/icons/shadow_realm.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_map")
+id = &"shadow_realm"
+display_name = "Schattenreich"
+description = "Tiefe Dunkelheit. Nur im Schein der Laternen siehst du weit."
+icon = ExtResource("2_icon")
+sort_order = 80
+scene_path = "res://scenes/maps/shadow_realm.tscn"
+wave_directory = "res://data/waves/shadow"
+enemy_directory = "res://data/enemies/shadow"
+miniboss_id = &"soul_eater"
+boss_id = &"shadow_lord"
+victory_text = "Der Schattenlord ist besiegt."
+victory_achievement = "Schattenlord besiegt"
+unlock_quest = &"castle_boss"
+unlock_text = "Besiege den Vampirgrafen."

@@ -13,3 +13,4 @@ class_name QuestDefinition
 @export var target_name: String
 @export var tracker_text: String
 @export var unlocked_map_name: String
+@export var prerequisite: StringName = &""

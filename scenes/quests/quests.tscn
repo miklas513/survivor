@@ -89,6 +89,15 @@ text = "Hauptquest · Verfluchter Wald"
 layout_mode = 2
 theme_override_constants/separation = 12
 
+[node name="SideQuestsHeader" type="Label" parent="Margin/Root/Scroll/Content"]
+theme_type_variation = &"SectionLabel"
+layout_mode = 2
+text = "Zweiter Pfad"
+
+[node name="SideQuests" type="VBoxContainer" parent="Margin/Root/Scroll/Content"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
 [node name="ChallengesHeader" type="Label" parent="Margin/Root/Scroll/Content"]
 theme_type_variation = &"SectionLabel"
 layout_mode = 2

@@ -5,12 +5,20 @@ const GAME_SCENE := preload("res://scenes/game/game.tscn")
 const MAP_SELECT_SCENE := preload("res://scenes/map_select/map_select.tscn")
 const FOREST := &"cursed_forest"
 const MINE := &"forgotten_mine"
-const MAPS: Array[StringName] = [FOREST, MINE, &"frozen_lands", &"inferno"]
-const UNLOCK_QUESTS: Array[StringName] = [&"forest_boss", &"mine_boss", &"ice_boss"]
+const UNLOCKED_BY := {
+	&"forest_boss": [MINE],
+	&"mine_boss": [&"frozen_lands", &"poison_swamp"],
+	&"swamp_boss": [&"desert_tombs"],
+	&"ice_boss": [&"inferno"],
+	&"inferno_boss": [&"haunted_castle"],
+	&"castle_boss": [&"shadow_realm"],
+}
+const SKELETON_SCENE := preload("res://scenes/enemies/skeleton.tscn")
 const MINIBOSS_TIME := 480.0
 const BOSS_TIME := 600.0
 const LARGEST_BOSS_WIDTH := 2.2
 const TILE_SIZE := 80.0
+const FOOTPRINT_STEPS := 10
 
 var _failures: Array[String] = []
 var _catalog := MapCatalog.new()
@@ -24,8 +32,10 @@ func _ready() -> void:
 	_check_unlocking()
 	for definition in _catalog.definitions:
 		await _check_run_on(definition)
-	for id in MAPS.slice(1):
-		_check_paths(id)
+	for definition in _catalog.definitions:
+		if definition.id != FOREST:
+			_check_paths(definition.id)
+	await _check_hazards()
 	for kind: StringName in [&"shards", &"nova", &"rain"]:
 		await _check_boss_attack(kind)
 
@@ -41,18 +51,23 @@ func _ready() -> void:
 
 
 func _check_unlocking() -> void:
-	_expect(_locked_maps() == MAPS.slice(1), "only the forest is open at the start")
-	for index in UNLOCK_QUESTS.size():
-		SaveManager.stage_quest_progress(UNLOCK_QUESTS[index], 1)
-		_expect(_locked_maps() == MAPS.slice(index + 2), "%s opens one map" % UNLOCK_QUESTS[index])
+	var locked := _locked_maps()
+	_expect(locked.size() == _catalog.definitions.size() - 1, "only the forest is open")
+	for quest: StringName in UNLOCKED_BY:
+		SaveManager.stage_quest_progress(quest, 1)
+		for id: StringName in UNLOCKED_BY[quest]:
+			_expect(id in locked, "%s waits for %s" % [id, quest])
+			locked.erase(id)
+		_expect(_locked_maps() == locked, "%s opens the right maps" % quest)
 
 
 func _locked_maps() -> Array[StringName]:
 	var screen := MAP_SELECT_SCENE.instantiate()
 	add_child(screen)
-	var locked := MAPS.filter(
-		func(id: StringName) -> bool: return screen.get_play_button(id).disabled
-	)
+	var locked: Array[StringName] = []
+	for definition in _catalog.definitions:
+		if screen.get_play_button(definition.id).disabled:
+			locked.append(definition.id)
 	screen.choose(_catalog.get_definition(MINE))
 	_expect(RunManager.map.id == MINE, "choosing a map sets the map of the next run")
 	screen.free()
@@ -117,15 +132,88 @@ func _check_paths(id: StringName) -> void:
 
 
 func _gap_between(first: Node3D, second: Node3D) -> float:
-	var offset := (first.position - second.position).abs()
-	offset.x = minf(offset.x, TILE_SIZE - offset.x)
-	offset.z = minf(offset.z, TILE_SIZE - offset.z)
-	return offset.length() - _solid_radius(first) - _solid_radius(second)
+	var gap := INF
+	for here in _footprint(first):
+		for there in _footprint(second):
+			var offset := Vector2(here.x - there.x, here.y - there.y).abs()
+			offset = offset.min(Vector2.ONE * TILE_SIZE - offset)
+			gap = minf(gap, offset.length() - here.z - there.z)
+	return gap
 
 
-func _solid_radius(prop: Node3D) -> float:
-	var shape := prop.get_node("Solid/CollisionShape3D") as CollisionShape3D
-	return (shape.shape as CylinderShape3D).radius * prop.scale.x
+func _footprint(prop: Node3D) -> Array[Vector3]:
+	var shape := (prop.get_node("Solid/CollisionShape3D") as CollisionShape3D).shape
+	if shape is CylinderShape3D:
+		return [Vector3(prop.position.x, prop.position.z, shape.radius * prop.scale.x)]
+	var circles: Array[Vector3] = []
+	var radius: float = shape.size.z * 0.5
+	var reach: float = shape.size.x * 0.5 - radius
+	for step in FOOTPRINT_STEPS + 1:
+		var place := (
+			prop.transform * Vector3(lerpf(-reach, reach, step / float(FOOTPRINT_STEPS)), 0, 0)
+		)
+		circles.append(Vector3(place.x, place.z, radius))
+	return circles
+
+
+func _check_hazards() -> void:
+	RunManager.start_run()
+	var player: Node3D = load("res://scenes/player/player.tscn").instantiate()
+	add_child(player)
+	await get_tree().physics_frame
+	var enemy: Node3D = SKELETON_SCENE.instantiate()
+	enemy.position = Vector3(1.4, 0.0, 0.0)
+	add_child(enemy)
+	var pool: Node3D = load("res://scenes/hazards/toxic_pool.tscn").instantiate()
+	var mud: Node3D = load("res://scenes/hazards/mud_pool.tscn").instantiate()
+	player.add_child(pool)
+	player.add_child(mud)
+	var life: float = player.health
+	for i in 3:
+		await get_tree().physics_frame
+	_expect(player.health < life, "poison hurts the hero")
+	_expect(enemy.health < enemy.max_health, "poison hurts enemies")
+	_expect(player._slow_factor < 1.0, "mud slows the hero")
+	pool.free()
+	mud.free()
+	enemy.free()
+	await _check_sandstorm(player)
+	await _check_walls(player)
+	player.free()
+
+
+func _check_sandstorm(player: Node3D) -> void:
+	var storm: Node = load("res://scenes/hazards/sandstorm.tscn").instantiate()
+	storm.calm_seconds = 0.05
+	storm.warning_seconds = 0.05
+	storm.storm_seconds = 0.2
+	add_child(storm)
+	var start := player.global_position
+	for i in 12:
+		await get_tree().physics_frame
+	_expect(player.global_position.distance_to(start) > 0.1, "the storm pushes the hero")
+	for i in 14:
+		await get_tree().physics_frame
+	_expect(player.wind == Vector3.ZERO, "the storm ends")
+	storm.free()
+
+
+func _check_walls(player: Node3D) -> void:
+	player.global_position = Vector3.ZERO
+	var wall: Node3D = load("res://scenes/game/castle_wall.tscn").instantiate()
+	wall.position = Vector3(0.0, 0.0, 2.0)
+	add_child(wall)
+	var walker: Node3D = SKELETON_SCENE.instantiate()
+	walker.position = Vector3(1.0, 0.0, 4.0)
+	walker.set("move_speed", 8.0)
+	add_child(walker)
+	walker.set("move_speed", 8.0)
+	for i in 150:
+		await get_tree().physics_frame
+	var distance := walker.global_position.distance_to(player.global_position)
+	_expect(distance < 1.6, "enemies walk around walls: %.1f" % distance)
+	walker.free()
+	wall.free()
 
 
 func _check_boss_attack(kind: StringName) -> void:

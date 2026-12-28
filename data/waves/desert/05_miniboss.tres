@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WaveDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/waves/wave_definition.gd" id="1_wave"]
+
+[resource]
+script = ExtResource("1_wave")
+id = &"desert_miniboss"
+display_name = "Der Sphinxkoloss"
+start_time = 480.0
+spawn_interval = 0.51
+max_alive = 100
+difficulty = 3.1
+wave_kind = &"miniboss"

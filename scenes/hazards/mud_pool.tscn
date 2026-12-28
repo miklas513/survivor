@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hazards/ground_zone.gd" id="1_script"]
+[ext_resource type="ArrayMesh" path="res://assets/models/mud_pool.res" id="2_model"]
+[ext_resource type="Material" path="res://assets/materials/scenery.tres" id="3_material"]
+
+[node name="MudPool" type="Node3D"]
+script = ExtResource("1_script")
+hero_speed_factor = 0.55
+
+[node name="Surface" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = ExtResource("2_model")
+material_override = ExtResource("3_material")

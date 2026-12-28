@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WaveDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/waves/wave_definition.gd" id="1_wave"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/pharaoh.tscn" id="2_boss"]
+
+[resource]
+script = ExtResource("1_wave")
+id = &"desert_boss"
+display_name = "Der Pharao"
+start_time = 600.0
+spawn_interval = 0.7
+max_alive = 88
+difficulty = 4.0
+wave_kind = &"boss"
+enemy_scene = ExtResource("2_boss")

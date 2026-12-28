@@ -45,6 +45,7 @@ var _flash_time: float = 0.0
 var _burn := DamageOverTime.new()
 var _poison := DamageOverTime.new()
 var _chill: Chill = null
+var _steering := ObstacleSteering.new()
 
 @onready var _body: CreatureBody = $Body
 @onready var _health_bar: Node3D = $HealthBar
@@ -148,7 +149,7 @@ func _steering_towards(to_player: Vector3) -> Vector3:
 
 
 func _move_along(steering: Vector3, delta: float) -> void:
-	velocity = ObstacleSteering.around(self, steering) * _current_speed()
+	velocity = _steering.steer(self, steering, delta) * _current_speed()
 	move_and_slide()
 	_body.walk(_current_speed() * delta)
 	if steering.length_squared() > MIN_DIRECTION_LENGTH_SQUARED:

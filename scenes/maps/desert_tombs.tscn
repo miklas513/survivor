@@ -1,0 +1,307 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/hazards/sandstorm.tscn" id="sandstorm"]
+[ext_resource type="PackedScene" path="res://scenes/game/obelisk.tscn" id="obelisk"]
+[ext_resource type="PackedScene" path="res://scenes/game/sand_column.tscn" id="sand_column"]
+[ext_resource type="PackedScene" path="res://scenes/game/cactus.tscn" id="cactus"]
+[ext_resource type="Material" path="res://assets/materials/desert_ground.tres" id="ground"]
+[ext_resource type="Material" path="res://assets/materials/scenery.tres" id="scenery"]
+[ext_resource type="Script" path="res://scripts/game/ground_cover.gd" id="cover"]
+[ext_resource type="Script" path="res://scripts/game/endless_map.gd" id="map"]
+[ext_resource type="ArrayMesh" path="res://assets/models/desert_floor_1.res" id="floor_1"]
+[ext_resource type="ArrayMesh" path="res://assets/models/desert_floor_2.res" id="floor_2"]
+[ext_resource type="ArrayMesh" path="res://assets/models/desert_floor_3.res" id="floor_3"]
+[ext_resource type="ArrayMesh" path="res://assets/models/desert_floor_4.res" id="floor_4"]
+
+[sub_resource type="Environment" id="Environment_desert_tombs"]
+background_mode = 1
+background_color = Color(0.5, 0.36, 0.22, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.95, 0.8, 0.62, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+material = ExtResource("ground")
+size = Vector2(240, 240)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
+size = Vector3(240, 1, 240)
+
+[node name="EndlessMap" type="Node3D"]
+process_priority = 1
+script = ExtResource("map")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_desert_tombs")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-60, 30, 0)
+light_color = Color(1, 0.9, 0.7, 1)
+light_energy = 1.05
+shadow_enabled = true
+shadow_opacity = 0.85
+directional_shadow_max_distance = 60.0
+
+[node name="Ground" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("PlaneMesh_ground")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+position = Vector3(0, -0.5, 0)
+shape = SubResource("BoxShape3D_ground")
+
+[node name="Props" type="Node3D" parent="."]
+script = ExtResource("cover")
+chunk_meshes = Array[Mesh]([ExtResource("floor_1"), ExtResource("floor_2"), ExtResource("floor_3"), ExtResource("floor_4")])
+material = ExtResource("scenery")
+
+[node name="Cactus01" parent="Props" instance=ExtResource("cactus")]
+position = Vector3(-38.2, 0, -36.3)
+rotation_degrees = Vector3(0, 114, 0)
+scale = Vector3(0.89, 0.89, 0.89)
+
+[node name="Obelisk01" parent="Props" instance=ExtResource("obelisk")]
+position = Vector3(-30.0, 0, -35.9)
+rotation_degrees = Vector3(0, 147, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="Obelisk02" parent="Props" instance=ExtResource("obelisk")]
+position = Vector3(-13.5, 0, -35.8)
+rotation_degrees = Vector3(0, 242, 0)
+scale = Vector3(0.93, 0.93, 0.93)
+
+[node name="Obelisk03" parent="Props" instance=ExtResource("obelisk")]
+position = Vector3(-5.7, 0, -36.2)
+rotation_degrees = Vector3(0, 250, 0)
+scale = Vector3(1.00, 1.00, 1.00)
+
+[node name="Cactus02" parent="Props" instance=ExtResource("cactus")]
+position = Vector3(1.9, 0, -35.9)
+rotation_degrees = Vector3(0, 229, 0)
+scale = Vector3(1.00, 1.00, 1.00)
+
+[node name="Obelisk04" parent="Props" instance=ExtResource("obelisk")]
+position = Vector3(26.3, 0, -35.8)
+rotation_degrees = Vector3(0, 182, 0)
+scale = Vector3(0.98, 0.98, 0.98)
+
+[node name="Column01" parent="Props" instance=ExtResource("sand_column")]
+position = Vector3(-1.7, 0, -27.4)
+rotation_degrees = Vector3(0, 200, 0)
+scale = Vector3(0.98, 0.98, 0.98)
+
+[node name="Cactus03" parent="Props" instance=ExtResource("cactus")]
+position = Vector3(14.2, 0, -28.6)
+rotation_degrees = Vector3(0, 130, 0)
+scale = Vector3(1.08, 1.08, 1.08)
+
+[node name="Cactus04" parent="Props" instance=ExtResource("cactus")]
+position = Vector3(22.0, 0, -28.4)
+rotation_degrees = Vector3(0, 74, 0)
+scale = Vector3(0.94, 0.94, 0.94)
+
+[node name="Column02" parent="Props" instance=ExtResource("sand_column")]
+position = Vector3(30.1, 0, -28.5)
+rotation_degrees = Vector3(0, 73, 0)
+scale = Vector3(1.07, 1.07, 1.07)
+
+[node name="Cactus05" parent="Props" instance=ExtResource("cactus")]
+position = Vector3(37.8, 0, -28.0)
+rotation_degrees = Vector3(0, 169, 0)
+scale = Vector3(1.09, 1.09, 1.09)
+
+[node name="Column03" parent="Props" instance=ExtResource("sand_column")]
+position = Vector3(2.1, 0, -19.9)
+rotation_degrees = Vector3(0, 155, 0)
+scale = Vector3(1.09, 1.09, 1.09)
+
+[node name="Obelisk05" parent="Props" instance=ExtResource("obelisk")]
+position = Vector3(10.3, 0, -19.7)
+rotation_degrees = Vector3(0, 147, 0)
+scale = Vector3(1.17, 1.17, 1.17)
+
+[node name="Column04" parent="Props" instance=ExtResource("sand_column")]
+position = Vector3(26.6, 0, -20.4)
+rotation_degrees = Vector3(0, 132, 0)
+scale = Vector3(1.08, 1.08, 1.08)
+
+[node name="Obelisk06" parent="Props" instance=ExtResource("obelisk")]
+position = Vector3(-17.9, 0, -11.6)
+rotation_degrees = Vector3(0, 180, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Obelisk07" parent="Props" instance=ExtResource("obelisk")]
+position = Vector3(-9.5, 0, -11.8)
+rotation_degrees = Vector3(0, 60, 0)
+scale = Vector3(0.99, 0.99, 0.99)
+
+[node name="Column05" parent="Props" instance=ExtResource("sand_column")]
+position = Vector3(-2.0, 0, -11.8)
+rotation_degrees = Vector3(0, 147, 0)
+scale = Vector3(1.21, 1.21, 1.21)
+
+[node name="Column06" parent="Props" instance=ExtResource("sand_column")]
+position = Vector3(14.0, 0, -11.7)
+rotation_degrees = Vector3(0, 197, 0)
+scale = Vector3(1.00, 1.00, 1.00)
+
+[node name="Column07" parent="Props" instance=ExtResource("sand_column")]
+position = Vector3(29.7, 0, -11.9)
+rotation_degrees = Vector3(0, 226, 0)
+scale = Vector3(1.03, 1.03, 1.03)
+
+[node name="Cactus06" parent="Props" instance=ExtResource("cactus")]
+position = Vector3(38.3, 0, -12.4)
+rotation_degrees = Vector3(0, 91, 0)
+scale = Vector3(1.06, 1.06, 1.06)
+
+[node name="Cactus07" parent="Props" instance=ExtResource("cactus")]
+position = Vector3(-38.0, 0, -3.8)
+rotation_degrees = Vector3(0, 130, 0)
+scale = Vector3(1.25, 1.25, 1.25)
+
+[node name="Column08" parent="Props" instance=ExtResource("sand_column")]
+position = Vector3(-21.6, 0, -4.0)
+rotation_degrees = Vector3(0, 27, 0)
+scale = Vector3(0.97, 0.97, 0.97)
+
+[node name="Obelisk08" parent="Props" instance=ExtResource("obelisk")]
+position = Vector3(-6.4, 0, -4.4)
+rotation_degrees = Vector3(0, 191, 0)
+scale = Vector3(1.16, 1.16, 1.16)
+
+[node name="Column09" parent="Props" instance=ExtResource("sand_column")]
+position = Vector3(10.4, 0, -3.9)
+rotation_degrees = Vector3(0, 117, 0)
+scale = Vector3(1.09, 1.09, 1.09)
+
+[node name="Column10" parent="Props" instance=ExtResource("sand_column")]
+position = Vector3(18.1, 0, -3.8)
+rotation_degrees = Vector3(0, 138, 0)
+scale = Vector3(1.06, 1.06, 1.06)
+
+[node name="Cactus08" parent="Props" instance=ExtResource("cactus")]
+position = Vector3(33.9, 0, -3.8)
+rotation_degrees = Vector3(0, 272, 0)
+scale = Vector3(1.19, 1.19, 1.19)
+
+[node name="Cactus09" parent="Props" instance=ExtResource("cactus")]
+position = Vector3(-17.6, 0, 4.3)
+rotation_degrees = Vector3(0, 65, 0)
+scale = Vector3(1.02, 1.02, 1.02)
+
+[node name="Cactus10" parent="Props" instance=ExtResource("cactus")]
+position = Vector3(-9.5, 0, 3.7)
+rotation_degrees = Vector3(0, 66, 0)
+scale = Vector3(1.02, 1.02, 1.02)
+
+[node name="Column11" parent="Props" instance=ExtResource("sand_column")]
+position = Vector3(6.1, 0, 3.6)
+rotation_degrees = Vector3(0, 112, 0)
+scale = Vector3(0.94, 0.94, 0.94)
+
+[node name="Column12" parent="Props" instance=ExtResource("sand_column")]
+position = Vector3(14.3, 0, 3.9)
+rotation_degrees = Vector3(0, 231, 0)
+scale = Vector3(1.19, 1.19, 1.19)
+
+[node name="Column13" parent="Props" instance=ExtResource("sand_column")]
+position = Vector3(21.4, 0, 4.1)
+rotation_degrees = Vector3(0, 68, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Obelisk09" parent="Props" instance=ExtResource("obelisk")]
+position = Vector3(29.7, 0, 4.6)
+rotation_degrees = Vector3(0, 252, 0)
+scale = Vector3(0.93, 0.93, 0.93)
+
+[node name="Column14" parent="Props" instance=ExtResource("sand_column")]
+position = Vector3(37.9, 0, 3.8)
+rotation_degrees = Vector3(0, 117, 0)
+scale = Vector3(1.14, 1.14, 1.14)
+
+[node name="Obelisk10" parent="Props" instance=ExtResource("obelisk")]
+position = Vector3(-37.5, 0, 12.3)
+rotation_degrees = Vector3(0, 229, 0)
+scale = Vector3(1.13, 1.13, 1.13)
+
+[node name="Cactus11" parent="Props" instance=ExtResource("cactus")]
+position = Vector3(-22.3, 0, 12.5)
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(1.04, 1.04, 1.04)
+
+[node name="Cactus12" parent="Props" instance=ExtResource("cactus")]
+position = Vector3(-14.4, 0, 12.5)
+rotation_degrees = Vector3(0, 244, 0)
+scale = Vector3(1.19, 1.19, 1.19)
+
+[node name="Column15" parent="Props" instance=ExtResource("sand_column")]
+position = Vector3(2.5, 0, 12.1)
+rotation_degrees = Vector3(0, 215, 0)
+scale = Vector3(1.25, 1.25, 1.25)
+
+[node name="Obelisk11" parent="Props" instance=ExtResource("obelisk")]
+position = Vector3(10.0, 0, 12.5)
+rotation_degrees = Vector3(0, 209, 0)
+scale = Vector3(1.14, 1.14, 1.14)
+
+[node name="Column16" parent="Props" instance=ExtResource("sand_column")]
+position = Vector3(-1.6, 0, 19.9)
+rotation_degrees = Vector3(0, 226, 0)
+scale = Vector3(1.06, 1.06, 1.06)
+
+[node name="Column17" parent="Props" instance=ExtResource("sand_column")]
+position = Vector3(30.3, 0, 20.2)
+rotation_degrees = Vector3(0, 312, 0)
+scale = Vector3(1.08, 1.08, 1.08)
+
+[node name="Column18" parent="Props" instance=ExtResource("sand_column")]
+position = Vector3(-29.7, 0, 28.4)
+rotation_degrees = Vector3(0, 346, 0)
+scale = Vector3(1.21, 1.21, 1.21)
+
+[node name="Column19" parent="Props" instance=ExtResource("sand_column")]
+position = Vector3(-13.8, 0, 28.2)
+rotation_degrees = Vector3(0, 214, 0)
+scale = Vector3(1.05, 1.05, 1.05)
+
+[node name="Cactus13" parent="Props" instance=ExtResource("cactus")]
+position = Vector3(-5.4, 0, 28.0)
+rotation_degrees = Vector3(0, 205, 0)
+scale = Vector3(0.99, 0.99, 0.99)
+
+[node name="Obelisk12" parent="Props" instance=ExtResource("obelisk")]
+position = Vector3(2.2, 0, 27.7)
+rotation_degrees = Vector3(0, 328, 0)
+scale = Vector3(1.09, 1.09, 1.09)
+
+[node name="Column20" parent="Props" instance=ExtResource("sand_column")]
+position = Vector3(10.2, 0, 28.4)
+rotation_degrees = Vector3(0, 185, 0)
+scale = Vector3(1.03, 1.03, 1.03)
+
+[node name="Column21" parent="Props" instance=ExtResource("sand_column")]
+position = Vector3(-26.4, 0, 35.7)
+rotation_degrees = Vector3(0, 269, 0)
+scale = Vector3(0.96, 0.96, 0.96)
+
+[node name="Column22" parent="Props" instance=ExtResource("sand_column")]
+position = Vector3(-17.8, 0, 35.8)
+rotation_degrees = Vector3(0, 226, 0)
+scale = Vector3(1.08, 1.08, 1.08)
+
+[node name="Obelisk13" parent="Props" instance=ExtResource("obelisk")]
+position = Vector3(22.5, 0, 35.9)
+rotation_degrees = Vector3(0, 146, 0)
+scale = Vector3(1.00, 1.00, 1.00)
+
+[node name="Cactus14" parent="Props" instance=ExtResource("cactus")]
+position = Vector3(38.1, 0, 35.7)
+rotation_degrees = Vector3(0, 73, 0)
+scale = Vector3(0.90, 0.90, 0.90)
+
+[node name="Sandstorm" parent="." instance=ExtResource("sandstorm")]
