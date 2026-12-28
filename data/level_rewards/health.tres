@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="LevelRewardDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/level_rewards/level_reward_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/heart.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"health"
+display_name = "Lebenskraft"
+description = "Heilt dich sofort um 30 % und erhöht deine maximalen Lebenspunkte um 10."
+icon = ExtResource("2")
+accent_color = Color(0.95, 0.35, 0.4, 1)
+max_health = 10.0
+heal_share = 0.3

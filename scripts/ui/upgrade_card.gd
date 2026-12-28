@@ -2,6 +2,7 @@ extends Button
 class_name UpgradeCard
 
 const CATEGORY_LABELS := {"Weapon": "WAFFE", "Passive": "PASSIV"}
+const REWARD_LABEL := "BONUS"
 const CATEGORY_COLORS := {"Weapon": Color(0.95, 0.5, 0.22), "Passive": Color(0.33, 0.78, 0.7)}
 const FRAME_COLOR := Color(0.62, 0.49, 0.22)
 const FRAME_HIGHLIGHT_COLOR := Color(1.0, 0.86, 0.45)
@@ -36,6 +37,19 @@ func show_upgrade(upgrade: UpgradeDefinition, next_level: int) -> void:
 	_category_label.add_theme_color_override("font_color", accent_color)
 	_level_label.text = _level_text(next_level, upgrade.max_level)
 	_show_level_steps(next_level, upgrade.max_level)
+	_apply_styles()
+
+
+func show_reward(reward: LevelRewardDefinition) -> void:
+	accent_color = reward.accent_color
+	_icon.texture = reward.icon
+	_name_label.text = reward.display_name
+	_description_label.text = reward.description
+	_category_label.text = REWARD_LABEL
+	_category_label.add_theme_color_override("font_color", accent_color)
+	_level_label.hide()
+	_level_steps.hide()
+	_ultra_label.hide()
 	_apply_styles()
 
 

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="LevelRewardDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/level_rewards/level_reward_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/coin.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"gold"
+display_name = "Goldschatz"
+description = "Du erhältst sofort 25 Gold."
+icon = ExtResource("2")
+accent_color = Color(1, 0.8, 0.3, 1)
+gold = 25
