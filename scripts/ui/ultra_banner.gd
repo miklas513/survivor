@@ -3,11 +3,11 @@ extends PanelContainer
 const SHOW_SECONDS := 3.0
 const FADE_SECONDS := 0.4
 
+var _tween: Tween = null
+
 @onready var _icon: TextureRect = %UltraIcon
 @onready var _name_label: Label = %UltraName
 @onready var _description_label: Label = %UltraDescription
-
-var _tween: Tween = null
 
 
 func _ready() -> void:
