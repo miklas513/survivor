@@ -31,6 +31,7 @@ var poison_mult: float = 1.0
 var armor: float = 0.0
 var area_mult: float = 1.0
 var health_regen: float = 0.0
+var kill_heal: float = 0.0
 
 var joystick_input: Vector2 = Vector2.ZERO
 
@@ -156,6 +157,10 @@ func heal(amount: float) -> void:
 	health_changed.emit(health, max_health)
 
 
+func on_enemy_killed(_place: Vector3) -> void:
+	heal(kill_heal)
+
+
 func show_model(model: Mesh) -> void:
 	_body.mesh = model
 
@@ -184,6 +189,10 @@ func apply_stat_bonus(stat: StringName, value: float) -> void:
 			area_mult += value
 		&"health_regen":
 			health_regen += value
+		&"kill_heal":
+			kill_heal += value
+		&"dash_recharge":
+			dash_cooldown *= 1.0 - value
 		&"armor":
 			armor = clampf(armor + value, 0.0, MAX_ARMOR)
 

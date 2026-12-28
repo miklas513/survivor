@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CharacterDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/characters/character_definition.gd" id="1_character"]
+[ext_resource type="Texture2D" path="res://assets/icons/berserker.svg" id="2_icon"]
+[ext_resource type="ArrayMesh" path="res://assets/models/berserker.res" id="3_model"]
+[ext_resource type="PackedScene" path="res://scenes/heroes/traits/berserker_rage.tscn" id="4_trait"]
+
+[resource]
+script = ExtResource("1_character")
+id = &"berserker"
+display_name = "Berserker"
+title = "Blutaxt"
+description = "Je näher er dem Tod ist, desto wilder kämpft er."
+icon = ExtResource("2_icon")
+model = ExtResource("3_model")
+start_weapon = &"axe_throw"
+start_weapon_name = "Axtwurf"
+trait_scene = ExtResource("4_trait")
+trait_text = "Bis zu 60 % mehr Schaden, je weniger Leben du hast."
+health_mult = 1.15
+unlock_kind = &"kills"
+unlock_value = 5000
+unlock_text = "Besiege insgesamt 5000 Gegner."
+price = 3000
+sort_order = 70

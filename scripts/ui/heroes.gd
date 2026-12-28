@@ -99,6 +99,10 @@ func _create_character_info(definition: CharacterDefinition) -> VBoxContainer:
 		CardBuilder.create_paragraph(definition.description, 15, CardBuilder.DESCRIPTION_COLOR)
 	)
 	info.add_child(CardBuilder.create_paragraph(stats, 15, CardBuilder.VALUE_COLOR))
+	if not definition.trait_text.is_empty():
+		info.add_child(
+			CardBuilder.create_paragraph(definition.trait_text, 15, CardBuilder.SUCCESS_COLOR)
+		)
 	info.add_child(CardBuilder.create_colored_label(weapon, 14, CardBuilder.HINT_COLOR))
 	return info
 

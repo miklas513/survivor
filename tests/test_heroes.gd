@@ -3,11 +3,18 @@ extends Node3D
 const TEST_SAVE_PATH := "user://test_heroes_save.cfg"
 const HEROES_SCENE := "res://scenes/heroes/heroes.tscn"
 const GAME_SCENE := "res://scenes/game/game.tscn"
+const LOCKED_HEROES: Array[StringName] = [
+	&"knight", &"rogue", &"druid", &"necromancer", &"frost_witch", &"berserker"
+]
+const ALL_HEROES_PRICE := 10500
 const HERO_WEAPONS := {
 	&"mage": "WeaponPivot",
 	&"knight": "SwordSlash",
 	&"rogue": "DaggerThrow",
 	&"druid": "NatureOrb",
+	&"necromancer": "SoulSkull",
+	&"frost_witch": "IceShards",
+	&"berserker": "AxeThrow",
 }
 
 var _heroes: Control = null
@@ -36,15 +43,15 @@ func _ready() -> void:
 	get_tree().paused = false
 	_cleanup()
 	if _failures == 0:
-		print("TEST_HEROES OK characters=4 selected=mage unlocks=3")
+		print("TEST_HEROES OK characters=7 selected=mage unlocks=6")
 	else:
 		push_error("TEST_HEROES FAILED: %d issue(s)" % _failures)
 
 
 func _verify_catalog_and_locks() -> void:
 	var catalog: CharacterCatalog = _heroes.get_catalog()
-	_check(catalog.get_definitions().size() == 4, "four character definitions")
-	_check(_heroes.get_card_count() == 4, "four character cards")
+	_check(catalog.get_definitions().size() == 7, "seven character definitions")
+	_check(_heroes.get_card_count() == 7, "seven character cards")
 	_check(_label("Margin/Root/Header/SelectedLabel") == "Ausgewählt: Magier", "mage header")
 	_check(catalog.get_selected_id() == &"mage", "mage is selected")
 
@@ -76,7 +83,7 @@ func _verify_catalog_and_locks() -> void:
 	_check(mage_button != null and mage_button.disabled, "selected mage button is disabled")
 	_check(mage_button != null and mage_button.text == "Ausgewählt", "selected mage button text")
 
-	for id in [&"knight", &"rogue", &"druid"]:
+	for id in LOCKED_HEROES:
 		var definition := catalog.get_definition(id)
 		_check(
 			definition != null and not catalog.is_owned(definition), String(id) + " starts locked"
@@ -94,9 +101,9 @@ func _verify_catalog_and_locks() -> void:
 
 
 func _unlock_through_run() -> void:
-	SaveManager.complete_run({"time": 600.0, "kills": 500, "level": 15, "gold": 0, "victory": true})
-	_check(SaveManager.get_total_kills() == 500, "run adds 500 lifetime kills")
-	_check(SaveManager.get_highest_level() == 15, "run records level 15")
+	SaveManager.complete_run({"time": 600.0, "kills": 5000, "level": 25, "gold": 0, "victory": true})
+	_check(SaveManager.get_total_kills() == 5000, "run adds 5000 lifetime kills")
+	_check(SaveManager.get_highest_level() == 25, "run records level 25")
 	_check(SaveManager.get_boss_victories() == 1, "run records a boss victory")
 	_check(SaveManager.get_gold() == 0, "test run grants no gold")
 
@@ -117,16 +124,16 @@ func _verify_purchases() -> void:
 	_check(knight_button.disabled, "no purchase without gold")
 	_check(not catalog.buy(catalog.get_definition(&"knight")), "buying needs gold")
 
-	SaveManager.add_gold(3000)
+	SaveManager.add_gold(ALL_HEROES_PRICE)
 	_heroes.call("_refresh")
-	for id in [&"knight", &"rogue", &"druid"]:
+	for id in LOCKED_HEROES:
 		_heroes.get_select_button(id).pressed.emit()
-	_check(SaveManager.get_gold() == 0, "the heroes cost 500, 1000 and 1500 gold")
+	_check(SaveManager.get_gold() == 0, "the heroes cost 10500 gold together")
 
 
 func _verify_unlocks() -> void:
 	var catalog: CharacterCatalog = _heroes.get_catalog()
-	for id in [&"knight", &"rogue", &"druid"]:
+	for id in LOCKED_HEROES:
 		var definition := catalog.get_definition(id)
 		_check(
 			definition != null and catalog.is_owned(definition),

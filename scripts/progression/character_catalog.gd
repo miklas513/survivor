@@ -124,10 +124,16 @@ func apply_to_player(player: Node) -> void:
 		"armor", clampf(float(player.get("armor")) + definition.armor, 0.0, PlayerScript.MAX_ARMOR)
 	)
 	player.call("show_model", definition.model)
+	_add_trait(player, definition)
 	player.set("health", player.get("max_health"))
 
 	if player.has_signal("health_changed"):
 		player.emit_signal("health_changed", player.get("health"), player.get("max_health"))
+
+
+func _add_trait(player: Node, definition: CharacterDefinition) -> void:
+	if definition.trait_scene != null:
+		player.add_child(definition.trait_scene.instantiate())
 
 
 func _multiply_stat(player: Node, stat: StringName, factor: float) -> void:

@@ -21,6 +21,7 @@ const FLASH_DURATION := 0.08
 const MIN_HEALTH_BAR_SCALE := 0.001
 const HEALTH_ORB_OFFSET := Vector3(0.6, 0.0, 0.0)
 const PICKUP_SPAWN_HEIGHT := 0.55
+const SLOW_PER_CHILL := 0.1
 
 @export var definition: EnemyDefinition
 @export var max_health: float = 30.0
@@ -43,12 +44,14 @@ var _separation: Vector3 = Vector3.ZERO
 var _flash_time: float = 0.0
 var _burn := DamageOverTime.new()
 var _poison := DamageOverTime.new()
+var _chill: Chill = null
 
 @onready var _body: CreatureBody = $Body
 @onready var _health_bar: Node3D = $HealthBar
 
 
 func _ready() -> void:
+	_chill = Chill.new(SLOW_PER_CHILL, not is_in_group("miniboss"))
 	_apply_definition()
 	health = max_health
 	_player = get_tree().get_first_node_in_group("player") as Node3D
@@ -98,6 +101,10 @@ func apply_poison(dps: float, duration: float) -> void:
 	_poison.apply(dps, duration)
 
 
+func apply_chill(stacks: int) -> void:
+	_chill.apply(stacks)
+
+
 func _physics_process(delta: float) -> void:
 	if dead:
 		return
@@ -105,7 +112,9 @@ func _physics_process(delta: float) -> void:
 	_contact_cooldown = maxf(0.0, _contact_cooldown - delta)
 	_update_flash(delta)
 	_suffer_damage_over_time(delta)
-	if dead:
+	_chill.tick(delta)
+	_body.show_frost(_chill.get_strength())
+	if dead or _chill.is_frozen():
 		return
 
 	if not is_instance_valid(_player):
@@ -139,12 +148,16 @@ func _steering_towards(to_player: Vector3) -> Vector3:
 
 
 func _move_along(steering: Vector3, delta: float) -> void:
-	velocity = ObstacleSteering.around(self, steering) * move_speed
+	velocity = ObstacleSteering.around(self, steering) * _current_speed()
 	move_and_slide()
-	_body.walk(move_speed * delta)
+	_body.walk(_current_speed() * delta)
 	if steering.length_squared() > MIN_DIRECTION_LENGTH_SQUARED:
 		var target_yaw := atan2(steering.x, steering.z)
 		rotation.y = lerp_angle(rotation.y, target_yaw, clampf(delta * TURN_SPEED, 0.0, 1.0))
+
+
+func _current_speed() -> float:
+	return move_speed * _chill.get_speed_factor()
 
 
 func _try_contact(distance_before_move: float) -> void:
@@ -159,7 +172,7 @@ func take_damage(amount: float) -> void:
 	if dead:
 		return
 
-	health -= maxf(0.0, amount) * (1.0 - damage_reduction)
+	health -= maxf(0.0, amount) * (1.0 - damage_reduction) * _chill.get_damage_factor()
 	_flash_time = FLASH_DURATION
 	_body.start_flash()
 
@@ -216,6 +229,7 @@ func _die() -> void:
 	if randf() < health_drop_chance:
 		_drop(HEALTH_ORB_SCENE, HEALTH_ORB_OFFSET)
 	died.emit()
+	get_tree().call_group("kill_listeners", "on_enemy_killed", global_position)
 	queue_free()
 
 

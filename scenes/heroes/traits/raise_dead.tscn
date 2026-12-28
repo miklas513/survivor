@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/heroes/raise_dead.gd" id="1_script"]
+
+[node name="RaiseDead" type="Node" groups=["kill_listeners"]]
+script = ExtResource("1_script")

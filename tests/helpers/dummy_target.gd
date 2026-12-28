@@ -4,6 +4,7 @@ var health: float = 30.0
 var hits: int = 0
 var burn_count: int = 0
 var poison_count: int = 0
+var chill_count: int = 0
 
 
 func _ready() -> void:
@@ -25,6 +26,10 @@ func apply_burn(_dps: float, _duration: float) -> void:
 
 func apply_poison(_dps: float, _duration: float) -> void:
 	poison_count += 1
+
+
+func apply_chill(stacks: int) -> void:
+	chill_count += stacks
 
 
 func is_alive() -> bool:

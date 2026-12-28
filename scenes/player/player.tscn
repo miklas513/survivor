@@ -4,6 +4,9 @@
 [ext_resource type="PackedScene" path="res://scenes/weapons/weapon_pivot.tscn" id="2_weapon"]
 [ext_resource type="PackedScene" path="res://scenes/weapons/fireball_weapon.tscn" id="4_fireball"]
 [ext_resource type="PackedScene" path="res://scenes/weapons/orbit_blades.tscn" id="5_orbit"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/axe_throw.tscn" id="w_axe_throw"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/ice_shards.tscn" id="w_ice_shards"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/soul_skull.tscn" id="w_soul_skull"]
 [ext_resource type="ArrayMesh" path="res://assets/models/mage.res" id="6_model"]
 [ext_resource type="Material" path="res://assets/materials/creature.tres" id="7_creature"]
 [ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="8_body"]
@@ -18,7 +21,7 @@
 radius = 0.4
 height = 1.7
 
-[node name="Player" type="CharacterBody3D" groups=["player"]]
+[node name="Player" type="CharacterBody3D" groups=["player", "kill_listeners"]]
 collision_layer = 2
 collision_mask = 5
 script = ExtResource("1_player")
@@ -58,4 +61,13 @@ position = Vector3(0, 1.2, 0)
 position = Vector3(0, 1.2, 0)
 
 [node name="MeteorStrike" parent="." instance=ExtResource("w_meteor_strike")]
+position = Vector3(0, 1.2, 0)
+
+[node name="SoulSkull" parent="." instance=ExtResource("w_soul_skull")]
+position = Vector3(0, 1.2, 0)
+
+[node name="IceShards" parent="." instance=ExtResource("w_ice_shards")]
+position = Vector3(0, 1.2, 0)
+
+[node name="AxeThrow" parent="." instance=ExtResource("w_axe_throw")]
 position = Vector3(0, 1.2, 0)

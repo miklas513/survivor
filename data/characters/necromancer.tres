@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CharacterDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/characters/character_definition.gd" id="1_character"]
+[ext_resource type="Texture2D" path="res://assets/icons/necromancer.svg" id="2_icon"]
+[ext_resource type="ArrayMesh" path="res://assets/models/necromancer.res" id="3_model"]
+[ext_resource type="PackedScene" path="res://scenes/heroes/traits/raise_dead.tscn" id="4_trait"]
+
+[resource]
+script = ExtResource("1_character")
+id = &"necromancer"
+display_name = "Totenbeschwörer"
+title = "Seelenrufer"
+description = "Gefallene Gegner dienen ihm noch einmal."
+icon = ExtResource("2_icon")
+model = ExtResource("3_model")
+start_weapon = &"soul_skull"
+start_weapon_name = "Geisterschädel"
+trait_scene = ExtResource("4_trait")
+trait_text = "Besiegte Gegner erheben sich manchmal und kämpfen für dich."
+health_mult = 0.9
+unlock_kind = &"kills"
+unlock_value = 2000
+unlock_text = "Besiege insgesamt 2000 Gegner."
+price = 2000
+sort_order = 50

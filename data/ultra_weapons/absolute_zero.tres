@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UltraWeaponDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/ultra_weapons/ultra_weapon_definition.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/ultra/absolute_zero.svg" id="2_icon"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/ultra/glacier_shard.tscn" id="3_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"absolute_zero"
+display_name = "Absolute Zero"
+description = "Ein Eissturm friert ganze Reihen sofort ein."
+icon = ExtResource("2_icon")
+weapon = &"ice_shards"
+passive = &"winter_cloak"
+damage_factor = 1.5
+projectile_scene = ExtResource("3_projectile")
+weapon_changes = {"extra_projectiles": 4, "pierced_enemies": 6, "spread_degrees": 24.0, "chill_stacks": 3}
