@@ -233,7 +233,8 @@ Nur die abgehakten Punkte sind gebaut. Offene Fragen vor dem Bauen mit Miklas kl
 - [x] **Ziele, zu denen man hinläuft:** Lichtsäule, leuchtender Bodenring und Symbol über jedem Ziel, dazu Pfeile mit Entfernung am
   Bildschirmrand und eine kurze Erklärung beim ersten Mal. Aufträge geben mit 35 % Chance ein Item, und etwa zweimal pro Run
   erscheint eine bewachte Schatztruhe, die immer ein Item enthält.
-- [ ] **Eigenes Item pro Boss:** jeder Boss lässt ein Item fallen, das es nur bei ihm gibt.
+- [x] **Eigenes Item pro Boss:** jeder der acht Endbosse hat einen einzigartigen Schatz mit eigenem Effekt, zum Beispiel Dornen bei Treffern
+  oder eine Feuerspur beim Dash. Der erste Sieg bringt ihn sicher; die Sammlung „Boss-Schätze“ im Ausrüstungsmenü zeigt, was noch fehlt.
 - [x] **Ausrüstung sichtbar machen:** Beute springt mit Lichtstrahl aus dem Boss, ein Banner nennt das Item, das Rundenende listet
   alles auf und das Hauptmenü zeigt neue Items an. Die Ausrüstung vergleicht jedes Item, legt auf Knopfdruck die besten an und ist
   am Helden selbst zu sehen, im Menü und im Run.

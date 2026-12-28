@@ -30,6 +30,8 @@ var _slot_filter: StringName = &""
 @onready var _worn: VBoxContainer = %Worn
 @onready var _items: VBoxContainer = %Items
 @onready var _item_scroll: ScrollContainer = %ItemScroll
+@onready var _treasure_button: Button = %TreasureButton
+@onready var _treasures: Control = %BossTreasures
 @onready var _preview: HeroPreview = %HeroPreview
 @onready var _best_button: Button = %BestButton
 
@@ -44,6 +46,8 @@ func _ready() -> void:
 	get_tree().paused = false
 	_take_request()
 	_back_button.pressed.connect(_on_back_pressed)
+	_treasure_button.pressed.connect(_on_treasures_pressed)
+	_treasures.connect("closed", _treasure_button.grab_focus)
 	_best_button.pressed.connect(_on_best_pressed)
 	_hero_tabs.connect("hero_chosen", _on_hero_chosen)
 	_slot_buttons.connect("slot_chosen", _on_slot_chosen)
@@ -72,6 +76,7 @@ func _get_owned_heroes() -> Array[CharacterDefinition]:
 func _refresh() -> void:
 	_gold_label.text = "Gold: %d" % SaveManager.get_gold()
 	_bag_label.text = "Inventar: %d/%d" % [_inventory.items.size(), EquipmentInventory.MAX_ITEMS]
+	_treasure_button.text = _treasures.call("describe_progress", _inventory)
 	for list: VBoxContainer in [_worn, _items]:
 		for child in list.get_children():
 			list.remove_child(child)
@@ -130,7 +135,7 @@ func _create_worn_card(item: EquipmentItem) -> PanelContainer:
 	button.add_theme_font_size_override("font_size", 15)
 	button.pressed.connect(_on_take_off_pressed.bind(item.slot))
 	row.add_child(button)
-	return CardBuilder.create_compact_card(row)
+	return _create_framed_card(item, row)
 
 
 func _list_set_bonuses() -> void:
@@ -200,6 +205,7 @@ func _create_item_card(item: EquipmentItem) -> PanelContainer:
 	var row := _create_item_row(item)
 	var info := row.get_node("Info")
 	info.add_child(ItemComparison.new(_advisor.get_changes(_hero_id, item), _inventory.catalog))
+	_warn_about_lost_effect(info, item.slot)
 	if item in _new_items:
 		_mark_as_new(info)
 	if wearer == null:
@@ -207,7 +213,22 @@ func _create_item_card(item: EquipmentItem) -> PanelContainer:
 	else:
 		info.add_child(_create_wearer_mark(wearer))
 		row.add_child(_create_action("Übernehmen", _on_equip_pressed.bind(item)))
-	return CardBuilder.create_compact_card(row)
+	return _create_framed_card(item, row)
+
+
+func _warn_about_lost_effect(info: Node, slot: StringName) -> void:
+	var worn: EquipmentItem = _inventory.get_worn(_hero_id).get(slot)
+	if worn == null or not worn.is_unique():
+		return
+	var text := "Ersetzt den Effekt von: %s" % _inventory.catalog.get_item_name(worn)
+	info.add_child(CardBuilder.create_colored_label(text, 14, ItemComparison.WORSE_COLOR))
+
+
+func _create_framed_card(item: EquipmentItem, row: HBoxContainer) -> PanelContainer:
+	var card := CardBuilder.create_compact_card(row)
+	if item.is_unique():
+		UniqueCard.frame(card)
+	return card
 
 
 func _mark_as_new(info: Node) -> void:
@@ -234,18 +255,33 @@ func _create_wearer_mark(wearer: CharacterDefinition) -> HBoxContainer:
 func _create_bag_actions(item: EquipmentItem) -> VBoxContainer:
 	var actions := CardBuilder.create_column(6)
 	actions.add_child(_create_action("Anlegen", _on_equip_pressed.bind(item)))
-	actions.add_child(
-		_create_action("Verkaufen +%d" % _inventory.get_price(item), _on_sell_pressed.bind(item))
-	)
+	actions.add_child(_create_sell_action(item))
 	return actions
 
 
+func _create_sell_action(item: EquipmentItem) -> Button:
+	var text := "Verkaufen +%d" % _inventory.get_price(item)
+	if not item.is_unique():
+		return _create_action(text, _on_sell_pressed.bind(item))
+	var button := ConfirmButton.new()
+	button.question = "Wirklich weg?"
+	button.confirmed.connect(_on_sell_pressed.bind(item))
+	_style_action(button, text)
+	return button
+
+
 func _create_action(text: String, action: Callable) -> Button:
-	var button := CardBuilder.create_button(ACTION_BUTTON_SIZE)
-	button.text = text
-	button.add_theme_font_size_override("font_size", 15)
+	var button := Button.new()
+	_style_action(button, text)
 	button.pressed.connect(action)
 	return button
+
+
+func _style_action(button: Button, text: String) -> void:
+	button.text = text
+	button.custom_minimum_size = ACTION_BUTTON_SIZE
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	button.add_theme_font_size_override("font_size", 15)
 
 
 func _create_item_row(item: EquipmentItem) -> HBoxContainer:
@@ -260,6 +296,8 @@ func _create_item_row(item: EquipmentItem) -> HBoxContainer:
 			catalog.describe_stats(item), 14, CardBuilder.DESCRIPTION_COLOR
 		)
 	)
+	if item.is_unique():
+		UniqueCard.add_details(info, catalog.get_unique(item.unique_id))
 	var row := CardBuilder.create_row(14)
 	row.add_child(_create_icon(catalog.get_item_icon(item)))
 	row.add_child(info)
@@ -290,6 +328,10 @@ func _on_take_off_pressed(slot: StringName) -> void:
 func _on_sell_pressed(item: EquipmentItem) -> void:
 	_inventory.sell(item)
 	_refresh()
+
+
+func _on_treasures_pressed() -> void:
+	_treasures.call("open", _inventory)
 
 
 func _on_back_pressed() -> void:

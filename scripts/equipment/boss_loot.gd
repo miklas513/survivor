@@ -19,7 +19,9 @@ func drop_from_miniboss() -> void:
 
 
 func drop_from_boss() -> void:
-	_drop(BOSS_ROLLS, _find_boss())
+	var boss := _find_boss()
+	_drop(BOSS_ROLLS, boss)
+	_drop_treasure(boss)
 
 
 func drop_from_goal(giver: Node3D) -> void:
@@ -45,6 +47,17 @@ func _drop(rolls: int, giver: Node3D) -> void:
 	if not inventory.add(best):
 		_sold.append(best)
 	_present(best, catalog, giver)
+
+
+func _drop_treasure(giver: Node3D) -> void:
+	var inventory := EquipmentInventory.new()
+	var treasure := BossTreasure.roll(inventory, RunManager.map.boss_id, RunManager.difficulty)
+	if treasure == null:
+		return
+	if treasure.is_duplicate:
+		_sold.append(treasure.item)
+	treasure.hand_over()
+	_present(treasure.item, inventory.catalog, giver)
 
 
 func _present(item: EquipmentItem, catalog: EquipmentCatalog, giver: Node3D) -> void:

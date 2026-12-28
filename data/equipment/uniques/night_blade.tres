@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="UniqueItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/equipment/unique_item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/equipment/uniques/night_blade.svg" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/equipment/effects/night_blade.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"night_blade"
+display_name = "Nachtklinge"
+flavour = "Sie wirft einen Schatten, auch wenn kein Licht brennt."
+boss_id = &"shadow_lord"
+boss_name = "Schattenlord"
+slot = &"weapon"
+icon = ExtResource("2")
+accent_color = Color(0.6, 0.45, 1, 1)
+sort_order = 80
+stats = Dictionary[StringName, float]({
+&"damage_mult": 0.09,
+&"critical_chance": 0.05,
+&"critical_damage_mult": 0.2
+})
+effect_text = "Dein Dash ruft einen Schatten, der kurz an deiner Seite kämpft."
+effect_scene = ExtResource("3")

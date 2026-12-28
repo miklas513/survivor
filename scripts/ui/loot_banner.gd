@@ -25,7 +25,7 @@ func _create_content(
 	item: EquipmentItem, catalog: EquipmentCatalog, is_sold: bool
 ) -> HBoxContainer:
 	var rarity := catalog.get_rarity(item.rarity)
-	var stats := catalog.describe_values(catalog.get_best_stats(item, BEST_STATS))
+	var stats := catalog.describe_loot(item, BEST_STATS)
 	var text := CardBuilder.create_column(2)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -36,7 +36,7 @@ func _create_content(
 	)
 	text.add_child(CardBuilder.create_paragraph(catalog.get_item_name(item), 22, rarity.color))
 	text.add_child(CardBuilder.create_paragraph(stats, 15, CardBuilder.DESCRIPTION_COLOR))
-	text.add_child(_create_fate(rarity, is_sold))
+	text.add_child(_create_fate(catalog.describe_sale(item) if is_sold else ""))
 	var icon := CardBuilder.create_medallion(catalog.get_item_icon(item))
 	icon.custom_minimum_size = ICON_SIZE
 	var row := CardBuilder.create_row(16)
@@ -45,11 +45,9 @@ func _create_content(
 	return row
 
 
-func _create_fate(rarity: EquipmentRarityDefinition, is_sold: bool) -> Label:
-	if is_sold:
-		return CardBuilder.create_paragraph(
-			"Inventar voll: für %d Gold verkauft." % rarity.sell_price, 14, CardBuilder.ACCENT_COLOR
-		)
+func _create_fate(sale: String) -> Label:
+	if not sale.is_empty():
+		return CardBuilder.create_paragraph(sale, 14, CardBuilder.ACCENT_COLOR)
 	return CardBuilder.create_paragraph(
 		"Gespeichert. Anlegen im Hauptmenü unter „Ausrüstung“.", 14, CardBuilder.SUCCESS_COLOR
 	)

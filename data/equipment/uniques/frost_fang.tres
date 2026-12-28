@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="UniqueItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/equipment/unique_item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/equipment/uniques/frost_fang.svg" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/equipment/effects/frost_fang.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"frost_fang"
+display_name = "Frostzahn"
+flavour = "Er ist nie geschmolzen. Nicht einmal im Feuer."
+boss_id = &"frost_dragon"
+boss_name = "Frostdrache"
+slot = &"weapon"
+icon = ExtResource("2")
+accent_color = Color(0.5, 0.85, 1, 1)
+sort_order = 30
+stats = Dictionary[StringName, float]({
+&"damage_mult": 0.09,
+&"attack_speed_mult": 0.08,
+&"area_mult": 0.09
+})
+effect_text = "Deine Treffer können Gegner kurz einfrieren. Bosse werden nur langsamer."
+effect_scene = ExtResource("3")

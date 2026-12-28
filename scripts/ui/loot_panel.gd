@@ -35,16 +35,12 @@ func _create_card(item: EquipmentItem, catalog: EquipmentCatalog, is_sold: bool)
 	info.add_child(CardBuilder.create_colored_label(rarity.display_name, 14, rarity.color))
 	if is_sold:
 		info.add_child(
-			CardBuilder.create_paragraph(
-				"Inventar voll: für %d Gold verkauft." % rarity.sell_price,
-				14,
-				CardBuilder.ACCENT_COLOR
-			)
+			CardBuilder.create_paragraph(catalog.describe_sale(item), 14, CardBuilder.ACCENT_COLOR)
 		)
 	else:
 		info.add_child(
 			CardBuilder.create_paragraph(
-				catalog.describe_stats(item), 14, CardBuilder.DESCRIPTION_COLOR
+				catalog.describe_loot(item, item.stats.size()), 14, CardBuilder.DESCRIPTION_COLOR
 			)
 		)
 	var icon := CardBuilder.create_medallion(catalog.get_item_icon(item))

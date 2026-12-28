@@ -212,14 +212,14 @@ func _check_run() -> void:
 	_expect(not loot.call("is_presenting"), "a mini-boss never delays a result")
 	var screen: CanvasLayer = game.get_node("GameOverScreen")
 	spawner.get("_boss").call("take_damage", INF)
-	_expect(loot.call("get_found_items").size() == 2, "both items are listed")
+	_expect(loot.call("get_found_items").size() == 3, "all three items are listed")
 	_expect(not screen.visible, "the item falls before the result appears")
 	await loot.presented
 	await get_tree().process_frame
 	_expect(screen.visible, "the result follows")
 	_expect(game.get_node("BossLoot/LootBanner/Cards").get_child_count() > 0, "a banner names it")
 	var panel: LootPanel = screen.get_node("LootPanel")
-	_expect(panel.visible and panel.get_node("%Items").get_child_count() == 2, "loot is listed")
+	_expect(panel.visible and panel.get_node("%Items").get_child_count() == 3, "loot is listed")
 	var button: Button = panel.get_node("%EquipmentButton")
 	_expect(button.pressed.get_connections().size() > 0, "a button leads to the equipment")
 	RunManager.abort_run()

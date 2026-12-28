@@ -23,13 +23,15 @@ func _init() -> void:
 
 
 func add(item: EquipmentItem) -> bool:
-	if items.size() >= MAX_ITEMS:
+	if items.size() >= MAX_ITEMS and not item.is_unique():
 		SaveManager.add_gold(get_price(item))
 		return false
 	item.id = _next_id()
 	item.is_new = true
 	items.append(item)
 	_save()
+	if item.is_unique():
+		SaveManager.discover(item.unique_id)
 	SaveManager.equipment_item_added.emit(item)
 	return true
 
@@ -92,6 +94,16 @@ func get_items_of_others(hero_id: StringName) -> Array[EquipmentItem]:
 	return worn
 
 
+func owns_unique(unique_id: StringName) -> bool:
+	return _get_all_items().any(
+		func(item: EquipmentItem) -> bool: return item.unique_id == unique_id
+	)
+
+
+func has_found_unique(unique_id: StringName) -> bool:
+	return SaveManager.is_discovered(unique_id) or owns_unique(unique_id)
+
+
 func get_new_items() -> Array[EquipmentItem]:
 	return items.filter(func(item: EquipmentItem) -> bool: return item.is_new)
 
@@ -151,6 +163,13 @@ func apply_to(player: Node, hero_id: StringName) -> void:
 	for stat in totals:
 		var receiver: Node = RunManager if catalog.get_stat(stat).applies_to_run else player
 		receiver.call("apply_stat_bonus", stat, totals[stat])
+	_add_unique_effects(player, hero_id)
+
+
+func _add_unique_effects(player: Node, hero_id: StringName) -> void:
+	for item: EquipmentItem in get_worn(hero_id).values():
+		if item.is_unique():
+			player.add_child(catalog.get_unique(item.unique_id).effect_scene.instantiate())
 
 
 static func _get_hero_ids() -> Array[StringName]:
@@ -196,7 +215,11 @@ func _read_item(raw: Variant) -> EquipmentItem:
 	if raw is not Dictionary:
 		return null
 	var item := EquipmentItem.from_dictionary(raw)
-	return item if catalog.is_known(item) else null
+	if not catalog.is_known(item):
+		return null
+	if item.is_unique():
+		catalog.get_unique(item.unique_id).restore(item)
+	return item
 
 
 func _read_loadouts(raw_loadouts: Variant) -> void:

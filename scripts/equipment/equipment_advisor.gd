@@ -68,6 +68,8 @@ func _collect_plans(current: Dictionary[StringName, EquipmentItem]) -> Array:
 
 func _find_best_per_set(slot: StringName, worn: EquipmentItem) -> Array:
 	var best := {}
+	if worn != null and worn.is_unique():
+		return [worn]
 	if worn != null:
 		best[worn.set_id] = worn
 	for item in _inventory.items:
