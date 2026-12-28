@@ -13,6 +13,7 @@ const UNLOCKED_BY := {
 	&"inferno_boss": [&"haunted_castle"],
 	&"castle_boss": [&"shadow_realm"],
 }
+const SKELETON_SCENE := preload("res://scenes/enemies/skeleton.tscn")
 const MINIBOSS_TIME := 480.0
 const BOSS_TIME := 600.0
 const LARGEST_BOSS_WIDTH := 2.2
@@ -160,7 +161,7 @@ func _check_hazards() -> void:
 	var player: Node3D = load("res://scenes/player/player.tscn").instantiate()
 	add_child(player)
 	await get_tree().physics_frame
-	var enemy: Node3D = load("res://scenes/enemies/skeleton.tscn").instantiate()
+	var enemy: Node3D = SKELETON_SCENE.instantiate()
 	enemy.position = Vector3(1.4, 0.0, 0.0)
 	add_child(enemy)
 	var pool: Node3D = load("res://scenes/hazards/toxic_pool.tscn").instantiate()
@@ -202,7 +203,7 @@ func _check_walls(player: Node3D) -> void:
 	var wall: Node3D = load("res://scenes/game/castle_wall.tscn").instantiate()
 	wall.position = Vector3(0.0, 0.0, 2.0)
 	add_child(wall)
-	var walker: Node3D = load("res://scenes/enemies/skeleton.tscn").instantiate()
+	var walker: Node3D = SKELETON_SCENE.instantiate()
 	walker.position = Vector3(1.0, 0.0, 4.0)
 	walker.set("move_speed", 8.0)
 	add_child(walker)
