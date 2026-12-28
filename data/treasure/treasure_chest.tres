@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="TreasureDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/treasure/treasure_definition.gd" id="1_treasure"]
+[ext_resource type="Resource" path="res://data/goals/treasure_chest.tres" id="2_goal"]
+
+[resource]
+script = ExtResource("1_treasure")
+goal = ExtResource("2_goal")
+appearance_windows = Array[Vector2]([Vector2(140, 200), Vector2(330, 410)])
+endless_interval = 200.0
+return_seconds = 20.0
+distance_min = 18.0
+distance_max = 24.0
+forget_distance = 60.0
+guard_count = 5
+guard_health_mult = 2.0
+guard_radius = 3.2
+wake_distance = 9.0
+give_up_distance = 26.0

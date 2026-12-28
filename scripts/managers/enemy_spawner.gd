@@ -311,6 +311,30 @@ func _spawn_enemy(offset: Vector3) -> void:
 	_set_alive_count(alive_count + 1)
 
 
+func spawn_guard(place: Vector3, health_mult: float) -> Node3D:
+	var definition := _toughest_common_definition()
+	var guard := _spawn_at(_scene_for_definition(definition), place, definition)
+	guard.call("setup", health_mult)
+	guard.connect("died", _on_enemy_died.bind(definition.id))
+	_set_alive_count(alive_count + 1)
+	return guard
+
+
+func dismiss(enemy: Node3D) -> void:
+	enemy.queue_free()
+	_set_alive_count(maxi(0, alive_count - 1))
+
+
+func _toughest_common_definition() -> EnemyDefinition:
+	var toughest: EnemyDefinition = null
+	for definition in get_available_definitions():
+		if definition.is_elite:
+			continue
+		if toughest == null or definition.max_health > toughest.max_health:
+			toughest = definition
+	return toughest
+
+
 func _fallback_enemy_scene() -> PackedScene:
 	if _wave != null and _wave.enemy_scene != null:
 		return _wave.enemy_scene

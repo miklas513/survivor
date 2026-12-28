@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="MissionDefinition" format=3]
 
 [ext_resource type="Script" path="res://data/missions/mission_definition.gd" id="1_mission"]
+[ext_resource type="Resource" path="res://data/goals/destroy_portals.tres" id="2_goal"]
 
 [resource]
 script = ExtResource("1_mission")
+goal = ExtResource("2_goal")
 id = &"destroy_portals"
 title = "Zerstöre die Portale"
 objective = &"destroy_portals"
@@ -11,3 +13,4 @@ target = 3
 time_limit = 60.0
 reward_gold = 0
 reward_upgrade = true
+item_chance = 0.35

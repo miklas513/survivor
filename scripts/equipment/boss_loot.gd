@@ -13,11 +13,15 @@ func drop_from_boss() -> void:
 	_drop(BOSS_ROLLS)
 
 
+func drop_from_goal(origin: String) -> void:
+	_drop(1, origin + ": ")
+
+
 func get_dropped_names() -> PackedStringArray:
 	return _dropped_names
 
 
-func _drop(rolls: int) -> void:
+func _drop(rolls: int, text_start := "") -> void:
 	var inventory := EquipmentInventory.new()
 	var catalog := inventory.catalog
 	var best := _roll_best(EquipmentForge.new(catalog), catalog, rolls)
@@ -28,7 +32,11 @@ func _drop(rolls: int) -> void:
 		text = "Inventar voll: für %d Gold verkauft." % rarity.sell_price
 	_dropped_names.append(item_name)
 	get_tree().call_group(
-		"announcements", "announce", catalog.get_slot(best.slot).icon, item_name, text
+		"announcements",
+		"announce",
+		catalog.get_slot(best.slot).icon,
+		item_name,
+		text_start + text
 	)
 
 

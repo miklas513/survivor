@@ -228,10 +228,11 @@ Test: `tests/test_quests.tscn`.
 
 ### Als Nächstes (Wünsche von Miklas, 28.12.2026)
 
-Noch nichts davon ist gebaut. Offene Fragen vor dem Bauen mit Miklas klären.
+Nur die abgehakten Punkte sind gebaut. Offene Fragen vor dem Bauen mit Miklas klären.
 
-- [ ] **Ziele, zu denen man hinläuft:** deutlich sichtbar in der Welt und mit Wegweiser am Bildschirmrand. Sie geben Boni und auch
-  Items. Schreine und Nebenaufträge gibt es schon, Miklas hat sie im Spiel aber nicht bemerkt: zuerst prüfen, warum.
+- [x] **Ziele, zu denen man hinläuft:** Lichtsäule, leuchtender Bodenring und Symbol über jedem Ziel, dazu Pfeile mit Entfernung am
+  Bildschirmrand und eine kurze Erklärung beim ersten Mal. Aufträge geben mit 35 % Chance ein Item, und etwa zweimal pro Run
+  erscheint eine bewachte Schatztruhe, die immer ein Item enthält.
 - [ ] **Eigenes Item pro Boss:** jeder Boss lässt ein Item fallen, das es nur bei ihm gibt.
 - [ ] **Ausrüstung sichtbar machen:** Miklas findet seine Items bisher nicht. Beute und angelegte Ausrüstung deutlicher zeigen.
   Offen: nur in den Menüs oder auch am Modell des Helden?

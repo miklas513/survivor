@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="GoalDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/goals/goal_definition.gd" id="1_goal"]
+[ext_resource type="Texture2D" path="res://assets/icons/goals/shrine.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_goal")
+id = &"shrine"
+hint_title = "Ein Schrein ist erwacht!"
+hint_text = "Folge dem Pfeil und bleib 3 Sekunden im Kreis. Das gibt dir einen Bonus."
+icon = ExtResource("2_icon")
+color = Color(0.4, 1, 0.9, 1)
+always_announced = false
