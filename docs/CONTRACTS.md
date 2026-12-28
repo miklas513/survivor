@@ -253,6 +253,13 @@ crystals in a 4–5.5 m ring around group `player`. Test helpers:
 `spawn_crystals(count) -> int`, `get_spawned_count() -> int`, `clear_crystals()`. `game.tscn` has a
 `QuestSpawner` node for it.
 
+## Autoload: `ErrorReporter` (`res://scripts/managers/error_reporter.gd`)
+
+Sends script errors and crashes to Sentry, tagged with map, hero and difficulty. It only starts when `sentry/options/dsn` is set
+in `project.godot` and never in headless runs, so tests send nothing. No personal data, log files or screenshots are sent.
+The add-on in `addons/sentry` is Sentry for Godot 2.6.1 (MIT, github.com/getsentry/sentry-godot), cut down to Windows
+and Linux x86_64 and Android arm; `sentry.gdextension` lists only these. Android needs the Gradle build for it.
+
 ## Autoload: `GameLog` (`res://scripts/managers/game_log.gd`)
 
 `write(event: String, details: Dictionary = {})` prints one line with the run time, such as

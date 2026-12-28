@@ -22,12 +22,14 @@ RunManager="*res://scripts/managers/run_manager.gd"
 SaveManager="*res://scripts/managers/save_manager.gd"
 QuestManager="*res://scripts/quests/quest_manager.gd"
 AudioManager="*res://scripts/managers/audio_manager.gd"
+ErrorReporter="*res://scripts/managers/error_reporter.gd"
 GameLog="*res://scripts/managers/game_log.gd"
 
 [debug]
 
 file_logging/enable_file_logging=true
 file_logging/max_log_files=10
+settings/gdscript/always_track_call_stacks=true
 
 [display]
 
@@ -35,7 +37,6 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-window/handheld/orientation=0
 
 [gui]
 
@@ -86,14 +87,17 @@ pointing/emulate_touch_from_mouse=true
 3d_physics/layer_4="player_projectiles"
 3d_physics/layer_5="pickups"
 
-[physics]
-
-common/physics_ticks_per_second=60
-
 [rendering]
 
 renderer/rendering_method="mobile"
-renderer/rendering_method.mobile="mobile"
 textures/vram_compression/import_etc2_astc=true
 anti_aliasing/quality/msaa_3d=1
 environment/defaults/default_clear_color=Color(0.06, 0.07, 0.1, 1)
+
+[sentry]
+
+schema_version=5
+options/auto_init=false
+options/dsn=""
+options/debug_printing=0
+options/attach_log=false
