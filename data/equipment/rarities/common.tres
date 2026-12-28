@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EquipmentRarityDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/equipment/equipment_rarity_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"common"
+display_name = "Gewöhnlich"
+rank = 0
+color = Color(0.78, 0.78, 0.82, 1)
+stat_count = 1
+value_mult = 1.0
+sell_price = 20
+drop_weights = Array[float]([60.0, 30.0, 10.0])

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EquipmentStatDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/equipment/equipment_stat_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+stat = &"max_health"
+label = "Lebenspunkte"
+value_min = 5.0
+value_max = 14.0
+step = 1.0
+is_percent = false
+applies_to_run = false

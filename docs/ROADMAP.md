@@ -235,6 +235,7 @@ Test: `tests/test_quests.tscn`.
 - [x] Entdecken: Waffen, Passive, Ultra-Paare und Helden bleiben bis zum Fund geheim; Helden kosten Gold; Dash-Anzeige.
 - [x] Schreine und Nebenaufträge im Run (Portale, Jagd, Unverletzt, Kreis halten).
 - [x] Drei Schwierigkeitsstufen je Karte und Endlosmodus mit Rekord.
+- [x] Ausrüstung: sechs Plätze, zufällige Werte, vier Sets, Beute von Bossen.
 - [ ] Weitere Bosse und Elite-Varianten.
 - [ ] Object Pooling für Gegner/Projektile.
 - [ ] Finaler Audio-Mix, Animationen, Partikel, echte Audio- und Low-Poly-Assets.
