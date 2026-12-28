@@ -21,7 +21,7 @@ func _ready() -> void:
 	var permanent_upgrades := PermanentUpgradeCatalog.new()
 	permanent_upgrades.apply_to_player(player)
 	permanent_upgrades.apply_to_run()
-	EquipmentInventory.new().apply_to(player)
+	EquipmentInventory.new().apply_to(player, characters.get_selected_id())
 	player.call("remember_start_speed")
 	RunManager.grant_start_levels()
 

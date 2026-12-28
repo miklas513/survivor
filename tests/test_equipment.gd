@@ -46,17 +46,21 @@ func _check_inventory() -> void:
 	var second := _create(inventory, 0, 0, &"legendary")
 	inventory.add(first)
 	inventory.add(second)
-	inventory.equip(first)
-	inventory.equip(second)
+	inventory.equip(&"mage", first)
+	inventory.equip(&"mage", second)
 	var loaded := EquipmentInventory.new()
 	SaveManager.load_game()
 	loaded = EquipmentInventory.new()
 	_expect(loaded.items.size() == 1, "the replaced item returns to the bag")
-	_expect(loaded.equipped[second.slot].stats == second.stats, "equipment survives a restart")
+	_expect(
+		loaded.get_worn(&"mage")[second.slot].stats == second.stats, "equipment survives a restart"
+	)
 	loaded.sell(loaded.items[0])
 	_expect(SaveManager.get_gold() == 20, "selling pays gold")
-	loaded.unequip(second.slot)
-	_expect(loaded.equipped.is_empty() and loaded.items.size() == 1, "items can be taken off")
+	loaded.unequip(&"mage", second.slot)
+	_expect(
+		loaded.get_worn(&"mage").is_empty() and loaded.items.size() == 1, "items can be taken off"
+	)
 	loaded.sell(loaded.items[0])
 
 
@@ -66,8 +70,8 @@ func _check_sets() -> void:
 		var item := _create(inventory, slot, 0, &"common")
 		item.stats = {}
 		inventory.add(item)
-		inventory.equip(item)
-		var active := inventory.get_totals().size()
+		inventory.equip(&"mage", item)
+		var active := inventory.get_totals(&"mage").size()
 		_expect(active == (slot + 1) / 2, "%d pieces give %d bonuses" % [slot + 1, active])
 
 
@@ -84,7 +88,10 @@ func _check_damaged_save() -> void:
 	var saved: Dictionary = SaveManager.data["equipment"].duplicate(true)
 	SaveManager.data["equipment"] = {"items": [7, {"slot": "nose"}, {}], "equipped": "broken"}
 	var inventory := EquipmentInventory.new()
-	_expect(inventory.items.is_empty() and inventory.equipped.is_empty(), "bad items are ignored")
+	_expect(
+		inventory.items.is_empty() and inventory.get_worn(&"mage").is_empty(),
+		"bad items are ignored"
+	)
 	SaveManager.data["equipment"] = saved
 
 
@@ -110,7 +117,8 @@ func _check_screen() -> void:
 	var screen: Node = load("res://scenes/equipment/equipment.tscn").instantiate()
 	add_child(screen)
 	_expect(screen.get_node("%Worn").get_child_count() == 7, "six slots and one set are listed")
-	_expect(screen.get_node("%Items").get_child_count() == 3, "the bag is listed")
+	_expect(screen.get_node("%Items").get_child_count() == 2, "the bag is listed")
+	_expect(screen.get_node("%BagLabel").text == "Inventar: 2/60", "the bag size is shown")
 	screen.free()
 
 

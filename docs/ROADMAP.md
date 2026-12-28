@@ -236,8 +236,8 @@ Nur die abgehakten Punkte sind gebaut. Offene Fragen vor dem Bauen mit Miklas kl
 - [ ] **Eigenes Item pro Boss:** jeder Boss lässt ein Item fallen, das es nur bei ihm gibt.
 - [ ] **Ausrüstung sichtbar machen:** Miklas findet seine Items bisher nicht. Beute und angelegte Ausrüstung deutlicher zeigen.
   Offen: nur in den Menüs oder auch am Modell des Helden?
-- [ ] **Ausrüstung pro Held:** jeder Held trägt seine eigene Ausrüstung. Offen: gemeinsames Inventar oder eines pro Held? Vorhandene
-  Items in Spielständen müssen erhalten bleiben.
+- [x] **Ausrüstung pro Held:** ein gemeinsames Inventar, aber jeder Held trägt seine eigenen sechs Items. Angelegtes aus alten
+  Spielständen gehört dem dort gewählten Helden; im Menü wechselt man zwischen den Helden und sieht, wer ein Item gerade trägt.
 - [ ] **Haustiere:** begleiten den Helden und sammeln zum Beispiel XP ein, heilen oder machen Schaden. Offen: welche Tiere, wie man sie
   bekommt, ob sie aufsteigen.
 - [ ] **Mehr und andere Hindernisse:** jede Karte soll sich beim Spielen anders anfühlen. Bisher hat jede nur zwei bis vier Sorten,
