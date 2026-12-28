@@ -1,10 +1,12 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/enemy.gd" id="1_script"]
-[ext_resource type="Resource" path="res://data/missions/portal_enemy.tres" id="2_definition"]
+[ext_resource type="Resource" path="res://data/enemies/events/portal.tres" id="2_definition"]
 [ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="3_body"]
 [ext_resource type="Material" path="res://assets/materials/creature.tres" id="4_creature"]
 [ext_resource type="ArrayMesh" path="res://assets/models/portal.res" id="5_model"]
+[ext_resource type="PackedScene" path="res://scenes/events/goal_beacon.tscn" id="6_beacon"]
+[ext_resource type="Texture2D" path="res://assets/icons/goals/portal.svg" id="7_icon"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_zombie"]
 radius = 0.6
@@ -42,3 +44,7 @@ position = Vector3(0, 3.2, 0)
 
 [node name="Bar" type="MeshInstance3D" parent="HealthBar"]
 mesh = SubResource("QuadMesh_health")
+
+[node name="GoalBeacon" parent="." instance=ExtResource("6_beacon")]
+icon = ExtResource("7_icon")
+color = Color(1, 0.45, 0.15, 1)

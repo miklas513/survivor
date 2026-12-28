@@ -9,10 +9,17 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/ultra_banner.tscn" id="ultra_banner"]
 [ext_resource type="Script" path="res://scripts/ui/dash_indicator.gd" id="dash_script"]
 [ext_resource type="Texture2D" path="res://assets/icons/dash.svg" id="dash_icon"]
+[ext_resource type="Script" path="res://scripts/ui/goal_waypoints.gd" id="waypoints"]
 
 [node name="HUD" type="CanvasLayer"]
 layer = 1
 script = ExtResource("1_hud")
+
+[node name="GoalWaypoints" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("waypoints")
 
 [node name="HPBox" type="VBoxContainer" parent="."]
 offset_left = 36.0
@@ -47,7 +54,7 @@ texture = ExtResource("heart")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="QuestLabel" type="Label" parent="."]
+[node name="QuestLabel" type="Label" parent="." groups=["waypoint_obstacles"]]
 theme_type_variation = &"HudLabel"
 offset_left = 20.0
 offset_top = 64.0
@@ -57,7 +64,7 @@ theme_override_colors/font_color = Color(1, 0.86, 0.45, 1)
 theme_override_font_sizes/font_size = 15
 autowrap_mode = 2
 
-[node name="TimerPanel" type="Panel" parent="."]
+[node name="TimerPanel" type="Panel" parent="." groups=["waypoint_obstacles"]]
 theme_type_variation = &"HudPanel"
 anchor_left = 0.5
 anchor_right = 0.5
@@ -100,7 +107,7 @@ theme_override_colors/font_color = Color(0.8, 0.8, 0.86, 1)
 theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1
 
-[node name="BossBox" type="VBoxContainer" parent="."]
+[node name="BossBox" type="VBoxContainer" parent="." groups=["waypoint_obstacles"]]
 visible = false
 anchor_left = 0.5
 anchor_right = 0.5
@@ -124,7 +131,7 @@ max_value = 2500.0
 value = 2500.0
 show_percentage = false
 
-[node name="KillsLabel" type="Label" parent="."]
+[node name="KillsLabel" type="Label" parent="." groups=["waypoint_obstacles"]]
 theme_type_variation = &"HudLabel"
 anchor_left = 1.0
 anchor_right = 1.0
@@ -147,7 +154,7 @@ texture = ExtResource("skull")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="GoldLabel" type="Label" parent="."]
+[node name="GoldLabel" type="Label" parent="." groups=["waypoint_obstacles"]]
 theme_type_variation = &"HudLabel"
 anchor_left = 1.0
 anchor_right = 1.0
@@ -171,7 +178,7 @@ texture = ExtResource("coin")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="PauseButton" type="Button" parent="."]
+[node name="PauseButton" type="Button" parent="." groups=["waypoint_obstacles"]]
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -84.0
@@ -183,7 +190,7 @@ tooltip_text = "Pause"
 theme_override_font_sizes/font_size = 24
 text = "II"
 
-[node name="Minimap" parent="." instance=ExtResource("minimap")]
+[node name="Minimap" parent="." groups=["waypoint_obstacles"] instance=ExtResource("minimap")]
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -190.0
@@ -191,7 +198,7 @@ offset_top = 98.0
 offset_right = -20.0
 offset_bottom = 268.0
 
-[node name="XPBar" type="ProgressBar" parent="."]
+[node name="XPBar" type="ProgressBar" parent="." groups=["waypoint_obstacles"]]
 theme_type_variation = &"XpBar"
 anchor_left = 0.5
 anchor_top = 1.0
@@ -204,7 +211,7 @@ offset_bottom = -24.0
 max_value = 10.0
 show_percentage = false
 
-[node name="LevelLabel" type="Label" parent="."]
+[node name="LevelLabel" type="Label" parent="." groups=["waypoint_obstacles"]]
 theme_type_variation = &"HudLabel"
 anchor_left = 0.5
 anchor_top = 1.0
@@ -220,7 +227,7 @@ text = "Lv 1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="DashIndicator" type="Control" parent="."]
+[node name="DashIndicator" type="Control" parent="." groups=["waypoint_obstacles"]]
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
@@ -233,7 +240,7 @@ mouse_filter = 2
 script = ExtResource("dash_script")
 icon = ExtResource("dash_icon")
 
-[node name="KeyLabel" type="Label" parent="DashIndicator"]
+[node name="KeyLabel" type="Label" parent="DashIndicator" groups=["waypoint_obstacles"]]
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -247,6 +254,6 @@ theme_override_font_sizes/font_size = 15
 text = "Leertaste"
 horizontal_alignment = 1
 
-[node name="MissionPanel" parent="." instance=ExtResource("mission_panel")]
+[node name="MissionPanel" parent="." groups=["waypoint_obstacles"] instance=ExtResource("mission_panel")]
 
-[node name="UltraBanner" parent="." groups=["announcements"] instance=ExtResource("ultra_banner")]
+[node name="UltraBanner" parent="." groups=["announcements", "waypoint_obstacles"] instance=ExtResource("ultra_banner")]

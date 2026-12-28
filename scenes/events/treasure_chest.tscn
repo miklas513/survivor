@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/events/treasure_chest.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/events/charge_circle.tscn" id="2_circle"]
+[ext_resource type="PackedScene" path="res://scenes/events/goal_beacon.tscn" id="3_beacon"]
+[ext_resource type="ArrayMesh" path="res://assets/models/treasure_chest.res" id="4_model"]
+[ext_resource type="ArrayMesh" path="res://assets/models/treasure_lid.res" id="5_lid"]
+[ext_resource type="Material" path="res://assets/materials/scenery.tres" id="6_material"]
+
+[node name="TreasureChest" type="Node3D" groups=["treasure_chests"]]
+script = ExtResource("1_script")
+
+[node name="Model" type="MeshInstance3D" parent="."]
+mesh = ExtResource("4_model")
+material_override = ExtResource("6_material")
+
+[node name="Lid" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.8, -0.5)
+mesh = ExtResource("5_lid")
+material_override = ExtResource("6_material")
+
+[node name="ChargeCircle" parent="." instance=ExtResource("2_circle")]
+charge_seconds = 0.8
+
+[node name="GoalBeacon" parent="." instance=ExtResource("3_beacon")]
+
+[node name="GuardLabel" type="Label3D" parent="."]
+position = Vector3(0, 2.7, 0)
+billboard = 1
+no_depth_test = true
+render_priority = 2
+outline_render_priority = 1
+pixel_size = 0.014
+outline_modulate = Color(0.05, 0.047, 0.075, 1)
+font_size = 40
+outline_size = 14
