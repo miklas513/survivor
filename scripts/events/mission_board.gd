@@ -8,7 +8,6 @@ const MISSION_DIRECTORY := "res://data/missions"
 const PORTAL_SCENE := preload("res://scenes/events/portal.tscn")
 const CIRCLE_SCENE := preload("res://scenes/events/charge_circle.tscn")
 const BEACON_SCENE := preload("res://scenes/events/goal_beacon.tscn")
-const LOOT_ORIGIN := "Bonus aus dem Auftrag"
 const REWARD_ICON := preload("res://assets/icons/coin.svg")
 const FAILURE_ICON := preload("res://assets/icons/skull.svg")
 
@@ -156,7 +155,7 @@ func _grant_reward(finished: MissionDefinition) -> void:
 	if finished.reward_upgrade:
 		RunManager.grant_boss_reward()
 	if randf() < finished.item_chance:
-		get_tree().call_group("boss_loot", "drop_from_goal", LOOT_ORIGIN)
+		get_tree().call_group("boss_loot", "drop_from_goal", null)
 
 
 func _announce(finished: MissionDefinition, successful: bool) -> void:

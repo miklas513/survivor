@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://data/characters/character_definition.gd" id="1_character"]
 [ext_resource type="Texture2D" path="res://assets/icons/knight.svg" id="2_icon"]
 [ext_resource type="ArrayMesh" path="res://assets/models/knight.res" id="3_model"]
+[ext_resource type="ArrayMesh" path="res://assets/models/gear/knight.res" id="gear"]
 
 [resource]
 script = ExtResource("1_character")
@@ -12,6 +13,7 @@ title = "Wächter"
 description = "Ein standhafter Kämpfer, der Schaden einsteckt und austeilt."
 icon = ExtResource("2_icon")
 model = ExtResource("3_model")
+gear = ExtResource("gear")
 start_weapon = &"sword_slash"
 start_weapon_name = "Schwerthieb"
 health_mult = 1.25

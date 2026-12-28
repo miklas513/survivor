@@ -93,7 +93,7 @@ func _check_reward() -> void:
 	_expect(EquipmentInventory.new().items.size() == items + 1, "the chest gives one item")
 	_expect(_keeper.chest == null, "the chest is used up")
 	_expect(get_tree().get_nodes_in_group("treasure_chests").is_empty(), "its marker is gone")
-	var loot := _game.get_node("BossLoot").call("get_dropped_names") as PackedStringArray
+	var loot: Array = _game.get_node("BossLoot").call("get_found_items")
 	_expect(loot.size() == 1, "the end screen lists the item")
 	var next := _keeper.get_appearance_times()[0]
 	_expect(next >= RunManager.elapsed + 19.0, "the next chest takes its time")

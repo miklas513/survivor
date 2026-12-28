@@ -12,6 +12,7 @@ const SETTINGS_SCENE := "res://scenes/settings/settings.tscn"
 @onready var _play_button: Button = $Center/Panel/VBox/Buttons/PlayButton
 @onready var _heroes_button: Button = $Center/Panel/VBox/Buttons/HeroesButton
 @onready var _equipment_button: Button = $Center/Panel/VBox/Buttons/EquipmentButton
+@onready var _new_items_badge: CountBadge = $Center/Panel/VBox/Buttons/EquipmentButton/NewItemsBadge
 @onready var _upgrades_button: Button = $Center/Panel/VBox/Buttons/UpgradesButton
 @onready var _quests_button: Button = $Center/Panel/VBox/Buttons/QuestsButton
 @onready var _settings_button: Button = $Center/Panel/VBox/Buttons/SettingsButton
@@ -34,6 +35,7 @@ func refresh_meta() -> void:
 	var best := SaveManager.get_best_run()
 	_gold_label.text = "Gold: %d" % SaveManager.get_gold()
 	_best_level_label.text = "Bestes Level: %d" % maxi(1, int(best.get("level", 1)))
+	_new_items_badge.show_count(EquipmentInventory.new().get_new_items().size())
 
 
 func _open_scene(scene_path: String) -> void:

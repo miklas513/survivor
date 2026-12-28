@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/menu_background.tscn" id="bg_forest"]
 [ext_resource type="Script" path="res://scripts/ui/hero_tabs.gd" id="2_tabs"]
 [ext_resource type="Script" path="res://scripts/ui/slot_filter.gd" id="3_filter"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hero_preview.tscn" id="5_preview"]
 
 [node name="Equipment" type="Control"]
 process_mode = 3
@@ -76,11 +77,11 @@ autowrap_mode = 3
 [node name="Columns" type="HBoxContainer" parent="Margin/Root"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 20
+theme_override_constants/separation = 14
 
 [node name="WornScroll" type="ScrollContainer" parent="Margin/Root/Columns"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(510, 0)
+custom_minimum_size = Vector2(406, 0)
 layout_mode = 2
 horizontal_scroll_mode = 0
 
@@ -89,6 +90,23 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
+
+[node name="HeroColumn" type="VBoxContainer" parent="Margin/Root/Columns"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HeroPreview" parent="Margin/Root/Columns/HeroColumn" instance=ExtResource("5_preview")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="BestButton" type="Button" parent="Margin/Root/Columns/HeroColumn"]
+unique_name_in_owner = true
+theme_type_variation = &"PrimaryButton"
+custom_minimum_size = Vector2(186, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Beste anlegen"
 
 [node name="Bag" type="VBoxContainer" parent="Margin/Root/Columns"]
 layout_mode = 2
@@ -103,7 +121,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.86, 0.45, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 16
 text = "Inventar: 0/60"
 
 [node name="SlotFilter" type="HBoxContainer" parent="Margin/Root/Columns/Bag/BagHeader"]

@@ -2,7 +2,6 @@ extends Node3D
 class_name TreasureKeeper
 
 const CHEST_SCENE := preload("res://scenes/events/treasure_chest.tscn")
-const LOOT_ORIGIN := "Aus der Schatztruhe"
 
 @export var definition: TreasureDefinition
 @export var spawner: Node3D
@@ -72,10 +71,11 @@ func _forget_distant_chest() -> void:
 
 
 func _on_opened() -> void:
+	var opened_chest := chest
 	chest = null
 	_delay_next_chest()
 	GameLog.write("treasure opened")
-	get_tree().call_group("boss_loot", "drop_from_goal", LOOT_ORIGIN)
+	get_tree().call_group("boss_loot", "drop_from_goal", opened_chest)
 
 
 func _delay_next_chest() -> void:

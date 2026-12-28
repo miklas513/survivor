@@ -234,8 +234,9 @@ Nur die abgehakten Punkte sind gebaut. Offene Fragen vor dem Bauen mit Miklas kl
   Bildschirmrand und eine kurze Erklärung beim ersten Mal. Aufträge geben mit 35 % Chance ein Item, und etwa zweimal pro Run
   erscheint eine bewachte Schatztruhe, die immer ein Item enthält.
 - [ ] **Eigenes Item pro Boss:** jeder Boss lässt ein Item fallen, das es nur bei ihm gibt.
-- [ ] **Ausrüstung sichtbar machen:** Miklas findet seine Items bisher nicht. Beute und angelegte Ausrüstung deutlicher zeigen.
-  Offen: nur in den Menüs oder auch am Modell des Helden?
+- [x] **Ausrüstung sichtbar machen:** Beute springt mit Lichtstrahl aus dem Boss, ein Banner nennt das Item, das Rundenende listet
+  alles auf und das Hauptmenü zeigt neue Items an. Die Ausrüstung vergleicht jedes Item, legt auf Knopfdruck die besten an und ist
+  am Helden selbst zu sehen, im Menü und im Run.
 - [x] **Ausrüstung pro Held:** ein gemeinsames Inventar, aber jeder Held trägt seine eigenen sechs Items. Angelegtes aus alten
   Spielständen gehört dem dort gewählten Helden; im Menü wechselt man zwischen den Helden und sieht, wer ein Item gerade trägt.
 - [ ] **Haustiere:** begleiten den Helden und sammeln zum Beispiel XP ein, heilen oder machen Schaden. Offen: welche Tiere, wie man sie
