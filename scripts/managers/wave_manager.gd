@@ -13,7 +13,8 @@ func _ready() -> void:
 	add_to_group("wave_manager")
 	_load_waves()
 	RunManager.run_started.connect(_on_run_started)
-	_refresh()
+	if RunManager.run_active:
+		_refresh()
 
 
 func _process(_delta: float) -> void:
