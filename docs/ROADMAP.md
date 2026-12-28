@@ -264,6 +264,39 @@ Nur die abgehakten Punkte sind gebaut. Offene Fragen vor dem Bauen mit Miklas kl
 - [ ] Finaler Audio-Mix, Animationen, Partikel, echte Audio- und Low-Poly-Assets.
 - [ ] Performance-Profiling und Test auf echtem Android-Gerät; danach iOS.
 
+### Neue Ideen (Vorschläge vom 28.12.2026, noch nicht freigegeben)
+
+Vorschläge aus der Umsetzung der Wünsche oben. Nichts davon wird gebaut, bevor Miklas es ausgewählt hat.
+Aufwand: **S** klein, **M** mittel.
+
+Empfohlen als Erstes:
+
+- **Test auf einem echten Android-Handy (S):** alle neuen Inhalte liefen bisher nur auf dem PC und in Simulationen.
+  Lesbarkeit, Bildrate und Bedienung mit dem Daumen sind offen.
+- **Wüstengräber und Geisterschloss prüfen (S):** Test-Bots haben dort nie gewonnen. Vielleicht sind die beiden Karten zu schwer;
+  das zeigt nur Spielen von Hand.
+- **Aufräumen im Inventar (S):** alle gewöhnlichen oder schwächeren Items auf einmal verkaufen, Lieblingsitems sperren.
+- **Hinweis nach dem Run (S):** das Ergebnis zeigt auch neu entdeckte Haustiere, nicht nur Items.
+
+Mehr Gründe zu spielen:
+
+- **Mini-Boss-Schätze (M):** auch jeder Mini-Boss bekommt ein eigenes Item, etwas schwächer als die der Endbosse.
+- **Belohnung für alle acht Boss-Schätze (S):** zum Beispiel ein besonderes Aussehen für den Helden.
+- **Truhen in drei Stufen (S):** Holz, Silber und Gold, mit stärkeren Wächtern und besserer Beute.
+- **Tägliche Herausforderung (M):** jeden Tag eine feste Karte mit einer Sonderregel und einer Belohnung.
+- **Items verbessern (M):** überflüssige Items zerlegen und mit dem Material Lieblingsitems aufwerten.
+
+Mehr Abwechslung im Run:
+
+- **Aufträge mit einem Ort (M):** eine Karawane begleiten, ein Dorf verteidigen oder Gefangene befreien.
+- **Zufällige Ereignisse (M):** Goldregen, Nebel oder ein Händler, bei dem man im Run Gold ausgibt.
+
+Aussehen:
+
+- **Fee als Licht im Schattenreich (S):** sie vergrößert dort die Sicht, damit die Wahl des Haustiers von der Karte abhängt.
+- **Held mit Ausrüstung im Heldenmenü (S):** dort ist er bisher nur ohne seine Items zu sehen.
+- **Farben für Haustiere (S):** freischaltbar durch gemeinsame Siege.
+
 ---
 
 ## Offene Design-Entscheidungen
