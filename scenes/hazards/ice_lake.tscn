@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hazards/ground_zone.gd" id="zone"]
+[ext_resource type="ArrayMesh" path="res://assets/models/ice_lake.res" id="model"]
+
+[sub_resource type="StandardMaterial3D" id="material"]
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+roughness = 0.15
+metallic_specular = 0.7
+
+[node name="IceLake" type="Node3D"]
+script = ExtResource("zone")
+radius = 5.0
+hero_speed_factor = 1.2
+hero_glide_acceleration = 13.0
+
+[node name="Surface" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = ExtResource("model")
+material_override = SubResource("material")

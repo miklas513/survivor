@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/stone_bridge.res" id="model"]
+[ext_resource type="Material" path="res://assets/materials/scenery.tres" id="material"]
+
+[node name="StoneBridge" type="MeshInstance3D"]
+cast_shadow = 0
+mesh = ExtResource("model")
+material_override = ExtResource("material")

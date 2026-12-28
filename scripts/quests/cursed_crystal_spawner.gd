@@ -35,10 +35,10 @@ func spawn_crystals(count: int) -> int:
 		)
 		var radius := randf_range(ring_radius_min, ring_radius_max)
 		add_child(crystal)
-		crystal.global_position = (
-			player.global_position
-			+ Vector3(cos(angle) * radius, CRYSTAL_HEIGHT, sin(angle) * radius)
-		)
+		var offset := Vector3(cos(angle), 0.0, sin(angle)) * radius
+		var place := player.global_position
+		place += Obstacles.find_free_offset(get_world_3d(), player.global_position, offset)
+		crystal.global_position = place + Vector3.UP * CRYSTAL_HEIGHT
 		_spawned.append(crystal)
 		spawned += 1
 	return spawned

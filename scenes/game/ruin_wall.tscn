@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/ruin_wall.res" id="model"]
+[ext_resource type="Material" path="res://assets/materials/scenery.tres" id="material"]
+
+[sub_resource type="BoxShape3D" id="solid"]
+size = Vector3(3.4, 2.2, 1.1)
+
+[node name="RuinWall" type="MeshInstance3D"]
+mesh = ExtResource("model")
+material_override = ExtResource("material")
+
+[node name="Solid" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Solid"]
+position = Vector3(0, 1.1, 0)
+shape = SubResource("solid")

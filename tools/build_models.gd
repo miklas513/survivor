@@ -22,6 +22,8 @@ const PoolModel := preload("res://tools/models/pool_model.gd")
 const ObeliskModel := preload("res://tools/models/obelisk_model.gd")
 const BrokenColumnModel := preload("res://tools/models/broken_column_model.gd")
 const LanternModel := preload("res://tools/models/lantern_model.gd")
+const RiftRimModel := preload("res://tools/models/rift_rim_model.gd")
+const RiftCoreModel := preload("res://tools/models/rift_core_model.gd")
 const RECIPE_PATTERN := "res://tools/models/%s_model.gd"
 const OUTPUT_PATTERN := "res://assets/models/%s.res"
 const GROUND_COVER_VARIANTS := 4
@@ -60,9 +62,9 @@ const DARK_MOSS := Color(0.2, 0.3, 0.16)
 const SWAMP_BARK := Color(0.34, 0.29, 0.22)
 const DARK_SWAMP_BARK := Color(0.22, 0.19, 0.16)
 const VENOM := Color(0.68, 1.0, 0.2)
-const MUD := Color(0.5, 0.36, 0.22)
-const LIGHT_MUD := Color(0.64, 0.49, 0.32)
-const DARK_MUD := Color(0.34, 0.25, 0.16)
+const MUD := Color(0.27, 0.17, 0.1)
+const LIGHT_MUD := Color(0.37, 0.25, 0.15)
+const DARK_MUD := Color(0.17, 0.11, 0.07)
 const SANDSTONE := Color(0.82, 0.66, 0.42)
 const DARK_SANDSTONE := Color(0.6, 0.46, 0.3)
 const SUN_GOLD := Color(1.0, 0.76, 0.26)
@@ -175,6 +177,19 @@ const MODEL_NAMES: Array[String] = [
 	"axe",
 	"meteor",
 	"health_orb",
+	"thicket",
+	"fallen_log",
+	"mine_wall",
+	"explosive_barrel",
+	"ice_pillar",
+	"ice_lake",
+	"lava_river",
+	"stone_bridge",
+	"ruin_wall",
+	"spike_plate",
+	"spikes",
+	"cracked_wall",
+	"spore_pod",
 ]
 
 
@@ -288,6 +303,10 @@ func _save_shadow_models() -> void:
 	_save_model("void_brute", DemonModel.new(VOID, DARK_VOID, RIFT, 1.05, 1.45, 0.0))
 	_save_model("shadow_knight", ArmoredKnightModel.new(DARK_VOID, VOID, RIFT, 1.2))
 	_save_model("soul_eater", GolemModel.new(DARK_VOID, VOID, RIFT, 1.85, 1.0))
+	_save_model("rift_rim_violet", RiftRimModel.new(RIFT))
+	_save_model("rift_core_violet", RiftCoreModel.new(RIFT, Color(0.4, 0.1, 0.7)))
+	_save_model("rift_rim_cyan", RiftRimModel.new(CYAN))
+	_save_model("rift_core_cyan", RiftCoreModel.new(CYAN, Color(0.05, 0.35, 0.6)))
 
 
 func _save_model(model_name: String, recipe: RefCounted) -> void:

@@ -10,6 +10,7 @@ const JOYSTICK_DEADZONE := 0.15
 const MIN_DIRECTION_LENGTH_SQUARED := 0.0001
 const TURN_SPEED := 12.0
 const REGENERATION_INTERVAL := 1.0
+const FIRM_GROUND_ACCELERATION := INF
 
 @export var move_speed: float = 6.0
 @export var max_health: float = 100.0
@@ -46,6 +47,8 @@ var _dash_direction: Vector3 = Vector3(0.0, 0.0, -1.0)
 var _invulnerable_left: float = 0.0
 var _slow_factor: float = 1.0
 var _slow_left: float = 0.0
+var _acceleration: float = FIRM_GROUND_ACCELERATION
+var _glide_left: float = 0.0
 var _speed_growth: float = 1.0
 var _start_speed_growth: float = 1.0
 var _regeneration_left: float = REGENERATION_INTERVAL
@@ -67,6 +70,7 @@ func _physics_process(delta: float) -> void:
 
 	_regenerate(delta)
 	_recover_from_slow(delta)
+	_regain_grip(delta)
 
 	if Input.is_action_just_pressed("dash"):
 		try_dash()
@@ -78,6 +82,8 @@ func _physics_process(delta: float) -> void:
 		_walk(delta)
 
 	move_and_slide()
+	if _dashing:
+		Breakable.smash_touched_by(self)
 
 
 func _regenerate(delta: float) -> void:
@@ -100,6 +106,17 @@ func slow_down(factor: float, duration: float) -> void:
 	_slow_left = duration
 
 
+func _regain_grip(delta: float) -> void:
+	_glide_left -= delta
+	if _glide_left <= 0.0:
+		_acceleration = FIRM_GROUND_ACCELERATION
+
+
+func glide(acceleration: float, duration: float) -> void:
+	_acceleration = acceleration
+	_glide_left = duration
+
+
 func _continue_dash(delta: float) -> void:
 	velocity = _dash_direction * dash_speed
 	_dash_time_left -= delta
@@ -119,7 +136,8 @@ func _recharge_dash(delta: float) -> void:
 
 func _walk(delta: float) -> void:
 	var direction := _read_move_direction()
-	velocity = direction * move_speed * _slow_factor + wind
+	var wanted := direction * move_speed * _slow_factor + wind
+	velocity = velocity.move_toward(wanted, _acceleration * delta)
 	if direction.length_squared() > MIN_DIRECTION_LENGTH_SQUARED:
 		_facing = direction.normalized()
 		_body.walk(move_speed * _slow_factor * delta)

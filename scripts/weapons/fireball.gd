@@ -77,6 +77,7 @@ func _explode() -> void:
 
 	for enemy in EnemyTargeting.find_in_radius(get_tree(), global_position, blast_radius):
 		_hit_enemy(enemy)
+	Breakable.hit_all_near(get_tree(), global_position, blast_radius)
 
 	get_parent().add_child(WeaponEffects.blast(global_position, blast_radius, explosion_color))
 	queue_free()

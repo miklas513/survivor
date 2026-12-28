@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/cracked_wall.res" id="model"]
+[ext_resource type="Material" path="res://assets/materials/creature.tres" id="material"]
+[ext_resource type="Script" path="res://scripts/hazards/bursting_obstacle.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/hazards/blast.gd" id="blast"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/danger_circle.tscn" id="circle"]
+
+[sub_resource type="BoxShape3D" id="solid"]
+size = Vector3(10.2, 2.2, 1.1)
+
+[sub_resource type="BoxShape3D" id="target"]
+size = Vector3(10.2, 2.2, 1.6)
+
+[node name="CrackedWall" type="MeshInstance3D"]
+mesh = ExtResource("model")
+material_override = ExtResource("material")
+script = ExtResource("script")
+hits = 8
+reach = 0.8
+half_length = 4.5
+gold = 2
+rubble_color = Color(0.62, 0.55, 0.56, 1)
+fuse_seconds = 0.35
+
+[node name="Solid" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Solid"]
+position = Vector3(0, 1.1, 0)
+shape = SubResource("solid")
+
+[node name="HitArea" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 8
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitArea"]
+position = Vector3(0, 1.1, 0)
+shape = SubResource("target")
+
+[node name="Blast" type="Node3D" parent="."]
+script = ExtResource("blast")
+radius = 4.6
+enemy_damage_share = 0.4
+strong_enemy_damage_share = 0.02
+color = Color(0.75, 0.7, 0.68, 0.45)
+
+[node name="DangerCircle" parent="." instance=ExtResource("circle")]
+scale = Vector3(4.6, 1, 4.6)

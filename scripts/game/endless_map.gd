@@ -1,6 +1,6 @@
 extends Node3D
 
-const HAZARDS := ^"Hazards"
+const PLACED_SCENERY: Array[NodePath] = [^"Props", ^"Hazards", ^"Decor"]
 
 @export var focus: Node3D
 @export var tile_size: float = 80.0
@@ -10,11 +10,10 @@ var _home_positions: Dictionary[Node3D, Vector3] = {}
 
 func _ready() -> void:
 	_remember_home($Ground)
-	for prop: Node3D in $Props.get_children():
-		_remember_home(prop)
-	if has_node(HAZARDS):
-		for hazard: Node3D in get_node(HAZARDS).get_children():
-			_remember_home(hazard)
+	for container in PLACED_SCENERY:
+		if has_node(container):
+			for scenery: Node3D in get_node(container).get_children():
+				_remember_home(scenery)
 
 
 func _process(_delta: float) -> void:
@@ -22,6 +21,8 @@ func _process(_delta: float) -> void:
 		var wrapped := _wrap_near_focus(_home_positions[node])
 		if node.global_position != wrapped:
 			node.global_position = wrapped
+			if node.has_method("restore"):
+				node.call("restore")
 
 
 func _remember_home(node: Node3D) -> void:

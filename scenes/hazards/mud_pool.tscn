@@ -6,7 +6,8 @@
 
 [node name="MudPool" type="Node3D"]
 script = ExtResource("1_script")
-hero_speed_factor = 0.55
+hero_speed_factor = 0.6
+enemy_speed_factor = 0.65
 
 [node name="Surface" type="MeshInstance3D" parent="."]
 cast_shadow = 0
