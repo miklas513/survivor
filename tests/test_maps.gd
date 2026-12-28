@@ -148,7 +148,9 @@ func _footprint(prop: Node3D) -> Array[Vector3]:
 	var radius: float = shape.size.z * 0.5
 	var reach: float = shape.size.x * 0.5 - radius
 	for step in FOOTPRINT_STEPS + 1:
-		var place := prop.transform * Vector3(lerpf(-reach, reach, step / float(FOOTPRINT_STEPS)), 0, 0)
+		var place := (
+			prop.transform * Vector3(lerpf(-reach, reach, step / float(FOOTPRINT_STEPS)), 0, 0)
+		)
 		circles.append(Vector3(place.x, place.z, radius))
 	return circles
 
