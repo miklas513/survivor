@@ -61,6 +61,7 @@ func is_known(item: EquipmentItem) -> bool:
 		and get_rarity(item.rarity) != null
 		and get_set(item.set_id) != null
 		and item.stats.keys().all(func(stat: StringName) -> bool: return get_stat(stat) != null)
+		and item.stats.values().all(is_finite)
 	)
 
 
