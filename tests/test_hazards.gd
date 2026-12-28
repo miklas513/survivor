@@ -79,7 +79,9 @@ func _check_mud_slows_walkers() -> void:
 	_stage.add_child(bat)
 	bat.position = Vector3(1.5, 0.0, 0.0)
 	await _wait(2)
-	_expect(skeleton.call("get_walk_speed") < float(skeleton.get("move_speed")), "mud slows walkers")
+	_expect(
+		skeleton.call("get_walk_speed") < float(skeleton.get("move_speed")), "mud slows walkers"
+	)
 	_expect(bat.call("get_walk_speed") >= float(bat.get("move_speed")), "mud does not slow flyers")
 
 
