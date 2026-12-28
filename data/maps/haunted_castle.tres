@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MapDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/maps/map_definition.gd" id="1_map"]
+[ext_resource type="Texture2D" path="res://assets/icons/haunted_castle.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_map")
+id = &"haunted_castle"
+display_name = "Geisterschloss"
+description = "Mauern versperren den Weg, doch Geister schweben hindurch."
+icon = ExtResource("2_icon")
+sort_order = 70
+scene_path = "res://scenes/maps/haunted_castle.tscn"
+wave_directory = "res://data/waves/castle"
+enemy_directory = "res://data/enemies/castle"
+miniboss_id = &"executioner"
+boss_id = &"vampire_count"
+victory_text = "Der Vampirgraf ist besiegt."
+victory_achievement = "Vampirgraf besiegt"
+unlock_quest = &"inferno_boss"
+unlock_text = "Besiege den Höllenfürsten."

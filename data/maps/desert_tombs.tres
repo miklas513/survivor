@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MapDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/maps/map_definition.gd" id="1_map"]
+[ext_resource type="Texture2D" path="res://assets/icons/desert_tombs.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_map")
+id = &"desert_tombs"
+display_name = "Wüstengräber"
+description = "Mumien und Skarabäen. Sandstürme treiben dich vor sich her."
+icon = ExtResource("2_icon")
+sort_order = 60
+scene_path = "res://scenes/maps/desert_tombs.tscn"
+wave_directory = "res://data/waves/desert"
+enemy_directory = "res://data/enemies/desert"
+miniboss_id = &"sphinx_golem"
+boss_id = &"pharaoh"
+victory_text = "Der Pharao ist besiegt."
+victory_achievement = "Pharao besiegt"
+unlock_quest = &"swamp_boss"
+unlock_text = "Besiege die Hydra."

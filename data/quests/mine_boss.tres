@@ -15,4 +15,4 @@ reward_gold = 150
 sort_order = 50
 target_name = "Kristallkönigin"
 tracker_text = "Besiege die Kristallkönigin"
-unlocked_map_name = "Eislande"
+unlocked_map_name = "Eislande und Giftsumpf"

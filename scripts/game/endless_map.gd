@@ -1,5 +1,7 @@
 extends Node3D
 
+const HAZARDS := ^"Hazards"
+
 @export var focus: Node3D
 @export var tile_size: float = 80.0
 
@@ -10,6 +12,9 @@ func _ready() -> void:
 	_remember_home($Ground)
 	for prop: Node3D in $Props.get_children():
 		_remember_home(prop)
+	if has_node(HAZARDS):
+		for hazard: Node3D in get_node(HAZARDS).get_children():
+			_remember_home(hazard)
 
 
 func _process(_delta: float) -> void:

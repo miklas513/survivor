@@ -8,6 +8,7 @@ signal crystals_requested(count: int)
 const QUEST_DIR := "res://data/quests"
 
 const CATEGORY_MAIN := &"main"
+const CATEGORY_SIDE := &"side"
 const CATEGORY_CHALLENGE := &"challenge"
 
 const OBJECTIVE_ENTER_FOREST := &"enter_forest"
@@ -56,6 +57,10 @@ func get_main_quests() -> Array[QuestDefinition]:
 	return _definitions_in_category(CATEGORY_MAIN)
 
 
+func get_side_quests() -> Array[QuestDefinition]:
+	return _definitions_in_category(CATEGORY_SIDE)
+
+
 func get_challenges() -> Array[QuestDefinition]:
 	return _definitions_in_category(CATEGORY_CHALLENGE)
 
@@ -86,7 +91,7 @@ func is_active(definition: QuestDefinition) -> bool:
 		return false
 	if definition.category == CATEGORY_MAIN:
 		return get_active_main_quest() == definition
-	return true
+	return definition.prerequisite.is_empty() or is_completed(get_definition(definition.prerequisite))
 
 
 func is_mine_unlocked() -> bool:
@@ -122,6 +127,7 @@ func register_crystal_collected() -> void:
 func register_boss_defeated(boss_id: StringName) -> void:
 	if _tracking:
 		_progress_active_main_quest(OBJECTIVE_DEFEAT_BOSS, boss_id)
+		_progress_side_quests(boss_id)
 
 
 func _progress_active_main_quest(objective: StringName, subject_id: StringName = &"") -> void:
@@ -131,6 +137,12 @@ func _progress_active_main_quest(objective: StringName, subject_id: StringName =
 	if not active.filter.is_empty() and active.filter != subject_id:
 		return
 	_add_progress(active.id, 1)
+
+
+func _progress_side_quests(boss_id: StringName) -> void:
+	for definition in get_side_quests():
+		if definition.filter == boss_id and is_active(definition):
+			_add_progress(definition.id, 1)
 
 
 func register_level(level: int) -> void:
@@ -154,7 +166,7 @@ func get_progress_text(definition: QuestDefinition) -> String:
 			return "Abgeschlossen"
 		return "Abgeschlossen · %s freigeschaltet" % definition.unlocked_map_name
 
-	if definition.category == CATEGORY_MAIN and get_active_main_quest() != definition:
+	if not is_active(definition):
 		return "Noch nicht verfügbar"
 
 	return _objective_progress_text(definition)
@@ -191,9 +203,9 @@ func get_status_text(definition: QuestDefinition) -> String:
 		return ""
 	if is_completed(definition):
 		return "Abgeschlossen"
-	if definition.category == CATEGORY_MAIN:
-		return "Aktiv" if get_active_main_quest() == definition else "Wartet auf vorherigen Schritt"
-	return "Herausforderung"
+	if definition.category == CATEGORY_CHALLENGE:
+		return "Herausforderung"
+	return "Aktiv" if is_active(definition) else "Wartet auf vorherigen Schritt"
 
 
 func get_tracker_text() -> String:

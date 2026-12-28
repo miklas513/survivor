@@ -230,7 +230,7 @@ Test: `tests/test_quests.tscn`.
 - [x] Weitere Waffen: Chain Lightning, Poison Nova, Meteor Strike.
 - [x] Zweite Karte: Vergessene Mine mit eigenen Gegnern, Mini-Boss und Endboss.
 - [x] Dritte und vierte Karte: Eislande und Inferno mit eigenen Gegnern, Mini-Bossen und Endbossen.
-- [ ] Weitere Biome: Schattenreich.
+- [x] Zweiter Pfad: Giftsumpf, Wüstengräber, Geisterschloss und Schattenreich mit eigenen Gegnern, Bossen und je einer Sonderregel.
 - [x] Gold-Shop erweitert: Angriffstempo, Präzision, Brutalität, Goldgier, Weisheit, Neue Karten und Startlevel.
 - [x] Entdecken: Waffen, Passive, Ultra-Paare und Helden bleiben bis zum Fund geheim; Helden kosten Gold; Dash-Anzeige.
 - [ ] Weitere Bosse und Elite-Varianten.

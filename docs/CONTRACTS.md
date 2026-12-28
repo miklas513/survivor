@@ -217,9 +217,9 @@ func get_status_text(definition: QuestDefinition) -> String
 func get_tracker_text() -> String
 ```
 
-`QuestDefinition` fields: `id`, `title`, `description`, `category` (`main`/`challenge`), `objective`
+`QuestDefinition` fields: `id`, `title`, `description`, `category` (`main`/`side`/`challenge`), `objective`
 (`enter_forest`/`kill_enemy`/`collect_crystal`/`defeat_boss`/`reach_level`/`survive_time`), `filter`,
-`target`, `reward_gold`, `sort_order`.
+`target`, `reward_gold`, `sort_order`, `prerequisite` (side quests: quest that must be complete first).
 
 | Id | Category | Objective | Filter | Target | Reward |
 |---|---|---|---|---|---|
@@ -230,6 +230,10 @@ func get_tracker_text() -> String
 | `mine_boss` | main | `defeat_boss` | `crystal_queen` | 1 | 150 |
 | `ice_boss` | main | `defeat_boss` | `frost_dragon` | 1 | 200 |
 | `inferno_boss` | main | `defeat_boss` | `hell_lord` | 1 | 250 |
+| `swamp_boss` | side | `defeat_boss` | `hydra` | 1 | 175 |
+| `desert_boss` | side | `defeat_boss` | `pharaoh` | 1 | 225 |
+| `castle_boss` | side | `defeat_boss` | `vampire_count` | 1 | 300 |
+| `shadow_boss` | side | `defeat_boss` | `shadow_lord` | 1 | 400 |
 | `challenge_kills` | challenge | `kill_enemy` | – | 100 | 30 |
 | `challenge_level` | challenge | `reach_level` | – | 10 | 30 |
 | `challenge_survive` | challenge | `survive_time` | – | 300 | 30 |
@@ -552,7 +556,7 @@ func setup(difficulty: float) -> void   # called right after instantiate, scales
 
 Chase AI: move toward the node in group `player`; contact damage every `contact_interval` within 1.1 m.
 `definition.behavior == &"flyer"` disables world-layer collision so flyers ignore obstacles.
-Ground enemies and the Forest King slide around obstacles with `ObstacleSteering.around(walker, direction)`.
+Ground enemies and bosses slide around obstacles with `ObstacleSteering`. Each walker owns one and calls `steer(walker, direction, delta)`; at a long wall (box shape) it walks to the nearest end first.
 
 Obstacles: `pine`, `oak`, `dead_tree` and `boulder` in `scenes/game/` each contain a `Solid` StaticBody3D on the world
 layer. They block the player, ground enemies and fireballs; magic bolts and flyers pass. `Obstacles.is_free(world, position)` and
@@ -645,6 +649,18 @@ applies it in `_enter_tree()` and adds the terrain as `EndlessMap`. `MapCatalog`
 | `forgotten_mine` | Forest King (`forest_boss`) | `data/enemies/mine/`: spider, bat, stone golem, crystal golem | Mine Warden | Crystal Queen |
 | `frozen_lands` | Crystal Queen (`mine_boss`) | `data/enemies/ice/`: wolf, wisp, yeti, frost knight | Yeti Chief | Frost Dragon |
 | `inferno` | Frost Dragon (`ice_boss`) | `data/enemies/inferno/`: imp, flame skull, brute, hellhound, hell knight | Infernal Smith | Hell Lord |
+| `poison_swamp` | Crystal Queen (`mine_boss`) | `data/enemies/swamp/`: toad, mosquito, bog troll, bog spider, treant | Elder Treant | Hydra |
+| `desert_tombs` | Hydra (`swamp_boss`) | `data/enemies/desert/`: scarab, locust, mummy, jackal, tomb guard | Sphinx Golem | Pharaoh |
+| `haunted_castle` | Hell Lord (`inferno_boss`) | `data/enemies/castle/`: rat, ghost, ghoul, gargoyle, haunted armor | Executioner | Vampire Count |
+| `shadow_realm` | Vampire Count (`castle_boss`) | `data/enemies/shadow/`: shade, void spider, void brute, shadow hound, shadow knight | Soul Eater | Shadow Lord |
+
+Special rules live in the terrain scene as nodes from `scenes/hazards/`:
+
+- `GroundZone` (`mud_pool`, `toxic_pool`) under `Hazards`: slows or hurts the hero (`slow_down()`, `suffer()`, no invulnerability
+  frames) and poisons enemies. `EndlessMap` wraps `Hazards` like `Props`.
+- `sandstorm.tscn`: 35 s calm, 3 s warning, 10 s storm; the storm sets `player.wind`.
+- `darkness.tscn`: covers the screen below the HUD except around the hero and the nodes in group `light_sources`.
+- `castle_wall.tscn`: long walls (box shape). Walls never touch each other, so nothing gets stuck in a corner.
 
 The spawner hands its `EnemyDefinition` to the enemy, so several definitions can share one scene (`cave_bat` uses
 `shadow_bat.tscn`). Gaps between solid props on the maps after the forest stay wider than 2.2 m, so every boss fits through.

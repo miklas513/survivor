@@ -14,6 +14,14 @@ const WolfModel := preload("res://tools/models/wolf_model.gd")
 const YetiModel := preload("res://tools/models/yeti_model.gd")
 const ArmoredKnightModel := preload("res://tools/models/armored_knight_model.gd")
 const DemonModel := preload("res://tools/models/demon_model.gd")
+const InsectModel := preload("res://tools/models/insect_model.gd")
+const TreantModel := preload("res://tools/models/treant_model.gd")
+const MummyModel := preload("res://tools/models/mummy_model.gd")
+const GhostModel := preload("res://tools/models/ghost_model.gd")
+const PoolModel := preload("res://tools/models/pool_model.gd")
+const ObeliskModel := preload("res://tools/models/obelisk_model.gd")
+const BrokenColumnModel := preload("res://tools/models/broken_column_model.gd")
+const LanternModel := preload("res://tools/models/lantern_model.gd")
 const RECIPE_PATTERN := "res://tools/models/%s_model.gd"
 const OUTPUT_PATTERN := "res://assets/models/%s.res"
 const GROUND_COVER_VARIANTS := 4
@@ -47,6 +55,31 @@ const RED_SKIN := Color(0.78, 0.2, 0.14)
 const DARK_RED_SKIN := Color(0.46, 0.1, 0.12)
 const BRUTE_SKIN := Color(0.5, 0.2, 0.3)
 const DARK_BRUTE_SKIN := Color(0.3, 0.12, 0.2)
+const MOSS := Color(0.34, 0.46, 0.2)
+const DARK_MOSS := Color(0.2, 0.3, 0.16)
+const SWAMP_BARK := Color(0.34, 0.29, 0.22)
+const DARK_SWAMP_BARK := Color(0.22, 0.19, 0.16)
+const VENOM := Color(0.68, 1.0, 0.2)
+const MUD := Color(0.5, 0.36, 0.22)
+const LIGHT_MUD := Color(0.64, 0.49, 0.32)
+const DARK_MUD := Color(0.34, 0.25, 0.16)
+const SANDSTONE := Color(0.82, 0.66, 0.42)
+const DARK_SANDSTONE := Color(0.6, 0.46, 0.3)
+const SUN_GOLD := Color(1.0, 0.76, 0.26)
+const LAPIS := Color(0.14, 0.34, 0.72)
+const TOMB_GLOW := Color(0.3, 1.0, 0.86)
+const JACKAL_FUR := Color(0.2, 0.18, 0.24)
+const RAT_FUR := Color(0.4, 0.34, 0.36)
+const DARK_RAT_FUR := Color(0.27, 0.22, 0.25)
+const CASTLE_STONE := Color(0.5, 0.48, 0.6)
+const DARK_CASTLE_STONE := Color(0.34, 0.32, 0.43)
+const PALE_SKIN := Color(0.66, 0.64, 0.7)
+const BLOOD := Color(1.0, 0.2, 0.22)
+const SPIRIT := Color(0.8, 0.9, 1.0)
+const DARK_SPIRIT := Color(0.52, 0.66, 0.88)
+const VOID := Color(0.24, 0.17, 0.36)
+const DARK_VOID := Color(0.14, 0.1, 0.22)
+const RIFT := Color(0.82, 0.38, 1.0)
 const PINE_TRUNK := Color(0.42, 0.27, 0.18)
 const PINE_TIERS: Array[Color] = [
 	Color(0.13, 0.36, 0.28), Color(0.17, 0.44, 0.31), Color(0.22, 0.52, 0.34), Color(0.3, 0.6, 0.37)
@@ -66,6 +99,30 @@ const FLOOR_PALETTES := {
 		"stones": [Color(0.86, 0.92, 1.0), Color(0.7, 0.8, 0.92), Color(0.46, 0.55, 0.7)],
 		"shards": [Color(0.55, 0.88, 1.0), Color(0.4, 0.7, 0.98)],
 		"debris": Color(0.4, 0.3, 0.26),
+	},
+	"swamp_floor":
+	{
+		"stones": [Color(0.3, 0.42, 0.2), Color(0.22, 0.33, 0.18), Color(0.36, 0.33, 0.24)],
+		"shards": [Color(0.5, 0.68, 0.24), Color(0.36, 0.55, 0.2)],
+		"debris": Color(0.36, 0.28, 0.2),
+	},
+	"desert_floor":
+	{
+		"stones": [Color(0.78, 0.62, 0.4), Color(0.64, 0.49, 0.32), Color(0.88, 0.74, 0.5)],
+		"shards": [Color(0.72, 0.6, 0.32), Color(0.56, 0.5, 0.26)],
+		"debris": Color(0.94, 0.9, 0.78),
+	},
+	"castle_floor":
+	{
+		"stones": [Color(0.36, 0.34, 0.45), Color(0.28, 0.26, 0.36), Color(0.44, 0.42, 0.53)],
+		"shards": [Color(0.62, 0.12, 0.2), Color(0.42, 0.4, 0.5)],
+		"debris": Color(0.82, 0.78, 0.68),
+	},
+	"shadow_floor":
+	{
+		"stones": [Color(0.27, 0.22, 0.38), Color(0.2, 0.16, 0.3), Color(0.34, 0.28, 0.46)],
+		"shards": [Color(0.7, 0.34, 0.95), Color(0.4, 0.26, 0.72)],
+		"debris": Color(0.6, 0.55, 0.68),
 	},
 	"inferno_floor":
 	{
@@ -98,6 +155,14 @@ const MODEL_NAMES: Array[String] = [
 	"flame_skull",
 	"lava_pool",
 	"hell_lord",
+	"toad",
+	"hydra",
+	"scarab",
+	"pharaoh",
+	"cactus",
+	"castle_wall",
+	"vampire_count",
+	"shadow_lord",
 	"fireball",
 	"magic_bolt",
 	"orbit_blade",
@@ -129,6 +194,10 @@ func _init() -> void:
 	_save_mine_scenery()
 	_save_ice_models()
 	_save_inferno_models()
+	_save_swamp_models()
+	_save_desert_models()
+	_save_castle_models()
+	_save_shadow_models()
 	quit()
 
 
@@ -173,6 +242,50 @@ func _save_inferno_models() -> void:
 	_save_model("demon_brute", DemonModel.new(BRUTE_SKIN, DARK_BRUTE_SKIN, LAVA, 1.05, 1.45, 0.0))
 	_save_model("hell_knight", ArmoredKnightModel.new(LIGHT_BASALT, DARK_BASALT, LAVA, 1.2))
 	_save_model("infernal_smith", GolemModel.new(DARK_BASALT, OBSIDIAN, LAVA, 1.8, 0.7))
+
+
+func _save_swamp_models() -> void:
+	_save_model("mangrove", DeadTreeModel.new(SWAMP_BARK, DARK_SWAMP_BARK))
+	_save_model("mossy_rock", RockPillarModel.new(FROZEN_ROCK, DARK_MOSS, MOSS, MOSS))
+	_save_model("mud_pool", PoolModel.new(MUD, LIGHT_MUD, DARK_MUD))
+	_save_model("toxic_pool", PoolModel.new(Color(0.36, 0.6, 0.12), Color(0.55, 0.85, 0.2), DARK_MOSS))
+	_save_model("bog_spider", SpiderModel.new(MOSS, DARK_MOSS, VENOM, 1.0))
+	_save_model("mosquito", InsectModel.new(MOSS, SWAMP_BARK, SNOW_SHADE, BLOOD))
+	_save_model("bog_troll", YetiModel.new(MOSS, DARK_MOSS, 1.0, 0.3))
+	_save_model("treant", TreantModel.new(SWAMP_BARK, DARK_SWAMP_BARK, MOSS, VENOM, 1.05))
+	_save_model("elder_treant", TreantModel.new(DARK_SWAMP_BARK, SWAMP_BARK, DARK_MOSS, AMBER, 1.6))
+
+
+func _save_desert_models() -> void:
+	_save_model("obelisk", ObeliskModel.new(SANDSTONE, DARK_SANDSTONE, LAPIS, SUN_GOLD))
+	_save_model("sand_column", BrokenColumnModel.new(SANDSTONE, DARK_SANDSTONE))
+	_save_model("mummy", MummyModel.new(TOMB_GLOW, 1.0))
+	_save_model("locust", InsectModel.new(SANDSTONE, DARK_SANDSTONE, SNOW, BLOOD))
+	_save_model("jackal", WolfModel.new(JACKAL_FUR, DARK_SANDSTONE, SUN_GOLD, 1.05))
+	_save_model("tomb_guard", ArmoredKnightModel.new(SUN_GOLD, LAPIS, TOMB_GLOW, 1.2))
+	_save_model("sphinx_golem", GolemModel.new(SANDSTONE, DARK_SANDSTONE, TOMB_GLOW, 1.8, 0.7))
+
+
+func _save_castle_models() -> void:
+	_save_model("castle_column", BrokenColumnModel.new(CASTLE_STONE, DARK_CASTLE_STONE))
+	_save_model("rat", WolfModel.new(RAT_FUR, DARK_RAT_FUR, BLOOD, 0.72))
+	_save_model("ghost", GhostModel.new(SPIRIT, DARK_SPIRIT, CYAN, 0.95))
+	_save_model("ghoul", DemonModel.new(PALE_SKIN, DARK_RAT_FUR, BLOOD, 1.0, 1.25, 0.0))
+	_save_model("gargoyle", DemonModel.new(CASTLE_STONE, DARK_CASTLE_STONE, AMBER, 0.95, 1.1, 0.95))
+	_save_model("haunted_armor", ArmoredKnightModel.new(CASTLE_STONE, JACKAL_FUR, BLOOD, 1.2))
+	_save_model("executioner", ArmoredKnightModel.new(JACKAL_FUR, DARK_RED_SKIN, BLOOD, 1.7))
+
+
+func _save_shadow_models() -> void:
+	_save_model("shadow_lantern", LanternModel.new(VOID, DARK_VOID, Color(0.8, 0.92, 1.0)))
+	_save_model("void_crystal", CrystalClusterModel.new(RIFT, VOID, DEEP_ICE, DARK_VOID))
+	_save_model("shadow_tree", DeadTreeModel.new(VOID, DARK_VOID))
+	_save_model("shade", GhostModel.new(VOID, DARK_VOID, RIFT, 0.9))
+	_save_model("shadow_hound", WolfModel.new(VOID, DARK_VOID, RIFT, 1.05))
+	_save_model("void_spider", SpiderModel.new(VOID, DARK_VOID, RIFT, 1.05))
+	_save_model("void_brute", DemonModel.new(VOID, DARK_VOID, RIFT, 1.05, 1.45, 0.0))
+	_save_model("shadow_knight", ArmoredKnightModel.new(DARK_VOID, VOID, RIFT, 1.2))
+	_save_model("soul_eater", GolemModel.new(DARK_VOID, VOID, RIFT, 1.85, 1.0))
 
 
 func _save_model(model_name: String, recipe: RefCounted) -> void:

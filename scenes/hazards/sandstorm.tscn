@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hazards/sandstorm.gd" id="1_script"]
+[ext_resource type="Shader" path="res://scenes/hazards/sandstorm.gdshader" id="2_shader"]
+[ext_resource type="Theme" path="res://assets/ui/dark_fantasy_theme.tres" id="3_theme"]
+
+[sub_resource type="FastNoiseLite" id="noise"]
+seed = 12
+frequency = 0.02
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="noise_texture"]
+width = 256
+height = 256
+seamless = true
+noise = SubResource("noise")
+
+[sub_resource type="ShaderMaterial" id="sand"]
+resource_local_to_scene = true
+shader = ExtResource("2_shader")
+shader_parameter/strength = 0.0
+shader_parameter/direction = Vector2(1, 0)
+shader_parameter/noise = SubResource("noise_texture")
+
+[node name="Sandstorm" type="CanvasLayer"]
+layer = 0
+script = ExtResource("1_script")
+
+[node name="Sand" type="ColorRect" parent="."]
+material = SubResource("sand")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Warning" type="Label" parent="."]
+visible = false
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 130.0
+offset_bottom = 176.0
+theme = ExtResource("3_theme")
+theme_override_colors/font_color = Color(1, 0.8, 0.4, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.06, 0.03, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 32
+text = "Ein Sandsturm zieht auf!"
+horizontal_alignment = 1

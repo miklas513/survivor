@@ -123,6 +123,7 @@ var _flash_time: float = 0.0
 var _burn := DamageOverTime.new()
 var _poison := DamageOverTime.new()
 var _chill := Chill.new(SLOW_PER_CHILL, false)
+var _steering := ObstacleSteering.new()
 
 @onready var _body: CreatureBody = $Body
 @onready var _telegraphs: Node3D = $Telegraphs
@@ -210,7 +211,7 @@ func _move_towards_player(delta: float) -> void:
 		velocity = Vector3.ZERO
 		return
 
-	velocity = ObstacleSteering.around(self, to_player.normalized()) * _current_speed()
+	velocity = _steering.steer(self, to_player.normalized(), delta) * _current_speed()
 	move_and_slide()
 	_body.walk(_current_speed() * delta)
 	_turn_towards(to_player, CHASE_TURN_SPEED * delta)

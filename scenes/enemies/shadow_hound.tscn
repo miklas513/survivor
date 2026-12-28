@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/enemies/shadow/shadow_hound.tres" id="2_definition"]
+[ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="3_body"]
+[ext_resource type="Material" path="res://assets/materials/creature.tres" id="4_creature"]
+[ext_resource type="ArrayMesh" path="res://assets/models/shadow_hound.res" id="5_model"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_zombie"]
+radius = 0.48
+height = 1.25
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_health"]
+albedo_color = Color(0.25, 0.9, 0.35, 1)
+shading_mode = 0
+billboard_mode = 1
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_health"]
+size = Vector2(1.1, 0.12)
+material = SubResource("StandardMaterial3D_health")
+
+[node name="ShadowHound" type="CharacterBody3D" groups=["enemies"]]
+collision_layer = 4
+collision_mask = 3
+wall_min_slide_angle = 0.0
+script = ExtResource("1_script")
+definition = ExtResource("2_definition")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.625, 0)
+shape = SubResource("CapsuleShape3D_zombie")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+mesh = ExtResource("5_model")
+material_override = ExtResource("4_creature")
+script = ExtResource("3_body")
+stride_radians_per_meter = 3.2
+
+[node name="HealthBar" type="Node3D" parent="."]
+position = Vector3(0, 1.95, 0)
+
+[node name="Bar" type="MeshInstance3D" parent="HealthBar"]
+mesh = SubResource("QuadMesh_health")

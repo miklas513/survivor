@@ -34,6 +34,7 @@ var health_regen: float = 0.0
 var kill_heal: float = 0.0
 
 var joystick_input: Vector2 = Vector2.ZERO
+var wind: Vector3 = Vector3.ZERO
 
 var _alive: bool = true
 var _facing: Vector3 = Vector3(0.0, 0.0, -1.0)
@@ -43,6 +44,8 @@ var _dash_time_left: float = 0.0
 var _dash_cooldown_left: float = 0.0
 var _dash_direction: Vector3 = Vector3(0.0, 0.0, -1.0)
 var _invulnerable_left: float = 0.0
+var _slow_factor: float = 1.0
+var _slow_left: float = 0.0
 var _regeneration_left: float = REGENERATION_INTERVAL
 
 @onready var _body: CreatureBody = $Body
@@ -61,6 +64,7 @@ func _physics_process(delta: float) -> void:
 	_invulnerable_left = maxf(0.0, _invulnerable_left - delta)
 
 	_regenerate(delta)
+	_recover_from_slow(delta)
 
 	if Input.is_action_just_pressed("dash"):
 		try_dash()
@@ -83,6 +87,17 @@ func _regenerate(delta: float) -> void:
 		heal(health_regen * REGENERATION_INTERVAL)
 
 
+func _recover_from_slow(delta: float) -> void:
+	_slow_left -= delta
+	if _slow_left <= 0.0:
+		_slow_factor = 1.0
+
+
+func slow_down(factor: float, duration: float) -> void:
+	_slow_factor = factor
+	_slow_left = duration
+
+
 func _continue_dash(delta: float) -> void:
 	velocity = _dash_direction * dash_speed
 	_dash_time_left -= delta
@@ -102,10 +117,10 @@ func _recharge_dash(delta: float) -> void:
 
 func _walk(delta: float) -> void:
 	var direction := _read_move_direction()
-	velocity = direction * move_speed
+	velocity = direction * move_speed * _slow_factor + wind
 	if direction.length_squared() > MIN_DIRECTION_LENGTH_SQUARED:
 		_facing = direction.normalized()
-		_body.walk(velocity.length() * delta)
+		_body.walk(move_speed * _slow_factor * delta)
 	else:
 		_body.stand_still(delta)
 	_turn_body(delta)
@@ -142,10 +157,18 @@ func take_damage(amount: float) -> void:
 
 	_invulnerable_left = HIT_INVULNERABILITY
 	var reduction := clampf(armor, 0.0, MAX_ARMOR)
-	health = maxf(0.0, health - maxf(0.0, amount) * (1.0 - reduction))
-	health_changed.emit(health, max_health)
 	AudioManager.play_sfx(&"player_hit", -2.0, 0.04)
+	_lose_health(maxf(0.0, amount) * (1.0 - reduction))
 
+
+func suffer(amount: float) -> void:
+	if _alive and not _dashing:
+		_lose_health(amount)
+
+
+func _lose_health(amount: float) -> void:
+	health = maxf(0.0, health - amount)
+	health_changed.emit(health, max_health)
 	if health <= 0.0:
 		_die()
 

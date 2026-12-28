@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/quests/quest_definition.gd" id="1_quest"]
+
+[resource]
+script = ExtResource("1_quest")
+id = &"desert_boss"
+title = "Der Pharao"
+description = "Besiege den Pharao in den Wüstengräbern."
+category = &"side"
+objective = &"defeat_boss"
+filter = &"pharaoh"
+target = 1
+reward_gold = 225
+sort_order = 120
+target_name = "Pharao"
+prerequisite = &"swamp_boss"

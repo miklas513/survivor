@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MapDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/maps/map_definition.gd" id="1_map"]
+[ext_resource type="Texture2D" path="res://assets/icons/poison_swamp.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_map")
+id = &"poison_swamp"
+display_name = "Giftsumpf"
+description = "Schlamm bremst dich. Giftige Tümpel verletzen dich und deine Gegner."
+icon = ExtResource("2_icon")
+sort_order = 50
+scene_path = "res://scenes/maps/poison_swamp.tscn"
+wave_directory = "res://data/waves/swamp"
+enemy_directory = "res://data/enemies/swamp"
+miniboss_id = &"elder_treant"
+boss_id = &"hydra"
+victory_text = "Die Hydra ist besiegt."
+victory_achievement = "Hydra besiegt"
+unlock_quest = &"mine_boss"
+unlock_text = "Besiege die Kristallkönigin."
