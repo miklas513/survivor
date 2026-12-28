@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MissionDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/missions/mission_definition.gd" id="1_mission"]
+
+[resource]
+script = ExtResource("1_mission")
+id = &"hold_circle"
+title = "Halte den Kreis"
+objective = &"hold_circle"
+target = 15
+time_limit = 45.0
+reward_gold = 0
+reward_upgrade = true

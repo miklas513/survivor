@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/ui/mission_panel.tscn" id="mission_panel"]
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/minimap.tscn" id="minimap"]
 [ext_resource type="Texture2D" path="res://assets/icons/heart.svg" id="heart"]
@@ -246,4 +247,6 @@ theme_override_font_sizes/font_size = 15
 text = "Leertaste"
 horizontal_alignment = 1
 
-[node name="UltraBanner" parent="." instance=ExtResource("ultra_banner")]
+[node name="MissionPanel" parent="." instance=ExtResource("mission_panel")]
+
+[node name="UltraBanner" parent="." groups=["announcements"] instance=ExtResource("ultra_banner")]

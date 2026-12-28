@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ShrineDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/shrines/shrine_definition.gd" id="1_shrine"]
+[ext_resource type="Texture2D" path="res://assets/icons/heart.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_shrine")
+id = &"life"
+display_name = "Schrein des Lebens"
+description = "Heilt 40 % deiner Lebenspunkte."
+icon = ExtResource("2_icon")
+color = Color(0.35, 1, 0.45, 1)
+effect = &"heal"
+stat = &""
+amount = 0.4
+duration = 0.0

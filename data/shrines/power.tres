@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ShrineDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/shrines/shrine_definition.gd" id="1_shrine"]
+[ext_resource type="Texture2D" path="res://assets/icons/strength.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_shrine")
+id = &"power"
+display_name = "Schrein der Kraft"
+description = "+50 % Schaden für 30 Sekunden."
+icon = ExtResource("2_icon")
+color = Color(1, 0.38, 0.3, 1)
+effect = &"boost"
+stat = &"damage_mult"
+amount = 0.5
+duration = 30.0

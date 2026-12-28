@@ -155,6 +155,8 @@ const MODEL_NAMES: Array[String] = [
 	"flame_skull",
 	"lava_pool",
 	"hell_lord",
+	"shrine",
+	"portal",
 	"toad",
 	"hydra",
 	"scarab",

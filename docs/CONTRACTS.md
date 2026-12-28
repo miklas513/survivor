@@ -667,6 +667,18 @@ The spawner hands its `EnemyDefinition` to the enemy, so several definitions can
 In simulated runs without permanent upgrades the mine kills a simple bot after 1 to 8 minutes, the forest after 5 or later.
 Test: `tests/test_maps.tscn`.
 
+## Shrines and side missions: `scripts/events/`
+
+- `ShrineKeeper` (in `game.tscn`) opens a shrine after 45 s and then every 70 s, at most two at once, 14 to 22 m away. The hero
+  charges it by standing inside its `ChargeCircle` for 3 s. Effects are data: `data/shrines/*.tres` (`ShrineDefinition`: `heal`,
+  `xp`, `gold` or `boost` with `stat`, `amount`, `duration`). `TimedBoost` takes the stat back when it ends.
+- `MissionBoard` (group `mission_board`) starts a mission after 80 s and then every 105 s, the last one before 500 s. Missions are data:
+  `data/missions/*.tres` (`MissionDefinition`: `destroy_portals`, `kill_enemies`, `stay_unhurt`, `hold_circle`). Rewards are gold
+  (`RunManager.add_bonus_gold()`) or a free upgrade pick. Goals are in group `mission_goals` and stay on the edge of the minimap.
+- Enemies in group `anchored` (portals) are not moved by `StragglerReturn`.
+- `announce(icon, title, text)` on group `announcements` shows the banner that also announces ultra weapons.
+- Test: `tests/test_events.tscn`.
+
 ## Endless map: `scripts/game/endless_map.gd` (Orchestrator)
 
 The terrain scene of a map (`scenes/maps/*.tscn`, root `EndlessMap`) holds `Ground` and `Props`. Every node keeps its home position and is moved in

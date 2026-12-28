@@ -18,6 +18,8 @@ func _physics_process(_delta: float) -> void:
 
 
 func _is_left_behind(enemy: Node3D) -> bool:
+	if enemy.is_in_group("anchored"):
+		return false
 	return enemy.global_position.distance_to(player.global_position) > leash_distance
 
 
