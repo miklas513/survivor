@@ -45,5 +45,5 @@ func _on_run_started() -> void:
 func _on_run_finished(stats: Dictionary, event: String) -> void:
 	var details := {}
 	for stat in RUN_STATS:
-		details[stat] = int(stats[stat])
+		details[stat] = int(stats.get(stat, 0))
 	write(event, details)
