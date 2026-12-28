@@ -101,7 +101,9 @@ func _verify_catalog_and_locks() -> void:
 
 
 func _unlock_through_run() -> void:
-	SaveManager.complete_run({"time": 600.0, "kills": 5000, "level": 25, "gold": 0, "victory": true})
+	SaveManager.complete_run(
+		{"time": 600.0, "kills": 5000, "level": 25, "gold": 0, "victory": true}
+	)
 	_check(SaveManager.get_total_kills() == 5000, "run adds 5000 lifetime kills")
 	_check(SaveManager.get_highest_level() == 25, "run records level 25")
 	_check(SaveManager.get_boss_victories() == 1, "run records a boss victory")
