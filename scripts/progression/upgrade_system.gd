@@ -120,6 +120,7 @@ func apply(upgrade: UpgradeDefinition) -> void:
 		_improve_weapon(player, upgrade)
 		_improve_stat(player, upgrade)
 	_levels[upgrade.id] = get_level(upgrade.id) + 1
+	GameLog.write("upgrade", {"id": upgrade.id, "level": get_level(upgrade.id)})
 	SaveManager.discover(upgrade.id)
 	_unlock_ultra(player, upgrade.id)
 
@@ -171,6 +172,7 @@ func _unlock_ultra(player: Node, upgrade_id: StringName) -> void:
 		return
 	weapon.call("evolve", ultra)
 	SaveManager.discover(ultra.id)
+	GameLog.write("ultra weapon", {"id": ultra.id})
 	ultra_unlocked.emit(ultra)
 
 

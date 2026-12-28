@@ -253,6 +253,13 @@ crystals in a 4–5.5 m ring around group `player`. Test helpers:
 `spawn_crystals(count) -> int`, `get_spawned_count() -> int`, `clear_crystals()`. `game.tscn` has a
 `QuestSpawner` node for it.
 
+## Autoload: `GameLog` (`res://scripts/managers/game_log.gd`)
+
+`write(event: String, details: Dictionary = {})` prints one line with the run time, such as
+`[08:00] mini-boss spawned id=orc_brute`, and emits `line_written(line)`. Run start and end, bosses, upgrades and ultra
+weapons are logged. Godot also writes these lines and every error to `user://logs/godot.log` (last 10 starts, also on phones).
+Log what happened, never personal data. Call it for rare events only, not every frame.
+
 ## Autoload: `AudioManager` (`res://scripts/managers/audio_manager.gd`)
 
 Registered after `QuestManager`. Loads 11 placeholder SFX WAVs from `assets/audio/sfx/*.wav` into a
