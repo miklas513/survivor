@@ -87,7 +87,10 @@ func _check_endless() -> void:
 	_expect(is_equal_approx(RunManager.get_health_factor(), 1.5625), "enemies grow")
 	RunManager.kills = 110
 	RunManager.end_run(false)
-	_expect(SaveManager.get_gold() == gold + 30, "only new gold is paid: %d" % [SaveManager.get_gold() - gold])
+	_expect(
+		SaveManager.get_gold() == gold + 30,
+		"only new gold is paid: %d" % [SaveManager.get_gold() - gold]
+	)
 	_expect(SaveManager.get_total_kills() == 110, "kills count once")
 	_expect(SaveManager.get_endless_record(FOREST) == 720, "the record is saved")
 	_expect(not button.visible, "endless mode ends with defeat")

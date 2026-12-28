@@ -88,7 +88,9 @@ func _open_portal() -> void:
 	add_child(portal)
 	var wave_manager := get_tree().get_first_node_in_group("wave_manager")
 	var wave := wave_manager.get("current_wave") as WaveDefinition if wave_manager != null else null
-	portal.call("setup", (wave.difficulty if wave != null else 1.0) * RunManager.get_health_factor())
+	portal.call(
+		"setup", (wave.difficulty if wave != null else 1.0) * RunManager.get_health_factor()
+	)
 	portal.connect("died", func() -> void: _progress += 1.0)
 
 
