@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/ui/count_badge.gd" id="2_badge"]
 [ext_resource type="Texture2D" path="res://assets/ui/moon.svg" id="moon"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu_background.tscn" id="bg_forest"]
 
@@ -105,6 +106,20 @@ layout_mode = 2
 tooltip_text = "Beute von Bossen anlegen oder verkaufen."
 theme_override_font_sizes/font_size = 20
 text = "Ausrüstung"
+
+[node name="NewItemsBadge" type="PanelContainer" parent="Center/Panel/VBox/Buttons/EquipmentButton"]
+visible = false
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -12.0
+offset_right = -12.0
+grow_horizontal = 0
+grow_vertical = 2
+script = ExtResource("2_badge")
 
 [node name="PetsButton" type="Button" parent="Center/Panel/VBox/Buttons"]
 custom_minimum_size = Vector2(340, 46)

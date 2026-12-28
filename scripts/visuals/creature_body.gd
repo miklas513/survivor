@@ -14,13 +14,14 @@ var walk_phase: float = randf() * TAU
 var _flashing: bool = false
 var _frost: float = 0.0
 var _own_tint: Color = Color.WHITE
+var _gear: MeshInstance3D = null
 
 
 func _ready() -> void:
 	var scene_tint: Variant = get_instance_shader_parameter(TINT_PARAMETER)
 	if scene_tint is Color:
 		_own_tint = scene_tint
-	set_instance_shader_parameter(WALK_PHASE_PARAMETER, walk_phase)
+	_show(WALK_PHASE_PARAMETER, walk_phase)
 
 
 func is_flashing() -> bool:
@@ -29,19 +30,19 @@ func is_flashing() -> bool:
 
 func start_flash() -> void:
 	_flashing = true
-	set_instance_shader_parameter(FLASH_PARAMETER, 1.0)
+	_show(FLASH_PARAMETER, 1.0)
 
 
 func stop_flash() -> void:
 	_flashing = false
-	set_instance_shader_parameter(FLASH_PARAMETER, 0.0)
+	_show(FLASH_PARAMETER, 0.0)
 
 
 func show_frost(strength: float) -> void:
 	if is_equal_approx(strength, _frost):
 		return
 	_frost = strength
-	set_instance_shader_parameter(TINT_PARAMETER, _own_tint.lerp(FROST_TINT, strength))
+	_show(TINT_PARAMETER, _own_tint.lerp(FROST_TINT, strength))
 
 
 func walk(distance: float) -> void:
@@ -55,4 +56,27 @@ func stand_still(delta: float) -> void:
 
 func _show_walk_phase(phase: float) -> void:
 	walk_phase = phase
-	set_instance_shader_parameter(WALK_PHASE_PARAMETER, walk_phase)
+	_show(WALK_PHASE_PARAMETER, walk_phase)
+
+
+func wear(gear: Mesh) -> void:
+	if _gear == null:
+		_gear = MeshInstance3D.new()
+		_gear.material_override = material_override
+		_gear.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_gear)
+	_gear.mesh = gear
+	for parameter: StringName in [FLASH_PARAMETER, WALK_PHASE_PARAMETER, TINT_PARAMETER]:
+		var value: Variant = get_instance_shader_parameter(parameter)
+		if value != null:
+			_gear.set_instance_shader_parameter(parameter, value)
+
+
+func get_gear() -> MeshInstance3D:
+	return _gear
+
+
+func _show(parameter: StringName, value: Variant) -> void:
+	set_instance_shader_parameter(parameter, value)
+	if _gear != null:
+		_gear.set_instance_shader_parameter(parameter, value)

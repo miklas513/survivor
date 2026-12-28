@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/icons/berserker.svg" id="2_icon"]
 [ext_resource type="ArrayMesh" path="res://assets/models/berserker.res" id="3_model"]
 [ext_resource type="PackedScene" path="res://scenes/heroes/traits/berserker_rage.tscn" id="4_trait"]
+[ext_resource type="ArrayMesh" path="res://assets/models/gear/berserker.res" id="gear"]
 
 [resource]
 script = ExtResource("1_character")
@@ -13,6 +14,7 @@ title = "Blutaxt"
 description = "Je näher er dem Tod ist, desto wilder kämpft er."
 icon = ExtResource("2_icon")
 model = ExtResource("3_model")
+gear = ExtResource("gear")
 start_weapon = &"axe_throw"
 start_weapon_name = "Axtwurf"
 trait_scene = ExtResource("4_trait")

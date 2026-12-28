@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="GoalDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/goals/goal_definition.gd" id="1_goal"]
+[ext_resource type="Texture2D" path="res://assets/icons/heart.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_goal")
+id = &"untouched"
+hint_title = "Auftrag: Bleib unverletzt"
+hint_text = "Lass dich 20 Sekunden lang nicht treffen. Jeder Treffer startet die Zeit neu."
+icon = ExtResource("2_icon")
+color = Color(1, 0.45, 0.5, 1)
+always_announced = false

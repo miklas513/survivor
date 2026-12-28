@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/events/charge_circle.tscn" id="2_circle"]
 [ext_resource type="ArrayMesh" path="res://assets/models/shrine.res" id="3_model"]
 [ext_resource type="Material" path="res://assets/materials/scenery.tres" id="4_material"]
+[ext_resource type="PackedScene" path="res://scenes/events/goal_beacon.tscn" id="5_beacon"]
 
 [sub_resource type="SphereMesh" id="gem"]
 radius = 0.3
@@ -28,3 +29,5 @@ mesh = SubResource("gem")
 material_override = SubResource("gem_material")
 
 [node name="ChargeCircle" parent="." instance=ExtResource("2_circle")]
+
+[node name="GoalBeacon" parent="." instance=ExtResource("5_beacon")]

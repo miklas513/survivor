@@ -228,15 +228,17 @@ Test: `tests/test_quests.tscn`.
 
 ### Als Nächstes (Wünsche von Miklas, 28.12.2026)
 
-Noch nichts davon ist gebaut. Offene Fragen vor dem Bauen mit Miklas klären.
+Nur die abgehakten Punkte sind gebaut. Offene Fragen vor dem Bauen mit Miklas klären.
 
-- [ ] **Ziele, zu denen man hinläuft:** deutlich sichtbar in der Welt und mit Wegweiser am Bildschirmrand. Sie geben Boni und auch
-  Items. Schreine und Nebenaufträge gibt es schon, Miklas hat sie im Spiel aber nicht bemerkt: zuerst prüfen, warum.
+- [x] **Ziele, zu denen man hinläuft:** Lichtsäule, leuchtender Bodenring und Symbol über jedem Ziel, dazu Pfeile mit Entfernung am
+  Bildschirmrand und eine kurze Erklärung beim ersten Mal. Aufträge geben mit 35 % Chance ein Item, und etwa zweimal pro Run
+  erscheint eine bewachte Schatztruhe, die immer ein Item enthält.
 - [ ] **Eigenes Item pro Boss:** jeder Boss lässt ein Item fallen, das es nur bei ihm gibt.
-- [ ] **Ausrüstung sichtbar machen:** Miklas findet seine Items bisher nicht. Beute und angelegte Ausrüstung deutlicher zeigen.
-  Offen: nur in den Menüs oder auch am Modell des Helden?
-- [ ] **Ausrüstung pro Held:** jeder Held trägt seine eigene Ausrüstung. Offen: gemeinsames Inventar oder eines pro Held? Vorhandene
-  Items in Spielständen müssen erhalten bleiben.
+- [x] **Ausrüstung sichtbar machen:** Beute springt mit Lichtstrahl aus dem Boss, ein Banner nennt das Item, das Rundenende listet
+  alles auf und das Hauptmenü zeigt neue Items an. Die Ausrüstung vergleicht jedes Item, legt auf Knopfdruck die besten an und ist
+  am Helden selbst zu sehen, im Menü und im Run.
+- [x] **Ausrüstung pro Held:** ein gemeinsames Inventar, aber jeder Held trägt seine eigenen sechs Items. Angelegtes aus alten
+  Spielständen gehört dem dort gewählten Helden; im Menü wechselt man zwischen den Helden und sieht, wer ein Item gerade trägt.
 - [x] **Haustiere:** Fuchs (sammelt XP), Glühwürmchen-Fee (heilt), Eule (markiert den gefährlichsten Gegner) und Wolf (kämpft mit).
   Der Fuchs kommt nach dem ersten Boss-Sieg gratis mit, die anderen werden durch Ziele entdeckt und mit Gold gekauft. Im Menü
   „Haustiere“ steigen sie bis Stufe 5 auf.

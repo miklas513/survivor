@@ -16,3 +16,7 @@ func describe(value: float) -> String:
 	if is_percent:
 		return "+%d %% %s" % [roundi(value * PERCENT), label]
 	return "+%s %s" % [String.num(value, 1).trim_suffix(".0").replace(".", ","), label]
+
+
+func describe_change(value: float) -> String:
+	return describe(value) if value >= 0.0 else describe(-value).replace("+", "−")

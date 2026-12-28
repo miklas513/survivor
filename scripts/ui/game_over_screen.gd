@@ -1,6 +1,9 @@
 extends CanvasLayer
 
 const HAVEN_SCENE := "res://scenes/haven/haven.tscn"
+const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
+const EquipmentScreen := preload("res://scripts/ui/equipment.gd")
+const SHIFT_BESIDE_LOOT := 470.0
 
 var _result_shown: bool = false
 
@@ -12,10 +15,11 @@ var _result_shown: bool = false
 @onready var _gold_label: Label = $Center/Panel/VBox/StatsBox/GoldLabel
 @onready var _total_gold_label: Label = $Center/Panel/VBox/StatsBox/TotalGoldLabel
 @onready var _achievements_label: Label = $Center/Panel/VBox/StatsBox/AchievementsLabel
-@onready var _loot_label: Label = $Center/Panel/VBox/StatsBox/LootLabel
 @onready var _endless_button: Button = $Center/Panel/VBox/EndlessButton
 @onready var _next_run_button: Button = $Center/Panel/VBox/NextRunButton
 @onready var _home_button: Button = $Center/Panel/VBox/HomeButton
+@onready var _center: CenterContainer = $Center
+@onready var _loot_panel: LootPanel = $LootPanel
 
 
 func _ready() -> void:
@@ -25,6 +29,7 @@ func _ready() -> void:
 	_endless_button.pressed.connect(_on_endless_pressed)
 	_next_run_button.pressed.connect(_on_next_run_pressed)
 	_home_button.pressed.connect(_on_home_pressed)
+	_loot_panel.equipment_requested.connect(_on_equipment_requested)
 	hide()
 
 
@@ -59,14 +64,27 @@ func _show_result(stats: Dictionary, victory: bool) -> void:
 	_total_gold_label.text = "Bestand: %d" % total_gold
 	_show_loot()
 	_achievements_label.text = _format_achievements(stats.get("achievements", []))
-	show()
+	_reveal()
+
+
+func _reveal() -> void:
+	var loot := _get_loot()
+	if loot != null and loot.call("is_presenting"):
+		await Signal(loot, &"presented")
+	if _result_shown:
+		show()
+
+
+func _get_loot() -> Node:
+	return get_tree().get_first_node_in_group("boss_loot")
 
 
 func _show_loot() -> void:
-	var loot := get_tree().get_first_node_in_group("boss_loot")
-	var names: PackedStringArray = loot.call("get_dropped_names") if loot != null else []
-	_loot_label.visible = not names.is_empty()
-	_loot_label.text = "Beute: " + ", ".join(names)
+	var loot := _get_loot()
+	_loot_panel.hide()
+	if loot != null:
+		_loot_panel.show_items(loot.call("get_found_items"), loot.call("get_sold_items"))
+	_center.offset_right = -SHIFT_BESIDE_LOOT if _loot_panel.visible else 0.0
 
 
 func _describe_result(victory: bool, old_record: int) -> String:
@@ -109,3 +127,9 @@ func _on_next_run_pressed() -> void:
 func _on_home_pressed() -> void:
 	RunManager.abort_run()
 	get_tree().change_scene_to_file(HAVEN_SCENE)
+
+
+func _on_equipment_requested() -> void:
+	RunManager.abort_run()
+	var hero := CharacterCatalog.new().get_selected_id()
+	EquipmentScreen.open_for_hero(get_tree(), hero, MAIN_MENU_SCENE)

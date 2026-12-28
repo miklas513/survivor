@@ -3,6 +3,7 @@ extends Node
 signal save_loaded
 signal game_saved
 signal audio_settings_changed
+signal equipment_item_added(item: EquipmentItem)
 
 const SAVE_VERSION: int = 1
 const DEFAULT_SAVE_PATH := "user://save.cfg"
@@ -390,7 +391,8 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 		"best_run": best_run,
 		"beaten_difficulties": _positive_counts(_dictionary_from(raw, "beaten_difficulties")),
 		"endless_records": _positive_counts(_dictionary_from(raw, "endless_records")),
-		"equipment": _dictionary_from(raw, "equipment"),
+		"equipment":
+		EquipmentMigration.upgrade(_dictionary_from(raw, "equipment"), selected_character),
 		"quests": _positive_counts(_dictionary_from(raw, "quests")),
 	}
 

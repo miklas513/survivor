@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/loot_panel.gd" id="1_script"]
+
+[node name="LootPanel" type="PanelContainer"]
+custom_minimum_size = Vector2(440, 0)
+size_flags_vertical = 4
+script = ExtResource("1_script")
+
+[node name="VBox" type="VBoxContainer" parent="."]
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="VBox"]
+theme_override_colors/font_color = Color(1, 0.86, 0.45, 1)
+theme_override_font_sizes/font_size = 28
+text = "Beute"
+horizontal_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="VBox"]
+unique_name_in_owner = true
+horizontal_scroll_mode = 0
+
+[node name="Items" type="VBoxContainer" parent="VBox/Scroll"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Hint" type="Label" parent="VBox"]
+theme_type_variation = &"HintLabel"
+text = "Alles ist gespeichert und wartet in deiner Ausrüstung."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="EquipmentButton" type="Button" parent="VBox"]
+unique_name_in_owner = true
+theme_type_variation = &"PrimaryButton"
+custom_minimum_size = Vector2(260, 50)
+theme_override_font_sizes/font_size = 20
+text = "Zur Ausrüstung"

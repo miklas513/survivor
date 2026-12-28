@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/icons/necromancer.svg" id="2_icon"]
 [ext_resource type="ArrayMesh" path="res://assets/models/necromancer.res" id="3_model"]
 [ext_resource type="PackedScene" path="res://scenes/heroes/traits/raise_dead.tscn" id="4_trait"]
+[ext_resource type="ArrayMesh" path="res://assets/models/gear/necromancer.res" id="gear"]
 
 [resource]
 script = ExtResource("1_character")
@@ -13,6 +14,7 @@ title = "Seelenrufer"
 description = "Gefallene Gegner dienen ihm noch einmal."
 icon = ExtResource("2_icon")
 model = ExtResource("3_model")
+gear = ExtResource("gear")
 start_weapon = &"soul_skull"
 start_weapon_name = "Geisterschädel"
 trait_scene = ExtResource("4_trait")
