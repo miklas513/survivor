@@ -720,6 +720,28 @@ func apply_to(player, hero_id) -> void               # called by game.gd for the
   selected hero; `open_for_hero(tree, hero_id, return_scene)` of `scripts/ui/equipment.gd` opens it for another one.
 - Tests: `tests/test_equipment.tscn`, `tests/test_equipment_heroes.tscn` (loadouts, migration), `tests/test_equipment_screen.tscn`.
 
+### Boss treasures (unique items)
+
+- One hand-made item per final boss: `data/equipment/uniques/*.tres` (`UniqueItemDefinition`: `boss_id`, `boss_name`, `slot`, `icon`,
+  `accent_color`, fixed `stats`, `effect_text`, `effect_scene`, `flavour`). The shared rarity look is `data/equipment/unique_rarity.tres`
+  (`EquipmentCatalog.UNIQUE_RARITY`). It is not in `catalog.rarities`, so random loot never rolls it. Uniques belong to no set.
+- `EquipmentItem.unique_id` (`is_unique()`) marks one. The save holds it as `"unique"`; slot, rarity and stats are always restored from the
+  definition, so a balance change reaches owned items and damaged values do not matter. Older builds skip the entry, because its rarity
+  is unknown to them, and drop it when they save.
+- For every item use `catalog.get_item_name(item)`, `get_item_icon(item)` and `get_rarity(item.rarity)`; `catalog.get_unique(item.unique_id)`
+  gives the definition. A new treasure needs data, an icon and an effect scene.
+- Drop: `BossTreasure.roll(inventory, boss_id, difficulty)`, called by `BossLoot` after the normal loot. Certain while the player has never
+  found it (`EquipmentInventory.has_found_unique()`, stored in the `discovered` list), then `DifficultyDefinition.unique_drop_chance`
+  (25 %, 35 %, 50 %). A duplicate is sold for the price of the rarity (500 gold). A unique goes into a full bag too (61/60).
+- Effects: `scenes/equipment/effects/<id>.tscn` with a small script in `scripts/equipment/effects/`, based on `UniqueEffect`.
+  `apply_to()` adds them to the hero at run start. Damage grows with `damage_mult` and 8 % per hero level, radii with `area_mult`.
+- Hooks for effects: hero signals `struck` (a hit got through) and `revived`, hero property `revival_health` (one saved life), and
+  `on_enemy_hit(enemy)` on group `hit_listeners` (direct hits only, no burn or poison, not the killing blow). Do not deal damage in
+  `on_enemy_hit`, it would call itself.
+- Screen: `scenes/equipment/boss_treasures.tscn` lies over the equipment screen. `ConfirmButton` asks before a unique is sold and ignores
+  a double tap.
+- Tests: `tests/test_boss_items.tscn`, `tests/test_boss_item_effects.tscn`.
+
 ## Difficulty and endless mode
 
 - `data/difficulties/*.tres` (`DifficultyDefinition`: `rank`, `health_mult`, `damage_mult`, `gold_mult`): Normal, Hard (+50 % health,

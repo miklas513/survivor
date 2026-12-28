@@ -18,7 +18,7 @@ sort_order = 40
 stats = Dictionary[StringName, float]({
 &"move_speed": 0.05,
 &"max_health": 17.0,
-&"damage_mult": 0.09
+&"armor": 0.04
 })
 effect_text = "Dein Dash hinterlässt eine Feuerspur, die Gegner verbrennt."
 effect_scene = ExtResource("3")

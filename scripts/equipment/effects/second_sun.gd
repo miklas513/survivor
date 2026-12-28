@@ -4,7 +4,7 @@ const RAY_COUNT := 16
 const RAY_HEIGHT := 0.12
 const RAY_WIDTH := 0.07
 const RAY_LEAN := 0.35
-const GROW_FROM := 0.15
+const GROW_FROM := 0.5
 const SHOW_SECONDS := 0.9
 
 @export var revival_health: float = 35.0

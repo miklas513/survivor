@@ -1,19 +1,19 @@
 extends UniqueEffect
 
 const FLAME_COUNT := 6
-const FLAME_HEIGHT := 0.75
+const FLAME_HEIGHT := 1.7
 const FLAME_WIDTH := 0.22
 const FLAME_LEAN := -0.45
-const FLAME_RING_RATIO := 0.55
+const FLAME_RING_RATIO := 0.6
 const PULSE_INTERVAL := 0.25
 
 @export var radius: float = 1.1
 @export var spacing: float = 0.8
 @export var burning_seconds: float = 3.0
-@export var burn_damage_per_second: float = 14.0
+@export var burn_damage_per_second: float = 4.0
 @export var burn_duration: float = 1.5
 @export var flame_color: Color = Color(1.0, 0.5, 0.12, 0.9)
-@export var glow_color: Color = Color(1.0, 0.25, 0.05, 0.6)
+@export var glow_color: Color = Color(1.0, 0.25, 0.05, 0.4)
 
 var _places: Dictionary[Vector3, float] = {}
 var _is_dashing: bool = false

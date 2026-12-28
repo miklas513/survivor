@@ -7,7 +7,7 @@ const CARD_HEIGHT := 128.0
 const NAME_FONT_SIZE := 19
 const TEXT_FONT_SIZE := 14
 const UNKNOWN_NAME := "???"
-const SILHOUETTE_COLOR := Color(0.0, 0.0, 0.0, 0.85)
+const SILHOUETTE: Material = preload("res://assets/materials/silhouette.tres")
 
 var _maps := MapCatalog.new()
 
@@ -55,7 +55,7 @@ func _create_card(
 	if is_found:
 		_describe_found(info, definition, inventory)
 	else:
-		(icon.get_child(0) as TextureRect).self_modulate = SILHOUETTE_COLOR
+		(icon.get_child(0) as TextureRect).material = SILHOUETTE
 		_describe_unknown(info, definition)
 	var row := CardBuilder.create_row(16)
 	row.add_child(icon)
