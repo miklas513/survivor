@@ -195,9 +195,7 @@ func _verify_kills_and_crystals() -> void:
 
 func _verify_boss() -> void:
 	QuestManager.register_boss_defeated(&"pharaoh")
-	_check(
-		QuestManager.get_progress(&"desert_boss") == 0, "side quests wait for their predecessor"
-	)
+	_check(QuestManager.get_progress(&"desert_boss") == 0, "side quests wait for their predecessor")
 	QuestManager.register_boss_defeated(&"wrong_boss")
 	_check(
 		QuestManager.get_progress(QuestManager.MAIN_BOSS) == 0,

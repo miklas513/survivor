@@ -67,4 +67,6 @@ func _blow(wind: Vector3) -> void:
 
 
 func _fade_to(strength: float) -> void:
-	create_tween().tween_property(_sand.material, NodePath(STRENGTH_PARAMETER), strength, FADE_SECONDS)
+	create_tween().tween_property(
+		_sand.material, NodePath(STRENGTH_PARAMETER), strength, FADE_SECONDS
+	)
