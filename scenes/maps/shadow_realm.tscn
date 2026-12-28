@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/hazards/rift_violet.tscn" id="rift_violet"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/rift_cyan.tscn" id="rift_cyan"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/darkness.tscn" id="darkness"]
 [ext_resource type="PackedScene" path="res://scenes/game/shadow_lantern.tscn" id="shadow_lantern"]
 [ext_resource type="PackedScene" path="res://scenes/game/void_crystal.tscn" id="void_crystal"]
@@ -164,11 +166,6 @@ position = Vector3(-25.7, 0, -11.8)
 rotation_degrees = Vector3(0, 354, 0)
 scale = Vector3(1.14, 1.14, 1.14)
 
-[node name="Tree11" parent="Props" instance=ExtResource("shadow_tree")]
-position = Vector3(-10.1, 0, -11.7)
-rotation_degrees = Vector3(0, 246, 0)
-scale = Vector3(1.13, 1.13, 1.13)
-
 [node name="Tree12" parent="Props" instance=ExtResource("shadow_tree")]
 position = Vector3(14.4, 0, -12.3)
 rotation_degrees = Vector3(0, 352, 0)
@@ -294,11 +291,6 @@ position = Vector3(-34.5, 0, 20.3)
 rotation_degrees = Vector3(0, 207, 0)
 scale = Vector3(0.94, 0.94, 0.94)
 
-[node name="Tree22" parent="Props" instance=ExtResource("shadow_tree")]
-position = Vector3(-26.5, 0, 20.4)
-rotation_degrees = Vector3(0, 11, 0)
-scale = Vector3(1.08, 1.08, 1.08)
-
 [node name="Lantern16" parent="Props" instance=ExtResource("shadow_lantern")]
 position = Vector3(-2.4, 0, 20.2)
 rotation_degrees = Vector3(0, 200, 0)
@@ -358,5 +350,23 @@ scale = Vector3(1.05, 1.05, 1.05)
 position = Vector3(30.1, 0, 35.8)
 rotation_degrees = Vector3(0, 182, 0)
 scale = Vector3(1.10, 1.10, 1.10)
+
+[node name="Hazards" type="Node3D" parent="."]
+
+[node name="RiftViolet01" parent="Hazards" instance=ExtResource("rift_violet")]
+position = Vector3(-14.0, 0.0, -13.0)
+partner_path = NodePath("../RiftViolet02")
+
+[node name="RiftViolet02" parent="Hazards" instance=ExtResource("rift_violet")]
+position = Vector3(16.0, 0.0, 22.0)
+partner_path = NodePath("../RiftViolet01")
+
+[node name="RiftCyan01" parent="Hazards" instance=ExtResource("rift_cyan")]
+position = Vector3(22.0, 0.0, -18.0)
+partner_path = NodePath("../RiftCyan02")
+
+[node name="RiftCyan02" parent="Hazards" instance=ExtResource("rift_cyan")]
+position = Vector3(-24.0, 0.0, 17.0)
+partner_path = NodePath("../RiftCyan01")
 
 [node name="Darkness" parent="." instance=ExtResource("darkness")]

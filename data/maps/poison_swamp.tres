@@ -7,7 +7,7 @@
 script = ExtResource("1_map")
 id = &"poison_swamp"
 display_name = "Giftsumpf"
-description = "Schlamm bremst dich. Giftige Tümpel verletzen dich und deine Gegner."
+description = "Schlamm bremst dich und deine Gegner. Giftige Tümpel verletzen alle."
 icon = ExtResource("2_icon")
 sort_order = 50
 scene_path = "res://scenes/maps/poison_swamp.tscn"

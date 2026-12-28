@@ -7,7 +7,7 @@
 script = ExtResource("1_map")
 id = &"shadow_realm"
 display_name = "Schattenreich"
-description = "Tiefe Dunkelheit. Nur im Schein der Laternen siehst du weit."
+description = "Tiefe Dunkelheit. Laternen spenden Licht, und Risse tragen dich fort."
 icon = ExtResource("2_icon")
 sort_order = 80
 scene_path = "res://scenes/maps/shadow_realm.tscn"

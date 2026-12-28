@@ -1,7 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/game/castle_column.tscn" id="column"]
-[ext_resource type="PackedScene" path="res://scenes/game/castle_wall.tscn" id="wall"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/cracked_wall.tscn" id="cracked_wall"]
+[ext_resource type="PackedScene" path="res://scenes/game/castle_wall.tscn" id="castle_wall"]
+[ext_resource type="PackedScene" path="res://scenes/game/castle_column.tscn" id="castle_column"]
 [ext_resource type="Material" path="res://assets/materials/castle_ground.tres" id="ground"]
 [ext_resource type="Material" path="res://assets/materials/scenery.tres" id="scenery"]
 [ext_resource type="Script" path="res://scripts/game/ground_cover.gd" id="cover"]
@@ -57,210 +58,196 @@ script = ExtResource("cover")
 chunk_meshes = Array[Mesh]([ExtResource("floor_1"), ExtResource("floor_2"), ExtResource("floor_3"), ExtResource("floor_4")])
 material = ExtResource("scenery")
 
-[node name="Wall01" parent="Props" instance=ExtResource("wall")]
-position = Vector3(-40, 0, -32)
-rotation_degrees = Vector3(0, 90, 0)
+[node name="CrackedWall01" parent="Props" instance=ExtResource("cracked_wall")]
+position = Vector3(-40.0, 0.0, -30.0)
 
-[node name="Column01" parent="Props" instance=ExtResource("column")]
-position = Vector3(-32.2, 0, -32.2)
-rotation_degrees = Vector3(0, 282, 0)
+[node name="CastleWall01" parent="Props" instance=ExtResource("castle_wall")]
+position = Vector3(-30.0, 0.0, -40.0)
+rotation_degrees = Vector3(0, 90.0, 0)
 
-[node name="Wall02" parent="Props" instance=ExtResource("wall")]
-position = Vector3(-40, 0, -16)
-rotation_degrees = Vector3(0, 90, 0)
+[node name="CastleColumn01" parent="Props" instance=ExtResource("castle_column")]
+position = Vector3(-30.0, 0.0, -30.0)
+rotation_degrees = Vector3(0, 210.0, 0)
 
-[node name="Wall03" parent="Props" instance=ExtResource("wall")]
-position = Vector3(-32, 0, -8)
-rotation_degrees = Vector3(0, 0, 0)
+[node name="CastleWall02" parent="Props" instance=ExtResource("castle_wall")]
+position = Vector3(-40.0, 0.0, -10.0)
 
-[node name="Wall04" parent="Props" instance=ExtResource("wall")]
-position = Vector3(-40, 0, 0)
-rotation_degrees = Vector3(0, 90, 0)
+[node name="CastleWall03" parent="Props" instance=ExtResource("castle_wall")]
+position = Vector3(-10.0, 0.0, -40.0)
+rotation_degrees = Vector3(0, 90.0, 0)
 
-[node name="Column02" parent="Props" instance=ExtResource("column")]
-position = Vector3(-33.1, 0, 0.1)
-rotation_degrees = Vector3(0, 1, 0)
+[node name="CastleColumn02" parent="Props" instance=ExtResource("castle_column")]
+position = Vector3(-10.0, 0.0, -30.0)
+rotation_degrees = Vector3(0, 230.0, 0)
 
-[node name="Wall05" parent="Props" instance=ExtResource("wall")]
-position = Vector3(-32, 0, 8)
-rotation_degrees = Vector3(0, 0, 0)
+[node name="CastleWall04" parent="Props" instance=ExtResource("castle_wall")]
+position = Vector3(10.0, 0.0, -40.0)
+rotation_degrees = Vector3(0, 90.0, 0)
 
-[node name="Wall06" parent="Props" instance=ExtResource("wall")]
-position = Vector3(-40, 0, 16)
-rotation_degrees = Vector3(0, 90, 0)
+[node name="CastleColumn03" parent="Props" instance=ExtResource("castle_column")]
+position = Vector3(10.0, 0.0, -30.0)
+rotation_degrees = Vector3(0, 250.0, 0)
 
-[node name="Column03" parent="Props" instance=ExtResource("column")]
-position = Vector3(-31.3, 0, 14.6)
-rotation_degrees = Vector3(0, 293, 0)
+[node name="CastleWall05" parent="Props" instance=ExtResource("castle_wall")]
+position = Vector3(-40.0, 0.0, 30.0)
 
-[node name="Wall07" parent="Props" instance=ExtResource("wall")]
-position = Vector3(-32, 0, 24)
-rotation_degrees = Vector3(0, 0, 0)
+[node name="CastleWall06" parent="Props" instance=ExtResource("castle_wall")]
+position = Vector3(30.0, 0.0, -40.0)
+rotation_degrees = Vector3(0, 90.0, 0)
 
-[node name="Wall08" parent="Props" instance=ExtResource("wall")]
-position = Vector3(-40, 0, 32)
-rotation_degrees = Vector3(0, 90, 0)
+[node name="CastleColumn04" parent="Props" instance=ExtResource("castle_column")]
+position = Vector3(30.0, 0.0, -30.0)
+rotation_degrees = Vector3(0, 270.0, 0)
 
-[node name="Column04" parent="Props" instance=ExtResource("column")]
-position = Vector3(-32.8, 0, 34.4)
-rotation_degrees = Vector3(0, 234, 0)
+[node name="CastleWall07" parent="Props" instance=ExtResource("castle_wall")]
+position = Vector3(-20.0, 0.0, -30.0)
 
-[node name="Wall09" parent="Props" instance=ExtResource("wall")]
-position = Vector3(-24, 0, -32)
-rotation_degrees = Vector3(0, 90, 0)
+[node name="CastleWall08" parent="Props" instance=ExtResource("castle_wall")]
+position = Vector3(-30.0, 0.0, -20.0)
+rotation_degrees = Vector3(0, 90.0, 0)
 
-[node name="Column05" parent="Props" instance=ExtResource("column")]
-position = Vector3(-14.3, 0, -34.3)
-rotation_degrees = Vector3(0, 15, 0)
+[node name="CastleColumn05" parent="Props" instance=ExtResource("castle_column")]
+position = Vector3(-30.0, 0.0, -10.0)
+rotation_degrees = Vector3(0, 270.0, 0)
 
-[node name="Wall10" parent="Props" instance=ExtResource("wall")]
-position = Vector3(-24, 0, -16)
-rotation_degrees = Vector3(0, 90, 0)
+[node name="CastleWall09" parent="Props" instance=ExtResource("castle_wall")]
+position = Vector3(-20.0, 0.0, -10.0)
 
-[node name="Column06" parent="Props" instance=ExtResource("column")]
-position = Vector3(-16.7, 0, -13.5)
-rotation_degrees = Vector3(0, 196, 0)
+[node name="CrackedWall02" parent="Props" instance=ExtResource("cracked_wall")]
+position = Vector3(-10.0, 0.0, -20.0)
+rotation_degrees = Vector3(0, 90.0, 0)
 
-[node name="Wall11" parent="Props" instance=ExtResource("wall")]
-position = Vector3(-24, 0, 0)
-rotation_degrees = Vector3(0, 90, 0)
+[node name="CastleColumn06" parent="Props" instance=ExtResource("castle_column")]
+position = Vector3(-10.0, 0.0, -10.0)
+rotation_degrees = Vector3(0, 290.0, 0)
 
-[node name="Column07" parent="Props" instance=ExtResource("column")]
-position = Vector3(-15.2, 0, 1.5)
-rotation_degrees = Vector3(0, 22, 0)
+[node name="CrackedWall03" parent="Props" instance=ExtResource("cracked_wall")]
+position = Vector3(-20.0, 0.0, 10.0)
 
-[node name="Wall12" parent="Props" instance=ExtResource("wall")]
-position = Vector3(-16, 0, 8)
-rotation_degrees = Vector3(0, 0, 0)
+[node name="CastleColumn07" parent="Props" instance=ExtResource("castle_column")]
+position = Vector3(10.0, 0.0, -10.0)
+rotation_degrees = Vector3(0, 310.0, 0)
 
-[node name="Wall13" parent="Props" instance=ExtResource("wall")]
-position = Vector3(-24, 0, 16)
-rotation_degrees = Vector3(0, 90, 0)
+[node name="CastleWall10" parent="Props" instance=ExtResource("castle_wall")]
+position = Vector3(-20.0, 0.0, 30.0)
 
-[node name="Column08" parent="Props" instance=ExtResource("column")]
-position = Vector3(-16.9, 0, 14.3)
-rotation_degrees = Vector3(0, 128, 0)
+[node name="CrackedWall04" parent="Props" instance=ExtResource("cracked_wall")]
+position = Vector3(30.0, 0.0, -20.0)
+rotation_degrees = Vector3(0, 90.0, 0)
 
-[node name="Wall14" parent="Props" instance=ExtResource("wall")]
-position = Vector3(-16, 0, 24)
-rotation_degrees = Vector3(0, 0, 0)
+[node name="CastleColumn08" parent="Props" instance=ExtResource("castle_column")]
+position = Vector3(30.0, 0.0, -10.0)
+rotation_degrees = Vector3(0, 330.0, 0)
 
-[node name="Wall15" parent="Props" instance=ExtResource("wall")]
-position = Vector3(-24, 0, 32)
-rotation_degrees = Vector3(0, 90, 0)
+[node name="CastleWall11" parent="Props" instance=ExtResource("castle_wall")]
+position = Vector3(0.0, 0.0, -30.0)
 
-[node name="Column09" parent="Props" instance=ExtResource("column")]
-position = Vector3(-17.5, 0, 31.8)
-rotation_degrees = Vector3(0, 310, 0)
+[node name="CrackedWall05" parent="Props" instance=ExtResource("cracked_wall")]
+position = Vector3(-30.0, 0.0, 0.0)
+rotation_degrees = Vector3(0, 90.0, 0)
 
-[node name="Column10" parent="Props" instance=ExtResource("column")]
-position = Vector3(-0.0, 0, -31.8)
-rotation_degrees = Vector3(0, 51, 0)
+[node name="CastleColumn09" parent="Props" instance=ExtResource("castle_column")]
+position = Vector3(-30.0, 0.0, 10.0)
+rotation_degrees = Vector3(0, 330.0, 0)
 
-[node name="Wall16" parent="Props" instance=ExtResource("wall")]
-position = Vector3(0, 0, -24)
-rotation_degrees = Vector3(0, 0, 0)
+[node name="CrackedWall06" parent="Props" instance=ExtResource("cracked_wall")]
+position = Vector3(0.0, 0.0, -10.0)
 
-[node name="Wall17" parent="Props" instance=ExtResource("wall")]
-position = Vector3(0, 0, -8)
-rotation_degrees = Vector3(0, 0, 0)
+[node name="CastleWall12" parent="Props" instance=ExtResource("castle_wall")]
+position = Vector3(-10.0, 0.0, 0.0)
+rotation_degrees = Vector3(0, 90.0, 0)
 
-[node name="Wall18" parent="Props" instance=ExtResource("wall")]
-position = Vector3(-8, 0, 16)
-rotation_degrees = Vector3(0, 90, 0)
+[node name="CastleColumn10" parent="Props" instance=ExtResource("castle_column")]
+position = Vector3(-10.0, 0.0, 10.0)
+rotation_degrees = Vector3(0, 350.0, 0)
 
-[node name="Column11" parent="Props" instance=ExtResource("column")]
-position = Vector3(-1.1, 0, 15.3)
-rotation_degrees = Vector3(0, 100, 0)
+[node name="CastleWall13" parent="Props" instance=ExtResource("castle_wall")]
+position = Vector3(0.0, 0.0, 10.0)
 
-[node name="Wall19" parent="Props" instance=ExtResource("wall")]
-position = Vector3(0, 0, 24)
-rotation_degrees = Vector3(0, 0, 0)
+[node name="CrackedWall07" parent="Props" instance=ExtResource("cracked_wall")]
+position = Vector3(10.0, 0.0, 0.0)
+rotation_degrees = Vector3(0, 90.0, 0)
 
-[node name="Wall20" parent="Props" instance=ExtResource("wall")]
-position = Vector3(-8, 0, 32)
-rotation_degrees = Vector3(0, 90, 0)
+[node name="CastleColumn11" parent="Props" instance=ExtResource("castle_column")]
+position = Vector3(10.0, 0.0, 10.0)
+rotation_degrees = Vector3(0, 10.0, 0)
 
-[node name="Wall21" parent="Props" instance=ExtResource("wall")]
-position = Vector3(16, 0, -40)
-rotation_degrees = Vector3(0, 0, 0)
+[node name="CrackedWall08" parent="Props" instance=ExtResource("cracked_wall")]
+position = Vector3(0.0, 0.0, 30.0)
 
-[node name="Wall22" parent="Props" instance=ExtResource("wall")]
-position = Vector3(8, 0, -32)
-rotation_degrees = Vector3(0, 90, 0)
+[node name="CastleWall14" parent="Props" instance=ExtResource("castle_wall")]
+position = Vector3(30.0, 0.0, 0.0)
+rotation_degrees = Vector3(0, 90.0, 0)
 
-[node name="Column12" parent="Props" instance=ExtResource("column")]
-position = Vector3(17.0, 0, -32.7)
-rotation_degrees = Vector3(0, 316, 0)
+[node name="CastleColumn12" parent="Props" instance=ExtResource("castle_column")]
+position = Vector3(30.0, 0.0, 10.0)
+rotation_degrees = Vector3(0, 30.0, 0)
 
-[node name="Wall23" parent="Props" instance=ExtResource("wall")]
-position = Vector3(8, 0, -16)
-rotation_degrees = Vector3(0, 90, 0)
+[node name="CrackedWall09" parent="Props" instance=ExtResource("cracked_wall")]
+position = Vector3(20.0, 0.0, -30.0)
 
-[node name="Column13" parent="Props" instance=ExtResource("column")]
-position = Vector3(17.9, 0, -17.9)
-rotation_degrees = Vector3(0, 169, 0)
+[node name="CastleColumn13" parent="Props" instance=ExtResource("castle_column")]
+position = Vector3(-30.0, 0.0, 30.0)
+rotation_degrees = Vector3(0, 30.0, 0)
 
-[node name="Column14" parent="Props" instance=ExtResource("column")]
-position = Vector3(14.4, 0, -0.9)
-rotation_degrees = Vector3(0, 236, 0)
+[node name="CastleWall15" parent="Props" instance=ExtResource("castle_wall")]
+position = Vector3(20.0, 0.0, -10.0)
 
-[node name="Wall24" parent="Props" instance=ExtResource("wall")]
-position = Vector3(16, 0, 8)
-rotation_degrees = Vector3(0, 0, 0)
+[node name="CastleWall16" parent="Props" instance=ExtResource("castle_wall")]
+position = Vector3(-10.0, 0.0, 20.0)
+rotation_degrees = Vector3(0, 90.0, 0)
 
-[node name="Column15" parent="Props" instance=ExtResource("column")]
-position = Vector3(18.4, 0, 16.0)
-rotation_degrees = Vector3(0, 7, 0)
+[node name="CastleColumn14" parent="Props" instance=ExtResource("castle_column")]
+position = Vector3(-10.0, 0.0, 30.0)
+rotation_degrees = Vector3(0, 50.0, 0)
 
-[node name="Wall25" parent="Props" instance=ExtResource("wall")]
-position = Vector3(16, 0, 24)
-rotation_degrees = Vector3(0, 0, 0)
+[node name="CastleWall17" parent="Props" instance=ExtResource("castle_wall")]
+position = Vector3(10.0, 0.0, 20.0)
+rotation_degrees = Vector3(0, 90.0, 0)
 
-[node name="Wall26" parent="Props" instance=ExtResource("wall")]
-position = Vector3(8, 0, 32)
-rotation_degrees = Vector3(0, 90, 0)
+[node name="CastleColumn15" parent="Props" instance=ExtResource("castle_column")]
+position = Vector3(10.0, 0.0, 30.0)
+rotation_degrees = Vector3(0, 70.0, 0)
 
-[node name="Column16" parent="Props" instance=ExtResource("column")]
-position = Vector3(14.1, 0, 30.8)
-rotation_degrees = Vector3(0, 84, 0)
+[node name="CrackedWall10" parent="Props" instance=ExtResource("cracked_wall")]
+position = Vector3(20.0, 0.0, 30.0)
 
-[node name="Wall27" parent="Props" instance=ExtResource("wall")]
-position = Vector3(32, 0, -40)
-rotation_degrees = Vector3(0, 0, 0)
+[node name="CrackedWall11" parent="Props" instance=ExtResource("cracked_wall")]
+position = Vector3(30.0, 0.0, 20.0)
+rotation_degrees = Vector3(0, 90.0, 0)
 
-[node name="Wall28" parent="Props" instance=ExtResource("wall")]
-position = Vector3(32, 0, -24)
-rotation_degrees = Vector3(0, 0, 0)
+[node name="CastleColumn16" parent="Props" instance=ExtResource("castle_column")]
+position = Vector3(30.0, 0.0, 30.0)
+rotation_degrees = Vector3(0, 90.0, 0)
 
-[node name="Column17" parent="Props" instance=ExtResource("column")]
-position = Vector3(29.8, 0, -18.4)
-rotation_degrees = Vector3(0, 71, 0)
+[node name="CastleColumn17" parent="Props" instance=ExtResource("castle_column")]
+position = Vector3(-24.0, 0.0, -16.0)
+rotation_degrees = Vector3(0, 336.0, 0)
 
-[node name="Wall29" parent="Props" instance=ExtResource("wall")]
-position = Vector3(24, 0, 0)
-rotation_degrees = Vector3(0, 90, 0)
+[node name="CastleColumn18" parent="Props" instance=ExtResource("castle_column")]
+position = Vector3(-16.0, 0.0, 24.0)
+rotation_degrees = Vector3(0, 344.0, 0)
 
-[node name="Wall30" parent="Props" instance=ExtResource("wall")]
-position = Vector3(32, 0, 8)
-rotation_degrees = Vector3(0, 0, 0)
+[node name="CastleColumn19" parent="Props" instance=ExtResource("castle_column")]
+position = Vector3(25.0, 0.0, 4.0)
+rotation_degrees = Vector3(0, 25.0, 0)
 
-[node name="Wall31" parent="Props" instance=ExtResource("wall")]
-position = Vector3(24, 0, 16)
-rotation_degrees = Vector3(0, 90, 0)
+[node name="CastleColumn20" parent="Props" instance=ExtResource("castle_column")]
+position = Vector3(15.0, 0.0, -24.0)
+rotation_degrees = Vector3(0, 15.0, 0)
 
-[node name="Column18" parent="Props" instance=ExtResource("column")]
-position = Vector3(33.9, 0, 16.2)
-rotation_degrees = Vector3(0, 264, 0)
+[node name="CastleColumn21" parent="Props" instance=ExtResource("castle_column")]
+position = Vector3(-36.0, 0.0, -4.0)
+rotation_degrees = Vector3(0, 324.0, 0)
 
-[node name="Wall32" parent="Props" instance=ExtResource("wall")]
-position = Vector3(32, 0, 24)
-rotation_degrees = Vector3(0, 0, 0)
+[node name="CastleColumn22" parent="Props" instance=ExtResource("castle_column")]
+position = Vector3(4.0, 0.0, 36.0)
+rotation_degrees = Vector3(0, 4.0, 0)
 
-[node name="Wall33" parent="Props" instance=ExtResource("wall")]
-position = Vector3(24, 0, 32)
-rotation_degrees = Vector3(0, 90, 0)
+[node name="CastleColumn23" parent="Props" instance=ExtResource("castle_column")]
+position = Vector3(36.0, 0.0, 16.0)
+rotation_degrees = Vector3(0, 36.0, 0)
 
-[node name="Column19" parent="Props" instance=ExtResource("column")]
-position = Vector3(32.7, 0, 31.2)
-rotation_degrees = Vector3(0, 59, 0)
+[node name="CastleColumn24" parent="Props" instance=ExtResource("castle_column")]
+position = Vector3(-3.0, 0.0, -23.0)
+rotation_degrees = Vector3(0, 357.0, 0)

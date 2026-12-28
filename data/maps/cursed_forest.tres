@@ -7,7 +7,7 @@
 script = ExtResource("1_map")
 id = &"cursed_forest"
 display_name = "Verfluchter Wald"
-description = "Skelette, Goblins und Zombies zwischen alten Bäumen. Am Ende wartet der Waldkönig."
+description = "Skelette, Goblins und Zombies zwischen alten Bäumen. Dornenhecken kannst du zerschlagen."
 icon = ExtResource("2_icon")
 sort_order = 10
 scene_path = "res://scenes/maps/cursed_forest.tscn"

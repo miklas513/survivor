@@ -1,7 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/hazards/toxic_pool.tscn" id="toxic"]
-[ext_resource type="PackedScene" path="res://scenes/hazards/mud_pool.tscn" id="mud"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/mud_pool.tscn" id="mud_pool"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/toxic_pool.tscn" id="toxic_pool"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/spore_pod.tscn" id="spore_pod"]
 [ext_resource type="PackedScene" path="res://scenes/game/mangrove.tscn" id="mangrove"]
 [ext_resource type="PackedScene" path="res://scenes/game/mossy_rock.tscn" id="mossy_rock"]
 [ext_resource type="Material" path="res://assets/materials/swamp_ground.tres" id="ground"]
@@ -59,80 +60,65 @@ script = ExtResource("cover")
 chunk_meshes = Array[Mesh]([ExtResource("floor_1"), ExtResource("floor_2"), ExtResource("floor_3"), ExtResource("floor_4")])
 material = ExtResource("scenery")
 
-[node name="Tree01" parent="Props" instance=ExtResource("mangrove")]
-position = Vector3(-29.8, 0, -36.2)
-rotation_degrees = Vector3(0, 152, 0)
-scale = Vector3(0.94, 0.94, 0.94)
+[node name="SporePod01" parent="Props" instance=ExtResource("spore_pod")]
+position = Vector3(8.0, 0.0, -8.0)
+rotation_degrees = Vector3(0, 40.0, 0)
+
+[node name="SporePod02" parent="Props" instance=ExtResource("spore_pod")]
+position = Vector3(-8.5, 0.0, 8.0)
+rotation_degrees = Vector3(0, 317.5, 0)
+
+[node name="SporePod03" parent="Props" instance=ExtResource("spore_pod")]
+position = Vector3(24.0, 0.0, -24.0)
+rotation_degrees = Vector3(0, 120.0, 0)
+
+[node name="SporePod04" parent="Props" instance=ExtResource("spore_pod")]
+position = Vector3(-24.0, 0.0, 8.5)
+rotation_degrees = Vector3(0, 240.0, 0)
+
+[node name="SporePod05" parent="Props" instance=ExtResource("spore_pod")]
+position = Vector3(8.0, 0.0, 24.0)
+rotation_degrees = Vector3(0, 40.0, 0)
+
+[node name="SporePod06" parent="Props" instance=ExtResource("spore_pod")]
+position = Vector3(-24.0, 0.0, -24.0)
+rotation_degrees = Vector3(0, 240.0, 0)
+
+[node name="SporePod07" parent="Props" instance=ExtResource("spore_pod")]
+position = Vector3(24.0, 0.0, 24.0)
+rotation_degrees = Vector3(0, 120.0, 0)
+
+[node name="SporePod08" parent="Props" instance=ExtResource("spore_pod")]
+position = Vector3(39.0, 0.0, -8.0)
+rotation_degrees = Vector3(0, 195.0, 0)
+
+[node name="SporePod09" parent="Props" instance=ExtResource("spore_pod")]
+position = Vector3(-24.0, 0.0, 39.0)
+rotation_degrees = Vector3(0, 240.0, 0)
+
+[node name="SporePod10" parent="Props" instance=ExtResource("spore_pod")]
+position = Vector3(-8.0, 0.0, 23.0)
+rotation_degrees = Vector3(0, 320.0, 0)
 
 [node name="Rock01" parent="Props" instance=ExtResource("mossy_rock")]
 position = Vector3(-22.3, 0, -35.7)
 rotation_degrees = Vector3(0, 47, 0)
 scale = Vector3(1.04, 1.04, 1.04)
 
-[node name="Tree02" parent="Props" instance=ExtResource("mangrove")]
-position = Vector3(1.7, 0, -35.5)
-rotation_degrees = Vector3(0, 81, 0)
-scale = Vector3(1.01, 1.01, 1.01)
-
 [node name="Rock02" parent="Props" instance=ExtResource("mossy_rock")]
 position = Vector3(9.7, 0, -35.4)
 rotation_degrees = Vector3(0, 266, 0)
 scale = Vector3(0.81, 0.81, 0.81)
-
-[node name="Tree03" parent="Props" instance=ExtResource("mangrove")]
-position = Vector3(18.2, 0, -36.5)
-rotation_degrees = Vector3(0, 252, 0)
-scale = Vector3(1.09, 1.09, 1.09)
-
-[node name="Rock03" parent="Props" instance=ExtResource("mossy_rock")]
-position = Vector3(34.2, 0, -35.9)
-rotation_degrees = Vector3(0, 353, 0)
-scale = Vector3(0.86, 0.86, 0.86)
-
-[node name="Tree04" parent="Props" instance=ExtResource("mangrove")]
-position = Vector3(-17.9, 0, -28.3)
-rotation_degrees = Vector3(0, 151, 0)
-scale = Vector3(1.32, 1.32, 1.32)
 
 [node name="Tree05" parent="Props" instance=ExtResource("mangrove")]
 position = Vector3(-10.6, 0, -27.5)
 rotation_degrees = Vector3(0, 200, 0)
 scale = Vector3(1.01, 1.01, 1.01)
 
-[node name="Tree06" parent="Props" instance=ExtResource("mangrove")]
-position = Vector3(-2.4, 0, -27.7)
-rotation_degrees = Vector3(0, 71, 0)
-scale = Vector3(1.33, 1.33, 1.33)
-
 [node name="Rock04" parent="Props" instance=ExtResource("mossy_rock")]
 position = Vector3(38.2, 0, -27.5)
 rotation_degrees = Vector3(0, 311, 0)
 scale = Vector3(0.88, 0.88, 0.88)
-
-[node name="Tree07" parent="Props" instance=ExtResource("mangrove")]
-position = Vector3(-30.1, 0, -20.1)
-rotation_degrees = Vector3(0, 281, 0)
-scale = Vector3(1.02, 1.02, 1.02)
-
-[node name="Tree08" parent="Props" instance=ExtResource("mangrove")]
-position = Vector3(-13.5, 0, -19.7)
-rotation_degrees = Vector3(0, 265, 0)
-scale = Vector3(1.28, 1.28, 1.28)
-
-[node name="Tree09" parent="Props" instance=ExtResource("mangrove")]
-position = Vector3(2.2, 0, -20.5)
-rotation_degrees = Vector3(0, 60, 0)
-scale = Vector3(0.95, 0.95, 0.95)
-
-[node name="Rock05" parent="Props" instance=ExtResource("mossy_rock")]
-position = Vector3(25.6, 0, -19.8)
-rotation_degrees = Vector3(0, 247, 0)
-scale = Vector3(1.00, 1.00, 1.00)
-
-[node name="Tree10" parent="Props" instance=ExtResource("mangrove")]
-position = Vector3(34.3, 0, -20.0)
-rotation_degrees = Vector3(0, 95, 0)
-scale = Vector3(1.19, 1.19, 1.19)
 
 [node name="Rock06" parent="Props" instance=ExtResource("mossy_rock")]
 position = Vector3(-25.8, 0, -11.4)
@@ -144,40 +130,10 @@ position = Vector3(-9.7, 0, -11.9)
 rotation_degrees = Vector3(0, 172, 0)
 scale = Vector3(0.88, 0.88, 0.88)
 
-[node name="Tree11" parent="Props" instance=ExtResource("mangrove")]
-position = Vector3(6.5, 0, -11.7)
-rotation_degrees = Vector3(0, 165, 0)
-scale = Vector3(1.30, 1.30, 1.30)
-
-[node name="Rock08" parent="Props" instance=ExtResource("mossy_rock")]
-position = Vector3(13.4, 0, -11.9)
-rotation_degrees = Vector3(0, 109, 0)
-scale = Vector3(1.00, 1.00, 1.00)
-
-[node name="Tree12" parent="Props" instance=ExtResource("mangrove")]
-position = Vector3(29.8, 0, -12.1)
-rotation_degrees = Vector3(0, 254, 0)
-scale = Vector3(0.91, 0.91, 0.91)
-
 [node name="Tree13" parent="Props" instance=ExtResource("mangrove")]
 position = Vector3(37.6, 0, -12.1)
 rotation_degrees = Vector3(0, 348, 0)
 scale = Vector3(1.20, 1.20, 1.20)
-
-[node name="Rock09" parent="Props" instance=ExtResource("mossy_rock")]
-position = Vector3(-30.4, 0, -3.6)
-rotation_degrees = Vector3(0, 73, 0)
-scale = Vector3(0.91, 0.91, 0.91)
-
-[node name="Tree14" parent="Props" instance=ExtResource("mangrove")]
-position = Vector3(-21.8, 0, -3.5)
-rotation_degrees = Vector3(0, 51, 0)
-scale = Vector3(1.02, 1.02, 1.02)
-
-[node name="Tree15" parent="Props" instance=ExtResource("mangrove")]
-position = Vector3(-14.2, 0, -4.4)
-rotation_degrees = Vector3(0, 158, 0)
-scale = Vector3(1.25, 1.25, 1.25)
 
 [node name="Rock10" parent="Props" instance=ExtResource("mossy_rock")]
 position = Vector3(-6.0, 0, -4.5)
@@ -189,16 +145,6 @@ position = Vector3(25.5, 0, -4.0)
 rotation_degrees = Vector3(0, 242, 0)
 scale = Vector3(0.91, 0.91, 0.91)
 
-[node name="Tree17" parent="Props" instance=ExtResource("mangrove")]
-position = Vector3(33.9, 0, -3.6)
-rotation_degrees = Vector3(0, 52, 0)
-scale = Vector3(0.98, 0.98, 0.98)
-
-[node name="Tree18" parent="Props" instance=ExtResource("mangrove")]
-position = Vector3(-34.2, 0, 4.4)
-rotation_degrees = Vector3(0, 71, 0)
-scale = Vector3(0.92, 0.92, 0.92)
-
 [node name="Tree19" parent="Props" instance=ExtResource("mangrove")]
 position = Vector3(-26.5, 0, 4.4)
 rotation_degrees = Vector3(0, 51, 0)
@@ -208,16 +154,6 @@ scale = Vector3(1.29, 1.29, 1.29)
 position = Vector3(6.3, 0, 4.1)
 rotation_degrees = Vector3(0, 157, 0)
 scale = Vector3(0.91, 0.91, 0.91)
-
-[node name="Tree21" parent="Props" instance=ExtResource("mangrove")]
-position = Vector3(14.2, 0, 4.1)
-rotation_degrees = Vector3(0, 354, 0)
-scale = Vector3(1.32, 1.32, 1.32)
-
-[node name="Tree22" parent="Props" instance=ExtResource("mangrove")]
-position = Vector3(29.8, 0, 3.6)
-rotation_degrees = Vector3(0, 285, 0)
-scale = Vector3(1.11, 1.11, 1.11)
 
 [node name="Tree23" parent="Props" instance=ExtResource("mangrove")]
 position = Vector3(38.5, 0, 4.3)
@@ -234,25 +170,10 @@ position = Vector3(-6.6, 0, 12.5)
 rotation_degrees = Vector3(0, 146, 0)
 scale = Vector3(1.21, 1.21, 1.21)
 
-[node name="Tree26" parent="Props" instance=ExtResource("mangrove")]
-position = Vector3(18.3, 0, 11.8)
-rotation_degrees = Vector3(0, 188, 0)
-scale = Vector3(0.92, 0.92, 0.92)
-
 [node name="Rock11" parent="Props" instance=ExtResource("mossy_rock")]
 position = Vector3(-26.5, 0, 19.9)
 rotation_degrees = Vector3(0, 324, 0)
 scale = Vector3(0.85, 0.85, 0.85)
-
-[node name="Tree27" parent="Props" instance=ExtResource("mangrove")]
-position = Vector3(-10.0, 0, 20.3)
-rotation_degrees = Vector3(0, 14, 0)
-scale = Vector3(1.06, 1.06, 1.06)
-
-[node name="Rock12" parent="Props" instance=ExtResource("mossy_rock")]
-position = Vector3(-2.5, 0, 20.0)
-rotation_degrees = Vector3(0, 144, 0)
-scale = Vector3(1.02, 1.02, 1.02)
 
 [node name="Tree28" parent="Props" instance=ExtResource("mangrove")]
 position = Vector3(5.7, 0, 20.2)
@@ -274,35 +195,10 @@ position = Vector3(-13.5, 0, 27.6)
 rotation_degrees = Vector3(0, 143, 0)
 scale = Vector3(1.26, 1.26, 1.26)
 
-[node name="Tree32" parent="Props" instance=ExtResource("mangrove")]
-position = Vector3(2.3, 0, 28.4)
-rotation_degrees = Vector3(0, 47, 0)
-scale = Vector3(1.12, 1.12, 1.12)
-
-[node name="Rock13" parent="Props" instance=ExtResource("mossy_rock")]
-position = Vector3(26.2, 0, 27.4)
-rotation_degrees = Vector3(0, 160, 0)
-scale = Vector3(1.00, 1.00, 1.00)
-
-[node name="Tree33" parent="Props" instance=ExtResource("mangrove")]
-position = Vector3(-1.9, 0, 36.2)
-rotation_degrees = Vector3(0, 324, 0)
-scale = Vector3(1.11, 1.11, 1.11)
-
 [node name="Tree34" parent="Props" instance=ExtResource("mangrove")]
 position = Vector3(6.5, 0, 35.9)
 rotation_degrees = Vector3(0, 245, 0)
 scale = Vector3(1.35, 1.35, 1.35)
-
-[node name="Tree35" parent="Props" instance=ExtResource("mangrove")]
-position = Vector3(21.8, 0, 35.7)
-rotation_degrees = Vector3(0, 126, 0)
-scale = Vector3(1.17, 1.17, 1.17)
-
-[node name="Rock14" parent="Props" instance=ExtResource("mossy_rock")]
-position = Vector3(30.2, 0, 36.1)
-rotation_degrees = Vector3(0, 46, 0)
-scale = Vector3(0.94, 0.94, 0.94)
 
 [node name="Rock15" parent="Props" instance=ExtResource("mossy_rock")]
 position = Vector3(38.5, 0, 36.0)
@@ -311,152 +207,131 @@ scale = Vector3(1.02, 1.02, 1.02)
 
 [node name="Hazards" type="Node3D" parent="."]
 
-[node name="Mud01" parent="Hazards" instance=ExtResource("mud")]
-position = Vector3(-17.8, 0, 13.8)
-rotation_degrees = Vector3(0, 46, 0)
-scale = Vector3(0.96, 1, 0.96)
+[node name="MudPool01" parent="Hazards" instance=ExtResource("mud_pool")]
+position = Vector3(-31.85, 0.006, -31.2)
+rotation_degrees = Vector3(0, 101.2, 0)
+scale = Vector3(3.05, 1, 3.05)
 
-[node name="Mud02" parent="Hazards" instance=ExtResource("mud")]
-position = Vector3(-0.4, 0, -15.4)
-rotation_degrees = Vector3(0, 259, 0)
-scale = Vector3(0.90, 1, 0.90)
+[node name="MudPool02" parent="Hazards" instance=ExtResource("mud_pool")]
+position = Vector3(-31.15, 0.012, 0.53)
+rotation_degrees = Vector3(0, 292.0, 0)
+scale = Vector3(2.65, 1, 2.65)
 
-[node name="Toxic01" parent="Hazards" instance=ExtResource("toxic")]
-position = Vector3(-37.2, 0, -30.9)
-rotation_degrees = Vector3(0, 320, 0)
-scale = Vector3(1.27, 1, 1.27)
+[node name="MudPool03" parent="Hazards" instance=ExtResource("mud_pool")]
+position = Vector3(-31.82, 0.018, 16.22)
+rotation_degrees = Vector3(0, 354.9, 0)
+scale = Vector3(2.7, 1, 2.7)
 
-[node name="Toxic02" parent="Hazards" instance=ExtResource("toxic")]
-position = Vector3(-11.2, 0, -1.1)
-rotation_degrees = Vector3(0, 293, 0)
-scale = Vector3(1.17, 1, 1.17)
+[node name="MudPool04" parent="Hazards" instance=ExtResource("mud_pool")]
+position = Vector3(-32.78, 0.024, 32.36)
+rotation_degrees = Vector3(0, 350.5, 0)
+scale = Vector3(2.7, 1, 2.7)
 
-[node name="Mud03" parent="Hazards" instance=ExtResource("mud")]
-position = Vector3(-29.1, 0, 9.7)
-rotation_degrees = Vector3(0, 64, 0)
-scale = Vector3(0.82, 1, 0.82)
+[node name="MudPool05" parent="Hazards" instance=ExtResource("mud_pool")]
+position = Vector3(-16.39, 0.03, -31.33)
+rotation_degrees = Vector3(0, 286.5, 0)
+scale = Vector3(2.95, 1, 2.95)
 
-[node name="Mud04" parent="Hazards" instance=ExtResource("mud")]
-position = Vector3(-30.6, 0, 17.7)
-rotation_degrees = Vector3(0, 354, 0)
-scale = Vector3(0.99, 1, 0.99)
+[node name="MudPool06" parent="Hazards" instance=ExtResource("mud_pool")]
+position = Vector3(-15.77, 0.036, -15.39)
+rotation_degrees = Vector3(0, 359.9, 0)
+scale = Vector3(2.95, 1, 2.95)
 
-[node name="Mud05" parent="Hazards" instance=ExtResource("mud")]
-position = Vector3(-38.0, 0, -13.8)
-rotation_degrees = Vector3(0, 196, 0)
-scale = Vector3(0.97, 1, 0.97)
+[node name="MudPool07" parent="Hazards" instance=ExtResource("mud_pool")]
+position = Vector3(-16.89, 0.042, -0.19)
+rotation_degrees = Vector3(0, 58.3, 0)
+scale = Vector3(3.05, 1, 3.05)
 
-[node name="Toxic03" parent="Hazards" instance=ExtResource("toxic")]
-position = Vector3(21.7, 0, 7.5)
-rotation_degrees = Vector3(0, 88, 0)
-scale = Vector3(1.29, 1, 1.29)
+[node name="MudPool08" parent="Hazards" instance=ExtResource("mud_pool")]
+position = Vector3(-15.93, 0.048, 15.0)
+rotation_degrees = Vector3(0, 132.9, 0)
+scale = Vector3(2.8, 1, 2.8)
 
-[node name="Toxic04" parent="Hazards" instance=ExtResource("toxic")]
-position = Vector3(9.0, 0, -2.0)
-rotation_degrees = Vector3(0, 107, 0)
-scale = Vector3(1.24, 1, 1.24)
+[node name="MudPool09" parent="Hazards" instance=ExtResource("mud_pool")]
+position = Vector3(-0.12, 0.054, -16.79)
+rotation_degrees = Vector3(0, 136.9, 0)
+scale = Vector3(2.75, 1, 2.75)
 
-[node name="Mud06" parent="Hazards" instance=ExtResource("mud")]
-position = Vector3(21.2, 0, -32.9)
-rotation_degrees = Vector3(0, 203, 0)
-scale = Vector3(0.80, 1, 0.80)
+[node name="MudPool10" parent="Hazards" instance=ExtResource("mud_pool")]
+position = Vector3(0.33, 0.06, 15.82)
+rotation_degrees = Vector3(0, 347.3, 0)
+scale = Vector3(2.8, 1, 2.8)
 
-[node name="Mud07" parent="Hazards" instance=ExtResource("mud")]
-position = Vector3(-19.8, 0, -15.4)
-rotation_degrees = Vector3(0, 298, 0)
-scale = Vector3(1.18, 1, 1.18)
+[node name="MudPool11" parent="Hazards" instance=ExtResource("mud_pool")]
+position = Vector3(1.15, 0.066, 31.78)
+rotation_degrees = Vector3(0, 103.9, 0)
+scale = Vector3(2.6, 1, 2.6)
 
-[node name="Mud08" parent="Hazards" instance=ExtResource("mud")]
-position = Vector3(15.8, 0, -18.4)
-rotation_degrees = Vector3(0, 6, 0)
-scale = Vector3(0.87, 1, 0.87)
+[node name="MudPool12" parent="Hazards" instance=ExtResource("mud_pool")]
+position = Vector3(15.76, 0.072, -32.69)
+rotation_degrees = Vector3(0, 307.4, 0)
+scale = Vector3(2.9, 1, 2.9)
 
-[node name="Toxic05" parent="Hazards" instance=ExtResource("toxic")]
-position = Vector3(-36.6, 0, -21.5)
-rotation_degrees = Vector3(0, 109, 0)
-scale = Vector3(0.90, 1, 0.90)
+[node name="MudPool13" parent="Hazards" instance=ExtResource("mud_pool")]
+position = Vector3(15.21, 0.078, -16.74)
+rotation_degrees = Vector3(0, 312.1, 0)
+scale = Vector3(2.95, 1, 2.95)
 
-[node name="Toxic06" parent="Hazards" instance=ExtResource("toxic")]
-position = Vector3(10.8, 0, 30.3)
-rotation_degrees = Vector3(0, 147, 0)
-scale = Vector3(1.21, 1, 1.21)
+[node name="MudPool14" parent="Hazards" instance=ExtResource("mud_pool")]
+position = Vector3(16.71, 0.084, -0.79)
+rotation_degrees = Vector3(0, 62.1, 0)
+scale = Vector3(2.95, 1, 2.95)
 
-[node name="Mud09" parent="Hazards" instance=ExtResource("mud")]
-position = Vector3(-32.4, 0, 34.8)
-rotation_degrees = Vector3(0, 66, 0)
-scale = Vector3(1.26, 1, 1.26)
+[node name="MudPool15" parent="Hazards" instance=ExtResource("mud_pool")]
+position = Vector3(16.55, 0.09, 32.77)
+rotation_degrees = Vector3(0, 26.2, 0)
+scale = Vector3(2.9, 1, 2.9)
 
-[node name="Mud10" parent="Hazards" instance=ExtResource("mud")]
-position = Vector3(1.7, 0, 23.8)
-rotation_degrees = Vector3(0, 273, 0)
-scale = Vector3(0.84, 1, 0.84)
+[node name="MudPool16" parent="Hazards" instance=ExtResource("mud_pool")]
+position = Vector3(31.96, 0.096, -16.09)
+rotation_degrees = Vector3(0, 225.9, 0)
+scale = Vector3(2.8, 1, 2.8)
 
-[node name="Mud11" parent="Hazards" instance=ExtResource("mud")]
-position = Vector3(6.7, 0, -32.2)
-rotation_degrees = Vector3(0, 30, 0)
-scale = Vector3(0.89, 1, 0.89)
+[node name="MudPool17" parent="Hazards" instance=ExtResource("mud_pool")]
+position = Vector3(31.77, 0.102, -0.34)
+rotation_degrees = Vector3(0, 279.2, 0)
+scale = Vector3(2.95, 1, 2.95)
 
-[node name="Toxic07" parent="Hazards" instance=ExtResource("toxic")]
-position = Vector3(31.0, 0, -30.0)
-rotation_degrees = Vector3(0, 242, 0)
-scale = Vector3(1.31, 1, 1.31)
+[node name="MudPool18" parent="Hazards" instance=ExtResource("mud_pool")]
+position = Vector3(32.49, 0.108, 31.92)
+rotation_degrees = Vector3(0, 332.3, 0)
+scale = Vector3(2.6, 1, 2.6)
 
-[node name="Toxic08" parent="Hazards" instance=ExtResource("toxic")]
-position = Vector3(9.2, 0, 17.9)
-rotation_degrees = Vector3(0, 89, 0)
-scale = Vector3(1.17, 1, 1.17)
+[node name="ToxicPool01" parent="Hazards" instance=ExtResource("toxic_pool")]
+position = Vector3(-32.0, 0.0, -16.0)
+rotation_degrees = Vector3(0, 328.0, 0)
+scale = Vector3(1.1, 1, 1.1)
 
-[node name="Mud12" parent="Hazards" instance=ExtResource("mud")]
-position = Vector3(-10.2, 0, -15.6)
-rotation_degrees = Vector3(0, 256, 0)
-scale = Vector3(0.91, 1, 0.91)
+[node name="ToxicPool02" parent="Hazards" instance=ExtResource("toxic_pool")]
+position = Vector3(16.0, 0.0, 16.0)
+rotation_degrees = Vector3(0, 16.0, 0)
+scale = Vector3(1.2, 1, 1.2)
 
-[node name="Mud13" parent="Hazards" instance=ExtResource("mud")]
-position = Vector3(37.4, 0, 15.8)
-rotation_degrees = Vector3(0, 168, 0)
-scale = Vector3(0.94, 1, 0.94)
+[node name="ToxicPool03" parent="Hazards" instance=ExtResource("toxic_pool")]
+position = Vector3(-16.0, 0.0, 32.0)
+rotation_degrees = Vector3(0, 344.0, 0)
+scale = Vector3(1.1, 1, 1.1)
 
-[node name="Mud14" parent="Hazards" instance=ExtResource("mud")]
-position = Vector3(-6.5, 0, 25.4)
-rotation_degrees = Vector3(0, 93, 0)
-scale = Vector3(0.82, 1, 0.82)
+[node name="ToxicPool04" parent="Hazards" instance=ExtResource("toxic_pool")]
+position = Vector3(32.0, 0.0, -32.0)
+rotation_degrees = Vector3(0, 32.0, 0)
+scale = Vector3(1.2, 1, 1.2)
 
-[node name="Toxic09" parent="Hazards" instance=ExtResource("toxic")]
-position = Vector3(26.6, 0, 22.7)
-rotation_degrees = Vector3(0, 195, 0)
-scale = Vector3(0.93, 1, 0.93)
+[node name="ToxicPool05" parent="Hazards" instance=ExtResource("toxic_pool")]
+position = Vector3(0.0, 0.0, -32.0)
+scale = Vector3(1.1, 1, 1.1)
 
-[node name="Toxic10" parent="Hazards" instance=ExtResource("toxic")]
-position = Vector3(-25.7, 0, -32.4)
-rotation_degrees = Vector3(0, 93, 0)
-scale = Vector3(1.20, 1, 1.20)
+[node name="ToxicPool06" parent="Hazards" instance=ExtResource("toxic_pool")]
+position = Vector3(32.0, 0.0, 16.0)
+rotation_degrees = Vector3(0, 32.0, 0)
+scale = Vector3(1.1, 1, 1.1)
 
-[node name="Mud15" parent="Hazards" instance=ExtResource("mud")]
-position = Vector3(-8.2, 0, -24.8)
-rotation_degrees = Vector3(0, 231, 0)
-scale = Vector3(1.10, 1, 1.10)
+[node name="ToxicPool07" parent="Hazards" instance=ExtResource("toxic_pool")]
+position = Vector3(-8.0, 0.0, -24.0)
+rotation_degrees = Vector3(0, 352.0, 0)
+scale = Vector3(0.9, 1, 0.9)
 
-[node name="Mud16" parent="Hazards" instance=ExtResource("mud")]
-position = Vector3(21.0, 0, -8.8)
-rotation_degrees = Vector3(0, 117, 0)
-scale = Vector3(1.24, 1, 1.24)
-
-[node name="Mud17" parent="Hazards" instance=ExtResource("mud")]
-position = Vector3(36.8, 0, 7.3)
-rotation_degrees = Vector3(0, 185, 0)
-scale = Vector3(1.14, 1, 1.14)
-
-[node name="Toxic11" parent="Hazards" instance=ExtResource("toxic")]
-position = Vector3(6.6, 0, -20.6)
-rotation_degrees = Vector3(0, 153, 0)
-scale = Vector3(1.05, 1, 1.05)
-
-[node name="Toxic12" parent="Hazards" instance=ExtResource("toxic")]
-position = Vector3(-27.6, 0, 28.8)
-rotation_degrees = Vector3(0, 129, 0)
-scale = Vector3(0.81, 1, 0.81)
-
-[node name="Mud18" parent="Hazards" instance=ExtResource("mud")]
-position = Vector3(-10.5, 0, 35.9)
-rotation_degrees = Vector3(0, 359, 0)
-scale = Vector3(1.19, 1, 1.19)
+[node name="ToxicPool08" parent="Hazards" instance=ExtResource("toxic_pool")]
+position = Vector3(24.0, 0.0, 7.5)
+rotation_degrees = Vector3(0, 24.0, 0)
+scale = Vector3(0.9, 1, 0.9)
