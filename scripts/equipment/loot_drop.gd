@@ -74,8 +74,10 @@ func _fly_to_hero() -> void:
 	var tween := create_tween()
 	tween.set_parallel()
 	tween.tween_method(_show_light, 1.0, 0.0, FLIGHT_SECONDS)
-	tween.tween_method(_approach_hero.bind(_item.global_position), 0.0, 1.0, FLIGHT_SECONDS).set_ease(
-		Tween.EASE_IN
+	(
+		tween
+		. tween_method(_approach_hero.bind(_item.global_position), 0.0, 1.0, FLIGHT_SECONDS)
+		. set_ease(Tween.EASE_IN)
 	)
 	tween.chain().tween_callback(_collect)
 

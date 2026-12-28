@@ -27,9 +27,7 @@ func show_items(found: Array[EquipmentItem], sold: Array[EquipmentItem]) -> void
 	visible = not found.is_empty()
 
 
-func _create_card(
-	item: EquipmentItem, catalog: EquipmentCatalog, is_sold: bool
-) -> PanelContainer:
+func _create_card(item: EquipmentItem, catalog: EquipmentCatalog, is_sold: bool) -> PanelContainer:
 	var rarity := catalog.get_rarity(item.rarity)
 	var info := CardBuilder.create_column(2)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL

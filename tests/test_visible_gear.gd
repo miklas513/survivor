@@ -122,7 +122,9 @@ func _check_comparison() -> void:
 	_expect(is_equal_approx(changes[&"armor"], -0.02), "lost armour is shown")
 	_expect(is_equal_approx(changes[&"max_health"], 10.0), "new health is shown")
 	_expect(advisor.is_improvement(MAGE, other), "the better item is recommended")
-	_expect(_catalog.get_stat(&"armor").describe_change(-0.02) == "−2 % Rüstung", "losses read well")
+	_expect(
+		_catalog.get_stat(&"armor").describe_change(-0.02) == "−2 % Rüstung", "losses read well"
+	)
 	_expect(inventory.get_worn(MAGE)[&"chest"] == worn, "comparing changes nothing")
 
 
