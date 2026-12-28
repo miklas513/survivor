@@ -225,6 +225,7 @@ func _capture_base_offsets() -> void:
 	for control in [
 		_hp_box,
 		_quest_label,
+		_mission_panel,
 		_timer_panel,
 		_timer_label,
 		_current_wave_label,
