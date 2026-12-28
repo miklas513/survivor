@@ -156,12 +156,16 @@ func _spawn_near_player(
 	if player == null or scene == null:
 		return null
 
+	var free_offset := Obstacles.find_free_offset(get_world_3d(), player.global_position, offset)
+	return _spawn_at(scene, player.global_position + free_offset, definition)
+
+
+func _spawn_at(scene: PackedScene, place: Vector3, definition: EnemyDefinition = null) -> Node3D:
 	var enemy := scene.instantiate() as Node3D
 	if definition != null:
 		enemy.set("definition", definition)
+	enemy.position = place
 	add_child(enemy)
-	var free_offset := Obstacles.find_free_offset(get_world_3d(), player.global_position, offset)
-	enemy.global_position = player.global_position + free_offset
 	if enemy.has_method("setup"):
 		enemy.call("setup", _current_difficulty())
 	return enemy
