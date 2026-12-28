@@ -720,6 +720,30 @@ func apply_to(player, hero_id) -> void               # called by game.gd for the
   selected hero; `open_for_hero(tree, hero_id, return_scene)` of `scripts/ui/equipment.gd` opens it for another one.
 - Tests: `tests/test_equipment.tscn`, `tests/test_equipment_heroes.tscn` (loadouts, migration), `tests/test_equipment_screen.tscn`.
 
+### Visible equipment
+
+- **Drop:** `BossLoot` saves the item first, then a `LootDrop` (`scenes/equipment/loot_drop.tscn`) jumps out of the giver, rests with a
+  beam in the rarity colour and flies to the hero. When it lands, `LootBanner` names it. A drop of a mini-boss pauses with the game,
+  so it plays after the reward choice. Drops of the final boss ignore the pause: `is_presenting()` is true until `presented` fires,
+  and the result screen waits for that (about 2.8 s). New sources of loot call `_present(item, catalog, giver)`.
+- **Result:** `LootPanel` lists `get_found_items()` (`get_sold_items()` were sold because the bag was full) beside the statistics.
+- **New items:** `EquipmentItem.is_new` is saved as `new` with the item. `EquipmentInventory.add()` sets it, `mark_all_seen()` clears it
+  when the equipment screen opens; the marks stay for that visit. Items of older saves have no field and count as seen.
+  `CountBadge` shows `get_new_items().size()` on the main menu.
+- **Comparison:** `EquipmentAdvisor.get_changes(hero_id, item)` is the difference of the totals after a swap, so gained and lost set
+  bonuses count. The rating of values (`EquipmentCatalog.rate()`) is the sum of `value / value_max`: one perfect common roll is one
+  point, whatever the stat. An item is better when the rating of its changes is above 0.01.
+- **„Beste anlegen“:** `wear_best(hero_id)` puts on the combination with the highest rating including set bonuses, from the bag and
+  the hero's own items, never from other heroes. It keeps only the best plan per combination of set pieces, so it is exact and fast.
+- **On the model:** `CharacterDefinition.gear` is a mesh with one surface per slot, named after the slot id. `HeroOutfit.create_mesh()`
+  merges the surfaces of the worn items into one mesh (one draw call, no shadow) and colours it; `CreatureBody.wear(mesh)` shows it and
+  passes walk phase, flash and tint on. `scenes/ui/hero_preview.tscn` (`HeroPreview`) shows the same in menus.
+- Gear recipes: `tools/models/gear/<hero>_gear.gd`, built with `-s res://tools/build_gear.gd` into `assets/models/gear/`. Their vertex
+  colours are roles, not colours: red is brightness, green marks trim (rarity colour), blue marks glowing gems. Plates get
+  `EquipmentCatalog.get_accent_color(item)` (the set's `accent_color`), times the rarity's `brightness`; `glow` lets the trim shine.
+- Name, icon and colour of an item always come from `get_item_name()`, `get_item_icon()` and `get_accent_color()` of the catalog.
+- Test: `tests/test_visible_gear.tscn`.
+
 ## Difficulty and endless mode
 
 - `data/difficulties/*.tres` (`DifficultyDefinition`: `rank`, `health_mult`, `damage_mult`, `gold_mult`): Normal, Hard (+50 % health,

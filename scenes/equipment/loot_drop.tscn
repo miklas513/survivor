@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/equipment/loot_drop.gd" id="1_script"]
+[ext_resource type="Shader" path="res://assets/materials/loot_beam.gdshader" id="2_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_beam"]
+shader = ExtResource("2_shader")
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_beam"]
+top_radius = 0.55
+bottom_radius = 0.55
+height = 8.0
+radial_segments = 16
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="Gradient" id="Gradient_glow"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(1, 1, 1, 0.9, 1, 1, 1, 0.35, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_glow"]
+gradient = SubResource("Gradient_glow")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="LootDrop" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Beam" type="MeshInstance3D" parent="."]
+position = Vector3(0, 4, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_beam")
+material_override = SubResource("ShaderMaterial_beam")
+
+[node name="GroundGlow" type="Sprite3D" parent="."]
+position = Vector3(0, 0.06, 0)
+pixel_size = 0.022
+axis = 1
+texture = SubResource("GradientTexture2D_glow")
+
+[node name="Item" type="Node3D" parent="."]
+
+[node name="Halo" type="Sprite3D" parent="Item"]
+pixel_size = 0.016
+billboard = 1
+render_priority = 1
+no_depth_test = true
+texture = SubResource("GradientTexture2D_glow")
+
+[node name="Icon" type="Sprite3D" parent="Item"]
+billboard = 1
+render_priority = 2
+no_depth_test = true

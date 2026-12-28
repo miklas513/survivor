@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/icons/frost_witch.svg" id="2_icon"]
 [ext_resource type="ArrayMesh" path="res://assets/models/frost_witch.res" id="3_model"]
 [ext_resource type="PackedScene" path="res://scenes/heroes/traits/frost_aura.tscn" id="4_trait"]
+[ext_resource type="ArrayMesh" path="res://assets/models/gear/frost_witch.res" id="gear"]
 
 [resource]
 script = ExtResource("1_character")
@@ -13,6 +14,7 @@ title = "Herrin des Winters"
 description = "Wer ihr zu nahe kommt, erstarrt zu Eis."
 icon = ExtResource("2_icon")
 model = ExtResource("3_model")
+gear = ExtResource("gear")
 start_weapon = &"ice_shards"
 start_weapon_name = "Eissplitter"
 trait_scene = ExtResource("4_trait")
