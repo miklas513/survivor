@@ -216,15 +216,15 @@ func _move_towards_player(delta: float) -> void:
 		velocity = Vector3.ZERO
 		return
 
-	velocity = _steering.steer(self, to_player.normalized(), delta) * _current_speed()
+	velocity = _steering.steer(self, to_player.normalized(), delta) * get_walk_speed()
 	move_and_slide()
-	_body.walk(_current_speed() * delta)
+	_body.walk(get_walk_speed() * delta)
 	_turn_towards(to_player, CHASE_TURN_SPEED * delta)
 	_try_contact()
 
 
-func _current_speed() -> float:
-	return move_speed * _chill.get_speed_factor()
+func get_walk_speed() -> float:
+	return move_speed * HeroPace.get_run_growth(_player) * _chill.get_speed_factor()
 
 
 func _turn_towards(direction: Vector3, weight: float) -> void:

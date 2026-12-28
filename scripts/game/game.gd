@@ -22,6 +22,7 @@ func _ready() -> void:
 	permanent_upgrades.apply_to_player(player)
 	permanent_upgrades.apply_to_run()
 	EquipmentInventory.new().apply_to(player)
+	player.call("remember_start_speed")
 	RunManager.grant_start_levels()
 
 
