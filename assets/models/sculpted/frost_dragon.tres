@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/creature_sculpted.gdshader" id="1_7wx7l"]
+[ext_resource type="Texture2D" path="res://assets/models/sculpted/frost_dragon_color.webp" id="2_u6tlk"]
+[ext_resource type="Texture2D" path="res://assets/models/sculpted/frost_dragon_form.webp" id="3_mejyg"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_7wx7l")
+shader_parameter/bob_height = null
+shader_parameter/flaps_per_stride = null
+shader_parameter/color_map = ExtResource("2_u6tlk")
+shader_parameter/form_map = ExtResource("3_mejyg")
+shader_parameter/brightness = 1.65
+shader_parameter/flash_glow = null
+shader_parameter/eye_glow = 1.8
+shader_parameter/rim_color = Color(0.62, 0.74, 0.86, 1)
+shader_parameter/rim_strength = 1.0
+shader_parameter/hero_glow = null
+shader_parameter/sky_color = null

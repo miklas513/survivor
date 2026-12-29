@@ -4,7 +4,7 @@ const PlantBuilder := preload("res://tools/models/plant_builder.gd")
 const GroundCoverModel := preload("res://tools/models/ground_cover_model.gd")
 const RECIPE_PATTERN := "res://tools/models/%s_model.gd"
 const OUTPUT_PATTERN := "res://assets/models/%s.res"
-const PLANTS: Array[String] = ["pine", "oak", "thicket"]
+const PLANTS: Array[String] = ["pine", "oak", "thicket", "snow_pine"]
 const GROUND_COVER_VARIANTS := 4
 
 

@@ -23,10 +23,16 @@ const CREATURE_BUDGETS: Dictionary[String, int] = {
 	"res://scenes/enemies/stone_golem.tscn": 1450,
 	"res://scenes/enemies/crystal_golem.tscn": 1700,
 	"res://scenes/enemies/mine_warden.tscn": 2400,
+	"res://scenes/enemies/frost_wolf.tscn": 1350,
+	"res://scenes/enemies/frost_wisp.tscn": 1250,
+	"res://scenes/enemies/yeti.tscn": 1500,
+	"res://scenes/enemies/frost_knight.tscn": 1900,
+	"res://scenes/enemies/yeti_chief.tscn": 2400,
 	"res://scenes/bosses/forest_king.tscn": 3300,
 	"res://scenes/bosses/vampire_count.tscn": 3300,
 	"res://scenes/bosses/shadow_lord.tscn": 3300,
 	"res://scenes/bosses/crystal_queen.tscn": 3300,
+	"res://scenes/bosses/frost_dragon.tscn": 3300,
 }
 const PETS: Array[String] = ["fox", "wolf", "owl", "fairy"]
 const PET_PATTERN := "res://scenes/pets/%s.tscn"
@@ -70,12 +76,18 @@ const SCENERY_BUDGETS: Dictionary[String, int] = {
 	"res://scenes/game/crystal_cluster.tscn": 650,
 	"res://scenes/game/mine_cart.tscn": 1150,
 	"res://scenes/hazards/explosive_barrel.tscn": 1350,
+	"res://scenes/game/snow_pine.tscn": 500,
+	"res://scenes/game/frozen_rock.tscn": 1250,
+	"res://scenes/game/ice_spire.tscn": 750,
+	"res://scenes/game/frozen_traveller.tscn": 1100,
+	"res://scenes/hazards/ice_pillar.tscn": 1500,
 }
 const COVER_PATTERNS: Array[String] = [
 	"res://assets/models/ground_cover_%d.res",
 	"res://assets/models/castle_floor_%d.res",
 	"res://assets/models/shadow_floor_%d.res",
-	"res://assets/models/mine_floor_%d.res"
+	"res://assets/models/mine_floor_%d.res",
+	"res://assets/models/ice_floor_%d.res"
 ]
 const COVER_VARIANTS := 4
 const COVER_BUDGET := 1550
@@ -85,7 +97,9 @@ const LEAST_SWING := 0.3
 const LEAST_WIDTH_SHARE := 0.8
 const LEAST_HEIGHT_SHARE := 0.9
 const LOW_BEASTS: Array[String] = [
-	"res://scenes/enemies/rat.tscn", "res://scenes/enemies/shadow_hound.tscn"
+	"res://scenes/enemies/rat.tscn",
+	"res://scenes/enemies/shadow_hound.tscn",
+	"res://scenes/enemies/frost_wolf.tscn"
 ]
 const LOW_BEAST_SHARE := 0.6
 
@@ -275,8 +289,11 @@ func _check_is_fair(body: MeshInstance3D, capsule: CapsuleShape3D, scene_path: S
 
 
 func _check_scenery(scene_path: String) -> void:
-	var scenery := (load(scene_path) as PackedScene).instantiate() as MeshInstance3D
-	var triangles := _count_triangles(scenery.mesh)
+	var scenery := (load(scene_path) as PackedScene).instantiate()
+	var body := scenery as MeshInstance3D
+	if body == null:
+		body = scenery.find_children("*", "MeshInstance3D", true, false).front()
+	var triangles := _count_triangles(body.mesh)
 	_expect(
 		triangles > 0 and triangles <= SCENERY_BUDGETS[scene_path],
 		"%s keeps its budget" % scene_path

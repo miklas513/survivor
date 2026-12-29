@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/foliage.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/materials/forest/forest_plants.webp" id="2_plants"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/plants = ExtResource("2_plants")
+shader_parameter/snow = 1.0
+shader_parameter/brightness = 2.0

@@ -4,7 +4,7 @@ const StoneBuilder := preload("res://tools/models/stone_builder.gd")
 const RECIPE_PATTERN := "res://tools/models/%s_model.gd"
 const OUTPUT_PATTERN := "res://assets/models/%s.res"
 const WALLS: Array[String] = ["castle_wall", "cracked_wall", "mine_wall"]
-const COVERS := {"castle_cover": "castle_floor", "shadow_cover": "shadow_floor", "mine_cover": "mine_floor"}
+const COVERS := {"castle_cover": "castle_floor", "shadow_cover": "shadow_floor", "mine_cover": "mine_floor", "ice_cover": "ice_floor"}
 const COVER_VARIANTS := 4
 
 
