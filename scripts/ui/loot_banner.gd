@@ -26,7 +26,7 @@ func _create_content(
 ) -> HBoxContainer:
 	var rarity := catalog.get_rarity(item.rarity)
 	var stats := catalog.describe_loot(item, BEST_STATS)
-	var text := CardBuilder.create_column(2)
+	var text := CardBuilder.create_column(0)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.alignment = BoxContainer.ALIGNMENT_CENTER
 	text.add_child(

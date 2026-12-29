@@ -8,8 +8,8 @@ const MISSION_DIRECTORY := "res://data/missions"
 const PORTAL_SCENE := preload("res://scenes/events/portal.tscn")
 const CIRCLE_SCENE := preload("res://scenes/events/charge_circle.tscn")
 const BEACON_SCENE := preload("res://scenes/events/goal_beacon.tscn")
-const REWARD_ICON := preload("res://assets/icons/coin.svg")
-const FAILURE_ICON := preload("res://assets/icons/skull.svg")
+const REWARD_ICON := preload("res://assets/icons/coin.webp")
+const FAILURE_ICON := preload("res://assets/icons/skull.webp")
 
 @export var first_mission_seconds: float = 80.0
 @export var mission_interval: float = 105.0

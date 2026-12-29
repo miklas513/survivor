@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="GoalDefinition" format=3]
 
 [ext_resource type="Script" path="res://data/goals/goal_definition.gd" id="1_goal"]
-[ext_resource type="Texture2D" path="res://assets/icons/heart.svg" id="2_icon"]
+[ext_resource type="Texture2D" path="res://assets/icons/heart.webp" id="2_icon"]
 
 [resource]
 script = ExtResource("1_goal")

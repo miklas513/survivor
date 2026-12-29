@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="1_pause"]
 [ext_resource type="Script" path="res://scripts/ui/upgrade_overview.gd" id="2_overview"]
+[ext_resource type="Theme" path="res://assets/menu/menu_theme.tres" id="theme"]
 
 [node name="PauseMenu" type="CanvasLayer" groups=["pause_menu"]]
 process_mode = 3
@@ -14,6 +15,7 @@ anchor_bottom = 1.0
 color = Color(0, 0, 0, 0.68)
 
 [node name="Center" type="CenterContainer" parent="."]
+theme = ExtResource("theme")
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
@@ -29,11 +31,13 @@ theme_override_constants/separation = 14
 alignment = 1
 
 [node name="Title" type="Label" parent="Center/Columns/Panel/VBox"]
-theme_type_variation = &"TitleLabel"
+size_flags_horizontal = 4
+theme_type_variation = &"BoardTitleLabel"
 text = "Pause"
 horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="Center/Columns/Panel/VBox"]
+size_flags_horizontal = 4
 theme_type_variation = &"SubtitleLabel"
 text = "Der Kampf wartet auf dich."
 horizontal_alignment = 1
@@ -68,10 +72,12 @@ horizontal_alignment = 1
 [node name="OverviewPanel" type="PanelContainer" parent="Center/Columns"]
 
 [node name="VBox" type="VBoxContainer" parent="Center/Columns/OverviewPanel"]
-theme_override_constants/separation = 8
+theme_override_constants/separation = 4
 
 [node name="Title" type="Label" parent="Center/Columns/OverviewPanel/VBox"]
-theme_type_variation = &"TitleLabel"
+size_flags_horizontal = 4
+theme_type_variation = &"BoardTitleLabel"
+theme_override_font_sizes/font_size = 26
 text = "Upgrades"
 horizontal_alignment = 1
 

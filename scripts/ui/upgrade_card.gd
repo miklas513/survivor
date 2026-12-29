@@ -2,23 +2,24 @@ extends Button
 class_name UpgradeCard
 
 const CATEGORY_LABELS := {"Weapon": "WAFFE", "Passive": "PASSIV"}
-const REWARD_LABEL := "BONUS"
+const CATEGORY_RIBBONS := {"Weapon": &"WeaponRibbon", "Passive": &"PassiveRibbon"}
 const CATEGORY_COLORS := {"Weapon": Color(0.95, 0.5, 0.22), "Passive": Color(0.33, 0.78, 0.7)}
-const FRAME_COLOR := Color(0.62, 0.49, 0.22)
-const FRAME_HIGHLIGHT_COLOR := Color(1.0, 0.86, 0.45)
-const CARD_COLOR := Color(0.085, 0.08, 0.125)
-const EMPTY_STEP_COLOR := Color(0.24, 0.23, 0.31)
-const CARD_TINT := 0.07
-const HOVER_TINT := 0.16
-const MEDALLION_TINT := 0.22
-const FRAME_WIDTH := 2
-const HIGHLIGHT_FRAME_WIDTH := 4
-const CORNER_RADIUS := 14
-const STEP_SIZE := Vector2(26.0, 8.0)
+const REWARD_LABEL := "BONUS"
+const REWARD_RIBBON := &"WeaponRibbon"
+const DEFAULT_COLOR := Color(0.62, 0.49, 0.22)
+const LEATHER_TINT := 0.3
+const FRAME_TINT := 0.45
+const GLOW_STRENGTH := 0.55
+const STUD: Texture2D = preload("res://assets/menu/knob.webp")
+const STUD_SIZE := Vector2(20.0, 20.0)
+const REACHED_STUD := Color(0.82, 0.76, 0.7)
+const NEW_STUD := Color(1.7, 1.55, 1.25)
+const EMPTY_STUD := Color(0.2, 0.2, 0.23)
 
-var accent_color: Color = FRAME_COLOR
+var accent_color: Color = DEFAULT_COLOR
 
 @onready var _icon: TextureRect = %Icon
+@onready var _glow: TextureRect = %Glow
 @onready var _medallion: PanelContainer = %Medallion
 @onready var _category_label: Label = %CategoryLabel
 @onready var _name_label: Label = %NameLabel
@@ -29,15 +30,17 @@ var accent_color: Color = FRAME_COLOR
 
 
 func show_upgrade(upgrade: UpgradeDefinition, next_level: int) -> void:
-	accent_color = CATEGORY_COLORS.get(upgrade.category, FRAME_COLOR)
+	accent_color = CATEGORY_COLORS.get(upgrade.category, DEFAULT_COLOR)
 	_icon.texture = upgrade.icon
 	_name_label.text = upgrade.display_name
 	_description_label.text = upgrade.description
 	_category_label.text = CATEGORY_LABELS.get(upgrade.category, upgrade.category)
-	_category_label.add_theme_color_override("font_color", accent_color)
+	_category_label.theme_type_variation = CATEGORY_RIBBONS.get(upgrade.category, REWARD_RIBBON)
+	_level_label.show()
+	_level_steps.show()
 	_level_label.text = _level_text(next_level, upgrade.max_level)
 	_show_level_steps(next_level, upgrade.max_level)
-	_apply_styles()
+	_show_accent()
 
 
 func show_reward(reward: LevelRewardDefinition) -> void:
@@ -46,11 +49,11 @@ func show_reward(reward: LevelRewardDefinition) -> void:
 	_name_label.text = reward.display_name
 	_description_label.text = reward.description
 	_category_label.text = REWARD_LABEL
-	_category_label.add_theme_color_override("font_color", accent_color)
+	_category_label.theme_type_variation = REWARD_RIBBON
 	_level_label.hide()
 	_level_steps.hide()
 	_ultra_label.hide()
-	_apply_styles()
+	_show_accent()
 
 
 func show_ultra_hint(hint: String) -> void:
@@ -65,33 +68,34 @@ func _level_text(next_level: int, max_level: int) -> String:
 
 
 func _show_level_steps(next_level: int, max_level: int) -> void:
-	for level in range(1, max_level + 1):
-		_level_steps.add_child(CardBuilder.create_step(_step_color(level, next_level), STEP_SIZE))
+	while _level_steps.get_child_count() < max_level:
+		_level_steps.add_child(_create_stud())
+	for index in _level_steps.get_child_count():
+		var stud := _level_steps.get_child(index) as TextureRect
+		stud.visible = index < max_level
+		stud.modulate = _get_stud_tint(index + 1, next_level)
 
 
-func _step_color(level: int, next_level: int) -> Color:
+func _create_stud() -> TextureRect:
+	var stud := TextureRect.new()
+	stud.texture = STUD
+	stud.custom_minimum_size = STUD_SIZE
+	stud.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	stud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return stud
+
+
+func _get_stud_tint(level: int, next_level: int) -> Color:
 	if level == next_level:
-		return FRAME_HIGHLIGHT_COLOR
-	return accent_color if level < next_level else EMPTY_STEP_COLOR
+		return NEW_STUD
+	return REACHED_STUD if level < next_level else EMPTY_STUD
 
 
-func _apply_styles() -> void:
-	var highlighted := _create_frame(HOVER_TINT, FRAME_HIGHLIGHT_COLOR, HIGHLIGHT_FRAME_WIDTH)
-	add_theme_stylebox_override("normal", _create_frame(CARD_TINT, FRAME_COLOR, FRAME_WIDTH))
-	add_theme_stylebox_override("hover", highlighted)
-	add_theme_stylebox_override("pressed", highlighted)
-	var focused := _create_frame(HOVER_TINT, FRAME_HIGHLIGHT_COLOR, HIGHLIGHT_FRAME_WIDTH)
-	focused.draw_center = false
-	add_theme_stylebox_override("focus", focused)
-	var medallion := _create_frame(MEDALLION_TINT, accent_color, FRAME_WIDTH)
-	medallion.set_corner_radius_all(roundi(_medallion.custom_minimum_size.x * 0.5))
-	_medallion.add_theme_stylebox_override("panel", medallion)
+func _show_accent() -> void:
+	self_modulate = Color.WHITE.lerp(_get_bright_accent(), LEATHER_TINT)
+	_medallion.self_modulate = Color.WHITE.lerp(_get_bright_accent(), FRAME_TINT)
+	_glow.modulate = Color(accent_color, GLOW_STRENGTH)
 
 
-func _create_frame(tint: float, border_color: Color, border_width: int) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = CARD_COLOR.lerp(accent_color, tint)
-	style.border_color = border_color
-	style.set_border_width_all(border_width)
-	style.set_corner_radius_all(CORNER_RADIUS)
-	return style
+func _get_bright_accent() -> Color:
+	return accent_color / accent_color.get_luminance()

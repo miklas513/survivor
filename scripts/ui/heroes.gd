@@ -4,7 +4,7 @@ const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
 const SELECT_BUTTON_SIZE := Vector2(250.0, 50.0)
 const GEAR_BUTTON_SIZE := Vector2(250.0, 42.0)
 const LOCKED_COLOR := Color(0.82, 0.5, 0.42)
-const UNKNOWN_ICON: Texture2D = preload("res://assets/icons/unknown.svg")
+const UNKNOWN_ICON: Texture2D = preload("res://assets/icons/unknown.webp")
 const HEROES_SCENE := "res://scenes/heroes/heroes.tscn"
 const EquipmentScreen := preload("res://scripts/ui/equipment.gd")
 

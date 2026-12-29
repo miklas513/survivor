@@ -5,8 +5,7 @@ var _boss: Node = null
 var _base_offsets: Dictionary = {}
 
 @onready var _hp_box: Control = $HPBox
-@onready var _hp_bar: ProgressBar = $HPBox/HPBar
-@onready var _hp_label: Label = $HPBox/HPBar/HPLabel
+@onready var _hp_bar: HealthBar = $HPBox/HPBar
 @onready var _timer_panel: Panel = $TimerPanel
 @onready var _timer_label: Label = $TimerLabel
 @onready var _current_wave_label: Label = $CurrentWaveLabel
@@ -132,9 +131,7 @@ func _on_wave_started(wave: WaveDefinition, _index: int) -> void:
 
 
 func _on_health_changed(current: float, maximum: float) -> void:
-	_hp_bar.max_value = maximum
-	_hp_bar.value = current
-	_hp_label.text = "%d / %d" % [ceili(current), ceili(maximum)]
+	_hp_bar.show_health(current, maximum)
 
 
 func _on_xp_changed(current: float, needed: float) -> void:
@@ -207,7 +204,10 @@ func _apply_safe_area() -> void:
 	if _base_offsets.is_empty():
 		_capture_base_offsets()
 
-	var insets := SafeArea.get_insets(get_viewport().get_visible_rect().size)
+	_apply_insets(SafeArea.get_insets(get_viewport().get_visible_rect().size))
+
+
+func _apply_insets(insets: Vector4) -> void:
 	_shift_offsets(_hp_box, insets.x, insets.y)
 	_shift_offsets(_quest_label, insets.x, insets.y)
 	_shift_offsets(_mission_panel, insets.x, insets.y)

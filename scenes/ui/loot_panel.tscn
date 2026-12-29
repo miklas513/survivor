@@ -1,8 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/loot_panel.gd" id="1_script"]
+[ext_resource type="Theme" path="res://assets/menu/menu_theme.tres" id="theme"]
 
 [node name="LootPanel" type="PanelContainer"]
+theme = ExtResource("theme")
 custom_minimum_size = Vector2(440, 0)
 size_flags_vertical = 4
 script = ExtResource("1_script")
@@ -11,7 +13,8 @@ script = ExtResource("1_script")
 theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="VBox"]
-theme_override_colors/font_color = Color(1, 0.86, 0.45, 1)
+size_flags_horizontal = 4
+theme_type_variation = &"BoardTitleLabel"
 theme_override_font_sizes/font_size = 28
 text = "Beute"
 horizontal_alignment = 1
