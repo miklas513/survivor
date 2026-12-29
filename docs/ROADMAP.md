@@ -263,6 +263,7 @@ Nur die abgehakten Punkte sind gebaut. Offene Fragen vor dem Bauen mit Miklas kl
 - [x] Alles auf Maximum: ein Level-up bietet dann Gold (+25) oder Leben (30 % Heilung, +10 maximale Lebenspunkte) an.
 - [x] Startseite als Stadt von oben: Jedes Gebäude (Stadttor, Taverne, Schmiede, Zwinger, Magierturm, Schwarzes Brett) führt zu einem Bildschirm.
 - [x] Alle Menüs hinter der Stadt im Stil der Stadt: Jedes hat einen eigenen Raum (Stadttor, Taverne, Schmiede, Zwinger, Turmstube, Schwarzes Brett, Schreibtisch, Schatzkammer) mit Holz, Leder und Pergament. Listen lassen sich jetzt auch auf den Karten selbst mit dem Finger ziehen.
+- [x] Gemalte Bilder für alle Helden, Haustiere, Item-Arten und Boss-Schätze statt der flachen Zeichnungen: 25 düstere Miniaturen mit echtem Material, Licht und Schatten. Jedes ist auch klein an Umriss und Farbe zu erkennen.
   Das düstere, detailreiche Nachtbild ist aus eigenen 3D-Modellen vorberechnet und gibt den neuen Stil vor.
 - [x] Alles auf Maximum: ein Level-up bietet dann Gold (+25) oder einen Heiltrank (heilt fest 30 Lebenspunkte, ohne Bonus auf das Maximum) an.
 - [ ] Weitere Bosse und Elite-Varianten.
