@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tools/town/bake_town.gd" id="1_script"]
+
+[node name="BakeTown" type="Node"]
+script = ExtResource("1_script")
