@@ -289,8 +289,11 @@ func _check_is_fair(body: MeshInstance3D, capsule: CapsuleShape3D, scene_path: S
 
 
 func _check_scenery(scene_path: String) -> void:
-	var scenery := (load(scene_path) as PackedScene).instantiate() as MeshInstance3D
-	var triangles := _count_triangles(scenery.mesh)
+	var scenery := (load(scene_path) as PackedScene).instantiate()
+	var body := scenery as MeshInstance3D
+	if body == null:
+		body = scenery.find_children("*", "MeshInstance3D", true, false).front()
+	var triangles := _count_triangles(body.mesh)
 	_expect(
 		triangles > 0 and triangles <= SCENERY_BUDGETS[scene_path],
 		"%s keeps its budget" % scene_path
