@@ -147,10 +147,10 @@ func _forge_shed() -> void:
 	kit.push(Vector3(-4.9, 0, 1.4), -90.0)
 	kit.stones(_wall_plane(Vector2(3.4, 2.4)), Vector3(0.5, 0.32, 0.3), DARK_STONE)
 	kit.pop()
-	_hearth(Vector3(-2.7, 0, 0.9))
+	build_hearth(Vector3(-2.7, 0, 0.9))
 
 
-func _hearth(at: Vector3) -> void:
+func build_hearth(at: Vector3) -> void:
 	kit.push(at)
 	kit.push(Vector3(0, 0, 0.1))
 	masonry.four_walls(Vector3(2.4, 1.0, 1.5), Vector3(0.4, 0.25, 0.25), DARK_STONE.lightened(0.05))
@@ -298,13 +298,13 @@ func build_mage_tower() -> void:
 	masonry.cone_roof(Vector3(0, 2.4, 0), 3.3, 5.3, Color(0.17, 0.2, 0.27), Vector2(0.45, 0.0))
 	for angle: float in [-52.0, 0.0, 52.0]:
 		kit.push(Vector3.ZERO, angle)
-		_pointed_window(Vector3(0, 1.2, 2.9), Vector2(0.9, 1.5), 3.2)
+		build_pointed_window(Vector3(0, 1.2, 2.9), Vector2(0.9, 1.5), 3.2)
 		kit.pop()
 	kit.pop()
 	kit.pop()
 	for spot: Vector3 in [Vector3(24.0, 4.2, 2.5), Vector3(-26.0, 5.2, 2.42)]:
 		kit.push(Vector3.ZERO, spot.x)
-		_pointed_window(Vector3(0, spot.y, spot.z), Vector2(0.55, 1.2), 2.4)
+		build_pointed_window(Vector3(0, spot.y, spot.z), Vector2(0.55, 1.2), 2.4)
 		kit.pop()
 	masonry.door(Vector3(0, 0.45, 2.62), Vector2(1.25, 1.9), Color(0.16, 0.17, 0.2))
 	for step in 4:
@@ -326,7 +326,7 @@ func build_mage_tower() -> void:
 	props.grass(Vector3(2.8, 0, 3.4), 1.6, 160)
 
 
-func _pointed_window(at: Vector3, size: Vector2, glow: float) -> void:
+func build_pointed_window(at: Vector3, size: Vector2, glow: float) -> void:
 	kit.push(at)
 	var half := size.x * 0.5
 	var outline := PackedVector2Array([Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.15), Vector2(0.3, 0.36), Vector2(0, 0.5), Vector2(-0.3, 0.36), Vector2(-0.5, 0.15)])
@@ -348,7 +348,7 @@ func _turret() -> void:
 	kit.push(Vector3(0, 1.7, 0))
 	masonry.round_wall(Vector2(1.15, 1.1), 2.6, Vector3(0.38, 0.28, 0.25), STONE.darkened(0.12))
 	masonry.cone_roof(Vector3(0, 2.5, 0), 1.45, 3.2, Color(0.17, 0.2, 0.27), Vector2(-0.15, 0.0))
-	_pointed_window(Vector3(0.1, 1.3, 1.12), Vector2(0.5, 1.1), 2.6)
+	build_pointed_window(Vector3(0.1, 1.3, 1.12), Vector2(0.5, 1.1), 2.6)
 	kit.pop()
 	kit.pop()
 
@@ -452,7 +452,7 @@ func build_notice_board() -> void:
 	for sheet in 14:
 		var column := sheet % 7
 		var spot := Vector3((column - 3) * 0.5 + kit.random.randf_range(-0.07, 0.07), 0.55 + int(sheet / 7.0) * 1.0 + kit.random.randf_range(-0.14, 0.14), 0.06 + sheet * 0.004)
-		_notice(Vector3(0, 0.75, 0.05) + lean * spot, lean)
+		pin_notice(Vector3(0, 0.75, 0.05) + lean * spot, lean)
 	kit.push(Vector3(2.15, 0, 0.2))
 	props.lantern(Vector3(0.25, 2.35, 0.25), 2.6, 9.0, true)
 	kit.beam(Vector3(-0.1, 2.75, -0.6), Vector3(0.35, 2.78, 0.3), Vector2(0.06, 0.06), IRON, "metal")
@@ -462,7 +462,7 @@ func build_notice_board() -> void:
 	props.sack(Vector3(-2.5, 0, 0.9), 0.55)
 
 
-func _notice(at: Vector3, lean: Basis) -> void:
+func pin_notice(at: Vector3, lean: Basis) -> void:
 	var size := Vector2(kit.random.randf_range(0.34, 0.6), kit.random.randf_range(0.42, 0.75))
 	var tilt := lean * Basis(Vector3.BACK, kit.random.randf_range(-0.14, 0.14))
 	var paper := kit.vary(Color(0.78, 0.7, 0.53), 0.2)

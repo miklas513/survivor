@@ -8,9 +8,11 @@ const NAME_FONT_SIZE := 19
 const TEXT_FONT_SIZE := 14
 const UNKNOWN_NAME := "???"
 const SILHOUETTE: Material = preload("res://assets/materials/silhouette.tres")
+const ROOM := "res://assets/menu/room_boss_treasures.webp"
 
 var _maps := MapCatalog.new()
 
+@onready var _background: TextureRect = %Background
 @onready var _title: Label = %TreasureTitle
 @onready var _cards: GridContainer = %Treasures
 @onready var _close_button: Button = %CloseButton
@@ -29,6 +31,7 @@ func _ready() -> void:
 
 
 func open(inventory: EquipmentInventory) -> void:
+	_background.texture = load(ROOM)
 	_title.text = describe_progress(inventory)
 	for card in _cards.get_children():
 		card.free()
@@ -40,6 +43,7 @@ func open(inventory: EquipmentInventory) -> void:
 
 func _close() -> void:
 	hide()
+	_background.texture = null
 	closed.emit()
 
 

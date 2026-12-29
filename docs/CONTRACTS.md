@@ -1069,6 +1069,23 @@ Offers: 3 random, no duplicates, skip maxed-out.
   (`town_surface.gdshader`). No two pieces are the same: vary size, tilt and shade, let roofs sag. Signs are dark wood with
   iron, a small brass name and a large cream purpose text; focus is a gold frame plus a glowing outline.
 
+### Menus behind the town
+
+- **Theme:** the seven menus set `assets/menu/menu_theme.tres` as `theme` on their root. It defines the same variations as the project
+  theme (`CardPanel`, `CompactCardPanel`, `UniqueCardPanel`, …), so `CardBuilder` works in both. Runs never load it and must keep
+  the project theme. Define a new variation completely, otherwise the plain type of this theme wins. Text on parchment uses the inks of
+  `Parchment`; on leather the `CardBuilder` colours. `tests/test_menu_look.tscn` checks both for a contrast of 4.5.
+- **`BakedStyleBox`:** nine-slice of a baked picture; `border` in UI units, `overhang` (sign chains), `is_cropped_to_height` crops
+  wood and leather instead of squashing them.
+- **Rooms:** `scenes/ui/menu_room.tscn` with `texture = room_<menu>.webp`, one room per menu (gate, tavern, forge, kennel, mage study, notice
+  board, desk). The vault of the boss treasures is loaded on opening and dropped on closing. Never preload a room or the theme in a
+  script: they must be freed with the menu.
+- **`MenuFrame`** centres the content (`max_width`) and keeps clear of notches. **`FadingScroll`** fades a list where it goes on, scrolls to the
+  focused control and sets panels inside to `MOUSE_FILTER_PASS`, because a panel that stops the mouse also stops touch scrolling.
+- **Bake again** after changing `tools/town/menu_*.gd`: run `tools/town/bake_menu_parts.tscn`, or `tools/town/bake_rooms.tscn` with
+  `--rendering-method forward_plus -- <rooms> final`. Copy the webp files from `res://out/` to `assets/menu/` and keep them lossy
+  (`compress/mode=1`, quality 0.88). A room is 1760x960 pixels; the outer 180 pixels and the top strip are what players see.
+
 ## Ownership
 
 | Agent | Owned files |

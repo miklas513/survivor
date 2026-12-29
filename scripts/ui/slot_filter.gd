@@ -4,7 +4,8 @@ signal slot_chosen(slot_id: StringName)
 
 const ALL_SLOTS := &""
 const BUTTON_SIZE := Vector2(50.0, 46.0)
-const ICON_WIDTH := 24
+const VARIATION := &"SlotButton"
+const ICON_WIDTH := 30
 
 
 func show_slots(slots: Array[EquipmentSlotDefinition]) -> void:
@@ -22,6 +23,7 @@ func show_slots(slots: Array[EquipmentSlotDefinition]) -> void:
 
 func _create_button(slot_id: StringName, group: ButtonGroup) -> Button:
 	var button := CardBuilder.create_button(BUTTON_SIZE)
+	button.theme_type_variation = VARIATION
 	button.toggle_mode = true
 	button.button_group = group
 	button.pressed.connect(slot_chosen.emit.bind(slot_id))

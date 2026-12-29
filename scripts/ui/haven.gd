@@ -3,6 +3,7 @@ extends Control
 const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
 const BUY_BUTTON_SIZE := Vector2(250.0, 52.0)
 const LEVEL_BAR_SIZE := Vector2(320.0, 12.0)
+const TITLE_VARIATION := &"SectionLabel"
 
 var _catalog := PermanentUpgradeCatalog.new()
 var _buy_buttons: Dictionary = {}
@@ -61,9 +62,7 @@ func _build_building(building: StringName) -> void:
 		return
 
 	var box := CardBuilder.create_column(12)
-	box.add_child(
-		CardBuilder.create_colored_label(definitions[0].building_name, 26, CardBuilder.ACCENT_COLOR)
-	)
+	box.add_child(_create_title(definitions[0].building_name))
 	box.add_child(HSeparator.new())
 	for definition in definitions:
 		box.add_child(_create_upgrade_row(definition))
@@ -71,6 +70,14 @@ func _build_building(building: StringName) -> void:
 	var card := CardBuilder.create_card(box)
 	card.name = "Building_" + String(building)
 	_buildings.add_child(card)
+
+
+func _create_title(text: String) -> Label:
+	var title := Label.new()
+	title.text = text
+	title.theme_type_variation = TITLE_VARIATION
+	title.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	return title
 
 
 func _create_upgrade_row(definition: PermanentUpgradeDefinition) -> HBoxContainer:

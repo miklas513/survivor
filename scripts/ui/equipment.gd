@@ -8,6 +8,9 @@ const WEARER_ICON_SIZE := Vector2(24.0, 24.0)
 const ICON_SIZE := Vector2(46.0, 46.0)
 const EMPTY_TINT := Color(0.4, 0.4, 0.45)
 const NEW_TEXT := "Neu"
+const NEW_VARIATION := &"BadgePanel"
+const BADGE_GAP := 6
+const RARITY_SHINE := 1.5
 
 static var _requested_hero: StringName = &""
 static var _return_scene: String = MAIN_MENU_SCENE
@@ -233,10 +236,15 @@ func _create_framed_card(item: EquipmentItem, row: HBoxContainer) -> PanelContai
 
 func _mark_as_new(info: Node) -> void:
 	var badge := CountBadge.new()
+	badge.remove_theme_stylebox_override("panel")
+	badge.theme_type_variation = NEW_VARIATION
 	badge.show_text(NEW_TEXT)
 	badge.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	info.add_child(badge)
-	info.move_child(badge, 0)
+	var room := MarginContainer.new()
+	room.add_theme_constant_override("margin_top", BADGE_GAP)
+	room.add_child(badge)
+	info.add_child(room)
+	info.move_child(room, 0)
 
 
 func _create_wearer_mark(wearer: CharacterDefinition) -> HBoxContainer:
@@ -299,7 +307,7 @@ func _create_item_row(item: EquipmentItem) -> HBoxContainer:
 	if item.is_unique():
 		UniqueCard.add_details(info, catalog.get_unique(item.unique_id))
 	var row := CardBuilder.create_row(14)
-	row.add_child(_create_icon(catalog.get_item_icon(item)))
+	row.add_child(_create_rarity_icon(catalog.get_item_icon(item), rarity.color))
 	row.add_child(info)
 	return row
 
@@ -307,6 +315,12 @@ func _create_item_row(item: EquipmentItem) -> HBoxContainer:
 func _create_icon(icon: Texture2D) -> PanelContainer:
 	var medallion := CardBuilder.create_medallion(icon)
 	medallion.custom_minimum_size = ICON_SIZE
+	return medallion
+
+
+func _create_rarity_icon(icon: Texture2D, color: Color) -> PanelContainer:
+	var medallion := _create_icon(icon)
+	medallion.self_modulate = color * RARITY_SHINE
 	return medallion
 
 

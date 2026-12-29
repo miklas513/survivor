@@ -1,15 +1,17 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/ui/forest_night.svg" id="1_forest"]
+[ext_resource type="Shader" path="res://assets/menu/room.gdshader" id="1_shader"]
+
+[sub_resource type="ShaderMaterial" id="Material_room"]
+shader = ExtResource("1_shader")
 
 [node name="Background" type="TextureRect"]
-self_modulate = Color(0.55, 0.55, 0.62, 1)
+material = SubResource("Material_room")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("1_forest")
 expand_mode = 1
 stretch_mode = 6

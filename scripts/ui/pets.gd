@@ -3,7 +3,8 @@ extends Control
 const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
 const BUTTON_SIZE := Vector2(270.0, 46.0)
 const STEP_SIZE := Vector2(44.0, 8.0)
-const EMPTY_STEP_COLOR := Color(0.28, 0.26, 0.36)
+const EMPTY_STEP_COLOR := Color(0.38, 0.32, 0.26)
+const REACHED_STEP_COLOR := Color(0.8, 0.58, 0.24)
 const LOCKED_COLOR := Color(0.82, 0.5, 0.42)
 const UNKNOWN_ICON: Texture2D = preload("res://assets/icons/unknown.svg")
 
@@ -91,7 +92,7 @@ func _create_level_row(definition: PetDefinition) -> HBoxContainer:
 	var row := CardBuilder.create_row(6)
 	for step in definition.get_max_level():
 		var reached := step < _catalog.get_level(definition)
-		var color := CardBuilder.ACCENT_COLOR if reached else EMPTY_STEP_COLOR
+		var color := REACHED_STEP_COLOR if reached else EMPTY_STEP_COLOR
 		var bar := CardBuilder.create_step(color, STEP_SIZE)
 		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(bar)
