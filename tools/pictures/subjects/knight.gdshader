@@ -3,7 +3,7 @@ render_mode blend_disabled;
 
 #include "../shapes.gdshaderinc"
 
-const vec3 FRAME = vec3(0.0, 0.09, 0.80);
+const vec3 FRAME = vec3(0.02, 0.13, 0.74);
 const float FALLOFF = 0.55;
 const float STEEL = 1.0;
 const float BRASS = 2.0;
@@ -121,7 +121,7 @@ float relief(vec3 p, float part) {
 
 Look paint(vec3 p, vec3 n, float part, float edge) {
 	if (part == STEEL) {
-		return aged_metal(vec3(0.46, 0.48, 0.52), p, edge);
+		return aged_metal(vec3(0.54, 0.56, 0.60), p, edge);
 	}
 	if (part == BRASS) {
 		return aged_metal(vec3(0.60, 0.37, 0.14), p, edge);

@@ -3,14 +3,14 @@ render_mode blend_disabled;
 
 #include "../shapes.gdshaderinc"
 
-const vec3 FRAME = vec3(0.0, 0.0, 0.83);
+const vec3 FRAME = vec3(0.0, 0.02, 0.80);
 const float FALLOFF = 0.0;
 const float BARK = 1.0;
 const float LEAF = 2.0;
 const float GEM = 3.0;
 const float THORN = 4.0;
 const float RADIUS = 0.62;
-const float SPIKES = 9.0;
+const float SPIKES = 7.0;
 
 vec3 to_crown(vec3 p) {
 	return turn_x(p - vec3(0.0, -0.36, 0.0), -0.20);
@@ -22,10 +22,10 @@ vec2 get_spike(vec3 c, float index) {
 	s -= vec3(0.0, 0.03, RADIUS);
 	float chance = hash11(index + 4.0);
 	float front = cos(turn);
-	float height = mix(0.46, 0.74, chance) + 0.34 * smoothstep(0.2, 1.0, front);
+	float height = mix(0.60, 0.74, chance) + 0.30 * smoothstep(0.2, 1.0, front);
 	float sway = (hash11(index + 17.0) - 0.5) * 0.30;
 	vec2 stem = bow(s, vec3(0.0), vec3(-sway * 0.4, height * 0.5, 0.20), vec3(sway, height, 0.04));
-	float d = stem.x - mix(0.115, 0.008, pow(stem.y, 0.9));
+	float d = stem.x - mix(0.150, 0.010, pow(stem.y, 0.9));
 	float lean = chance > 0.5 ? 1.0 : -1.0;
 	vec3 fork = vec3(-sway * 0.1, height * 0.36, 0.09);
 	d = blend(d, limb(s, fork, fork + vec3(0.15 * lean, 0.16, 0.05), 0.042, 0.004), 0.03);
@@ -51,7 +51,10 @@ vec2 map(vec3 p) {
 		vec2 off = vec2(cos(phase), sin(phase)) * vec2(0.060, 0.090);
 		d = blend(d, length(cut - off) - 0.058 - 0.012 * sin(around * 13.0 + float(strand) * 2.0), 0.018);
 	}
-	vec2 found = vec2(d, BARK);
+	float band = length(max(abs(cut - vec2(0.0, 0.0)) - vec2(0.035, 0.115), 0.0)) - 0.03;
+	d = blend(d, band, 0.03);
+	float ropes = min(length(cut - vec2(0.045, 0.145)), length(cut - vec2(0.045, -0.145))) - 0.045 - 0.014 * sin(around * 46.0 + cut.x * 30.0);
+	vec2 found = nearer(vec2(d, BARK), vec2(ropes, THORN));
 	float cell = around / TAU * SPIKES;
 	float near = floor(cell);
 	vec2 spike = nearer(get_spike(c, near), get_spike(c, near + 1.0));
@@ -88,7 +91,7 @@ float relief(vec3 p, float part) {
 Look paint(vec3 p, vec3 n, float part, float edge) {
 	vec3 c = to_crown(p);
 	if (part == GEM) {
-		return get_gem(vec3(0.05, 0.50, 0.07), p, n, 0.6);
+		return get_gem(vec3(0.95, 0.42, 0.04), p, n, 0.8);
 	}
 	if (part == LEAF) {
 		Look look = matte(mix(vec3(0.10, 0.22, 0.045), vec3(0.30, 0.34, 0.07), cloud(p * 9.0)), 0.55);
@@ -97,7 +100,7 @@ Look paint(vec3 p, vec3 n, float part, float edge) {
 	}
 	float ridge = cloud(vec3(c.x * 16.0, c.y * 5.0, c.z * 16.0));
 	vec3 bark = mix(vec3(0.085, 0.052, 0.034), vec3(0.36, 0.245, 0.155), smoothstep(0.3, 0.68, ridge));
-	float height = smoothstep(0.25, 0.85, c.y);
+	float height = max(smoothstep(0.25, 0.75, c.y), part == THORN ? 0.8 : 0.0);
 	bark = mix(bark, vec3(0.72, 0.58, 0.40) * mix(0.6, 1.2, ridge), height * 0.75);
 	float moss = smoothstep(0.50, 0.62, cloud(p * 6.0 + 5.0) + n.y * 0.14) * smoothstep(0.4, 0.05, c.y);
 	bark = mix(bark, vec3(0.13, 0.19, 0.045), moss * 0.8);

@@ -763,7 +763,7 @@ func apply_to(player, hero_id) -> void               # called by game.gd for the
   definition, so a balance change reaches owned items and damaged values do not matter. Older builds skip the entry, because its rarity
   is unknown to them, and drop it when they save.
 - For every item use `catalog.get_item_name(item)`, `get_item_icon(item)` and `get_rarity(item.rarity)`; `catalog.get_unique(item.unique_id)`
-  gives the definition. A new treasure needs data, an icon and an effect scene.
+  gives the definition. A new treasure needs data, a picture (see "Pictures of heroes, pets and items") and an effect scene.
 - Drop: `BossTreasure.roll(inventory, boss_id, difficulty)`, called by `BossLoot` after the normal loot. Certain while the player has never
   found it (`EquipmentInventory.has_found_unique()`, stored in the `discovered` list), then `DifficultyDefinition.unique_drop_chance`
   (25 %, 35 %, 50 %). A duplicate is sold for the price of the rarity (500 gold). A unique goes into a full bag too (61/60).
@@ -1045,6 +1045,23 @@ Effects live in the `.tres` files: `weapon_node_name` names the player child to 
 `stat_bonus` go to `apply_stat_bonus()`. A new upgrade needs no script change.
 The hero's start weapon is granted at the start of the run, so it is offered four times.
 Offers: 3 random, no duplicates, skip maxed-out.
+
+### Pictures of heroes, pets and items
+
+- **One painted picture each** for the 7 heroes, 4 pets, 6 item types and 8 boss items: 256x256 webp with alpha, `icon` of the definition,
+  in `assets/icons/` (`equipment/`, `equipment/uniques/`). Shown at 24 to 84 units, so 256 px is enough for high-density phones.
+  Upgrade, map, goal and UI icons stay flat SVGs.
+- **Baked from shaders:** `tools/pictures/subjects/<name>.gdshader` models one subject as a distance field: `map(p)` returns distance and
+  part, `relief()` the fine surface, `paint()` the material of a part. `FRAME` is centre and half size of the view, `FALLOFF` darkens a
+  bust towards the bottom. Shared parts: `shapes` (forms, metal, leather, cloth, gems), `light` (warm key, cold rim), `heads`, `canine`,
+  `hand`, `cuirass`, `boot`.
+- **Bake again:** run `tools/pictures/bake_pictures.tscn -- <names>` with real rendering (no names: all, about 2 minutes in software) and
+  copy the files from `res://out/` to `assets/icons/`. Import: lossless, `mipmaps/generate=true`. Picture and shader have the same name.
+- **Look rules:** serious, worn materials, muted colours and one accent colour per subject. It must be recognised at 24 px on a dark frame
+  and on brown wood, by silhouette plus accent. No backdrop: the alpha channel is the silhouette of undiscovered treasures. No text.
+- The project's `default_texture_filter` is linear with mipmaps, otherwise these pictures get grainy when drawn small. Pictures without
+  mipmaps look exactly as before.
+- Test: `tests/test_pictures.tscn` (own picture, size, mipmaps, silhouette, fills the frame, light and shadow).
 
 ### Start page town
 

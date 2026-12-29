@@ -4,7 +4,7 @@ render_mode blend_disabled;
 #include "../shapes.gdshaderinc"
 #include "../heads.gdshaderinc"
 
-const vec3 FRAME = vec3(0.06, 0.02, 0.80);
+const vec3 FRAME = vec3(-0.02, 0.075, 0.66);
 const float FALLOFF = 0.55;
 const float HAT = 1.0;
 const float BAND = 2.0;
@@ -67,7 +67,7 @@ vec2 get_robe(vec3 p) {
 }
 
 vec2 get_staff(vec3 p) {
-	vec3 s = turn_z(p - vec3(0.62, -0.30, 0.24), 0.06);
+	vec3 s = turn_z((p - vec3(0.545, -0.10, -0.30)) / 0.72, 0.03);
 	float knots = 0.014 * sin(s.y * 14.0) + 0.02 * grain(s * vec3(9.0, 4.0, 9.0));
 	float d = limb(s, vec3(0.0, -1.0, 0.0), vec3(0.0, 0.28, 0.0), 0.05, 0.052) - knots;
 	vec3 q = s - vec3(0.0, 0.28, 0.0);
@@ -76,7 +76,7 @@ vec2 get_staff(vec3 p) {
 	d = blend(d, left.x - mix(0.045, 0.012, left.y), 0.04);
 	d = blend(d, right.x - mix(0.045, 0.012, right.y), 0.04);
 	vec2 found = vec2(d * 0.8, WOOD);
-	return nearer(found, vec2(jewel(turn_y(q - vec3(0.0, 0.21, 0.0), 0.4), vec3(0.085, 0.16, 0.085)), CRYSTAL));
+	return nearer(found, vec2(jewel(turn_y(q - vec3(0.0, 0.21, 0.0), 0.4), vec3(0.085, 0.16, 0.085)), CRYSTAL)) * vec2(0.72, 1.0);
 }
 
 vec2 map(vec3 p) {
@@ -138,7 +138,7 @@ Look paint(vec3 p, vec3 n, float part, float edge) {
 	if (part == WOOD) {
 		return matte(vec3(0.20, 0.125, 0.07) * mix(0.4, 1.4, cloud(p * vec3(24.0, 4.0, 24.0))) + edge * 0.06, 0.7);
 	}
-	vec3 violet = part == HAT ? vec3(0.085, 0.034, 0.22) : vec3(0.058, 0.026, 0.15);
+	vec3 violet = part == HAT ? vec3(0.115, 0.045, 0.30) : vec3(0.075, 0.032, 0.20);
 	return get_cloth(violet, p, edge);
 }
 

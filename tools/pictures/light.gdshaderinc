@@ -1,5 +1,5 @@
 const vec3 KEY_LIGHT = vec3(-0.56, 0.62, 0.55);
-const vec3 KEY_COLOR = vec3(3.3, 2.45, 1.6);
+const vec3 KEY_COLOR = vec3(3.7, 2.8, 1.9);
 const vec3 RIM_LIGHT = vec3(0.80, 0.30, -0.52);
 const vec3 RIM_COLOR = vec3(2.3, 3.3, 4.8);
 const vec3 LEFT_RIM_LIGHT = vec3(-0.82, 0.25, -0.5);
@@ -76,7 +76,7 @@ vec3 get_light(Look look, vec3 n, vec3 v, vec3 l, vec3 color, float lit) {
 }
 
 vec3 grade(vec3 color) {
-	color *= 1.25;
+	color *= 1.18;
 	color = color * (2.51 * color + 0.03) / (color * (2.43 * color + 0.59) + 0.14);
 	color = pow(clamp(color, 0.0, 1.0), vec3(1.0 / 2.2));
 	float gray = dot(color, vec3(0.3, 0.59, 0.11));
@@ -89,15 +89,17 @@ vec3 shade(vec3 p, float part, vec3 v) {
 	float edge = get_edge(p, n);
 	float open = get_openness(p, n);
 	Look look = paint(p, n, part, edge);
+	open = mix(open, 1.0, look.fuzz * 0.35);
+	float lift = 0.006 + 0.022 * look.fuzz;
 	vec3 key = normalize(KEY_LIGHT);
 	vec3 rim = normalize(RIM_LIGHT);
 	vec3 left_rim = normalize(LEFT_RIM_LIGHT);
-	float key_lit = get_shadow(p + n * 0.006, key, 9.0);
-	float rim_lit = get_shadow(p + n * 0.006, rim, 7.0);
+	float key_lit = get_shadow(p + n * lift, key, 9.0);
+	float rim_lit = get_shadow(p + n * lift, rim, 7.0);
 	vec3 color = get_light(look, n, v, key, KEY_COLOR, key_lit);
 	color += get_light(look, n, v, rim, RIM_COLOR, rim_lit);
 	color += get_light(look, n, v, left_rim, LEFT_RIM_COLOR, open);
-	vec3 sky = mix(vec3(0.10, 0.075, 0.06), vec3(0.20, 0.24, 0.32), n.y * 0.5 + 0.5);
+	vec3 sky = mix(vec3(0.15, 0.115, 0.095), vec3(0.28, 0.32, 0.41), n.y * 0.5 + 0.5);
 	color += look.color * (1.0 - look.metal) * sky * open * 0.9;
 	vec3 r = reflect(-v, n);
 	float fresnel = pow(1.0 - max(dot(n, v), 0.0), 5.0);

@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="CharacterDefinition" format=3]
 
 [ext_resource type="Script" path="res://data/characters/character_definition.gd" id="1_character"]
-[ext_resource type="Texture2D" path="res://assets/icons/rogue.svg" id="2_icon"]
+[ext_resource type="Texture2D" path="res://assets/icons/rogue.webp" id="2_icon"]
 [ext_resource type="ArrayMesh" path="res://assets/models/rogue.res" id="3_model"]
 [ext_resource type="ArrayMesh" path="res://assets/models/gear/rogue.res" id="gear"]
 

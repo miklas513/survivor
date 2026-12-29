@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="CharacterDefinition" format=3]
 
 [ext_resource type="Script" path="res://data/characters/character_definition.gd" id="1_character"]
-[ext_resource type="Texture2D" path="res://assets/icons/necromancer.svg" id="2_icon"]
+[ext_resource type="Texture2D" path="res://assets/icons/necromancer.webp" id="2_icon"]
 [ext_resource type="ArrayMesh" path="res://assets/models/necromancer.res" id="3_model"]
 [ext_resource type="PackedScene" path="res://scenes/heroes/traits/raise_dead.tscn" id="4_trait"]
 [ext_resource type="ArrayMesh" path="res://assets/models/gear/necromancer.res" id="gear"]

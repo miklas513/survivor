@@ -160,8 +160,8 @@ Look aged_leather(vec3 color, vec3 p, float edge) {
 }
 
 float get_cloth_relief(vec3 p) {
-	float wrinkle = abs(cloud(p * 3.3 + 9.0) - 0.5);
-	return cloud(p * 5.0) * 0.020 - smoothstep(0.06, 0.0, wrinkle) * 0.008 + grain(p * 150.0) * 0.0011;
+	float folds = sin(p.x * 17.0 + 5.0 * cloud(p * 1.7) + p.y * 6.0);
+	return folds * 0.013 + cloud(p * 4.0) * 0.016 + grain(p * 150.0) * 0.0011;
 }
 
 Look get_cloth(vec3 color, vec3 p, float edge) {
@@ -178,4 +178,40 @@ Look get_gem(vec3 tint, vec3 p, vec3 n, float strength) {
 	float flaws = 0.45 + 1.1 * cloud(p * 13.0 + n * 3.0);
 	look.glow = tint * (0.10 + passing * 1.5) * flaws * strength;
 	return look;
+}
+
+float get_comb(vec3 from_root, float fineness, float seed) {
+	float away = length(from_root);
+	vec3 way = from_root / max(away, 0.001);
+	return grain(vec3(way.xy * fineness, away * 3.6 + seed + way.z * 9.0));
+}
+
+float get_strands(vec3 p, float fineness, float seed) {
+	float wave = sin(p.y * 11.0 + p.x * 7.0 + seed) * 0.03;
+	return grain(vec3((p.x + wave) * fineness, p.y * fineness * 0.09, (p.z + wave) * fineness * 0.6) + seed);
+}
+
+vec3 mirror(vec3 p) {
+	return vec3(abs(p.x), p.yz);
+}
+
+float get_leather_relief(vec3 p) {
+	float crease = smoothstep(0.10, 0.0, abs(cloud(p * vec3(3.0, 7.0, 3.0)) - 0.48)) * 0.007;
+	return grain(p * 85.0) * 0.0022 + cloud(p * 7.0) * 0.012 - crease;
+}
+
+float get_metal_relief(vec3 p) {
+	return cloud(p * 6.0) * 0.007;
+}
+
+Look get_hair(vec3 dark, vec3 light, vec3 p, float seed) {
+	Look look = matte(mix(dark, light, get_strands(p, 75.0, seed) * 0.6 + get_strands(p, 24.0, seed + 5.0) * 0.4), 0.45);
+	look.fuzz = 0.5;
+	return look;
+}
+
+Look get_bone(vec3 p, float edge) {
+	float stain = cloud(p * 7.0 + 2.0);
+	vec3 color = mix(vec3(0.20, 0.13, 0.07), vec3(0.72, 0.62, 0.45), smoothstep(0.30, 0.58, stain));
+	return matte(color + edge * 0.10, 0.5);
 }
