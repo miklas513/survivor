@@ -49,11 +49,11 @@ func add_head(s: Sculpture) -> void:
 
 
 func add_forearm(s: Sculpture, side: float) -> void:
-	var wrist := Vector3(0.520 * side, 0.775, 0.085)
+	var wrist := Vector3(0.500 * side, 0.775, 0.085)
 	s.paint(Surface.METAL, RUST)
 	s.refine(1.35)
-	s.hoop(wrist, Vector2(0.165, 0.165), 0.040, Vector3(-14.0, 0.0, 0.0))
-	s.hoop(Vector3(0.500 * side, 1.02, 0.02), Vector2(0.150, 0.155), 0.036, Vector3(-10.0, 0.0, 0.0))
+	s.hoop(wrist, Vector2(0.148, 0.165), 0.038, Vector3(-14.0, 0.0, 0.0))
+	s.hoop(Vector3(0.490 * side, 1.02, 0.02), Vector2(0.145, 0.155), 0.036, Vector3(-10.0, 0.0, 0.0))
 	_add_chain(s, wrist + Vector3(0.05 * side, -0.03, -0.17), 4 if side < 0.0 else 3)
 	s.refine(1.0)
 
