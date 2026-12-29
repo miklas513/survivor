@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/game_over_screen.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/ui/loot_panel.tscn" id="2_loot"]
+[ext_resource type="Theme" path="res://assets/menu/menu_theme.tres" id="theme"]
 
 [node name="GameOverScreen" type="CanvasLayer"]
 process_mode = 3
@@ -14,58 +15,91 @@ anchor_bottom = 1.0
 color = Color(0, 0, 0, 0.72)
 
 [node name="Center" type="CenterContainer" parent="."]
+theme = ExtResource("theme")
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
 [node name="Panel" type="PanelContainer" parent="Center"]
-custom_minimum_size = Vector2(480, 520)
+custom_minimum_size = Vector2(520, 0)
 
 [node name="VBox" type="VBoxContainer" parent="Center/Panel"]
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 alignment = 1
 
+[node name="Emblem" type="Control" parent="Center/Panel/VBox"]
+mouse_filter = 2
+
+[node name="Picture" type="TextureRect" parent="Center/Panel/VBox/Emblem"]
+unique_name_in_owner = true
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -42.0
+offset_top = -84.0
+offset_right = 42.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
 [node name="Title" type="Label" parent="Center/Panel/VBox"]
-theme_type_variation = &"TitleLabel"
+size_flags_horizontal = 4
+theme_type_variation = &"BoardTitleLabel"
 text = "Du bist gefallen"
 horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="Center/Panel/VBox"]
+size_flags_horizontal = 4
 theme_type_variation = &"SubtitleLabel"
 text = "Dein Run ist vorbei."
 horizontal_alignment = 1
 
-[node name="StatsBox" type="VBoxContainer" parent="Center/Panel/VBox"]
-theme_override_constants/separation = 6
+[node name="StatsBox" type="HFlowContainer" parent="Center/Panel/VBox"]
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
 
 [node name="TimeLabel" type="Label" parent="Center/Panel/VBox/StatsBox"]
-theme_override_font_sizes/font_size = 20
+size_flags_horizontal = 3
+theme_type_variation = &"LedgerLabel"
+theme_override_font_sizes/font_size = 18
 text = "Zeit: 00:00"
 horizontal_alignment = 1
 
 [node name="KillsLabel" type="Label" parent="Center/Panel/VBox/StatsBox"]
-theme_override_font_sizes/font_size = 20
+size_flags_horizontal = 3
+theme_type_variation = &"LedgerLabel"
+theme_override_font_sizes/font_size = 18
 text = "Kills: 0"
 horizontal_alignment = 1
 
 [node name="LevelLabel" type="Label" parent="Center/Panel/VBox/StatsBox"]
-theme_override_font_sizes/font_size = 20
+size_flags_horizontal = 3
+theme_type_variation = &"LedgerLabel"
+theme_override_font_sizes/font_size = 18
 text = "Level: 1"
 horizontal_alignment = 1
 
 [node name="GoldLabel" type="Label" parent="Center/Panel/VBox/StatsBox"]
-theme_type_variation = &"GoldLabel"
+custom_minimum_size = Vector2(220, 0)
+size_flags_horizontal = 3
+theme_type_variation = &"LedgerLabel"
+theme_override_colors/font_color = Color(0.98, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 20
 text = "Gold: +0"
 horizontal_alignment = 1
 
 [node name="TotalGoldLabel" type="Label" parent="Center/Panel/VBox/StatsBox"]
+size_flags_horizontal = 3
+theme_type_variation = &"LedgerLabel"
 theme_override_font_sizes/font_size = 18
 text = "Bestand: 0"
 horizontal_alignment = 1
 
 [node name="AchievementsLabel" type="Label" parent="Center/Panel/VBox/StatsBox"]
-custom_minimum_size = Vector2(0, 48)
-theme_override_font_sizes/font_size = 16
+custom_minimum_size = Vector2(440, 48)
+size_flags_horizontal = 3
+theme_type_variation = &"NoteLabel"
+theme_override_font_sizes/font_size = 15
 text = "Erfolge: —"
 horizontal_alignment = 1
 vertical_alignment = 1

@@ -204,7 +204,10 @@ func _apply_safe_area() -> void:
 	if _base_offsets.is_empty():
 		_capture_base_offsets()
 
-	var insets := SafeArea.get_insets(get_viewport().get_visible_rect().size)
+	_apply_insets(SafeArea.get_insets(get_viewport().get_visible_rect().size))
+
+
+func _apply_insets(insets: Vector4) -> void:
 	_shift_offsets(_hp_box, insets.x, insets.y)
 	_shift_offsets(_quest_label, insets.x, insets.y)
 	_shift_offsets(_mission_panel, insets.x, insets.y)

@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/ui/ultra_banner.gd" id="1_script"]
 
 [node name="UltraBanner" type="PanelContainer"]
-theme_type_variation = &"CardPanel"
+theme_type_variation = &"CompactCardPanel"
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
@@ -18,7 +18,7 @@ script = ExtResource("1_script")
 
 [node name="Row" type="HBoxContainer" parent="."]
 mouse_filter = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 14
 
 [node name="UltraIcon" type="TextureRect" parent="Row"]
 unique_name_in_owner = true

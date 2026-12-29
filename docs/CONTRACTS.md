@@ -948,9 +948,9 @@ countdown.
 - `scenes/main_menu/main_menu.tscn` — `Control`, `process_mode = ALWAYS`, project start scene: a town at night, seen from above. Each
   building opens a screen; the gear button opens the settings. The top bar shows the saved gold, the best level, the
   save hint and the version. See „Start page town“. Tests: `tests/test_main_menu.tscn`, `tests/test_town.tscn`.
-- `assets/ui/dark_fantasy_theme.tres` — project-wide theme (`gui/theme/custom`). Screens pick a look with
-  `theme_type_variation` (`PrimaryButton`, `CardPanel`, `HudLabel`, `HealthBar`, …) instead of local style boxes. It
-  must not reference imported files: it loads before the first import, so its small pictures are embedded.
+- `assets/ui/dark_fantasy_theme.tres` — project-wide fallback theme (`gui/theme/custom`), used by the start page. It must not
+  reference imported files: it loads before the first import. All other screens set `menu_theme.tres` or `hud_theme.tres` and pick a
+  look with `theme_type_variation` (`PrimaryButton`, `CardPanel`, `HudLabel`, …) instead of local style boxes. See "Screens during a run".
   `PermanentUpgradeDefinition` and `CharacterDefinition` need an `icon`. Test: `tests/test_menu_look.tscn`.
 - `scenes/ui/hud.tscn` — HP bar (top left), timer (top center), current/next wave, kills + run-gold
   preview `Gold: +N` (top right), XP bar + level (bottom), plus a hidden `BossBox` (name + HP bar) that
@@ -1048,13 +1048,17 @@ Offers: 3 random, no duplicates, skip maxed-out.
 
 ### Pictures of heroes, pets and items
 
-- **One painted picture each** for the 7 heroes, 4 pets, 6 item types and 8 boss items: 256x256 webp with alpha, `icon` of the definition,
-  in `assets/icons/` (`equipment/`, `equipment/uniques/`). Shown at 24 to 84 units, so 256 px is enough for high-density phones.
-  Upgrade, map, goal and UI icons stay flat SVGs.
+- **One painted picture each** for heroes, pets, items, upgrades, ultra weapons, haven upgrades, maps, goals and HUD symbols: 256x256 webp
+  with alpha, `icon` of the definition, in `assets/icons/` (`equipment/`, `ultra/`, `maps/map_<id>`, `goals/goal_<name>`).
+- **Import size:** `process/size_limit` 192 for upgrades, ultras, haven and maps, 128 for goals and HUD symbols, none for heroes, pets and
+  items. All upgrade pictures stay in memory during a run, so do not raise it without measuring.
+- **Ultra weapons** repeat the motif of their weapon, bigger and glowing, in front of the spiked gold ring of `halo.gdshaderinc`. Only they
+  have this ring.
 - **Baked from shaders:** `tools/pictures/subjects/<name>.gdshader` models one subject as a distance field: `map(p)` returns distance and
   part, `relief()` the fine surface, `paint()` the material of a part. `FRAME` is centre and half size of the view, `FALLOFF` darkens a
   bust towards the bottom. Shared parts: `shapes` (forms, metal, leather, cloth, gems), `light` (warm key, cold rim), `heads`, `canine`,
-  `hand`, `cuirass`, `boot`.
+  `hand`, `cuirass`, `boot`, `skull`, `heart`, `sword`, `dagger`, `axe`, `shard`, `bolt`, `flame`, `ember`, `meteor`, `spirit`, `fumes`,
+  `lightning`, `orb`, `book`, `wing`, `halo`; `diorama` is the floating island, moon and dead tree of the map pictures.
 - **Bake again:** run `tools/pictures/bake_pictures.tscn -- <names>` with real rendering (no names: all, about 2 minutes in software) and
   copy the files from `res://out/` to `assets/icons/`. Import: lossless, `mipmaps/generate=true`. Picture and shader have the same name.
 - **Look rules:** serious, worn materials, muted colours and one accent colour per subject. It must be recognised at 24 px on a dark frame
@@ -1088,9 +1092,8 @@ Offers: 3 random, no duplicates, skip maxed-out.
 
 ### Menus behind the town
 
-- **Theme:** the seven menus set `assets/menu/menu_theme.tres` as `theme` on their root. It defines the same variations as the project
-  theme (`CardPanel`, `CompactCardPanel`, `UniqueCardPanel`, …), so `CardBuilder` works in both. Runs never load it and must keep
-  the project theme. Define a new variation completely, otherwise the plain type of this theme wins. Text on parchment uses the inks of
+- **Theme:** the seven menus and the boards of a run set `assets/menu/menu_theme.tres` as `theme` on their root. `CardBuilder` picks its
+  variations. Define a new variation completely, otherwise the plain type of this theme wins. Text on parchment uses the inks of
   `Parchment`; on leather the `CardBuilder` colours. `tests/test_menu_look.tscn` checks both for a contrast of 4.5.
 - **`BakedStyleBox`:** nine-slice of a baked picture; `border` in UI units, `overhang` (sign chains), `is_cropped_to_height` crops
   wood and leather instead of squashing them.
@@ -1102,6 +1105,21 @@ Offers: 3 random, no duplicates, skip maxed-out.
 - **Bake again** after changing `tools/town/menu_*.gd`: run `tools/town/bake_menu_parts.tscn`, or `tools/town/bake_rooms.tscn` with
   `--rendering-method forward_plus -- <rooms> final`. Copy the webp files from `res://out/` to `assets/menu/` and keep them lossy
   (`compress/mode=1`, quality 0.88). A room is 1760x960 pixels; the outer 180 pixels and the top strip are what players see.
+
+### Screens during a run
+
+- **Two looks:** what is always visible (HUD, minimap, touch controls, waypoints, mission panel) uses `assets/hud/hud_theme.tres`: thin iron, dark
+  and quiet, one atlas `assets/hud/hud.webp`, so it stays one texture. Keep it small and free of ornaments. Boards that pause the run
+  (level-up, pause, result, loot) and the two banners use `assets/menu/menu_theme.tres` with `BoardTitleLabel` as title.
+- A `CanvasLayer` has no theme: set `theme` on its child controls. Do not preload a run scene from a script with `class_name`, otherwise the
+  menu theme stays in memory.
+- **`BakedStyleBox.region`** cuts a part out of the atlas. Bake the atlas with `tools/town/bake_hud_parts.tscn --rendering-method forward_plus`,
+  copy `res://out/hud.webp` to `assets/hud/` and keep it lossy without mipmaps.
+- **`HealthBar`** beats with its heart and flashes its frame below 30 % life.
+- **No hitch on level-up:** the three `UpgradeCard`s are pooled and `TextRehearsal` draws the board with all letters, almost invisible, during
+  the first two frames of a run. Alpha must stay above 0.007, below that Godot skips drawing.
+- **`StepBar`** draws the levels of an upgrade or pet as one control.
+- Test: `tests/test_run_look.tscn` (all four sizes, notch left and right, fits, no overlaps, touch targets). `LayoutCheck` holds the shared rules.
 
 ## Ownership
 

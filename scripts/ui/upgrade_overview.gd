@@ -3,33 +3,34 @@ class_name UpgradeOverview
 
 const SECTION_NAMES := {UpgradeDefinition.WEAPON: "Waffen", UpgradeDefinition.PASSIVE: "Passiv"}
 const COLUMN_GAP := 14
+const SUMMARY_GAP := 6
 const SECTION_GAP := 28
-const ROW_GAP := 5
+const ROW_GAP := 4
 const STEP_GAP := 4
-const SECTION_FONT_SIZE := 20
+const LINE_GAP := 2
+const SECTION_FONT_SIZE := 17
 const ROW_WIDTH := 350.0
-const ICON_SIZE := Vector2(40.0, 40.0)
-const STEP_SIZE := Vector2(22.0, 6.0)
+const ICON_SIZE := Vector2(38.0, 38.0)
+const STEP_SIZE := Vector2(22.0, 8.0)
 const PARTNER_ICON_SIZE := Vector2(22.0, 22.0)
-const NAME_FONT_SIZE := 17
-const COUNT_FONT_SIZE := 15
+const NAME_FONT_SIZE := 16
+const COUNT_FONT_SIZE := 13
 const ULTRA_TEXT := "Ultra"
 const OPEN_PREFIX := "noch"
-const UNPICKED_COLOR := Color(1.0, 1.0, 1.0, 0.5)
-const EMPTY_STEP_COLOR := Color(0.17, 0.15, 0.14)
+const UNPICKED_COLOR := Color(1.0, 1.0, 1.0, 0.7)
 const UNKNOWN_NAME := "???"
-const UNKNOWN_ICON: Texture2D = preload("res://assets/icons/unknown.svg")
+const UNKNOWN_ICON: Texture2D = preload("res://assets/icons/unknown.webp")
 
 var _summary := Label.new()
 var _sections := CardBuilder.create_row(SECTION_GAP)
 
 
 func _ready() -> void:
-	add_theme_constant_override("separation", COLUMN_GAP)
+	add_theme_constant_override("separation", SUMMARY_GAP)
 	_summary.theme_type_variation = &"SubtitleLabel"
-	_summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_summary.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	add_child(_summary)
-	add_child(_sections)
+	add_child(CardBuilder.create_card(_sections))
 
 
 static func describe_slots(system: Node) -> String:
@@ -70,10 +71,12 @@ func get_row_texts(category: String) -> Array[String]:
 
 
 func _create_section(system: Node, category: String) -> Control:
-	var section := CardBuilder.create_column(STEP_GAP)
+	var section := CardBuilder.create_column(LINE_GAP)
 	var title := _slot_text(system, category)
-	var color: Color = UpgradeCard.CATEGORY_COLORS[category]
-	section.add_child(CardBuilder.create_colored_label(title, SECTION_FONT_SIZE, color))
+	var ribbon := CardBuilder.create_label(title, SECTION_FONT_SIZE)
+	ribbon.theme_type_variation = UpgradeCard.CATEGORY_RIBBONS[category]
+	ribbon.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	section.add_child(ribbon)
 	for definition in _picked_first(system, category):
 		section.add_child(_create_row(system, definition))
 	return section
@@ -156,12 +159,8 @@ func _create_name_and_steps(
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_child(name_line)
-	var steps := CardBuilder.create_row(STEP_GAP)
 	var color: Color = UpgradeCard.CATEGORY_COLORS.get(definition.category, UpgradeCard.DEFAULT_COLOR)
-	for step in definition.max_level:
-		var step_color := color if step < level else EMPTY_STEP_COLOR
-		steps.add_child(CardBuilder.create_step(step_color, STEP_SIZE))
-	column.add_child(steps)
+	column.add_child(StepBar.new(level, definition.max_level, color, STEP_SIZE, STEP_GAP))
 	return column
 
 

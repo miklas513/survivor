@@ -4,9 +4,13 @@ const HAVEN_SCENE := "res://scenes/haven/haven.tscn"
 const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
 const EquipmentScreen := preload("res://scripts/ui/equipment.gd")
 const SHIFT_BESIDE_LOOT := 470.0
+const VICTORY_EMBLEM := "res://assets/icons/equipment/uniques/forest_crown.webp"
+const DEFEAT_EMBLEM := "res://assets/icons/skull.webp"
+const DEFEAT_COLOR := Color(0.93, 0.33, 0.22)
 
 var _result_shown: bool = false
 
+@onready var _emblem: TextureRect = %Picture
 @onready var _title: Label = $Center/Panel/VBox/Title
 @onready var _subtitle: Label = $Center/Panel/VBox/Subtitle
 @onready var _time_label: Label = $Center/Panel/VBox/StatsBox/TimeLabel
@@ -54,7 +58,7 @@ func _show_result(stats: Dictionary, victory: bool) -> void:
 	var old_record := SaveManager.get_endless_record(RunManager.map.id)
 	var reward := int(stats.get("gold", 0))
 	var total_gold := SaveManager.complete_run(stats)
-	_title.text = "Sieg!" if victory else "Du bist gefallen"
+	_show_outcome(victory)
 	_subtitle.text = _describe_result(victory, old_record)
 	_endless_button.visible = victory
 	_time_label.text = "Zeit: " + TimeFormat.minutes_and_seconds(int(stats.get("time", 0.0)))
@@ -65,6 +69,15 @@ func _show_result(stats: Dictionary, victory: bool) -> void:
 	_show_loot()
 	_achievements_label.text = _format_achievements(stats.get("achievements", []))
 	_reveal()
+
+
+func _show_outcome(victory: bool) -> void:
+	_title.text = "Sieg!" if victory else "Du bist gefallen"
+	_emblem.texture = load(VICTORY_EMBLEM if victory else DEFEAT_EMBLEM)
+	if victory:
+		_title.remove_theme_color_override("font_color")
+	else:
+		_title.add_theme_color_override("font_color", DEFEAT_COLOR)
 
 
 func _reveal() -> void:

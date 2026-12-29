@@ -17,13 +17,6 @@ const EQUIPMENT_SCENE := "res://scenes/equipment/equipment.tscn"
 const MENU_THEME := "res://assets/menu/menu_theme.tres"
 const TREASURE_ROOM := "res://assets/menu/room_boss_treasures.webp"
 const DIRECTIONS: Array[Side] = [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]
-const VIEW_SIZES: Array[Vector2i] = [
-	Vector2i(1280, 720),
-	Vector2i(1600, 720),
-	Vector2i(1680, 720),
-	Vector2i(1280, 960),
-]
-const SMALLEST_TOUCH_TARGET := Vector2(46.0, 40.0)
 const READABLE_CONTRAST := 4.5
 const CLEAR_HUE_DISTANCE := deg_to_rad(40.0)
 const TEST_SAVE := "user://test_menu_look.cfg"
@@ -46,7 +39,7 @@ func _ready() -> void:
 	_check_fade()
 	_fill_save()
 	for scene_path in MENU_SCENES:
-		for view_size in VIEW_SIZES:
+		for view_size in LayoutCheck.VIEW_SIZES:
 			await _check_layout(scene_path, view_size)
 		await _check_use(scene_path)
 		_check_is_freed(scene_path)
@@ -78,10 +71,6 @@ func _check_menu_backgrounds() -> void:
 func _check_theme_stays_out_of_runs(theme_path: String) -> void:
 	var needed := ResourceLoader.get_dependencies(theme_path)
 	_expect(needed.is_empty(), "the project theme needs no imported pictures")
-	var project_theme := load(theme_path) as Theme
-	for variation: StringName in [&"CardPanel", &"CompactCardPanel", &"UniqueCardPanel"]:
-		var style := project_theme.get_stylebox("panel", variation)
-		_expect(style is StyleBoxFlat, "%s keeps its look during a run" % variation)
 
 
 func _check_menu_frame() -> void:
@@ -185,44 +174,13 @@ func _check_page(menu: Control, view_size: Vector2i, place: String) -> void:
 	var screen := Rect2(Vector2.ZERO, view_size)
 	for part: Control in menu.get_node("Margin/Root").get_children():
 		_expect(screen.encloses(part.get_global_rect()), "%s fits, %s" % [part.name, place])
-	for button: Button in menu.find_children("*", "Button", true, false):
-		if button.is_visible_in_tree():
-			var target := button.size
-			var is_big := (
-				target.x >= SMALLEST_TOUCH_TARGET.x and target.y >= SMALLEST_TOUCH_TARGET.y
-			)
-			_expect(is_big, "%s is easy to touch, %s" % [button.name, place])
-	for label: Label in menu.find_children("*", "Label", true, false):
-		if label.is_visible_in_tree():
-			var area := label.get_global_rect()
-			var is_inside := area.position.x >= 0.0 and area.end.x <= view_size.x
-			_expect(is_inside, "'%s' is not cut off, %s" % [label.text, place])
-	_check_overlaps(menu, place)
-
-
-func _check_overlaps(menu: Control, place: String) -> void:
-	var pieces: Array[Control] = []
-	for type: String in ["Label", "BaseButton", "HSlider", "ProgressBar"]:
-		for piece: Control in menu.find_children("*", type, true, false):
-			if piece.is_visible_in_tree():
-				pieces.append(piece)
-	for index in pieces.size():
-		var area := pieces[index].get_global_rect().grow(-1.0)
-		for other: Control in pieces.slice(index + 1):
-			if _get_scroll(pieces[index]) == _get_scroll(other):
-				var is_clear := not area.intersects(other.get_global_rect().grow(-1.0))
-				_expect(is_clear, "%s covers %s, %s" % [pieces[index], other, place])
-
-
-func _get_scroll(piece: Node) -> Node:
-	while piece != null and not piece is ScrollContainer:
-		piece = piece.get_parent()
-	return piece
+	for problem in LayoutCheck.find_problems(menu, view_size):
+		_expect(false, "%s, %s" % [problem, place])
 
 
 func _check_use(scene_path: String) -> void:
 	var place := scene_path.get_file()
-	var view: SubViewport = await _open(scene_path, VIEW_SIZES[0])
+	var view: SubViewport = await _open(scene_path, LayoutCheck.VIEW_SIZES[0])
 	var menu := view.get_child(0) as Control
 	var back := menu.get_node("Margin/Root/Header/BackButton") as Button
 	var reached := _get_reachable(back)
@@ -307,7 +265,7 @@ func _check_is_freed(scene_path: String) -> void:
 
 
 func _check_treasures() -> void:
-	for view_size in VIEW_SIZES:
+	for view_size in LayoutCheck.VIEW_SIZES:
 		var view: SubViewport = await _open(EQUIPMENT_SCENE, view_size)
 		var treasures := view.get_child(0).get_node("%BossTreasures") as Control
 		_expect(not ResourceLoader.has_cached(TREASURE_ROOM), "the vault is not loaded in advance")
