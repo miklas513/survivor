@@ -2,6 +2,15 @@
 
 [ext_resource type="Script" path="res://scripts/ui/minimap.gd" id="1_map"]
 [ext_resource type="Script" path="res://scripts/ui/minimap_layer.gd" id="2_layer"]
+[ext_resource type="Texture2D" path="res://assets/hud/hud.webp" id="hud"]
+
+[sub_resource type="AtlasTexture" id="shade"]
+atlas = ExtResource("hud")
+region = Rect2(262, 2, 240, 240)
+
+[sub_resource type="AtlasTexture" id="ring"]
+atlas = ExtResource("hud")
+region = Rect2(2, 2, 255, 255)
 
 [sub_resource type="Resource" id="xp"]
 script = ExtResource("2_layer")
@@ -64,4 +73,6 @@ offset_right = 170.0
 offset_bottom = 170.0
 mouse_filter = 2
 script = ExtResource("1_map")
+background = SubResource("shade")
+frame = SubResource("ring")
 layers = Array[ExtResource("2_layer")]([SubResource("xp"), SubResource("health"), SubResource("enemies"), SubResource("quest"), SubResource("shrines"), SubResource("missions"), SubResource("chests"), SubResource("boss")])

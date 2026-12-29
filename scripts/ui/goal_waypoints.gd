@@ -11,8 +11,9 @@ const INWARD_STEP := 6.0
 const TURN_STEP := deg_to_rad(4.0)
 const MAX_TURNS := 24
 const PROBE_LENGTH := 0.5
-const DISC_RADIUS := 25.0
-const RING_WIDTH := 4.0
+const BADGE_RADIUS := 26.0
+const RING_RADIUS := 23.0
+const RING_WIDTH := 3.0
 const ICON_SIZE := 32.0
 const ARROW_START := 30.0
 const ARROW_TIP := 50.0
@@ -23,8 +24,10 @@ const TEXT_HALF_SIZE := Vector2(20.0, 9.0)
 const TEXT_WIDTH := 80.0
 const FONT_SIZE := 17
 const OUTLINE_SIZE := 7
-const BACK_COLOR := Color(0.05, 0.047, 0.075, 0.9)
+const BACK_COLOR := Color(0.03, 0.018, 0.01, 0.92)
 const TEXT_COLOR := Color(1.0, 0.97, 0.88)
+
+@export var badge: Texture2D
 
 var _waypoints: Array[GoalWaypoint] = []
 
@@ -148,8 +151,9 @@ func _draw_arrow(waypoint: GoalWaypoint) -> void:
 
 
 func _draw_badge(waypoint: GoalWaypoint) -> void:
-	draw_circle(waypoint.center, DISC_RADIUS, BACK_COLOR, true, -1.0, true)
-	draw_circle(waypoint.center, DISC_RADIUS, waypoint.color, false, RING_WIDTH, true)
+	var badge_area := Rect2(waypoint.center, Vector2.ZERO).grow(BADGE_RADIUS)
+	draw_texture_rect(badge, badge_area, false)
+	draw_circle(waypoint.center, RING_RADIUS, waypoint.color, false, RING_WIDTH, true)
 	var icon_area := Rect2(waypoint.center, Vector2.ZERO).grow(ICON_SIZE * 0.5)
 	draw_texture_rect(waypoint.icon, icon_area, false)
 

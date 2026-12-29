@@ -1,6 +1,6 @@
 extends Node
 
-const HUD_SCENE := preload("res://scenes/ui/hud.tscn")
+const HUD_SCENE := "res://scenes/ui/hud.tscn"
 const THEME_SETTING := "gui/theme/custom"
 const HAVEN_DIRECTORY := "res://data/haven"
 const CHARACTER_DIRECTORY := "res://data/characters"
@@ -25,6 +25,7 @@ const VIEW_SIZES: Array[Vector2i] = [
 ]
 const SMALLEST_TOUCH_TARGET := Vector2(46.0, 40.0)
 const READABLE_CONTRAST := 4.5
+const CLEAR_HUE_DISTANCE := deg_to_rad(40.0)
 const TEST_SAVE := "user://test_menu_look.cfg"
 
 var _failures: Array[String] = []
@@ -107,7 +108,8 @@ func _check_ink() -> void:
 func _get_middle_color(style: BakedStyleBox) -> Color:
 	var picture := style.texture.get_image()
 	picture.decompress()
-	var middle := Rect2i(picture.get_size() / 4, picture.get_size() / 2)
+	var part := Rect2i(style.region) if style.region.has_area() else picture.get_used_rect()
+	var middle := Rect2i(part.position + part.size / 4, part.size / 2)
 	var center := picture.get_region(middle)
 	center.resize(1, 1, Image.INTERPOLATE_LANCZOS)
 	return center.get_pixel(0, 0)
@@ -322,7 +324,7 @@ func _check_hud() -> void:
 	var player := Node3D.new()
 	player.set_script(load("res://tests/helpers/dummy_player.gd"))
 	add_child(player)
-	var hud := HUD_SCENE.instantiate()
+	var hud := (load(HUD_SCENE) as PackedScene).instantiate()
 	add_child(hud)
 	await get_tree().process_frame
 
@@ -330,11 +332,14 @@ func _check_hud() -> void:
 	var health_text := (hud.get_node("HPBox/HPBar/HPLabel") as Label).text
 	_expect(health_text == "63 / 90", "the health bar shows numbers, got " + health_text)
 
-	var fills := {}
+	var fills: Array[Color] = []
 	for bar_path: String in ["HPBox/HPBar", "BossBox/BossBar", "XPBar"]:
 		var bar := hud.get_node(bar_path) as ProgressBar
-		fills[(bar.get_theme_stylebox("fill") as StyleBoxFlat).bg_color] = true
-	_expect(fills.size() == 3, "health, boss and XP bars differ in colour")
+		var fill := _get_middle_color(bar.get_theme_stylebox("fill"))
+		for other in fills:
+			var distance := absf(angle_difference(fill.h * TAU, other.h * TAU))
+			_expect(distance >= CLEAR_HUE_DISTANCE, "%s has a colour of its own" % bar_path)
+		fills.append(fill)
 
 
 func _expect(condition: bool, description: String) -> void:

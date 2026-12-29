@@ -38,11 +38,15 @@ const PARTS := {
 	"knob": {"size": Vector2(32, 32), "density": 1.0, "build": "build_knob"},
 	"scroll": {"size": Vector2(14, 120), "build": "build_scroll"},
 	"grabber": {"size": Vector2(14, 80), "build": "build_grabber"},
+	"card": {"size": Vector2(290, 386), "build": "build_card"},
+	"ribbon_passive": {"size": Vector2(280, 34), "build": "build_label", "with": [Color(0.045, 0.2, 0.19)]},
 	"seal": {"size": Vector2(64, 64), "build": "build_seal"},
 	"toggle_on": {"size": Vector2(72, 36), "density": 1.0, "build": "build_toggle", "with": [1.0, BRASS]},
 	"toggle_off": {"size": Vector2(72, 36), "density": 1.0, "build": "build_toggle", "with": [-1.0, IRON]},
 }
 
+var parts: Dictionary = PARTS
+var surfaces: Dictionary = SURFACES
 var kit: TownKit
 var half := Vector2.ZERO
 
@@ -54,12 +58,12 @@ func build(part: String) -> TownKit:
 	kit.define_shape("link", _create_link())
 	for variant in TownKit.VARIANTS:
 		kit.define_shape("plank_%d" % variant, kit.meshes.create_block(variant + 50, 0.02, 0.007))
-	for surface: String in SURFACES:
-		for key: String in SURFACES[surface]:
-			kit.materials[surface].set_shader_parameter(key, SURFACES[surface][key])
+	for surface: String in surfaces:
+		for key: String in surfaces[surface]:
+			kit.materials[surface].set_shader_parameter(key, surfaces[surface][key])
 	kit.set_shader_value("has_exact_normals", true)
-	half = (PARTS[part]["size"] as Vector2) / PIXELS_PER_METRE * 0.5
-	callv(PARTS[part]["build"], PARTS[part].get("with", []))
+	half = (parts[part]["size"] as Vector2) / PIXELS_PER_METRE * 0.5
+	callv(parts[part]["build"], parts[part].get("with", []))
 	kit.finish()
 	return kit
 
@@ -91,6 +95,15 @@ func build_plate(metal: Color) -> void:
 			_corner_iron(Vector3(side * (half.x - 0.03), level * (half.y - 0.03), 0.12), Vector2(-side, -level), 0.42, metal)
 
 
+func build_card() -> void:
+	build_plate(IRON.lightened(0.12))
+	for level: float in [-1.0, 1.0]:
+		var y := level * (half.y - 0.09)
+		kit.box("metal", Vector3(0, y, 0.13), Vector3(1.5, 0.24, 0.07), IRON)
+		for side: float in [-1.0, 0.0, 1.0]:
+			kit.lump("metal", Vector3(side * 0.58, y, 0.19), Vector3.ONE * (0.14 if side else 0.2), BRASS if is_zero_approx(side) else IRON.lightened(0.35))
+
+
 func build_button(wood: Color, metal: Color) -> void:
 	kit.box("wood", Vector3(0, 0, -0.12), Vector3(half.x * 2.0 - 0.15, half.y * 2.0 - 0.15, 0.05), wood.darkened(0.8))
 	_planks(Rect2(-half + Vector2(0.05, 0.05), half * 2.0 - Vector2(0.1, 0.1)), 2, wood, 1)
@@ -118,13 +131,13 @@ func build_sign() -> void:
 		_chain(Vector3(x, top - 0.02, 0.05), half.y + 0.1)
 
 
-func build_label() -> void:
+func build_label(cloth := OXBLOOD) -> void:
 	var folds := func(across: float, down: float) -> Vector3:
 		var x := (across - 0.5) * (half.x * 2.0 - 0.1)
 		var y := (0.5 - down) * (half.y * 2.0 - 0.12)
 		return Vector3(x, y + sin(across * 9.0) * 0.012, sin(across * 23.0 + down) * 0.03)
 	kit.define_shape("strip", kit.meshes.create_grid(60, 4, folds))
-	kit.put("strip", "banner", Transform3D.IDENTITY, OXBLOOD)
+	kit.put("strip", "banner", Transform3D.IDENTITY, cloth)
 	for level: float in [-1.0, 1.0]:
 		var y := level * (half.y - 0.12)
 		kit.beam(Vector3(-half.x + 0.09, y, 0.05), Vector3(half.x - 0.09, y, 0.05), Vector2(0.025, 0.02), BRASS, "metal")

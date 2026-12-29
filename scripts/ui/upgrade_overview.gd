@@ -16,6 +16,7 @@ const COUNT_FONT_SIZE := 15
 const ULTRA_TEXT := "Ultra"
 const OPEN_PREFIX := "noch"
 const UNPICKED_COLOR := Color(1.0, 1.0, 1.0, 0.5)
+const EMPTY_STEP_COLOR := Color(0.17, 0.15, 0.14)
 const UNKNOWN_NAME := "???"
 const UNKNOWN_ICON: Texture2D = preload("res://assets/icons/unknown.svg")
 
@@ -156,9 +157,9 @@ func _create_name_and_steps(
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_child(name_line)
 	var steps := CardBuilder.create_row(STEP_GAP)
-	var color: Color = UpgradeCard.CATEGORY_COLORS.get(definition.category, UpgradeCard.FRAME_COLOR)
+	var color: Color = UpgradeCard.CATEGORY_COLORS.get(definition.category, UpgradeCard.DEFAULT_COLOR)
 	for step in definition.max_level:
-		var step_color := color if step < level else UpgradeCard.EMPTY_STEP_COLOR
+		var step_color := color if step < level else EMPTY_STEP_COLOR
 		steps.add_child(CardBuilder.create_step(step_color, STEP_SIZE))
 	column.add_child(steps)
 	return column

@@ -1,19 +1,20 @@
 extends Control
 class_name DashIndicator
 
-const RING_WIDTH := 6.0
+const RING_WIDTH := 4.0
+const RIM_WIDTH := 5.0
 const RING_POINTS := 48
 const ICON_RATIO := 0.62
 const FULL_CHARGE := 1.0
-const BACK_COLOR := Color(0.05, 0.047, 0.075, 0.75)
 const SHADE_COLOR := Color(0.02, 0.02, 0.04, 0.65)
-const RING_BACK_COLOR := Color(0.24, 0.23, 0.31, 0.9)
-const CHARGING_COLOR := Color(0.37, 0.72, 0.85)
-const READY_COLOR := Color(1.0, 0.86, 0.45)
+const RING_BACK_COLOR := Color(0.1, 0.085, 0.075, 0.9)
+const CHARGING_COLOR := Color(0.36, 0.7, 0.84)
+const READY_COLOR := Color(0.98, 0.78, 0.36)
 const PULSE_SCALE := 1.2
 const PULSE_SECONDS := 0.25
 
 @export var icon: Texture2D = null
+@export var plate: Texture2D = null
 
 var _charge: float = FULL_CHARGE
 
@@ -43,10 +44,11 @@ func is_ready() -> bool:
 
 func _draw() -> void:
 	var center := size * 0.5
-	var radius := minf(center.x, center.y) - RING_WIDTH * 0.5
+	var radius := minf(center.x, center.y) - RIM_WIDTH - RING_WIDTH * 0.5
+	if plate != null:
+		draw_texture_rect(plate, Rect2(Vector2.ZERO, size), false)
 	if icon != null:
 		var icon_size := size * ICON_RATIO
-		draw_circle(center, radius, BACK_COLOR)
 		draw_texture_rect(icon, Rect2(center - icon_size * 0.5, icon_size), false)
 	if is_ready():
 		draw_arc(center, radius, 0.0, TAU, RING_POINTS, READY_COLOR, RING_WIDTH, true)
