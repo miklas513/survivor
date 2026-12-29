@@ -6,6 +6,7 @@ const BLAST_START_SCALE := 0.15
 const LIGHTNING_WIDTH := 0.16
 const LIGHTNING_JITTER := 0.35
 const LIGHTNING_PIECES := 4
+const BLAST_MATERIAL: ShaderMaterial = preload("res://assets/materials/blast.tres")
 
 
 static func blast(center: Vector3, radius: float, color: Color) -> FadingEffect:
@@ -18,6 +19,7 @@ static func blast(center: Vector3, radius: float, color: Color) -> FadingEffect:
 	effect.position = center
 	effect.scale = Vector3.ONE * radius
 	effect.grow_from = BLAST_START_SCALE
+	effect.look = BLAST_MATERIAL
 	return effect
 
 

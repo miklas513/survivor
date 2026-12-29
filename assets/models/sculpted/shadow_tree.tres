@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/scenery_sculpted.gdshader" id="1_vm23t"]
+[ext_resource type="Texture2D" path="res://assets/models/sculpted/shadow_tree_color.webp" id="2_nwk1w"]
+[ext_resource type="Texture2D" path="res://assets/models/sculpted/shadow_tree_form.webp" id="3_l15nb"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_vm23t")
+shader_parameter/bob_height = null
+shader_parameter/flaps_per_stride = null
+shader_parameter/color_map = ExtResource("2_nwk1w")
+shader_parameter/form_map = ExtResource("3_l15nb")
+shader_parameter/brightness = 1.35
+shader_parameter/flash_glow = null
+shader_parameter/eye_glow = null
+shader_parameter/rim_color = null
+shader_parameter/rim_strength = null
+shader_parameter/hero_glow = null
+shader_parameter/sky_color = null

@@ -1,4 +1,5 @@
 shader_type spatial;
+stencil_mode write, compare_always, 1;
 render_mode cull_disabled;
 
 #include "hero_light.gdshaderinc"

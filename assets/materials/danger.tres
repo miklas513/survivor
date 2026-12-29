@@ -2,6 +2,7 @@
 
 [ext_resource type="Shader" path="res://assets/materials/danger.gdshader" id="1_shader"]
 
+[ext_resource type="Shader" path="res://assets/materials/danger_behind.gdshader" id="2_behind"]
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_cracks"]
 noise_type = 2
 seed = 5
@@ -16,6 +17,11 @@ generate_mipmaps = true
 seamless = true
 noise = SubResource("FastNoiseLite_cracks")
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_behind"]
+shader = ExtResource("2_behind")
+shader_parameter/cracks = SubResource("NoiseTexture2D_cracks")
+
 [resource]
+next_pass = SubResource("ShaderMaterial_behind")
 shader = ExtResource("1_shader")
 shader_parameter/cracks = SubResource("NoiseTexture2D_cracks")

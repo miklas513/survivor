@@ -20,6 +20,8 @@ uniform float shade = 0.42;
 uniform float shine = 1.30;
 uniform vec3 stain_color : source_color = vec3(0.11, 0.006, 0.008);
 uniform float stain_strength = 0.0;
+uniform vec3 vein_color : source_color = vec3(0.58, 0.20, 1.0);
+uniform float vein_strength = 0.0;
 
 varying vec3 place;
 
@@ -53,6 +55,8 @@ void fragment() {
 
 	ALBEDO = mix(color, mist_color, mist);
 	EMISSION = color * HERO_LIGHT_COLOR * get_hero_light(place) * hero_glow;
+	float vein = smoothstep(0.16, 0.02, ground.a) * (1.0 - growth) * smoothstep(0.56, 0.68, spill + (detail - 0.5) * 0.25);
+	EMISSION += vein_color * vein * vein_strength * (0.8 + 0.2 * sin(TIME * 1.3 + place.x * 0.4));
 	NORMAL = normalize(mat3(VIEW_MATRIX) * normalize(vec3(slope.x, 1.3, slope.y)));
 	ROUGHNESS = mix(0.95, 0.35, wet);
 	SPECULAR = mix(0.15, 0.6, wet);

@@ -1,4 +1,5 @@
 shader_type spatial;
+stencil_mode write, compare_always, 1;
 
 #include "hero_light.gdshaderinc"
 #include "hit_flash.gdshaderinc"

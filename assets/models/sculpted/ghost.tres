@@ -20,5 +20,6 @@ shader_parameter/hero_glow = null
 shader_parameter/sky_color = null
 shader_parameter/fade_top = null
 shader_parameter/fade_bottom = null
+shader_parameter/strands = null
 shader_parameter/veil_color = null
 shader_parameter/veil_strength = null

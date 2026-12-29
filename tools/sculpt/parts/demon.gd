@@ -37,6 +37,7 @@ func build(s: Sculpture) -> void:
 	add_clothes(s)
 	s.place(_lean(HIP_HEIGHT, stoop))
 	_add_torso(s)
+	add_chest(s)
 	s.place(_lean(HIP_HEIGHT, stoop) * _lean(SHOULDER_HEIGHT, -stoop * 0.7))
 	_add_head(s)
 	s.place(_lean(HIP_HEIGHT, stoop) * _lean(SHOULDER_HEIGHT, -stoop))
@@ -57,6 +58,10 @@ func _lean(height: float, degrees: float) -> Transform3D:
 
 
 func add_clothes(_s: Sculpture) -> void:
+	pass
+
+
+func add_chest(_s: Sculpture) -> void:
 	pass
 
 
