@@ -38,18 +38,22 @@ func _max_everything() -> void:
 
 
 func _check_health() -> void:
-	_player.set("health", 1.0)
 	var max_health: float = _player.get("max_health")
+	_player.set("health", 1.0)
 	_level_up()
 	_expect(_screen.visible and get_tree().paused, "a maxed hero still gets to choose")
 	_expect(_get_cards().size() == 2, "gold and health are offered")
 	_expect(
 		not _screen.get_node("Center/Panel/VBox/RerollButton").visible, "there is nothing to reroll"
 	)
-	_find_card("Lebenskraft").pressed.emit()
-	_expect(_player.get("max_health") == max_health + 10.0, "health raises the maximum")
-	_expect(_player.get("health") > max_health * 0.3, "and heals at once")
+	_find_card("Heiltrank").pressed.emit()
+	_expect(_player.get("health") == 31.0, "health heals a flat 30")
+	_expect(_player.get("max_health") == max_health, "and leaves the maximum alone")
 	_expect(not _screen.visible and not get_tree().paused, "the run goes on")
+	_player.set("health", max_health - 1.0)
+	_level_up()
+	_find_card("Heiltrank").pressed.emit()
+	_expect(_player.get("health") == max_health, "healing stops at the maximum")
 
 
 func _check_gold() -> void:

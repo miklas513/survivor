@@ -260,7 +260,7 @@ Nur die abgehakten Punkte sind gebaut. Offene Fragen vor dem Bauen mit Miklas kl
 - [x] Schreine und Nebenaufträge im Run (Portale, Jagd, Unverletzt, Kreis halten).
 - [x] Drei Schwierigkeitsstufen je Karte und Endlosmodus mit Rekord.
 - [x] Ausrüstung: sechs Plätze, zufällige Werte, vier Sets, Beute von Bossen.
-- [x] Alles auf Maximum: ein Level-up bietet dann Gold (+25) oder Leben (30 % Heilung, +10 maximale Lebenspunkte) an.
+- [x] Alles auf Maximum: ein Level-up bietet dann Gold (+25) oder einen Heiltrank (heilt fest 30 Lebenspunkte, ohne Bonus auf das Maximum) an.
 - [ ] Weitere Bosse und Elite-Varianten.
 - [ ] Object Pooling für Gegner/Projektile.
 - [ ] Finaler Audio-Mix, Animationen, Partikel, echte Audio- und Low-Poly-Assets.

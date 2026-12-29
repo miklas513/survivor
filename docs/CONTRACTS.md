@@ -998,8 +998,8 @@ countdown.
   4 passives (`SLOTS_PER_CATEGORY`, owner decision). `get_offers()` leaves out what no longer fits and mixes both
   categories; `can_pick()`, `get_used_slots()`, `get_slot_limit()` and `get_remaining_picks()` feed the UI.
 - **Everything maxed:** when `get_offers()` is empty, the level-up screen (also after a mini-boss) offers every
-  `data/level_rewards/*.tres` (`LevelRewardDefinition`: `gold`, `max_health`, `heal_share`; owner decision). Test:
-  `tests/test_maxed_level_up.tscn`.
+  `data/level_rewards/*.tres` (`LevelRewardDefinition`: `gold`, `heal`; owner decision). `heal` is a flat amount of HP:
+  it never raises or exceeds the maximum and scales with `healing_mult` (druid 1.2). Test: `tests/test_maxed_level_up.tscn`.
 - **Discoveries:** `SaveManager.discover(id)` stores every upgrade at its first pick and every ultra weapon when it is formed.
   The pause overview shows „???“ for unknown upgrades. Partners appear there and on cards only for a discovered ultra weapon
   (`get_known_ultra()`); before that nothing hints at a pair (owner decision).
