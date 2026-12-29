@@ -73,10 +73,7 @@ func _paint(roles: PackedColorArray, item: EquipmentItem) -> PackedColorArray:
 	for role in roles:
 		var is_trim := role.g
 		var is_gem := role.b
-		var color := (
-			plate.lerp(trim, is_trim).lerp(gem, is_gem)
-			* role.r
-		)
+		var color := plate.lerp(trim, is_trim).lerp(gem, is_gem) * role.r
 		color.a = 1.0 - maxf(is_gem * GEM_GLOW, is_trim * rarity.glow)
 		colors.append(color if role.a > 0.5 else Color.WHITE)
 	return colors
