@@ -19,7 +19,7 @@ radial_segments = 24
 rings = 1
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pedestal"]
-albedo_color = Color(0.3, 0.28, 0.4, 1)
+albedo_color = Color(0.27, 0.25, 0.23, 1)
 roughness = 0.9
 
 [node name="HeroPreview" type="SubViewportContainer"]

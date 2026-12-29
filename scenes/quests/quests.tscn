@@ -2,7 +2,10 @@
 
 [ext_resource type="Script" path="res://scripts/ui/quests.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/icons/coin.svg" id="coin"]
-[ext_resource type="PackedScene" path="res://scenes/ui/menu_background.tscn" id="bg_forest"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_room.tscn" id="room"]
+[ext_resource type="Texture2D" path="res://assets/menu/room_quests.webp" id="room_picture"]
+[ext_resource type="Theme" path="res://assets/menu/menu_theme.tres" id="theme"]
+[ext_resource type="Script" path="res://scripts/ui/menu_frame.gd" id="frame"]
 
 [node name="Quests" type="Control"]
 process_mode = 3
@@ -12,10 +15,12 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("theme")
 script = ExtResource("1_script")
 
-[node name="Background" parent="." instance=ExtResource("bg_forest")]
+[node name="Background" parent="." instance=ExtResource("room")]
 layout_mode = 1
+texture = ExtResource("room_picture")
 
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -24,14 +29,12 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 48
-theme_override_constants/margin_top = 32
-theme_override_constants/margin_right = 48
-theme_override_constants/margin_bottom = 28
+script = ExtResource("frame")
+max_width = 1240.0
 
 [node name="Root" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 
 [node name="Header" type="HBoxContainer" parent="Margin/Root"]
 layout_mode = 2
@@ -65,49 +68,68 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Zurück"
 
-[node name="Subtitle" type="Label" parent="Margin/Root"]
-theme_type_variation = &"SubtitleLabel"
+[node name="Board" type="PanelContainer" parent="Margin/Root"]
+theme_type_variation = &"BoardPanel"
 layout_mode = 2
-text = "Die Hauptquest führt durch den Verfluchten Wald. Herausforderungen belohnen jeden Run."
+size_flags_vertical = 3
 
-[node name="Scroll" type="ScrollContainer" parent="Margin/Root"]
+[node name="Scroll" type="ScrollContainer" parent="Margin/Root/Board"]
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="Content" type="VBoxContainer" parent="Margin/Root/Scroll"]
+[node name="Content" type="VBoxContainer" parent="Margin/Root/Board/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
-[node name="MainHeader" type="Label" parent="Margin/Root/Scroll/Content"]
+[node name="Subtitle" type="Label" parent="Margin/Root/Board/Scroll/Content"]
+theme_type_variation = &"SubtitleLabel"
+layout_mode = 2
+autowrap_mode = 3
+text = "Die Hauptquest führt durch den Verfluchten Wald. Herausforderungen belohnen jeden Run."
+
+[node name="MainHeader" type="Label" parent="Margin/Root/Board/Scroll/Content"]
 theme_type_variation = &"SectionLabel"
 layout_mode = 2
+size_flags_horizontal = 0
 text = "Hauptquest · Verfluchter Wald"
 
-[node name="MainQuests" type="VBoxContainer" parent="Margin/Root/Scroll/Content"]
+[node name="MainQuests" type="GridContainer" parent="Margin/Root/Board/Scroll/Content"]
+unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 10
+columns = 2
 
-[node name="SideQuestsHeader" type="Label" parent="Margin/Root/Scroll/Content"]
+[node name="SideQuestsHeader" type="Label" parent="Margin/Root/Board/Scroll/Content"]
 theme_type_variation = &"SectionLabel"
 layout_mode = 2
+size_flags_horizontal = 0
 text = "Zweiter Pfad"
 
-[node name="SideQuests" type="VBoxContainer" parent="Margin/Root/Scroll/Content"]
+[node name="SideQuests" type="GridContainer" parent="Margin/Root/Board/Scroll/Content"]
+unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 10
+columns = 2
 
-[node name="ChallengesHeader" type="Label" parent="Margin/Root/Scroll/Content"]
+[node name="ChallengesHeader" type="Label" parent="Margin/Root/Board/Scroll/Content"]
 theme_type_variation = &"SectionLabel"
 layout_mode = 2
+size_flags_horizontal = 0
 text = "Herausforderungen"
 
-[node name="Challenges" type="VBoxContainer" parent="Margin/Root/Scroll/Content"]
+[node name="Challenges" type="GridContainer" parent="Margin/Root/Board/Scroll/Content"]
+unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 10
+columns = 2
 
-[node name="MineLabel" type="Label" parent="Margin/Root/Scroll/Content"]
+[node name="MineLabel" type="Label" parent="Margin/Root/Board/Scroll/Content"]
+unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.78, 0.5, 1)

@@ -10,6 +10,8 @@ uniform float bump = 0.5;
 uniform float base_roughness = 0.9;
 uniform float base_metallic = 0.0;
 uniform float grain = 0.0;
+uniform float cracks = 0.55;
+uniform bool has_exact_normals = false;
 uniform float edge_wear = 0.0;
 uniform float streaks = 0.0;
 uniform float moss = 0.0;
@@ -35,8 +37,8 @@ float relief(vec3 p) {
 	if (grain > 0.0) {
 		vec3 g = stretch_along_longest(p) * noise_scale;
 		float rings = fbm(g + info.y * 50.0);
-		float cracks = smoothstep(0.42, 0.36, fbm(g * 2.3 + info.y * 90.0));
-		return rings - cracks * 0.55;
+		float splits = smoothstep(0.42, 0.36, fbm(g * 2.3 + info.y * 90.0));
+		return rings - splits * cracks;
 	}
 	vec3 s = p * noise_scale + info.y * 40.0;
 	float pits = smoothstep(0.38, 0.3, value_noise(s * 5.0));
@@ -55,6 +57,9 @@ void vertex() {
 	local = VERTEX;
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+	if (has_exact_normals) {
+		world_normal = normalize(mat3(MODEL_MATRIX) * (NORMAL / (size * size)));
+	}
 	info = INSTANCE_CUSTOM;
 }
 

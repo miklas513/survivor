@@ -147,10 +147,10 @@ func _forge_shed() -> void:
 	kit.push(Vector3(-4.9, 0, 1.4), -90.0)
 	kit.stones(_wall_plane(Vector2(3.4, 2.4)), Vector3(0.5, 0.32, 0.3), DARK_STONE)
 	kit.pop()
-	_hearth(Vector3(-2.7, 0, 0.9))
+	build_hearth(Vector3(-2.7, 0, 0.9))
 
 
-func _hearth(at: Vector3) -> void:
+func build_hearth(at: Vector3) -> void:
 	kit.push(at)
 	kit.push(Vector3(0, 0, 0.1))
 	masonry.four_walls(Vector3(2.4, 1.0, 1.5), Vector3(0.4, 0.25, 0.25), DARK_STONE.lightened(0.05))
@@ -452,7 +452,7 @@ func build_notice_board() -> void:
 	for sheet in 14:
 		var column := sheet % 7
 		var spot := Vector3((column - 3) * 0.5 + kit.random.randf_range(-0.07, 0.07), 0.55 + int(sheet / 7.0) * 1.0 + kit.random.randf_range(-0.14, 0.14), 0.06 + sheet * 0.004)
-		_notice(Vector3(0, 0.75, 0.05) + lean * spot, lean)
+		pin_notice(Vector3(0, 0.75, 0.05) + lean * spot, lean)
 	kit.push(Vector3(2.15, 0, 0.2))
 	props.lantern(Vector3(0.25, 2.35, 0.25), 2.6, 9.0, true)
 	kit.beam(Vector3(-0.1, 2.75, -0.6), Vector3(0.35, 2.78, 0.3), Vector2(0.06, 0.06), IRON, "metal")
@@ -462,7 +462,7 @@ func build_notice_board() -> void:
 	props.sack(Vector3(-2.5, 0, 0.9), 0.55)
 
 
-func _notice(at: Vector3, lean: Basis) -> void:
+func pin_notice(at: Vector3, lean: Basis) -> void:
 	var size := Vector2(kit.random.randf_range(0.34, 0.6), kit.random.randf_range(0.42, 0.75))
 	var tilt := lean * Basis(Vector3.BACK, kit.random.randf_range(-0.14, 0.14))
 	var paper := kit.vary(Color(0.78, 0.7, 0.53), 0.2)
