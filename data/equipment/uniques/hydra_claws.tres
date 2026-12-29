@@ -20,5 +20,5 @@ stats = Dictionary[StringName, float]({
 &"damage_mult": 0.09,
 &"pickup_radius": 0.19
 })
-effect_text = "Alle 3,5 Sekunden spucken drei Giftköpfe auf die nächsten Gegner."
+effect_text = "Alle 6 Sekunden vergiften zwei Giftköpfe die nächsten Gegner 3 Sekunden lang leicht, ohne Trefferschaden."
 effect_scene = ExtResource("3")
