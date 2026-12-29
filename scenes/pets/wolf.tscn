@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://scripts/pets/wolf_pet.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="2_body"]
-[ext_resource type="Material" path="res://assets/materials/creature.tres" id="3_creature"]
 [ext_resource type="ArrayMesh" path="res://assets/models/pet_wolf.res" id="4_model"]
 [ext_resource type="Material" path="res://assets/materials/pet_ring.tres" id="5_ring"]
 
@@ -17,7 +16,6 @@ ring_color = Color(0.45, 0.8, 1, 0.8)
 
 [node name="Body" type="MeshInstance3D" parent="."]
 mesh = ExtResource("4_model")
-material_override = ExtResource("3_creature")
 script = ExtResource("2_body")
 stride_radians_per_meter = 3.4
 

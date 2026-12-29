@@ -103,3 +103,10 @@ options/auto_init=false
 options/dsn=""
 options/debug_printing=0
 options/attach_log=false
+
+[shader_globals]
+
+hero_position={
+"type": "vec3",
+"value": Vector3(0, -1000, 0)
+}

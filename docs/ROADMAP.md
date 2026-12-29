@@ -301,6 +301,8 @@ Mehr Abwechslung im Run:
 
 Aussehen:
 
+- **Neues Aussehen im Run (L):** fertig sind alle sieben Helden mit Ausrüstung, die vier Haustiere, Geschosse, Gefahrenzonen und der Verfluchte Wald
+  mit seinen Gegnern. Offen: die übrigen Karten mit Gegnern und Bossen.
 - **Fee als Licht im Schattenreich (S):** sie vergrößert dort die Sicht, damit die Wahl des Haustiers von der Karte abhängt.
 - **Held mit Ausrüstung im Heldenmenü (S):** dort ist er bisher nur ohne seine Items zu sehen.
 - **Farben für Haustiere (S):** freischaltbar durch gemeinsame Siege.

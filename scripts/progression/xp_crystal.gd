@@ -1,6 +1,6 @@
 extends MagnetPickup
 
-const RARE_COLOR := Color(1.0, 0.75, 0.2)
+const RARE_MATERIAL: Material = preload("res://assets/materials/xp_crystal_rare.tres")
 const RARE_SCALE := 1.5
 
 @export var value: int = 1
@@ -12,10 +12,7 @@ var is_rare: bool = false
 func make_rare() -> void:
 	is_rare = true
 	_mesh.scale = Vector3.ONE * RARE_SCALE
-	var material := _mesh.get_active_material(0).duplicate() as StandardMaterial3D
-	material.albedo_color = RARE_COLOR
-	material.emission = RARE_COLOR
-	_mesh.material_override = material
+	_mesh.material_override = RARE_MATERIAL
 
 
 func _physics_process(delta: float) -> void:

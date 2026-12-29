@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="ArrayMesh" path="res://assets/models/thicket.res" id="model"]
-[ext_resource type="Material" path="res://assets/materials/creature.tres" id="material"]
+[ext_resource type="Material" path="res://assets/materials/forest_plants.tres" id="material"]
 [ext_resource type="Script" path="res://scripts/hazards/breakable.gd" id="script"]
 
 [sub_resource type="BoxShape3D" id="solid"]

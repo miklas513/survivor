@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/light_shaft.tres" id="1_shaft"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_wide"]
+material = ExtResource("1_shaft")
+size = Vector2(2.6, 8)
+
+[sub_resource type="QuadMesh" id="QuadMesh_narrow"]
+material = ExtResource("1_shaft")
+size = Vector2(1.4, 7)
+
+[node name="LightShafts" type="Node3D"]
+
+[node name="Wide" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.906, 0.423, 0, -0.423, 0.906, 0, 0, 0, 1, 1.4, 3.3, -0.5)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_wide")
+
+[node name="Narrow" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.906, 0.423, 0, -0.423, 0.906, 0, 0, 0, 1, -1.2, 2.9, 0.9)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_narrow")

@@ -448,7 +448,7 @@ its stats and start weapon. A hero whose goal is open shows only „???“ and t
 
 ## Creature models
 
-Creatures are self-made low-poly models with one mesh, one surface and one shared material, so each costs one
+Creatures that are not sculpted yet are self-made low-poly models with one mesh, one surface and one shared material, so each costs one
 draw call plus its shadow.
 
 - Recipes live in `tools/models/<name>_model.gd` and use `tools/models/low_poly_builder.gd`. After changing one,
@@ -460,7 +460,37 @@ draw call plus its shadow.
   `stride_radians_per_meter` sets the step length; larger creatures use smaller values.
 - `assets/materials/creature.tres` is only for built models. Godot primitives lack the swing data and would be drawn
   distorted. Headless tests cannot detect this, so check a new model in the real renderer.
-- Scenery uses `scenery.tres` and projectiles `projectile.tres`; both show the vertex colours of built models.
+- Scenery outside the forest uses `scenery.tres`, which shows the vertex colours of built models.
+
+### Sculpted models (heroes, gear, pets, projectiles, forest creatures)
+
+The detailed look comes from sculpted models: rounded shapes with a baked colour picture and a baked relief picture.
+
+- A recipe (`tools/sculpt/subjects/<name>.gd`, `gear/<hero>_gear.gd` or `sheets/projectiles.gd`) describes a body as `Sculpture` pieces
+  (`egg`, `limb`, `path`, `block`, `hoop`, `blade`, `skirt`), each with a surface (skin, metal, cloth, fur …) and a colour. Shared parts:
+  `tools/sculpt/parts/hero_recipe.gd`, `canine_recipe.gd`, `tools/sculpt/gear/gear_recipe.gd`, `robed_gear.gd`.
+- **Build in three steps**, `<names>` separated by spaces:
+  1. `godot --headless --path . -s res://tools/build_sculptures.gd -- <names>` writes the mesh with its joints.
+  2. `godot --path . --rendering-method forward_plus res://tools/sculpt/bake_sculptures.tscn -- [draft] <names>` needs a renderer and writes
+     `<name>_color.webp` (alpha = metal) and `<name>_form.webp` (object normal, alpha = glow) to `res://out/`. Copy them to
+     `assets/models/sculpted/`; import them as VRAM compressed with mipmaps, without alpha border fix.
+  3. `… build_sculptures.gd -- dress <names>` writes the material and puts it on the mesh. Commit recipe, `.res`, `.tres`, `.webp`, `.import`.
+- **Budgets:** hero 1850 triangles, gear 1900, pet 1200, common enemy 1000 to 1500, map boss 3300, projectile 350. Pictures: 512² for heroes, gear
+  and the shared projectile sheet, less for enemies and pets. Every creature stays one draw call plus its shadow. `tests/test_sculpted_models.tscn` checks this.
+- **Vertex data:** `UV.x` = step bob + 8 × packed depth of the joint, `UV.y` = flap, `UV2` = swing and joint height, `CUSTOM0` = picture
+  coordinates, knee bend, knee height. `CUSTOM0.w = -1` marks headwear.
+- **Headwear:** pieces in the group `Sculpture.HEADWEAR` vanish while a helmet item is worn (`bare_head`, set by `CreatureBody.wear()`), so the
+  helmet of the gear replaces the own one. Only build something there that every gear helmet really replaces.
+- **New creature:** write the recipe with feet on `y = 0` and the face to `+Z`, build it, leave `material_override` of `Body` empty and add it to the test.
+  Collision sizes never follow the model: the test demands that a body touches the hero only where contact damage starts, and that no shot passes through it.
+- **Light on the hero:** the global shader parameter `hero_position` (set by the camera rig) lights ground and plants around the hero. Hero and gear
+  materials get a brighter key and a rim light from `HERO_LOOK` in `tools/sculpt/sculpt_files.gd`.
+- **Hit flash:** all creature shaders share `hit_flash.gdshaderinc`: a red-orange tint that fades within 0.08 s.
+- **Projectiles, XP crystals, health orbs** share one picture. A material differs only in `tint`, `light` and `edge_glow`.
+- **Danger zones** use `danger.tres` (`color`, `half_size`, `progress`, `is_round`): the fill reaches the edge when the blow lands. The size on screen is the size of the hit.
+- **Health bars** of enemies appear with the first damage (`health_bar.tres`, instance parameter `share`).
+- **Forest plants:** `tools/build_plants.gd` builds trees, thickets and `ground_cover_*` from `forest_plants.webp`. Ground cover never blocks and stays below 0.75 m.
+  `GroundCover.accent` places a scene (light shafts in the forest) on some chunks.
 
 ## Weapons (Agent C)
 

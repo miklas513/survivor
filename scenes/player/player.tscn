@@ -8,7 +8,6 @@
 [ext_resource type="PackedScene" path="res://scenes/weapons/ice_shards.tscn" id="w_ice_shards"]
 [ext_resource type="PackedScene" path="res://scenes/weapons/soul_skull.tscn" id="w_soul_skull"]
 [ext_resource type="ArrayMesh" path="res://assets/models/mage.res" id="6_model"]
-[ext_resource type="Material" path="res://assets/materials/creature.tres" id="7_creature"]
 [ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="8_body"]
 
 [ext_resource type="PackedScene" path="res://scenes/weapons/sword_slash.tscn" id="w_sword_slash"]
@@ -32,7 +31,6 @@ shape = SubResource("CapsuleShape3D_player")
 
 [node name="Body" type="MeshInstance3D" parent="."]
 mesh = ExtResource("6_model")
-material_override = ExtResource("7_creature")
 script = ExtResource("8_body")
 stride_radians_per_meter = 2.4
 

@@ -1,38 +1,53 @@
 extends RefCounted
 
-const LENGTH := 4.4
-const CLUMPS := 11
-const LEAF := Color(0.2, 0.33, 0.17)
-const DARK_LEAF := Color(0.13, 0.23, 0.14)
-const LIGHT_LEAF := Color(0.29, 0.42, 0.2)
-const TWIG := Color(0.5, 0.33, 0.22)
-const BERRY := Color(0.95, 0.2, 0.35)
+const PlantBuilder := preload("res://tools/models/plant_builder.gd")
+const LENGTH := 4.7
+const STEMS := 15
+const CLUSTERS := 58
+const BERRY_GROUPS := 9
+
+var _random := RandomNumberGenerator.new()
 
 
-func build(builder: RefCounted) -> void:
-	var colors: Array[Color] = [LEAF, DARK_LEAF, LIGHT_LEAF, DARK_LEAF]
-	for clump in CLUMPS:
-		var x := LENGTH * (clump / float(CLUMPS - 1) - 0.5)
-		var side := 0.3 * (1.0 if clump % 2 == 0 else -1.0)
-		var height := 0.42 + 0.11 * (clump * 5 % 4)
-		var center := Vector3(x, height, side)
-		builder.add_blob(center, Vector3(0.55, height, 0.42), colors[clump % colors.size()], 5 + clump % 3)
-		_add_thorns(builder, center, height, clump)
-		if clump % 2 == 0:
-			_add_berries(builder, center, height)
+func build(builder: PlantBuilder) -> void:
+	_random.seed = 21
+	for stem in STEMS:
+		_add_stem(builder, LENGTH * ((stem + 0.5) / STEMS - 0.5))
+	for cluster in CLUSTERS:
+		_add_cluster(builder, LENGTH * ((cluster + 0.5) / CLUSTERS - 0.5), cluster % 4)
+	for group in BERRY_GROUPS:
+		_add_berries(builder, LENGTH * ((group + 0.5) / BERRY_GROUPS - 0.5))
 
 
-func _add_thorns(builder: RefCounted, center: Vector3, height: float, clump: int) -> void:
-	for turn in 4:
-		var angle := turn * 1.6 + clump * 1.1
-		var direction := Vector3(cos(angle), 0.0, sin(angle))
-		var place := center + direction * 0.36 + Vector3.UP * height * 0.75
-		var tilt := Vector3(rad_to_deg(sin(angle) * 0.8), 0.0, -rad_to_deg(cos(angle) * 0.8))
-		builder.add_cone(place, 0.07, 0.8, TWIG, tilt, 4)
+func _add_stem(builder: PlantBuilder, x: float) -> void:
+	var side := 1.0 if _random.randf() < 0.5 else -1.0
+	var tall := _random.randf_range(0.95, 1.5)
+	var lean := _random.randf_range(0.5, 1.1) * (1.0 if _random.randf() < 0.5 else -1.0)
+	var points: Array[Vector3] = [
+		Vector3(x, -0.05, -0.32 * side), Vector3(x + lean * 0.25, tall * 0.75, -0.16 * side),
+		Vector3(x + lean * 0.6, tall, 0.14 * side), Vector3(x + lean, tall * 0.62, 0.48 * side)
+	]
+	builder.add_tube(PlantBuilder.Cell.BARK, points, [0.07, 0.055, 0.04, 0.014], 4)
+	for thorn in 6:
+		var share := (thorn + 0.6) / 6.0 * 3.0
+		var piece := mini(int(share), 2)
+		var root := points[piece].lerp(points[piece + 1], share - piece)
+		var way := Vector3(_random.randf_range(-1, 1), _random.randf_range(0.2, 1), _random.randf_range(-1, 1)).normalized()
+		builder.add_tube(PlantBuilder.Cell.STEM, [root, root + way * 0.17], [0.024, 0.002], 3)
 
 
-func _add_berries(builder: RefCounted, center: Vector3, height: float) -> void:
+func _add_cluster(builder: PlantBuilder, x: float, level: int) -> void:
+	var height := 0.22 + 0.27 * level + _random.randf_range(-0.08, 0.08)
+	var side := _random.randf_range(-1.0, 1.0)
+	var place := Vector3(x, height, side * lerpf(0.5, 0.18, level / 3.0))
+	var normal := Vector3(_random.randf_range(-0.4, 0.4), 0.9, side * 0.8).normalized()
+	var turn := _random.randf() * TAU
+	var across := normal.cross(Vector3(cos(turn), 0.1, sin(turn)).normalized()).normalized() * _random.randf_range(0.6, 0.85)
+	var along := normal.cross(across)
+	builder.add_card(PlantBuilder.Cell.BRAMBLE, place - along * 0.5, along, across, normal, Vector2.ONE * lerpf(0.55, 1.45, level / 3.0))
+
+
+func _add_berries(builder: PlantBuilder, x: float) -> void:
 	for berry in 3:
-		var angle := center.x + berry * 2.1
-		var place := center + Vector3(cos(angle) * 0.34, height * 0.72, sin(angle) * 0.34)
-		builder.add_blob(place, Vector3.ONE * 0.11, builder.glowing(BERRY), 5)
+		var place := Vector3(x + _random.randf_range(-0.14, 0.14), _random.randf_range(0.6, 1.12), _random.randf_range(-0.34, 0.42))
+		builder.add_dome(PlantBuilder.Cell.BERRY, place, Vector3.ONE * 0.052, 5, 1.3)

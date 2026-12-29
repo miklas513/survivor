@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/light_shaft.gdshader" id="1_shaft"]
+
+[resource]
+render_priority = 1
+shader = ExtResource("1_shaft")
+shader_parameter/light_color = Color(0.62, 0.74, 0.78, 1)
+shader_parameter/strength = 0.13
+shader_parameter/drift_speed = 0.16
