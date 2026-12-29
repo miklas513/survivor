@@ -28,8 +28,8 @@ func _ready() -> void:
 
 
 func _bake_part(part: String) -> void:
-	var size: Vector2 = MenuParts.PARTS[part]["size"]
-	var view := _create_view(size, MenuParts.PARTS[part].get("density", DENSITY))
+	var size: Vector2 = _parts.parts[part]["size"]
+	var view := _create_view(size, _parts.parts[part].get("density", DENSITY))
 	view.own_world_3d = true
 	view.msaa_3d = Viewport.MSAA_4X
 	var camera := Camera3D.new()

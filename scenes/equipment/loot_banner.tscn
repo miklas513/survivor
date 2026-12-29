@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/loot_banner.gd" id="1_script"]
+[ext_resource type="Theme" path="res://assets/menu/menu_theme.tres" id="theme"]
 
 [node name="LootBanner" type="CanvasLayer"]
 process_mode = 3
@@ -8,6 +9,7 @@ layer = 5
 script = ExtResource("1_script")
 
 [node name="Cards" type="VBoxContainer" parent="."]
+theme = ExtResource("theme")
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -290.0

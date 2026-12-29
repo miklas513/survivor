@@ -24,6 +24,8 @@
 [ext_resource type="Texture2D" path="res://assets/menu/knob.webp" id="knob"]
 [ext_resource type="Texture2D" path="res://assets/menu/toggle_on.webp" id="toggle_on"]
 [ext_resource type="Texture2D" path="res://assets/menu/toggle_off.webp" id="toggle_off"]
+[ext_resource type="Texture2D" path="res://assets/menu/card.webp" id="card"]
+[ext_resource type="Texture2D" path="res://assets/menu/ribbon_passive.webp" id="ribbon_passive"]
 
 [sub_resource type="StyleBox" id="panel"]
 script = ExtResource("script")
@@ -194,6 +196,17 @@ content_margin_top = 0.0
 content_margin_right = 30.0
 content_margin_bottom = 2.0
 
+[sub_resource type="StyleBox" id="plaque"]
+script = ExtResource("script")
+texture = ExtResource("sign")
+region = Rect2(0, 63, 390, 87)
+border = Vector4(18, 10, 18, 12)
+tint = Color(1.35, 1.25, 1.15, 1)
+content_margin_left = 30.0
+content_margin_top = 0.0
+content_margin_right = 30.0
+content_margin_bottom = 2.0
+
 [sub_resource type="StyleBox" id="section"]
 script = ExtResource("script")
 texture = ExtResource("label")
@@ -306,6 +319,52 @@ content_margin_left = 13.0
 content_margin_top = 5.0
 content_margin_right = 5.0
 content_margin_bottom = 5.0
+
+[sub_resource type="StyleBox" id="upgrade_card"]
+script = ExtResource("script")
+texture = ExtResource("card")
+border = Vector4(30, 30, 30, 30)
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBox" id="upgrade_card_hover"]
+script = ExtResource("script")
+texture = ExtResource("card")
+border = Vector4(30, 30, 30, 30)
+tint = Color(1.45, 1.4, 1.3, 1)
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBox" id="ribbon_weapon"]
+script = ExtResource("script")
+texture = ExtResource("label")
+border = Vector4(14, 8, 14, 8)
+content_margin_left = 22.0
+content_margin_top = 1.0
+content_margin_right = 22.0
+content_margin_bottom = 2.0
+
+[sub_resource type="StyleBox" id="ribbon_passive"]
+script = ExtResource("script")
+texture = ExtResource("ribbon_passive")
+border = Vector4(14, 8, 14, 8)
+content_margin_left = 22.0
+content_margin_top = 1.0
+content_margin_right = 22.0
+content_margin_bottom = 2.0
+
+[sub_resource type="StyleBox" id="note"]
+script = ExtResource("script")
+texture = ExtResource("paper_2")
+border = Vector4(26, 26, 26, 26)
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 12.0
 
 [sub_resource type="StyleBoxFlat" id="focus"]
 content_margin_left = 18.0
@@ -468,3 +527,28 @@ VScrollBar/styles/grabber = SubResource("grabber")
 VScrollBar/styles/grabber_highlight = SubResource("grabber")
 VScrollBar/styles/grabber_pressed = SubResource("grabber")
 VScrollBar/styles/scroll = SubResource("scroll")
+UpgradeCard/base_type = &"Button"
+UpgradeCard/styles/focus = SubResource("focus")
+UpgradeCard/styles/hover = SubResource("upgrade_card_hover")
+UpgradeCard/styles/normal = SubResource("upgrade_card")
+UpgradeCard/styles/pressed = SubResource("upgrade_card_hover")
+UpgradeCard/styles/hover_pressed = SubResource("upgrade_card_hover")
+WeaponRibbon/base_type = &"Label"
+WeaponRibbon/styles/normal = SubResource("ribbon_weapon")
+WeaponRibbon/colors/font_color = Color(1, 0.84, 0.6, 1)
+WeaponRibbon/colors/font_outline_color = Color(0.03, 0.018, 0.01, 0.95)
+WeaponRibbon/constants/outline_size = 5
+PassiveRibbon/base_type = &"Label"
+PassiveRibbon/styles/normal = SubResource("ribbon_passive")
+PassiveRibbon/colors/font_color = Color(0.72, 0.95, 0.85, 1)
+PassiveRibbon/colors/font_outline_color = Color(0.01, 0.025, 0.025, 0.95)
+PassiveRibbon/constants/outline_size = 5
+NoteLabel/base_type = &"Label"
+NoteLabel/styles/normal = SubResource("note")
+NoteLabel/colors/font_color = Color(0.13, 0.075, 0.035, 1)
+BoardTitleLabel/base_type = &"Label"
+BoardTitleLabel/font_sizes/font_size = 34
+BoardTitleLabel/colors/font_color = Color(0.93, 0.8, 0.54, 1)
+BoardTitleLabel/colors/font_outline_color = Color(0.03, 0.018, 0.01, 0.95)
+BoardTitleLabel/constants/outline_size = 8
+BoardTitleLabel/styles/normal = SubResource("plaque")

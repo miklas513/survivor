@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-<path fill="#b8801c" d="m64 0 12 18 20-10 2 22 23 2-10 20 17 12-17 12 10 20-23 2-2 22-20-10-12 18-12-18-20 10-2-22-23-2 10-20L0 64l17-12L7 32l23-2 2-22 20 10z"/><path fill="#ffd35c" d="m64 9 10 15 17-8 2 19 19 2-8 17 15 10-15 10 8 17-19 2-2 19-17-8-10 15-10-15-17 8-2-19-19-2 8-17L9 64l15-10-8-17 19-2 2-19 17 8z"/><circle cx="64" cy="64" r="42" fill="#241833"/>
-<g transform="translate(26 26) scale(.594)">
-<g fill="#3f8f2c"><circle cx="40" cy="78" r="28"/><circle cx="88" cy="78" r="28"/><circle cx="64" cy="54" r="34"/></g><g fill="#8ee04a"><circle cx="42" cy="74" r="19"/><circle cx="86" cy="74" r="19"/><circle cx="64" cy="52" r="25"/></g><path fill="#f4ffe0" d="M64 34c14 0 22 9 22 21 0 7-4 12-9 14v9H51v-9c-5-2-9-7-9-14 0-12 8-21 22-21z"/><circle cx="55" cy="56" r="6" fill="#23451a"/><circle cx="73" cy="56" r="6" fill="#23451a"/><circle cx="26" cy="112" r="6" fill="#8ee04a"/><circle cx="102" cy="114" r="5" fill="#8ee04a"/>
-</g>
-</svg>

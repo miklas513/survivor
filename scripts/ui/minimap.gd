@@ -5,13 +5,14 @@ const REFRESH_INTERVAL := 0.1
 const EDGE_MARGIN := 7.0
 const PLAYER_MARKER_LENGTH := 7.0
 const PLAYER_MARKER_WIDTH := 5.0
-const FRAME_WIDTH := 2.0
-const CIRCLE_SEGMENTS := 48
+const PLAYER_OUTLINE := 3.0
+const PLAYER_OUTLINE_COLOR := Color(0.03, 0.018, 0.01)
 
 @export var view_radius: float = 32.0
 @export var layers: Array[MinimapLayer] = []
-@export var background_color: Color = Color(0.05, 0.047, 0.075, 0.78)
-@export var frame_color: Color = Color(0.62, 0.49, 0.22)
+@export var background: Texture2D
+@export var background_tint := Color(1.0, 1.0, 1.0, 0.85)
+@export var frame: Texture2D
 @export var player_color: Color = Color(1.0, 0.95, 0.82)
 
 var _player: Node3D = null
@@ -71,14 +72,13 @@ func _positions_in(layer: MinimapLayer) -> PackedVector2Array:
 
 
 func _draw() -> void:
-	var center := size * 0.5
-	draw_circle(center, center.x, background_color)
+	var area := Rect2(Vector2.ZERO, size)
+	draw_texture_rect(background, area, false, background_tint)
 	for layer in layers:
 		for marker in _markers.get(layer.group, PackedVector2Array()):
 			_draw_marker(marker, layer)
-	_draw_player(center)
-	var frame_radius := center.x - FRAME_WIDTH * 0.5
-	draw_arc(center, frame_radius, 0.0, TAU, CIRCLE_SEGMENTS, frame_color, FRAME_WIDTH, true)
+	_draw_player(size * 0.5)
+	draw_texture_rect(frame, area, false)
 
 
 func _draw_marker(center: Vector2, layer: MinimapLayer) -> void:
@@ -94,4 +94,7 @@ func _draw_player(center: Vector2) -> void:
 			center + Vector2(-PLAYER_MARKER_WIDTH, PLAYER_MARKER_WIDTH),
 		]
 	)
+	var outline := points.duplicate()
+	outline.append(points[0])
+	draw_polyline(outline, PLAYER_OUTLINE_COLOR, PLAYER_OUTLINE, true)
 	draw_colored_polygon(points, player_color)

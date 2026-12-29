@@ -1,8 +1,18 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/upgrade_card.gd" id="1_card"]
 
+[sub_resource type="Gradient" id="fade"]
+colors = PackedColorArray(1, 1, 1, 0.9, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="glow"]
+gradient = SubResource("fade")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
 [node name="UpgradeCard" type="Button"]
+theme_type_variation = &"UpgradeCard"
 custom_minimum_size = Vector2(290, 386)
 script = ExtResource("1_card")
 
@@ -10,34 +20,36 @@ script = ExtResource("1_card")
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-theme_override_constants/margin_left = 20
+theme_override_constants/margin_left = 13
 theme_override_constants/margin_top = 18
-theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 18
+theme_override_constants/margin_right = 13
+theme_override_constants/margin_bottom = 16
 
 [node name="VBox" type="VBoxContainer" parent="Margin"]
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 4
 
 [node name="CategoryLabel" type="Label" parent="Margin/VBox"]
 unique_name_in_owner = true
+theme_type_variation = &"WeaponRibbon"
+size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 15
 horizontal_alignment = 1
 
 [node name="Medallion" type="PanelContainer" parent="Margin/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 120)
+theme_type_variation = &"MedallionPanel"
+custom_minimum_size = Vector2(128, 128)
 size_flags_horizontal = 4
 mouse_filter = 2
 
-[node name="IconMargin" type="MarginContainer" parent="Margin/VBox/Medallion"]
+[node name="Glow" type="TextureRect" parent="Margin/VBox/Medallion"]
+unique_name_in_owner = true
 mouse_filter = 2
-theme_override_constants/margin_left = 14
-theme_override_constants/margin_top = 14
-theme_override_constants/margin_right = 14
-theme_override_constants/margin_bottom = 14
+texture = SubResource("glow")
+expand_mode = 1
 
-[node name="Icon" type="TextureRect" parent="Margin/VBox/Medallion/IconMargin"]
+[node name="Icon" type="TextureRect" parent="Margin/VBox/Medallion"]
 unique_name_in_owner = true
 mouse_filter = 2
 expand_mode = 1
@@ -45,27 +57,29 @@ stretch_mode = 5
 
 [node name="NameLabel" type="Label" parent="Margin/VBox"]
 unique_name_in_owner = true
-theme_override_colors/font_color = Color(1, 0.95, 0.82, 1)
+theme_override_colors/font_color = Color(1, 0.93, 0.76, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0.018, 0.01, 0.95)
+theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 25
 horizontal_alignment = 1
 
 [node name="LevelSteps" type="HBoxContainer" parent="Margin/VBox"]
 unique_name_in_owner = true
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 5
 alignment = 1
 
 [node name="LevelLabel" type="Label" parent="Margin/VBox"]
 unique_name_in_owner = true
-theme_override_colors/font_color = Color(1, 0.86, 0.45, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(1, 0.82, 0.46, 1)
+theme_override_font_sizes/font_size = 15
 horizontal_alignment = 1
 
 [node name="DescriptionLabel" type="Label" parent="Margin/VBox"]
 unique_name_in_owner = true
+theme_type_variation = &"NoteLabel"
 size_flags_vertical = 3
-theme_override_colors/font_color = Color(0.8, 0.8, 0.86, 1)
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 15
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -77,4 +91,3 @@ theme_override_colors/font_color = Color(1, 0.72, 0.28, 1)
 theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1
 autowrap_mode = 3
-

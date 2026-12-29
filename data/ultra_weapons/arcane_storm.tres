@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="UltraWeaponDefinition" format=3]
 
 [ext_resource type="Script" path="res://data/ultra_weapons/ultra_weapon_definition.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/icons/ultra/arcane_storm.svg" id="2_icon"]
+[ext_resource type="Texture2D" path="res://assets/icons/ultra/arcane_storm.webp" id="2_icon"]
 [ext_resource type="PackedScene" path="res://scenes/weapons/ultra/arcane_comet.tscn" id="3_projectile"]
 
 [resource]
