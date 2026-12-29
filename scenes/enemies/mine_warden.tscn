@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://scripts/enemies/enemy.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/enemies/mine/mine_warden.tres" id="2_definition"]
 [ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="3_body"]
-[ext_resource type="Material" path="res://assets/materials/creature.tres" id="4_creature"]
 [ext_resource type="ArrayMesh" path="res://assets/models/mine_warden.res" id="5_model"]
 [ext_resource type="Material" path="res://assets/materials/aura_miniboss.tres" id="aura"]
 
@@ -38,7 +37,6 @@ shape = SubResource("CapsuleShape3D_warlord")
 
 [node name="Body" type="MeshInstance3D" parent="."]
 mesh = ExtResource("5_model")
-material_override = ExtResource("4_creature")
 script = ExtResource("3_body")
 stride_radians_per_meter = 1.3
 

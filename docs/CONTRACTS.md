@@ -469,7 +469,7 @@ How to give a whole map this look: `docs/MAP_LOOK_GUIDE.md`. `tools/capture/look
 
 - A recipe (`tools/sculpt/subjects/<name>.gd`, `gear/<hero>_gear.gd` or `sheets/projectiles.gd`) describes a body as `Sculpture` pieces
   (`egg`, `limb`, `path`, `block`, `hoop`, `blade`, `skirt`), each with a surface (skin, metal, cloth, fur …) and a colour. Shared parts:
-  `tools/sculpt/parts/hero_recipe.gd`, `canine_recipe.gd`, `armored_knight.gd`, `demon.gd`, `wraith.gd`, `spider.gd`, `rift_rim.gd`, `broken_column.gd`, `tools/sculpt/gear/gear_recipe.gd`, `robed_gear.gd`.
+  `tools/sculpt/parts/hero_recipe.gd`, `canine_recipe.gd`, `armored_knight.gd`, `demon.gd`, `wraith.gd`, `spider.gd`, `golem.gd`, `crystal_spires.gd`, `rift_rim.gd`, `broken_column.gd`, `tools/sculpt/gear/gear_recipe.gd`, `robed_gear.gd`.
 - **Build in three steps**, `<names>` separated by spaces:
   1. `godot --headless --path . -s res://tools/build_sculptures.gd -- <names>` writes the mesh with its joints.
   2. `godot --path . --rendering-method forward_plus res://tools/sculpt/bake_sculptures.tscn -- [draft] <names>` needs a renderer and writes
@@ -495,8 +495,8 @@ How to give a whole map this look: `docs/MAP_LOOK_GUIDE.md`. `tools/capture/look
 - **Recipe extras:** `get_look()` returns material values of the body, `get_shader()` another shader (`creature_spirit`, `scenery_sculpted`).
 - **Auras** of elites, minibosses and an enraged boss are rune rings (`aura_elite.tres`, `aura_miniboss.tres`, `aura_rage.tres`). They only mark, they never hurt.
 - **View on the hero:** foliage, `stonework` and `scenery_sculpted` include `clear_view.gdshaderinc` and turn see-through between camera and hero. Collision stays.
-- **Stonework:** `tools/build_stonework.gd` builds walls, `castle_floor_*` and `shadow_floor_*` with `stone_builder.gd`, one repeating sheet per map (`castle_stone.tres`, `shadow_debris.tres`).
-- **Floors:** `map_floor.gdshader` mixes two baked sheets per map (`forest_floor.tres`, `castle_floor.tres`, `shadow_floor.tres`). Sheets come from `tools/sculpt/bake_sheets.tscn`.
+- **Stonework:** `tools/build_stonework.gd` builds walls, `castle_floor_*`, `shadow_floor_*` and `mine_floor_*` with `stone_builder.gd`, one repeating sheet per map (`castle_stone.tres`, `shadow_debris.tres`, `mine_rock.tres`).
+- **Floors:** `map_floor.gdshader` mixes two baked sheets per map (`forest_floor.tres`, `castle_floor.tres`, `shadow_floor.tres`, `mine_floor.tres`). Sheets come from `tools/sculpt/bake_sheets.tscn`.
 - **Forest plants:** `tools/build_plants.gd` builds trees, thickets and `ground_cover_*` from `forest_plants.webp`. Ground cover never blocks and stays below 0.75 m.
   `GroundCover.accent` places a scene (light shafts in the forest) on some chunks.
 

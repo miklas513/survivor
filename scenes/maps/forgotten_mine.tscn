@@ -5,10 +5,11 @@
 [ext_resource type="PackedScene" path="res://scenes/game/rock_pillar.tscn" id="pillar"]
 [ext_resource type="PackedScene" path="res://scenes/game/crystal_cluster.tscn" id="crystal"]
 [ext_resource type="PackedScene" path="res://scenes/game/mine_cart.tscn" id="cart"]
-[ext_resource type="Material" path="res://assets/materials/mine_ground.tres" id="ground"]
-[ext_resource type="Material" path="res://assets/materials/scenery.tres" id="scenery"]
+[ext_resource type="Material" path="res://assets/materials/mine_floor.tres" id="ground"]
+[ext_resource type="Material" path="res://assets/materials/mine_rock.tres" id="scenery"]
 [ext_resource type="Script" path="res://scripts/game/ground_cover.gd" id="cover"]
 [ext_resource type="Script" path="res://scripts/game/endless_map.gd" id="map"]
+[ext_resource type="PackedScene" path="res://scenes/game/mine_lamp.tscn" id="lamp"]
 [ext_resource type="ArrayMesh" path="res://assets/models/mine_floor_1.res" id="floor_1"]
 [ext_resource type="ArrayMesh" path="res://assets/models/mine_floor_2.res" id="floor_2"]
 [ext_resource type="ArrayMesh" path="res://assets/models/mine_floor_3.res" id="floor_3"]
@@ -16,11 +17,18 @@
 
 [sub_resource type="Environment" id="Environment_mine"]
 background_mode = 1
-background_color = Color(0.03, 0.025, 0.05, 1)
+background_color = Color(0.05, 0.038, 0.030, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.55, 0.52, 0.86, 1)
-ambient_light_energy = 0.7
+ambient_light_color = Color(0.52, 0.56, 0.70, 1)
+ambient_light_energy = 0.55
 tonemap_mode = 2
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.085, 0.066, 0.055, 1)
+fog_density = 0.6
+fog_sky_affect = 0.0
+fog_depth_begin = 15.0
+fog_depth_end = 42.0
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
 material = ExtResource("ground")
@@ -37,12 +45,13 @@ script = ExtResource("map")
 environment = SubResource("Environment_mine")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-60, 30, 0)
-light_color = Color(0.82, 0.84, 1, 1)
-light_energy = 0.95
+rotation_degrees = Vector3(-52, 32, 0)
+light_color = Color(1, 0.89, 0.74, 1)
+light_energy = 1.45
 shadow_enabled = true
-shadow_opacity = 0.85
-directional_shadow_max_distance = 60.0
+shadow_opacity = 0.9
+directional_shadow_mode = 0
+directional_shadow_max_distance = 42.0
 
 [node name="Ground" type="StaticBody3D" parent="."]
 collision_layer = 1
@@ -59,6 +68,8 @@ shape = SubResource("BoxShape3D_ground")
 script = ExtResource("cover")
 chunk_meshes = Array[Mesh]([ExtResource("floor_1"), ExtResource("floor_2"), ExtResource("floor_3"), ExtResource("floor_4")])
 material = ExtResource("scenery")
+accent = ExtResource("lamp")
+accent_chance = 0.3
 
 [node name="MineWall01" parent="Props" instance=ExtResource("mine_wall")]
 position = Vector3(-28.0, 0.0, -32.0)

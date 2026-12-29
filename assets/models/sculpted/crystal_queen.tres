@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/creature_sculpted.gdshader" id="1_vphx0"]
+[ext_resource type="Texture2D" path="res://assets/models/sculpted/crystal_queen_color.webp" id="2_ouvtk"]
+[ext_resource type="Texture2D" path="res://assets/models/sculpted/crystal_queen_form.webp" id="3_t0cjk"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_vphx0")
+shader_parameter/bob_height = null
+shader_parameter/flaps_per_stride = null
+shader_parameter/color_map = ExtResource("2_ouvtk")
+shader_parameter/form_map = ExtResource("3_t0cjk")
+shader_parameter/brightness = 1.8
+shader_parameter/flash_glow = null
+shader_parameter/eye_glow = 1.5
+shader_parameter/rim_color = Color(0.55, 0.78, 0.88, 1)
+shader_parameter/rim_strength = 1.1
+shader_parameter/hero_glow = null
+shader_parameter/sky_color = null

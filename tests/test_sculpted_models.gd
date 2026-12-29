@@ -19,9 +19,14 @@ const CREATURE_BUDGETS: Dictionary[String, int] = {
 	"res://scenes/enemies/void_brute.tscn": 1500,
 	"res://scenes/enemies/shadow_knight.tscn": 1700,
 	"res://scenes/enemies/soul_eater.tscn": 2400,
+	"res://scenes/enemies/crystal_spider.tscn": 1350,
+	"res://scenes/enemies/stone_golem.tscn": 1450,
+	"res://scenes/enemies/crystal_golem.tscn": 1700,
+	"res://scenes/enemies/mine_warden.tscn": 2400,
 	"res://scenes/bosses/forest_king.tscn": 3300,
 	"res://scenes/bosses/vampire_count.tscn": 3300,
 	"res://scenes/bosses/shadow_lord.tscn": 3300,
+	"res://scenes/bosses/crystal_queen.tscn": 3300,
 }
 const PETS: Array[String] = ["fox", "wolf", "owl", "fairy"]
 const PET_PATTERN := "res://scenes/pets/%s.tscn"
@@ -60,11 +65,17 @@ const SCENERY_BUDGETS: Dictionary[String, int] = {
 	"res://scenes/game/shadow_tree.tscn": 1100,
 	"res://scenes/game/void_crystal.tscn": 650,
 	"res://scenes/game/shadow_lantern.tscn": 1150,
+	"res://scenes/game/mine_wall.tscn": 1300,
+	"res://scenes/game/rock_pillar.tscn": 1250,
+	"res://scenes/game/crystal_cluster.tscn": 650,
+	"res://scenes/game/mine_cart.tscn": 1150,
+	"res://scenes/hazards/explosive_barrel.tscn": 1350,
 }
 const COVER_PATTERNS: Array[String] = [
 	"res://assets/models/ground_cover_%d.res",
 	"res://assets/models/castle_floor_%d.res",
-	"res://assets/models/shadow_floor_%d.res"
+	"res://assets/models/shadow_floor_%d.res",
+	"res://assets/models/mine_floor_%d.res"
 ]
 const COVER_VARIANTS := 4
 const COVER_BUDGET := 1550

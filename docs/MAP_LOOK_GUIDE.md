@@ -1,7 +1,7 @@
 # How to give a map the dark medieval look
 
 For whoever does the next map. Goal: grim, detailed, medieval dark fantasy that reads on a phone. Never cute, never empty, never a flat colour.
-Technical contract: `docs/CONTRACTS.md`, "Sculpted models". Finished examples: Cursed Forest, Haunted Castle, Shadow Realm.
+Technical contract: `docs/CONTRACTS.md`, "Sculpted models". Finished examples: Cursed Forest, Haunted Castle, Shadow Realm, Forgotten Mine.
 
 ## Rules that never bend
 
@@ -49,9 +49,11 @@ Technical contract: `docs/CONTRACTS.md`, "Sculpted models". Finished examples: C
 | Part | Variables | Used by | Meant for |
 |---|---|---|---|
 | `armored_knight.gd` | steel, trim, cloth, glow, blade, size; `add_head`, `add_horns`, `add_weapons` | haunted armor, executioner, shadow knight | frost and hell knight, tomb guard |
-| `demon.gd` | skin, limbs, horn, glow, surface, bulk, stoop, wing_span, has_horns; `add_clothes`, `add_chest` | ghoul, gargoyle, void brute, soul eater | fire imp, demon brute, trolls, golems (change surface and bulk) |
+| `demon.gd` | skin, limbs, horn, glow, surface, bulk, stoop, wing_span, has_horns; `add_clothes`, `add_chest` | ghoul, gargoyle, void brute, soul eater | fire imp, demon brute, trolls |
 | `wraith.gd` | cloth, shroud, bone, glow, size; `add_face` | ghost, shade, shadow lord | frost wisp, pharaoh |
-| `spider.gd` | shell, joint, marking, fang, glow, shell_surface, size; `add_back` | void spider | crystal spider, bog spider, scarab as a start |
+| `spider.gd` | shell, joint, marking, fang, glow, shell_surface, size; `add_back` | void spider, crystal spider, crystal queen (with a torso on top) | bog spider, scarab as a start |
+| `golem.gd` | rock, shade, crystal, glow, size, crystal_length, arm_reach, triangles; `add_chest`, `add_head`, `add_back`, `add_forearm` | stone golem, crystal golem, mine warden | infernal smith, sphinx golem, yeti as a start |
+| `crystal_spires.gd` | glass, edge, vein, rock | void crystal, crystal cluster | ice spire |
 | `canine_recipe.gd` | fur, eye, size, bushiness, ruff; `add_extras` | fox, wolf, shadow hound | frost wolf, hellhound, jackal |
 | `subjects/skeleton.gd` | bone, rag, rust, eye, size; `_add_equipment` | skeleton, champion, warlord | mummy as a start |
 | `rift_rim.gd` | glow | both rifts | other ground openings |
@@ -82,13 +84,13 @@ relief, glow, metal, damp foot), `creature_spirit` (ghosts, torn, moving hem: `f
 
 ## Palette and light
 
-| | Cursed Forest | Haunted Castle | Shadow Realm |
-|---|---|---|---|
-| Ground | dark brown, moss | cold grey flagstone, rubble | black cracked crust, grey ash drifts |
-| Accent | moonlight shafts | candles, dried blood, red cloth | violet veins in the cracks, cold teal soul lanterns |
-| Sun | (0.78, 0.87, 1) × 1.85, angle −55/−35 | (0.84, 0.88, 1) × 1.85, angle −52/30 | (0.90, 0.88, 1) × 1.8, angle −50/28 |
-| Ambient | (0.50, 0.60, 0.80) × 0.62 | (0.52, 0.58, 0.76) × 0.62 | (0.60, 0.57, 0.70) × 0.62 |
-| Fog, 15 to 42 m, 0.6 | (0.15, 0.20, 0.235) | (0.135, 0.15, 0.20) | (0.10, 0.09, 0.14) |
+| | Cursed Forest | Haunted Castle | Shadow Realm | Forgotten Mine |
+|---|---|---|---|---|
+| Ground | dark brown, moss | cold grey flagstone, rubble | black cracked crust, grey ash drifts | brown packed earth, gravel, coal |
+| Accent | moonlight shafts | candles, dried blood, red cloth | violet veins in the cracks, cold teal soul lanterns | amber lanterns and timber, cold cyan crystal |
+| Sun | (0.78, 0.87, 1) × 1.85, angle −55/−35 | (0.84, 0.88, 1) × 1.85, angle −52/30 | (0.90, 0.88, 1) × 1.8, angle −50/28 | (1, 0.89, 0.74) × 1.45, angle −52/32 |
+| Ambient | (0.50, 0.60, 0.80) × 0.62 | (0.52, 0.58, 0.76) × 0.62 | (0.60, 0.57, 0.70) × 0.62 | (0.52, 0.56, 0.70) × 0.55 |
+| Fog, 15 to 42 m, 0.6 | (0.15, 0.20, 0.235) | (0.135, 0.15, 0.20) | (0.10, 0.09, 0.14) | (0.085, 0.066, 0.055) |
 
 - Shared: filmic tonemap, shadow opacity 0.9, one shadow split, 42 m shadow distance.
 - Recipe: dark, slightly desaturated ground; enemies one step lighter; the hero lightest and in warm light. One warm accent against cold light.
@@ -128,6 +130,9 @@ relief, glow, metal, damp foot), `creature_spirit` (ghosts, torn, moving hem: `f
 - Bright flat cards on the ground (cracks, magic circles) look like stickers. Put them into the ground shader or keep them darker than the ground light.
 - Pink skin on violet light looks like rubber. Mix red skin towards brown and lower the saturation.
 - Pieces with a thin offset from the chest (straps, chains) sink in and leave black stubs once `bulk` grows. Leave them out or test the back and front.
+- `limb` has round ends: a barrel or drum becomes an egg. Make the limb longer and cut it flat with `carve`; the cut takes the current paint.
+- Things are seen from above. Put the sign that matters (skull, lamp, eyes) on top, not only on the sides.
+- Low `shade` with high `shine` in `map_floor` gives camouflage spots on brown ground. Keep them within about 0.7 to 1.1.
 
 ## How to judge a render
 
@@ -151,11 +156,15 @@ or perfectly even area, does anything repeat in rows, does anything look like pl
 - Cost time: ash ground first too pale and patchy, glow discs under the lanterns far too large and green, everything violet again through veil and rim light, crack cards like sticks.
 - Next time: start accents at a third of the strength you think, use the accent colour in one or two places only, look at `rage`, `rubble` and the effects of the map in the first round.
 
+**Forgotten Mine**
+- Helped: one golem part gave three enemies; each golem got its own rock (pale limestone, coal, iron red) that exists nowhere in the scenery; wall frames, rails and lamps from `add_rod` in one material.
+- Cost time: the explosive barrel (four tries: egg shape, hollow top, lost skulls), crystals first as bright as toys, camouflage spots on the ground, `add_rod` was inside out.
+- Next time: judge gameplay objects from the real camera first, pick enemy colours after the wall and ground colour are fixed, paint crystal and ice at a third of the brightness you want to see.
+
 ## Still old
 
 Delete an entry when it is done. Old recipes live in `tools/models/`, old materials are `creature.tres`, `scenery.tres` and `*_ground.tres`.
 
-- **Forgotten Mine:** (its cave bat is already new) crystal spider, stone golem, crystal golem, mine warden, boss crystal queen; mine wall, explosive barrel, rock pillar, crystal cluster, mine cart, `mine_floor`, `mine_ground`.
 - **Frozen Lands:** frost wisp, frost wolf, yeti, frost knight, yeti chief, boss frost dragon; ice lake, ice pillar, snow pine, frozen rock, ice spire, `ice_floor`, `ice_ground`.
 - **Poison Swamp:** toad, mosquito, bog spider, bog troll, treant, elder treant, boss hydra; mud pool, toxic pool, spore pod, mangrove, mossy rock, `swamp_floor`, `swamp_ground`.
 - **Desert Tombs:** scarab, locust, mummy, jackal, tomb guard, sphinx golem, boss pharaoh; ruin wall, spike trap, sandstorm, obelisk, sand column, cactus, `desert_floor`, `desert_ground`.

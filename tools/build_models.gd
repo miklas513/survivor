@@ -22,17 +22,8 @@ const BrokenColumnModel := preload("res://tools/models/broken_column_model.gd")
 const RECIPE_PATTERN := "res://tools/models/%s_model.gd"
 const OUTPUT_PATTERN := "res://assets/models/%s.res"
 const FLOOR_VARIANTS := 4
-const STONE := Color(0.5, 0.48, 0.58)
-const DARK_STONE := Color(0.34, 0.32, 0.43)
-const COAL := Color(0.3, 0.26, 0.4)
-const DARK_COAL := Color(0.19, 0.16, 0.28)
 const OBSIDIAN := Color(0.24, 0.2, 0.3)
-const DARK_OBSIDIAN := Color(0.13, 0.1, 0.18)
 const AMBER := Color(1.0, 0.62, 0.2)
-const CYAN := Color(0.3, 0.88, 1.0)
-const PINK := Color(1.0, 0.45, 0.85)
-const SPIDER_SHELL := Color(0.3, 0.42, 0.62)
-const DARK_SPIDER_SHELL := Color(0.2, 0.26, 0.44)
 const SNOW := Color(0.9, 0.95, 1.0)
 const SNOW_SHADE := Color(0.66, 0.77, 0.9)
 const WOLF_FUR := Color(0.42, 0.47, 0.6)
@@ -72,12 +63,6 @@ const SNOW_PINE_TIERS: Array[Color] = [
 	Color(0.24, 0.44, 0.5), Color(0.5, 0.68, 0.76), Color(0.72, 0.84, 0.92), Color(0.93, 0.97, 1.0)
 ]
 const FLOOR_PALETTES := {
-	"mine_floor":
-	{
-		"stones": [Color(0.34, 0.32, 0.42), Color(0.27, 0.25, 0.35), Color(0.42, 0.39, 0.5)],
-		"shards": [Color(0.3, 0.8, 0.95), Color(0.62, 0.4, 0.95)],
-		"debris": Color(0.72, 0.68, 0.6),
-	},
 	"ice_floor":
 	{
 		"stones": [Color(0.86, 0.92, 1.0), Color(0.7, 0.8, 0.92), Color(0.46, 0.55, 0.7)],
@@ -104,8 +89,6 @@ const FLOOR_PALETTES := {
 	},
 }
 const MODEL_NAMES: Array[String] = [
-	"mine_cart",
-	"crystal_queen",
 	"frost_wisp",
 	"frost_dragon",
 	"flame_skull",
@@ -120,8 +103,6 @@ const MODEL_NAMES: Array[String] = [
 	"scarab",
 	"pharaoh",
 	"cactus",
-	"mine_wall",
-	"explosive_barrel",
 	"ice_pillar",
 	"ice_lake",
 	"lava_river",
@@ -140,11 +121,6 @@ func _init() -> void:
 		for floor_name: String in FLOOR_PALETTES:
 			_save_floor(floor_name, variant)
 	_save_model("cursed_crystal", CrystalModel.new(0.25, 1.15))
-	_save_model("stone_golem", GolemModel.new(STONE, DARK_STONE, AMBER, 0.95, 0.35))
-	_save_model("crystal_golem", GolemModel.new(COAL, DARK_COAL, PINK, 1.2, 0.75))
-	_save_model("mine_warden", GolemModel.new(OBSIDIAN, DARK_OBSIDIAN, CYAN, 1.75, 0.9))
-	_save_model("crystal_spider", SpiderModel.new(SPIDER_SHELL, DARK_SPIDER_SHELL, CYAN, 0.95))
-	_save_mine_scenery()
 	_save_ice_models()
 	_save_inferno_models()
 	_save_swamp_models()
@@ -160,17 +136,6 @@ func _save_floor(floor_name: String, variant: int) -> void:
 	shards.assign(palette.shards)
 	var recipe := RubbleFloorModel.new(variant, stones, shards, palette.debris)
 	_save_model("%s_%d" % [floor_name, variant], recipe)
-
-
-func _save_mine_scenery() -> void:
-	var rock := Color(0.36, 0.33, 0.44)
-	var top := Color(0.2, 0.18, 0.27)
-	var pillar := RockPillarModel.new(rock, Color(0.26, 0.24, 0.34), Color(0.46, 0.43, 0.54), top)
-	_save_model("rock_pillar", pillar)
-	var violet := Color(0.68, 0.42, 1.0)
-	var pink := Color(1.0, 0.5, 0.85)
-	var cluster := CrystalClusterModel.new(CYAN, violet, pink, Color(0.3, 0.27, 0.38))
-	_save_model("crystal_cluster", cluster)
 
 
 func _save_ice_models() -> void:
