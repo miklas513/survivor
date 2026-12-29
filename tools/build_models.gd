@@ -1,12 +1,11 @@
 extends SceneTree
 
 const LowPolyBuilder := preload("res://tools/models/low_poly_builder.gd")
-const GroundCoverModel := preload("res://tools/models/ground_cover_model.gd")
 const CrystalModel := preload("res://tools/models/crystal_model.gd")
 const GolemModel := preload("res://tools/models/golem_model.gd")
 const SpiderModel := preload("res://tools/models/spider_model.gd")
 const RubbleFloorModel := preload("res://tools/models/rubble_floor_model.gd")
-const PineModel := preload("res://tools/models/pine_model.gd")
+const SnowPineModel := preload("res://tools/models/snow_pine_model.gd")
 const DeadTreeModel := preload("res://tools/models/dead_tree_model.gd")
 const RockPillarModel := preload("res://tools/models/rock_pillar_model.gd")
 const CrystalClusterModel := preload("res://tools/models/crystal_cluster_model.gd")
@@ -27,7 +26,6 @@ const RiftCoreModel := preload("res://tools/models/rift_core_model.gd")
 const PetCanineModel := preload("res://tools/models/pet_canine_model.gd")
 const RECIPE_PATTERN := "res://tools/models/%s_model.gd"
 const OUTPUT_PATTERN := "res://assets/models/%s.res"
-const GROUND_COVER_VARIANTS := 4
 const STONE := Color(0.5, 0.48, 0.58)
 const DARK_STONE := Color(0.34, 0.32, 0.43)
 const COAL := Color(0.3, 0.26, 0.4)
@@ -90,9 +88,6 @@ const PET_WOLF_FUR := Color(0.58, 0.36, 0.24)
 const SCARF_GREEN := Color(0.2, 0.62, 0.4)
 const SCARF_RED := Color(0.85, 0.16, 0.2)
 const PINE_TRUNK := Color(0.42, 0.27, 0.18)
-const PINE_TIERS: Array[Color] = [
-	Color(0.13, 0.36, 0.28), Color(0.17, 0.44, 0.31), Color(0.22, 0.52, 0.34), Color(0.3, 0.6, 0.37)
-]
 const SNOW_PINE_TIERS: Array[Color] = [
 	Color(0.24, 0.44, 0.5), Color(0.5, 0.68, 0.76), Color(0.72, 0.84, 0.92), Color(0.93, 0.97, 1.0)
 ]
@@ -141,22 +136,14 @@ const FLOOR_PALETTES := {
 	},
 }
 const MODEL_NAMES: Array[String] = [
-	"mage",
-	"knight",
 	"rogue",
 	"druid",
 	"necromancer",
 	"frost_witch",
 	"berserker",
-	"goblin",
-	"zombie",
 	"shadow_bat",
-	"skeleton",
 	"skeleton_champion",
 	"skeleton_warlord",
-	"forest_king",
-	"oak",
-	"boulder",
 	"mine_cart",
 	"crystal_queen",
 	"frost_wisp",
@@ -186,8 +173,6 @@ const MODEL_NAMES: Array[String] = [
 	"axe",
 	"meteor",
 	"health_orb",
-	"thicket",
-	"fallen_log",
 	"mine_wall",
 	"explosive_barrel",
 	"ice_pillar",
@@ -207,8 +192,6 @@ const MODEL_NAMES: Array[String] = [
 func _init() -> void:
 	for model_name in MODEL_NAMES:
 		_save_model(model_name, load(RECIPE_PATTERN % model_name).new())
-	for variant in range(1, GROUND_COVER_VARIANTS + 1):
-		_save_model("ground_cover_%d" % variant, GroundCoverModel.new(variant))
 		for floor_name: String in FLOOR_PALETTES:
 			_save_floor(floor_name, variant)
 	_save_model("xp_crystal", CrystalModel.new(0.18, 0.8))
@@ -217,8 +200,6 @@ func _init() -> void:
 	_save_model("crystal_golem", GolemModel.new(COAL, DARK_COAL, PINK, 1.2, 0.75))
 	_save_model("mine_warden", GolemModel.new(OBSIDIAN, DARK_OBSIDIAN, CYAN, 1.75, 0.9))
 	_save_model("crystal_spider", SpiderModel.new(SPIDER_SHELL, DARK_SPIDER_SHELL, CYAN, 0.95))
-	_save_model("pine", PineModel.new(PINE_TRUNK, PINE_TIERS))
-	_save_model("dead_tree", DeadTreeModel.new(Color(0.44, 0.37, 0.36), Color(0.32, 0.26, 0.28)))
 	_save_mine_scenery()
 	_save_ice_models()
 	_save_inferno_models()
@@ -252,7 +233,7 @@ func _save_mine_scenery() -> void:
 
 
 func _save_ice_models() -> void:
-	_save_model("snow_pine", PineModel.new(PINE_TRUNK, SNOW_PINE_TIERS))
+	_save_model("snow_pine", SnowPineModel.new(PINE_TRUNK, SNOW_PINE_TIERS))
 	var pillar := RockPillarModel.new(FROZEN_ROCK, DARK_FROZEN_ROCK, SNOW_SHADE, SNOW)
 	_save_model("frozen_rock", pillar)
 	_save_model("ice_spire", CrystalClusterModel.new(ICE, DEEP_ICE, SNOW, SNOW_SHADE))

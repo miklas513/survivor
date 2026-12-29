@@ -1,0 +1,45 @@
+extends Node
+
+const SHEET_PATTERN := "res://tools/sculpt/sheets/%s.gdshader"
+const OUTPUT := "res://out/"
+const OVERSAMPLING := 2
+const SHEETS := {
+	"forest_litter": ["forest_ground", 0, Vector2i(1024, 1024)],
+	"forest_moss": ["forest_ground", 1, Vector2i(1024, 1024)],
+	"forest_form": ["forest_ground", 2, Vector2i(1024, 1024)],
+	"forest_plants": ["forest_plants", 0, Vector2i(1024, 512)],
+}
+
+
+func _ready() -> void:
+	DirAccess.make_dir_absolute(OUTPUT)
+	var wanted := OS.get_cmdline_user_args()
+	for sheet: String in SHEETS:
+		if wanted.is_empty() or sheet in wanted:
+			await _bake(sheet)
+	get_tree().quit()
+
+
+func _bake(sheet: String) -> void:
+	var started := Time.get_ticks_msec()
+	var size: Vector2i = SHEETS[sheet][2]
+	var view := SubViewport.new()
+	view.size = size * OVERSAMPLING
+	view.transparent_bg = true
+	view.disable_3d = true
+	view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var canvas := ColorRect.new()
+	canvas.size = view.size
+	canvas.material = ShaderMaterial.new()
+	canvas.material.shader = load(SHEET_PATTERN % SHEETS[sheet][0])
+	canvas.material.set_shader_parameter("layer", SHEETS[sheet][1])
+	view.add_child(canvas)
+	add_child(view)
+	for frame in 3:
+		await RenderingServer.frame_post_draw
+	var picture := view.get_texture().get_image()
+	view.queue_free()
+	picture.convert(Image.FORMAT_RGBA8)
+	picture.resize(size.x, size.y, Image.INTERPOLATE_BILINEAR)
+	picture.save_webp(OUTPUT + sheet + ".webp")
+	print("%s baked in %d ms" % [sheet, Time.get_ticks_msec() - started])

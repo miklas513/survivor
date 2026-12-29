@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://scripts/enemies/enemy.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/enemies/skeleton.tres" id="2_definition"]
 [ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="3_body"]
-[ext_resource type="Material" path="res://assets/materials/creature.tres" id="4_creature"]
 [ext_resource type="ArrayMesh" path="res://assets/models/skeleton.res" id="5_model"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_skeleton"]
@@ -11,13 +10,13 @@ radius = 0.4
 height = 1.5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_health"]
-albedo_color = Color(0.25, 0.9, 0.35, 1)
+albedo_color = Color(0.70, 0.15, 0.11, 1)
 shading_mode = 0
 billboard_mode = 1
 billboard_keep_scale = true
 
 [sub_resource type="QuadMesh" id="QuadMesh_health"]
-size = Vector2(0.9, 0.1)
+size = Vector2(0.8, 0.075)
 material = SubResource("StandardMaterial3D_health")
 
 [node name="Skeleton" type="CharacterBody3D" groups=["enemies"]]
@@ -32,12 +31,13 @@ position = Vector3(0, 0.75, 0)
 shape = SubResource("CapsuleShape3D_skeleton")
 
 [node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.12, 0, 0, 0, 1.12, 0, 0, 0, 1.12, 0, 0, 0)
 mesh = ExtResource("5_model")
-material_override = ExtResource("4_creature")
 script = ExtResource("3_body")
 
 [node name="HealthBar" type="Node3D" parent="."]
 position = Vector3(0, 2.05, 0)
 
 [node name="Bar" type="MeshInstance3D" parent="HealthBar"]
+cast_shadow = 0
 mesh = SubResource("QuadMesh_health")

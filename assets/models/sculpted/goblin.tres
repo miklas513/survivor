@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/creature_sculpted.gdshader" id="1_bw115"]
+[ext_resource type="Texture2D" path="res://assets/models/sculpted/goblin_color.webp" id="2_6v0i3"]
+[ext_resource type="Texture2D" path="res://assets/models/sculpted/goblin_form.webp" id="3_yo6v7"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_bw115")
+shader_parameter/bob_height = null
+shader_parameter/flaps_per_stride = null
+shader_parameter/color_map = ExtResource("2_6v0i3")
+shader_parameter/form_map = ExtResource("3_yo6v7")
+shader_parameter/brightness = null
+shader_parameter/flash_glow = null
+shader_parameter/eye_glow = null
+shader_parameter/rim_color = null
+shader_parameter/rim_strength = null
+shader_parameter/sky_color = null

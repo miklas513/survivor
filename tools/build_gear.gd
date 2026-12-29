@@ -4,7 +4,7 @@ const LowPolyBuilder := preload("res://tools/models/low_poly_builder.gd")
 const RECIPE_PATTERN := "res://tools/models/gear/%s_gear.gd"
 const OUTPUT_PATTERN := "res://assets/models/gear/%s.res"
 const HEROES: Array[String] = [
-	"mage", "knight", "rogue", "druid", "necromancer", "frost_witch", "berserker"
+	"rogue", "druid", "necromancer", "frost_witch", "berserker"
 ]
 
 
