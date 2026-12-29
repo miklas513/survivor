@@ -97,7 +97,9 @@ func _check_ink() -> void:
 	for sheet in Parchment.SHEETS:
 		var style := menu_theme.get_stylebox("panel", sheet) as BakedStyleBox
 		var paper := _get_middle_color(style) * QuestNote.FADED_PAPER
-		for ink: Color in [Parchment.INK, Parchment.FADED_INK, Parchment.RED_INK, Parchment.GREEN_INK]:
+		for ink: Color in [
+			Parchment.INK, Parchment.FADED_INK, Parchment.RED_INK, Parchment.GREEN_INK
+		]:
 			var contrast := _get_contrast(paper, ink)
 			_expect(contrast >= READABLE_CONTRAST, "ink on %s, got %.1f" % [sheet, contrast])
 
@@ -184,7 +186,9 @@ func _check_page(menu: Control, view_size: Vector2i, place: String) -> void:
 	for button: Button in menu.find_children("*", "Button", true, false):
 		if button.is_visible_in_tree():
 			var target := button.size
-			var is_big := target.x >= SMALLEST_TOUCH_TARGET.x and target.y >= SMALLEST_TOUCH_TARGET.y
+			var is_big := (
+				target.x >= SMALLEST_TOUCH_TARGET.x and target.y >= SMALLEST_TOUCH_TARGET.y
+			)
 			_expect(is_big, "%s is easy to touch, %s" % [button.name, place])
 	for label: Label in menu.find_children("*", "Label", true, false):
 		if label.is_visible_in_tree():
@@ -295,7 +299,9 @@ func _check_is_freed(scene_path: String) -> void:
 	var room := "res://assets/menu/room_%s.webp" % scene_path.get_file().get_basename()
 	_expect(ResourceLoader.exists(room), "%s has its own room" % scene_path)
 	for picture: String in [room, MENU_THEME, "res://assets/menu/board.webp"]:
-		_expect(not ResourceLoader.has_cached(picture), "%s is freed after %s" % [picture, scene_path])
+		_expect(
+			not ResourceLoader.has_cached(picture), "%s is freed after %s" % [picture, scene_path]
+		)
 
 
 func _check_treasures() -> void:
