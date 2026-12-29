@@ -6,9 +6,8 @@
 [resource]
 script = ExtResource("1")
 id = &"health"
-display_name = "Lebenskraft"
-description = "Heilt dich sofort um 30 % und erhöht deine maximalen Lebenspunkte um 10."
+display_name = "Heiltrank"
+description = "Heilt dich sofort um 30 Lebenspunkte."
 icon = ExtResource("2")
 accent_color = Color(0.95, 0.35, 0.4, 1)
-max_health = 10.0
-heal_share = 0.3
+heal = 30.0
