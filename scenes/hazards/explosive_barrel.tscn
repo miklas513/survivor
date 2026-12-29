@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="ArrayMesh" path="res://assets/models/explosive_barrel.res" id="model"]
-[ext_resource type="Material" path="res://assets/materials/creature.tres" id="material"]
 [ext_resource type="Script" path="res://scripts/hazards/bursting_obstacle.gd" id="script"]
 [ext_resource type="Script" path="res://scripts/hazards/blast.gd" id="blast"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/danger_circle.tscn" id="circle"]
@@ -16,7 +15,6 @@ radius = 0.9
 
 [node name="ExplosiveBarrel" type="MeshInstance3D"]
 mesh = ExtResource("model")
-material_override = ExtResource("material")
 script = ExtResource("script")
 hits = 1
 reach = 0.6

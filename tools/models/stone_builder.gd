@@ -77,7 +77,7 @@ func add_rod(cell: Cell, from: Vector3, to: Vector3, width: float, tip: float, c
 	for face in 4:
 		var first := side.rotated(along, face * PI * 0.5) + other.rotated(along, face * PI * 0.5)
 		var second := side.rotated(along, (face + 1) * PI * 0.5) + other.rotated(along, (face + 1) * PI * 0.5)
-		add_card(cell, [from + second * width, from + first * width, to + first * tip, to + second * tip], color)
+		add_card(cell, [from + first * width, from + second * width, to + second * tip, to + first * tip], color)
 
 
 func build() -> ArrayMesh:

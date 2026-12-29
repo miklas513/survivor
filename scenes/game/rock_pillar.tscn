@@ -1,7 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="ArrayMesh" path="res://assets/models/rock_pillar.res" id="1_model"]
-[ext_resource type="Material" path="res://assets/materials/scenery.tres" id="2_material"]
+[ext_resource type="Material" path="res://assets/materials/lamp_glow.tres" id="glow"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_glow"]
+material = ExtResource("glow")
+size = Vector2(6, 6)
 
 [sub_resource type="CylinderShape3D" id="solid"]
 height = 2.2
@@ -9,7 +13,11 @@ radius = 1.45
 
 [node name="RockPillar" type="MeshInstance3D" groups=["rock_pillars"]]
 mesh = ExtResource("1_model")
-material_override = ExtResource("2_material")
+
+[node name="Glow" type="MeshInstance3D" parent="."]
+position = Vector3(0.6, 0.05, 1.9)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_glow")
 
 [node name="Solid" type="StaticBody3D" parent="."]
 collision_mask = 0

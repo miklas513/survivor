@@ -64,7 +64,7 @@ float get_glow(Piece piece, Look look) {
 	if (piece.surface == GLOW) {
 		return 1.0;
 	}
-	if (piece.surface == FLAME) {
+	if (piece.surface == FLAME || piece.surface == MINERAL) {
 		return clamp(look.glow.r, 0.0, 1.0);
 	}
 	return piece.surface == CRYSTAL ? 0.5 : 0.0;
