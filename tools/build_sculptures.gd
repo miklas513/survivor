@@ -24,19 +24,34 @@ func _build(subject: String) -> void:
 	var recipe := SculptFiles.get_recipe(subject)
 	recipe.build(sculpture)
 	var mesher := SculptMesher.new()
-	var is_gear := SculptFiles.is_gear(subject)
-	var mesh := mesher.create_gear(sculpture, recipe.groups) if is_gear else mesher.create_mesh(sculpture)
-	_save(mesh, subject)
+	var has_groups := SculptFiles.is_gear(subject) or SculptFiles.is_sheet(subject)
+	var mesh := mesher.create_gear(sculpture, recipe.groups) if has_groups else mesher.create_mesh(sculpture)
+	_save(mesh, SculptFiles.get_mesh_path(subject))
+	if SculptFiles.is_sheet(subject):
+		_save_items(mesh, recipe)
 	print("built %s: %d triangles, %s, %d ms" % [
 		subject, _count_triangles(mesh), mesh.get_aabb(), Time.get_ticks_msec() - started
 	])
 
 
+func _save_items(sheet: ArrayMesh, recipe: RefCounted) -> void:
+	for index in sheet.get_surface_count():
+		var arrays := sheet.surface_get_arrays(index)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		arrays[Mesh.ARRAY_VERTEX] = Transform3D(Basis.IDENTITY, -recipe.get_place(index)) * points
+		arrays[Mesh.ARRAY_COLOR] = null
+		var item := ArrayMesh.new()
+		item.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, SculptMesher.HALF_CUSTOM)
+		_save(item, SculptFiles.get_mesh_path(sheet.surface_get_name(index)))
+
+
 func _dress(subject: String) -> void:
+	if SculptFiles.is_sheet(subject):
+		return
 	var mesh: ArrayMesh = load(SculptFiles.get_mesh_path(subject))
 	for surface in mesh.get_surface_count():
 		mesh.surface_set_material(surface, SculptFiles.get_material(subject))
-	_save(mesh, subject)
+	_save(mesh, SculptFiles.get_mesh_path(subject))
 
 
 func _count_triangles(mesh: ArrayMesh) -> int:
@@ -46,8 +61,7 @@ func _count_triangles(mesh: ArrayMesh) -> int:
 	return count
 
 
-func _save(mesh: ArrayMesh, subject: String) -> void:
-	var path := SculptFiles.get_mesh_path(subject)
+func _save(mesh: ArrayMesh, path: String) -> void:
 	var error := ResourceSaver.save(mesh, path, ResourceSaver.FLAG_COMPRESS)
 	if error != OK:
 		push_error("build_sculptures: cannot save %s, error %d" % [path, error])

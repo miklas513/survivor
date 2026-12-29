@@ -1,28 +1,24 @@
 extends Node3D
 class_name DangerCircle
 
-const MIN_FILL := 0.01
-const FILL_ALPHA := 0.45
+const COLOR_PARAMETER := &"color"
+const PROGRESS_PARAMETER := &"progress"
+const WARNING_MATERIAL: ShaderMaterial = preload("res://assets/materials/danger.tres")
 
 @export var color: Color = Color(1.0, 0.25, 0.09, 0.95)
 
-@onready var _fill: MeshInstance3D = $Fill
-@onready var _border: MeshInstance3D = $Border
+var _material: ShaderMaterial = null
+
+@onready var _ground: MeshInstance3D = $Ground
 
 
 func _ready() -> void:
-	_paint(_fill, Color(color, FILL_ALPHA))
-	_paint(_border, color)
+	_material = WARNING_MATERIAL.duplicate() as ShaderMaterial
+	_material.set_shader_parameter(COLOR_PARAMETER, color)
+	_ground.material_override = _material
 	hide()
 
 
 func show_progress(share: float) -> void:
-	var fill := clampf(share, MIN_FILL, 1.0)
-	_fill.scale = Vector3(fill, 1.0, fill)
+	_material.set_shader_parameter(PROGRESS_PARAMETER, clampf(share, 0.0, 1.0))
 	show()
-
-
-func _paint(part: MeshInstance3D, tint: Color) -> void:
-	var material := part.material_override.duplicate() as StandardMaterial3D
-	material.albedo_color = tint
-	part.material_override = material

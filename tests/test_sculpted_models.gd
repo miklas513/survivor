@@ -3,12 +3,23 @@ extends Node
 const CREATURE_BUDGETS: Dictionary[String, int] = {
 	"res://scenes/enemies/skeleton.tscn": 1500,
 	"res://scenes/enemies/goblin.tscn": 1100,
-	"res://scenes/enemies/zombie.tscn": 1300,
+	"res://scenes/enemies/zombie.tscn": 1150,
 	"res://scenes/bosses/forest_king.tscn": 3300,
 }
-const HEROES: Array[StringName] = [&"mage", &"knight"]
-const HERO_BUDGET := 1800
-const GEAR_BUDGET := 1650
+const PETS: Array[String] = ["fox", "wolf", "owl", "fairy"]
+const PET_PATTERN := "res://scenes/pets/%s.tscn"
+const PET_BUDGET := 1200
+const PROJECTILES: Array[String] = [
+	"orbit_blade", "dagger", "axe", "fireball", "magic_bolt", "ice_shard", "nature_orb", "soul_skull", "meteor", "xp_crystal", "health_orb"
+]
+const MODEL_PATTERN := "res://assets/models/%s.res"
+const PROJECTILE_BUDGET := 350
+const HERO_BUDGET := 1850
+const GEAR_BUDGET := 1900
+const CONTACT_REACH := 1.1
+const SMALLEST_SHOT := 0.28
+const CHEST_BAND := Vector2(0.8, 1.4)
+const HERO_CHEST := 0.25
 const SCENERY_BUDGETS: Dictionary[String, int] = {
 	"res://scenes/game/pine.tscn": 500,
 	"res://scenes/game/oak.tscn": 500,
@@ -19,8 +30,8 @@ const SCENERY_BUDGETS: Dictionary[String, int] = {
 }
 const COVER_PATTERN := "res://assets/models/ground_cover_%d.res"
 const COVER_VARIANTS := 4
-const COVER_BUDGET := 1250
-const COVER_HEIGHT := 0.6
+const COVER_BUDGET := 1550
+const COVER_HEIGHT := 0.75
 const LARGEST_TEXTURE := 512
 const LEAST_SWING := 0.3
 const LEAST_WIDTH_SHARE := 0.8
@@ -32,8 +43,14 @@ var _failures: Array[String] = []
 func _ready() -> void:
 	for scene_path in CREATURE_BUDGETS:
 		_check_creature(scene_path)
-	for hero in HEROES:
+	for hero in CharacterCatalog.new().get_definitions():
 		_check_hero(hero)
+		_check_headwear(hero)
+	for pet in PETS:
+		_check_pet(PET_PATTERN % pet)
+	for projectile in PROJECTILES:
+		_check_projectile(MODEL_PATTERN % projectile)
+	await _check_health_bar()
 	for scene_path in SCENERY_BUDGETS:
 		_check_scenery(scene_path)
 	for variant in range(1, COVER_VARIANTS + 1):
@@ -52,13 +69,56 @@ func _check_creature(scene_path: String) -> void:
 	creature.free()
 
 
-func _check_hero(id: StringName) -> void:
-	var hero := CharacterCatalog.new().get_definition(id)
+func _check_hero(hero: CharacterDefinition) -> void:
+	var id := hero.id
 	_expect(_count_triangles(hero.model) <= HERO_BUDGET, "%s keeps its budget" % id)
 	_expect(_count_triangles(hero.gear) <= GEAR_BUDGET, "gear of %s keeps its budget" % id)
 	_check_motion(hero.model, id)
 	_check_material(hero.model, id)
 	_check_material(hero.gear, "gear of %s" % id)
+
+
+func _check_headwear(hero: CharacterDefinition) -> void:
+	var catalog := EquipmentCatalog.new()
+	var item := EquipmentItem.new()
+	item.slot = HeroOutfit.HELMET
+	item.set_id = catalog.sets[0].id
+	item.rarity = &"common"
+	var worn: Dictionary[StringName, EquipmentItem] = {HeroOutfit.HELMET: item}
+	var body := CreatureBody.new()
+	body.mesh = hero.model
+	add_child(body)
+	body.wear(HeroOutfit.new(catalog).create_mesh(hero.gear, worn))
+	_expect(body.get_instance_shader_parameter(&"bare_head") == 1.0, "%s takes the own helmet off" % hero.id)
+	body.wear(HeroOutfit.new(catalog).create_mesh(hero.gear, {} as Dictionary[StringName, EquipmentItem]))
+	_expect(body.get_instance_shader_parameter(&"bare_head") == 0.0, "%s puts the own helmet back on" % hero.id)
+	body.free()
+
+
+func _check_pet(scene_path: String) -> void:
+	var pet := (load(scene_path) as PackedScene).instantiate()
+	var body := pet.find_children("*", "CreatureBody", true, false)[0] as MeshInstance3D
+	_expect(body.material_override == null, "%s shows its baked material" % scene_path)
+	_expect(_count_triangles(body.mesh) <= PET_BUDGET, "%s keeps its budget" % scene_path)
+	_check_material(body.mesh, scene_path)
+	pet.free()
+
+
+func _check_projectile(path: String) -> void:
+	var mesh := load(path) as Mesh
+	_expect(_count_triangles(mesh) <= PROJECTILE_BUDGET, "%s keeps its budget" % path)
+	_expect(mesh.surface_get_arrays(0)[Mesh.ARRAY_CUSTOM0] != null, "%s knows its picture" % path)
+
+
+func _check_health_bar() -> void:
+	var enemy := (load("res://scenes/enemies/skeleton.tscn") as PackedScene).instantiate()
+	add_child(enemy)
+	await get_tree().process_frame
+	var bar := enemy.get_node("HealthBar") as Node3D
+	_expect(not bar.visible, "an unhurt enemy shows no health bar")
+	enemy.take_damage(1.0)
+	_expect(bar.visible, "a hurt enemy shows its health bar")
+	enemy.free()
 
 
 func _check_motion(mesh: Mesh, subject: String) -> void:
@@ -90,6 +150,22 @@ func _check_fits_collision(creature: Node, body: MeshInstance3D, scene_path: Str
 	var room := body.transform * body.mesh.get_aabb()
 	_expect(room.size.y >= capsule.height * LEAST_HEIGHT_SHARE, "%s fills the height it is hit in" % scene_path)
 	_expect(room.size.x >= capsule.radius * 2.0 * LEAST_WIDTH_SHARE, "%s fills the width it is hit in" % scene_path)
+	_check_is_fair(body, capsule, scene_path)
+
+
+func _check_is_fair(body: MeshInstance3D, capsule: CapsuleShape3D, scene_path: String) -> void:
+	if not scene_path.contains("enemies"):
+		return
+	var half_width := 0.0
+	var front := 0.0
+	for vertex: Vector3 in body.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		var place := body.transform * vertex
+		if place.y < CHEST_BAND.x or place.y > CHEST_BAND.y:
+			continue
+		half_width = maxf(half_width, absf(place.x))
+		front = maxf(front, absf(place.z))
+	_expect(front + HERO_CHEST <= CONTACT_REACH + 0.1, "%s hurts when it touches" % scene_path)
+	_expect(half_width <= capsule.radius + SMALLEST_SHOT, "%s lets no shot pass through" % scene_path)
 
 
 func _check_scenery(scene_path: String) -> void:

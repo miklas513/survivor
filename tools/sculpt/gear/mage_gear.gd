@@ -13,8 +13,6 @@ func _init() -> void:
 func add_helmet() -> void:
 	start_plate(&"helmet", 130)
 	_s.skirt(Vector3(0.0, 1.765, 0.0), Vector3(0.0, 1.85, -0.008), 0.142, 0.124, 1.0, Vector2.ZERO)
-	for side in SIDES:
-		_s.path([Vector3(0.12 * side, 1.80, 0.02), Vector3(0.19 * side, 1.88, 0.0), Vector3(0.195 * side, 2.0, -0.03)], [0.028, 0.022, 0.007])
 	start_trim(&"helmet", 110)
 	_s.hoop(Vector3(0.0, 1.768, 0.0), Vector2(0.143, 0.143), 0.014)
 	_s.hoop(Vector3(0.0, 1.85, -0.008), Vector2(0.123, 0.123), 0.012)
@@ -30,7 +28,6 @@ func add_chest() -> void:
 	_s.melt(0.0)
 	for side in SIDES:
 		_s.egg(Vector3(0.215 * side, 1.415, 0.0), Vector3(0.12, 0.07, 0.125), Vector3(0.0, 0.0, -26.0 * side))
-		_s.limb(Vector3(0.24 * side, 1.45, 0.0), Vector3(0.34 * side, 1.52, -0.02), 0.032, 0.008)
 	start_trim(&"chest", 170)
 	for side in SIDES:
 		_s.hoop(Vector3(0.225 * side, 1.39, 0.0), Vector2(0.117, 0.122), 0.014, Vector3(0.0, 0.0, -26.0 * side))

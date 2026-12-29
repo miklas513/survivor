@@ -13,6 +13,12 @@ float get_rings(vec3 q) {
 	return smoothstep(0.16, 0.0, abs(length(inside) - 0.33));
 }
 
+float get_wing_veins(vec3 q) {
+	float fan = atan(q.x, q.y + 0.32) * 9.0;
+	float across = length(vec2(q.x, q.y + 0.32)) * 16.0;
+	return max(smoothstep(0.14, 0.03, abs(fract(fan) - 0.5)), smoothstep(0.10, 0.02, abs(fract(across + sin(fan * 3.0) * 0.2) - 0.5)) * 0.6);
+}
+
 float relief(vec3 p, Piece piece) {
 	vec3 q = get_local(piece, p);
 	vec3 s = p * grain_scale;
@@ -41,6 +47,10 @@ float relief(vec3 p, Piece piece) {
 		height = get_rings(q) * 0.007;
 	} else if (piece.surface == MOSS) {
 		height = cloud(s * 11.0) * 0.028 + grain(s * 40.0) * 0.006;
+	} else if (piece.surface == FLAME) {
+		height = cloud(s * vec3(9.0, 9.0, 5.0)) * 0.02;
+	} else if (piece.surface == WING) {
+		height = get_wing_veins(q) * 0.003;
 	} else if (piece.surface == SCALES) {
 		vec2 cell = vec2(atan(q.z, q.x) * 3.0, q.y * 24.0);
 		cell.x += step(1.0, mod(cell.y, 2.0)) * 0.5;
@@ -106,6 +116,29 @@ Look paint(vec3 p, vec3 n, Piece piece, float edge) {
 	}
 	if (piece.surface == MOSS) {
 		return matte(color * mix(0.35, 1.7, cloud(s * 11.0)) * mix(0.7, 1.2, grain(s * 45.0)), 1.0);
+	}
+	if (piece.surface == CRYSTAL) {
+		float facet = 0.5 + 0.5 * dot(n, normalize(vec3(0.45, 0.8, 0.4)));
+		float flaw = smoothstep(0.10, 0.0, abs(cloud(s * vec3(3.0, 1.6, 3.0) + seed) - 0.5));
+		Look look = matte(color * mix(0.32, 1.25, facet * facet) + color * edge * 0.7 + flaw * color * 0.35, 0.2);
+		look.metal = 0.3;
+		look.glow = color * 0.5;
+		return look;
+	}
+	if (piece.surface == FLAME) {
+		float heat = smoothstep(0.36, 0.62, cloud(s * vec3(7.0, 7.0, 4.0) + seed) + edge * 0.12);
+		vec3 crust = color * vec3(0.22, 0.10, 0.08);
+		Look look = matte(mix(crust, color * 1.25 + vec3(0.12, 0.08, 0.0) * heat, heat), 0.9);
+		look.glow = vec3(heat);
+		return look;
+	}
+	if (piece.surface == WING) {
+		float vein = get_wing_veins(q);
+		float rim = smoothstep(0.80, 1.0, length(q.xy / piece.size.xy));
+		float spot = smoothstep(0.09, 0.06, length(q.xy / piece.size.xy - vec2(0.0, 0.55)) * 0.35);
+		vec3 tone = color * mix(0.7, 1.2, cloud(s * 6.0));
+		tone = mix(tone, vec3(0.045, 0.040, 0.030), max(vein * 0.75, max(rim * 0.8, spot * 0.9)));
+		return matte(tone, 0.6);
 	}
 	if (piece.surface == VOID) {
 		return matte(color, 1.0);

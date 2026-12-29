@@ -23,9 +23,9 @@ const BrokenColumnModel := preload("res://tools/models/broken_column_model.gd")
 const LanternModel := preload("res://tools/models/lantern_model.gd")
 const RiftRimModel := preload("res://tools/models/rift_rim_model.gd")
 const RiftCoreModel := preload("res://tools/models/rift_core_model.gd")
-const PetCanineModel := preload("res://tools/models/pet_canine_model.gd")
 const RECIPE_PATTERN := "res://tools/models/%s_model.gd"
 const OUTPUT_PATTERN := "res://assets/models/%s.res"
+const FLOOR_VARIANTS := 4
 const STONE := Color(0.5, 0.48, 0.58)
 const DARK_STONE := Color(0.34, 0.32, 0.43)
 const COAL := Color(0.3, 0.26, 0.4)
@@ -81,12 +81,6 @@ const DARK_SPIRIT := Color(0.52, 0.66, 0.88)
 const VOID := Color(0.24, 0.17, 0.36)
 const DARK_VOID := Color(0.14, 0.1, 0.22)
 const RIFT := Color(0.82, 0.38, 1.0)
-const FOX_FUR := Color(1.0, 0.5, 0.14)
-const FOX_SOCKS := Color(0.3, 0.16, 0.14)
-const CREAM := Color(1.0, 0.95, 0.86)
-const PET_WOLF_FUR := Color(0.58, 0.36, 0.24)
-const SCARF_GREEN := Color(0.2, 0.62, 0.4)
-const SCARF_RED := Color(0.85, 0.16, 0.2)
 const PINE_TRUNK := Color(0.42, 0.27, 0.18)
 const SNOW_PINE_TIERS: Array[Color] = [
 	Color(0.24, 0.44, 0.5), Color(0.5, 0.68, 0.76), Color(0.72, 0.84, 0.92), Color(0.93, 0.97, 1.0)
@@ -136,11 +130,6 @@ const FLOOR_PALETTES := {
 	},
 }
 const MODEL_NAMES: Array[String] = [
-	"rogue",
-	"druid",
-	"necromancer",
-	"frost_witch",
-	"berserker",
 	"shadow_bat",
 	"skeleton_champion",
 	"skeleton_warlord",
@@ -163,16 +152,6 @@ const MODEL_NAMES: Array[String] = [
 	"castle_wall",
 	"vampire_count",
 	"shadow_lord",
-	"fireball",
-	"magic_bolt",
-	"orbit_blade",
-	"dagger",
-	"nature_orb",
-	"soul_skull",
-	"ice_shard",
-	"axe",
-	"meteor",
-	"health_orb",
 	"mine_wall",
 	"explosive_barrel",
 	"ice_pillar",
@@ -184,17 +163,15 @@ const MODEL_NAMES: Array[String] = [
 	"spikes",
 	"cracked_wall",
 	"spore_pod",
-	"pet_owl",
-	"pet_fairy",
 ]
 
 
 func _init() -> void:
 	for model_name in MODEL_NAMES:
 		_save_model(model_name, load(RECIPE_PATTERN % model_name).new())
+	for variant in range(1, FLOOR_VARIANTS + 1):
 		for floor_name: String in FLOOR_PALETTES:
 			_save_floor(floor_name, variant)
-	_save_model("xp_crystal", CrystalModel.new(0.18, 0.8))
 	_save_model("cursed_crystal", CrystalModel.new(0.25, 1.15))
 	_save_model("stone_golem", GolemModel.new(STONE, DARK_STONE, AMBER, 0.95, 0.35))
 	_save_model("crystal_golem", GolemModel.new(COAL, DARK_COAL, PINK, 1.2, 0.75))
@@ -207,7 +184,6 @@ func _init() -> void:
 	_save_desert_models()
 	_save_castle_models()
 	_save_shadow_models()
-	_save_pets()
 	quit()
 
 
@@ -300,13 +276,6 @@ func _save_shadow_models() -> void:
 	_save_model("rift_core_violet", RiftCoreModel.new(RIFT, Color(0.4, 0.1, 0.7)))
 	_save_model("rift_rim_cyan", RiftRimModel.new(CYAN))
 	_save_model("rift_core_cyan", RiftCoreModel.new(CYAN, Color(0.05, 0.35, 0.6)))
-
-
-func _save_pets() -> void:
-	var fox := PetCanineModel.new(FOX_FUR, CREAM, FOX_SOCKS, SCARF_GREEN, 0.82, 1.25)
-	_save_model("pet_fox", fox)
-	var wolf := PetCanineModel.new(PET_WOLF_FUR, CREAM, PET_WOLF_FUR, SCARF_RED, 1.05, 0.9)
-	_save_model("pet_wolf", wolf)
 
 
 func _save_model(model_name: String, recipe: RefCounted) -> void:

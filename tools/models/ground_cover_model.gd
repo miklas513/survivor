@@ -5,7 +5,11 @@ const HALF_SIZE := 4.8
 const TUFTS := 54
 const THICKETS := 5
 const DRY_TUFTS := 12
+const TALL_TUFTS := 14
 const FERNS := 10
+const HIGH_FERNS := 4
+const STUMPS := 1
+const BRANCHES := 2
 const BUSHES := 4
 const BUSH_LEAVES := 7
 const ROOTS := 3
@@ -31,6 +35,14 @@ func build(builder: PlantBuilder) -> void:
 		_add_tuft(builder, _random_place(), PlantBuilder.Cell.DRY_GRASS)
 	for fern in FERNS:
 		_add_fern(builder, thickets[fern % THICKETS] + _random_place() * 0.2)
+	for tuft in TALL_TUFTS:
+		_add_tall_tuft(builder, thickets[tuft % THICKETS] + _random_place() * 0.14)
+	for fern in HIGH_FERNS:
+		_add_high_fern(builder, thickets[fern % THICKETS] + _random_place() * 0.16)
+	for stump in STUMPS:
+		_add_stump(builder, _random_place() * 0.85)
+	for branch in BRANCHES:
+		_add_fallen_branch(builder, _random_place() * 0.75)
 	for bush in BUSHES:
 		_add_bush(builder, thickets[bush % THICKETS] + _random_place() * 0.12)
 	for root in ROOTS:
@@ -56,9 +68,49 @@ func _add_tuft(builder: PlantBuilder, place: Vector3, cell: PlantBuilder.Cell) -
 		builder.add_card(cell, place, Vector3.UP * size + lean, across, Vector3.UP, Vector2(0.6, 1.25))
 
 
+func _add_tall_tuft(builder: PlantBuilder, place: Vector3) -> void:
+	var size := _random.randf_range(0.55, 0.72)
+	var angle := _random.randf() * PI
+	for card in 2:
+		var across := Vector3(cos(angle), 0.0, sin(angle)) * size * 0.9
+		var lean := Vector3(-sin(angle), 0.0, cos(angle)) * size * 0.35
+		builder.add_card(PlantBuilder.Cell.GRASS, place, Vector3.UP * size + lean, across, Vector3.UP, Vector2(0.45, 1.3))
+		angle += PI * 0.5
+
+
+func _add_high_fern(builder: PlantBuilder, place: Vector3) -> void:
+	_add_fronds(builder, place, 8, _random.randf_range(0.80, 0.95))
+
+
+func _add_stump(builder: PlantBuilder, place: Vector3) -> void:
+	var width := _random.randf_range(0.20, 0.30)
+	var tall := _random.randf_range(0.20, 0.32)
+	builder.add_tube(PlantBuilder.Cell.BARK, [place, place + Vector3.UP * tall * 0.4, place + Vector3.UP * tall], [width * 1.35, width, width * 0.94], 7)
+	builder.add_dome(PlantBuilder.Cell.STEM, place + Vector3.UP * tall, Vector3(width * 0.92, 0.03, width * 0.92), 7, 0.5)
+	for root in 3:
+		var angle := TAU * root / 3.0 + _random.randf()
+		var way := Vector3(cos(angle), 0.0, sin(angle))
+		builder.add_tube(PlantBuilder.Cell.BARK, [place + way * width * 0.8 + Vector3.UP * tall * 0.3, place + way * width * 2.4], [width * 0.36, 0.02], 4)
+	_add_mushroom(builder, place + Vector3(width * 1.3, 0.0, 0.0))
+
+
+func _add_fallen_branch(builder: PlantBuilder, place: Vector3) -> void:
+	var angle := _random.randf() * TAU
+	var way := Vector3(cos(angle), 0.0, sin(angle))
+	var side := Vector3(-way.z, 0.0, way.x)
+	builder.add_tube(PlantBuilder.Cell.BARK, [place - way * 0.9 + Vector3.UP * 0.05, place + Vector3.UP * 0.12, place + way * 0.95 + side * 0.2 + Vector3.UP * 0.07], [0.075, 0.055, 0.018], 5)
+	for fork: float in [-1.0, 1.0]:
+		var start := place + way * 0.22 * fork + Vector3.UP * 0.10
+		var tip := start + (way * 0.45 + side * fork * 0.5) + Vector3.UP * 0.16
+		builder.add_tube(PlantBuilder.Cell.BARK, [start, tip], [0.036, 0.010], 4)
+		builder.add_card(PlantBuilder.Cell.LEAVES, tip - way * 0.2, way * 0.5, side * 0.5, Vector3.UP, Vector2(0.55, 0.85))
+
+
 func _add_fern(builder: PlantBuilder, place: Vector3) -> void:
-	var fronds := _random.randi_range(6, 8)
-	var size := _random.randf_range(0.42, 0.66)
+	_add_fronds(builder, place, _random.randi_range(6, 8), _random.randf_range(0.42, 0.66))
+
+
+func _add_fronds(builder: PlantBuilder, place: Vector3, fronds: int, size: float) -> void:
 	for frond in fronds:
 		var angle := TAU * (frond + _random.randf_range(-0.2, 0.2)) / fronds
 		var way := Vector3(cos(angle), 0.0, sin(angle))

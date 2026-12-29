@@ -10,7 +10,7 @@ const TROUSERS := Color(0.24, 0.18, 0.14)
 const WOUND := Color(0.42, 0.06, 0.05)
 const BONE := Color(0.82, 0.76, 0.60)
 const HAIR := Color(0.16, 0.13, 0.11)
-const EYE := Color(1.0, 0.36, 0.14)
+const EYE := Color(0.86, 0.34, 0.14)
 const HOLLOW := Color(0.05, 0.02, 0.02)
 
 const HIP_HEIGHT := 0.94
@@ -23,7 +23,7 @@ const ARM_SWING := 0.14
 
 func build(s: Sculpture) -> void:
 	s.cell = 0.0145
-	s.triangles = 1250
+	s.triangles = 1110
 	for side in SIDES:
 		_add_leg(s, side)
 	s.bob_with_steps()
@@ -41,7 +41,7 @@ func _add_leg(s: Sculpture, side: float) -> void:
 	s.bend_from(KNEE_HEIGHT, KNEE_BEND * side)
 	var is_torn := side > 0.0
 	s.limb(Vector3(0.17 * side, 0.5, 0.03), Vector3(0.18 * side, 0.36 if is_torn else 0.17, 0.0), 0.09, 0.088)
-	s.paint(Surface.SKIN, DARK_SKIN)
+	s.paint(Surface.SKIN, DARK_SKIN, 0.5)
 	s.melt(0.0)
 	s.limb(Vector3(0.18 * side, 0.38, 0.0), Vector3(0.185 * side, 0.09, -0.01), 0.064, 0.05)
 	s.melt(0.02)
@@ -76,25 +76,26 @@ func _add_torso(s: Sculpture) -> void:
 func _add_head(s: Sculpture) -> void:
 	s.refine(1.4)
 	s.place(Transform3D(Basis.from_euler(Vector3(0.12, 0.0, -0.20)), Vector3(0.02, 1.55, 0.09)))
-	s.paint(Surface.SKIN, SKIN)
+	s.paint(Surface.SKIN, SKIN, 0.5)
 	s.melt(0.03)
 	s.limb(Vector3(0.0, -0.08, -0.03), Vector3(0.0, 0.08, 0.0), 0.075, 0.07)
 	s.egg(Vector3(0.0, 0.185, 0.025), Vector3(0.118, 0.135, 0.13))
 	s.block(Vector3(0.0, 0.07, 0.085), Vector3(0.13, 0.07, 0.11), Vector3(14.0, 0.0, 0.0), 1.1, 0.03)
 	s.limb(Vector3(0.0, 0.18, 0.145), Vector3(0.0, 0.14, 0.165), 0.015, 0.019)
 	for side in SIDES:
+		s.limb(Vector3(0.014 * side, 0.222, 0.148), Vector3(0.088 * side, 0.232, 0.105), 0.019, 0.013)
 		s.egg(Vector3(0.118 * side, 0.16, 0.01), Vector3(0.016, 0.036, 0.028))
 	s.melt(0.012)
 	s.paint(Surface.VOID, HOLLOW)
 	s.carve(func() -> void:
 		for side in SIDES:
-			s.egg(Vector3(0.047 * side, 0.195, 0.15), Vector3(0.033, 0.026, 0.035))
+			s.egg(Vector3(0.047 * side, 0.195, 0.15), Vector3(0.030, 0.021, 0.045))
 		s.egg(Vector3(0.0, 0.098, 0.155), Vector3(0.052, 0.022, 0.04))
 	)
 	s.melt(0.0)
 	s.paint(Surface.GLOW, EYE)
 	for side in SIDES:
-		s.egg(Vector3(0.046 * side, 0.194, 0.133), Vector3(0.018, 0.015, 0.016))
+		s.egg(Vector3(0.046 * side, 0.192, 0.116), Vector3(0.0105, 0.009, 0.010))
 	s.paint(Surface.FUR, HAIR)
 	s.melt(0.02)
 	s.egg(Vector3(-0.03, 0.27, -0.03), Vector3(0.095, 0.058, 0.105), Vector3(-18.0, 0.0, 12.0))
@@ -113,7 +114,7 @@ func _add_arm(s: Sculpture, side: float) -> void:
 	s.paint(Surface.CLOTH, SHIRT, 1.7)
 	s.melt(0.03)
 	s.limb(shoulder, elbow, 0.105, 0.085)
-	s.paint(Surface.SKIN, SKIN)
+	s.paint(Surface.SKIN, SKIN, 0.5)
 	s.melt(0.0)
 	s.limb(elbow, wrist, 0.062, 0.045)
 	s.melt(0.015)

@@ -87,6 +87,7 @@ func _add_head(s: Sculpture) -> void:
 		s.egg(Vector3(0.036 * side, 1.655, 0.105), Vector3(0.011, 0.010, 0.012))
 	s.paint(Surface.FUR, BEARD)
 	s.melt(0.015)
+	s.path([Vector3(0.0, 1.66, -0.04), Vector3(0.0, 1.54, -0.085), Vector3(0.0, 1.38, -0.13)], [0.100, 0.098, 0.050], 0.7)
 	s.path(
 		[Vector3(0.0, 1.565, 0.075), Vector3(0.0, 1.47, 0.135), Vector3(0.0, 1.33, 0.175), Vector3(0.015, 1.15, 0.185)],
 		[0.085, 0.082, 0.056, 0.012], 0.62

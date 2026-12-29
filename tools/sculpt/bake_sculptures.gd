@@ -54,6 +54,7 @@ func _render(sculpture: Sculpture, mesh: Mesh, layer: int) -> Image:
 	material.set_shader_parameter("pieces", ImageTexture.create_from_image(sculpture.to_image()))
 	material.set_shader_parameter("piece_count", sculpture.pieces.size())
 	material.set_shader_parameter("layer", layer)
+	material.set_shader_parameter("has_headwear", sculpture.headwear_triangles > 0)
 	body.material_override = material
 	view.add_child(body)
 	add_child(view)

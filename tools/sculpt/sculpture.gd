@@ -1,11 +1,12 @@
 extends RefCounted
 
 enum Shape { EGG, LIMB, BLOCK, HOOP, BLADE, SKIRT }
-enum Surface { SKIN, METAL, CLOTH, LEATHER, FUR, BONE, BARK, GLOW, STONE, MAIL, MOSS, VOID, SCALES }
+enum Surface { SKIN, METAL, CLOTH, LEATHER, FUR, BONE, BARK, GLOW, STONE, MAIL, MOSS, VOID, SCALES, CRYSTAL, FLAME, WING }
 
 const TEXELS_PER_PIECE := 7
 const SIDES: Array[float] = [-1.0, 1.0]
 const MAX_SHAPE_ERROR := 0.62
+const HEADWEAR := 1
 
 
 class Piece:
@@ -21,6 +22,7 @@ class Piece:
 	var is_carving: bool
 	var swing: Vector2
 	var swing_end: float
+	var pivot_depth := 0.0
 	var knee: Vector2
 	var drape := 0.0
 	var bob: float
@@ -37,6 +39,7 @@ var pieces: Array[Piece] = []
 var cell := 0.015
 var triangles := 1400
 var texture_size := 256
+var headwear_triangles := 0
 var group := 0
 
 var _surface := Surface.SKIN
@@ -46,6 +49,7 @@ var _is_carving := false
 var _swing := Vector2.ZERO
 var _knee := Vector2.ZERO
 var _drape := 0.0
+var _pivot_depth := 0.0
 var _bob := 0.0
 var _flap := Vector2.ZERO
 var _detail := 1.0
@@ -71,7 +75,8 @@ func bob_with_steps() -> void:
 	_bob = 1.0
 
 
-func swing_from(pivot_height: float, amplitude: float) -> void:
+func swing_from(pivot_height: float, amplitude: float, pivot_depth := 0.0) -> void:
+	_pivot_depth = pivot_depth
 	_swing = Vector2(amplitude, pivot_height)
 
 
@@ -93,6 +98,7 @@ func stop_moving() -> void:
 	_knee = Vector2.ZERO
 	_flap = Vector2.ZERO
 	_drape = 0.0
+	_pivot_depth = 0.0
 
 
 func place(frame: Transform3D) -> void:
@@ -157,7 +163,7 @@ func to_image() -> Image:
 		texels.append_array([piece.size.x, piece.size.y, piece.size.z, piece.form])
 		texels.append_array([color.r, color.g, color.b, piece.surface])
 		texels.append_array([piece.blend, 1.0 if piece.is_carving else 0.0, piece.folds.x, piece.folds.y])
-		texels.append_array([piece.relief, piece.get_reach(), 0.0, 0.0])
+		texels.append_array([piece.relief, piece.get_reach(), piece.group, 0.0])
 		texels.append_array([0.0, 0.0, 0.0, 0.0])
 	return Image.create_from_data(
 		TEXELS_PER_PIECE, pieces.size(), false, Image.FORMAT_RGBAF, texels.to_byte_array()
@@ -225,6 +231,7 @@ func _add(shape: Shape, center: Vector3, turn: Quaternion, size: Vector3, form: 
 	piece.swing_end = _swing.x
 	piece.knee = _knee
 	piece.drape = _drape
+	piece.pivot_depth = _pivot_depth
 	piece.bob = _bob
 	piece.flap = _flap
 	piece.detail = _detail

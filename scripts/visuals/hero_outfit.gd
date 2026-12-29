@@ -6,9 +6,10 @@ const SHARED_ARRAYS: Array[int] = [
 ]
 const CUSTOM_FORMAT := Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 const STEEL := Color(0.74, 0.76, 0.80)
-const STEEL_SHARE := 0.8
-const ACCENT_AGE := 0.35
-const TRIM_STEEL_SHARE := 0.35
+const COVERS_HEAD := &"covers_head"
+const HELMET := &"helmet"
+const STEEL_SHARE := 0.93
+const TRIM_STEEL_SHARE := 0.5
 const GEM_LIGHTENING := 0.25
 const GEM_GLOW := 0.4
 
@@ -31,6 +32,8 @@ func create_mesh(gear: Mesh, worn: Dictionary[StringName, EquipmentItem]) -> Arr
 			Mesh.PRIMITIVE_TRIANGLES, merged, [], {}, gear.surface_get_format(0) & CUSTOM_FORMAT
 		)
 		mesh.surface_set_material(0, gear.surface_get_material(0))
+	if worn.has(HELMET):
+		mesh.set_meta(COVERS_HEAD, true)
 	return mesh
 
 
@@ -62,7 +65,7 @@ func _append(merged: Array, part: Array, item: EquipmentItem) -> void:
 func _paint(roles: PackedColorArray, item: EquipmentItem) -> PackedColorArray:
 	var rarity := _catalog.get_rarity(item.rarity)
 	var accent := _catalog.get_accent_color(item)
-	var plate := accent.darkened(ACCENT_AGE).lerp(STEEL, STEEL_SHARE) * rarity.brightness
+	var plate := accent.lerp(STEEL, STEEL_SHARE) * rarity.brightness
 	var gem := accent.lightened(GEM_LIGHTENING)
 	var colors := PackedColorArray()
 	for role in roles:
@@ -70,5 +73,5 @@ func _paint(roles: PackedColorArray, item: EquipmentItem) -> PackedColorArray:
 		var is_gem := role.b
 		var color := plate.lerp(rarity.color.lerp(STEEL, TRIM_STEEL_SHARE), is_trim).lerp(gem, is_gem) * role.r
 		color.a = 1.0 - maxf(is_gem * GEM_GLOW, is_trim * rarity.glow)
-		colors.append(color)
+		colors.append(color if role.a > 0.5 else Color.WHITE)
 	return colors

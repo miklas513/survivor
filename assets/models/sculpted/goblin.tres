@@ -16,4 +16,5 @@ shader_parameter/flash_glow = null
 shader_parameter/eye_glow = null
 shader_parameter/rim_color = null
 shader_parameter/rim_strength = null
+shader_parameter/hero_glow = null
 shader_parameter/sky_color = null

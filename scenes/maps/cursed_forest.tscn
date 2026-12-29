@@ -14,6 +14,7 @@
 [ext_resource type="ArrayMesh" path="res://assets/models/ground_cover_3.res" id="cover_3"]
 [ext_resource type="ArrayMesh" path="res://assets/models/ground_cover_4.res" id="cover_4"]
 [ext_resource type="Script" path="res://scripts/game/endless_map.gd" id="15_map"]
+[ext_resource type="PackedScene" path="res://scenes/game/light_shafts.tscn" id="light_shafts"]
 
 [sub_resource type="Environment" id="Environment_game"]
 background_mode = 1
@@ -68,6 +69,7 @@ shape = SubResource("BoxShape3D_ground")
 script = ExtResource("19_cover")
 chunk_meshes = Array[Mesh]([ExtResource("cover_1"), ExtResource("cover_2"), ExtResource("cover_3"), ExtResource("cover_4")])
 material = ExtResource("18_scenery")
+accent = ExtResource("light_shafts")
 
 [node name="FallenLog01" parent="Props" instance=ExtResource("fallen_log")]
 position = Vector3(-27.0, 0.0, -13.0)

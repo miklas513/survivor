@@ -8,6 +8,8 @@ const QUARTER_TURNS := 4
 @export var area_size: float = 80.0
 @export var chunk_size: float = 10.0
 @export var layout_seed: int = 11
+@export var accent: PackedScene
+@export_range(0.0, 1.0) var accent_chance: float = 0.3
 
 
 func _ready() -> void:
@@ -22,6 +24,22 @@ func _ready() -> void:
 			var chunk := _create_chunk(random)
 			chunk.position = _chunk_position(column, row)
 			add_child(chunk)
+	_add_accents()
+
+
+func _add_accents() -> void:
+	if accent == null:
+		return
+	var random := RandomNumberGenerator.new()
+	random.seed = layout_seed
+	var chunks_per_side := roundi(area_size / chunk_size)
+	for column in chunks_per_side:
+		for row in chunks_per_side:
+			if random.randf() > accent_chance:
+				continue
+			var light := accent.instantiate() as Node3D
+			light.position = _chunk_position(column, row)
+			add_child(light)
 
 
 func _create_chunk(random: RandomNumberGenerator) -> MeshInstance3D:

@@ -21,14 +21,18 @@ const ARM_SWING := 0.32
 
 func build(s: Sculpture) -> void:
 	s.cell = 0.0135
-	s.triangles = 1750
+	s.triangles = 1800
+	s.headwear_triangles = 520
 	s.texture_size = 512
 	for side in SIDES:
 		_add_leg(s, side)
 	s.bob_with_steps()
 	_add_torso(s)
 	_add_cape(s)
+	_add_coif(s)
+	s.group = Sculpture.HEADWEAR
 	_add_helm(s)
+	s.group = 0
 	for side in SIDES:
 		_add_arm(s, side)
 	_add_sword(s)
@@ -78,30 +82,52 @@ func _add_cape(s: Sculpture) -> void:
 	s.stop_moving()
 
 
-func _add_helm(s: Sculpture) -> void:
-	s.refine(1.5)
-	s.paint(Surface.METAL, STEEL)
-	s.melt(0.02)
-	s.limb(Vector3(0.0, 1.57, 0.015), Vector3(0.0, 1.70, 0.0), 0.105, 0.118, 1.08)
-	s.egg(Vector3(0.0, 1.60, 0.075), Vector3(0.085, 0.105, 0.085))
+func _add_coif(s: Sculpture) -> void:
+	s.paint(Surface.MAIL, DARK_STEEL)
+	s.melt(0.03)
+	s.egg(Vector3(0.0, 1.62, 0.0), Vector3(0.085, 0.11, 0.09))
+	s.limb(Vector3(0.0, 1.44, 0.0), Vector3(0.0, 1.55, 0.0), 0.10, 0.08)
+	s.melt(0.0)
+
+
+static func add_great_helm(s: Sculpture, steel: Color) -> void:
+	s.paint(Surface.METAL, steel)
+	s.melt(0.018)
+	s.limb(Vector3(0.0, 1.60, 0.012), Vector3(0.0, 1.725, 0.0), 0.122, 0.138, 1.08)
+	s.egg(Vector3(0.0, 1.605, 0.085), Vector3(0.096, 0.128, 0.090))
+	s.limb(Vector3(0.0, 1.52, 0.165), Vector3(0.0, 1.72, 0.155), 0.012, 0.016)
 	s.melt(0.0)
 	s.paint(Surface.VOID, VISOR)
 	s.carve(func() -> void:
+		s.block(Vector3(0.0, 1.43, 0.0), Vector3(0.5, 0.12, 0.5))
 		for side in SIDES:
-			s.block(Vector3(0.052 * side, 1.675, 0.14), Vector3(0.074, 0.026, 0.10), Vector3(0.0, 22.0 * side, 4.0 * side))
+			s.block(Vector3(0.064 * side, 1.695, 0.150), Vector3(0.092, 0.024, 0.12), Vector3(0.0, 24.0 * side, 3.0 * side))
 	)
 	for side in SIDES:
-		for hole in 2:
-			s.block(Vector3(0.038 * side + 0.022 * hole * side, 1.575, 0.146 - 0.012 * hole), Vector3(0.010, 0.075, 0.02), Vector3(0.0, 24.0 * side, 0.0))
-	s.paint(Surface.METAL, BRASS)
-	s.hoop(Vector3(0.0, 1.715, 0.0), Vector2(0.121, 0.13), 0.013)
-	s.limb(Vector3(0.0, 1.50, 0.15), Vector3(0.0, 1.71, 0.135), 0.013, 0.015)
-	s.hoop(Vector3(0.0, 1.50, 0.02), Vector2(0.098, 0.115), 0.012)
+		for row in 3:
+			for hole in 2:
+				s.block(Vector3((0.036 + 0.030 * hole) * side, 1.628 - 0.036 * row, 0.166 - 0.014 * hole - 0.006 * row), Vector3(0.016, 0.018, 0.02), Vector3(0.0, 24.0 * side, 0.0))
+
+
+static func add_plume(s: Sculpture) -> void:
 	s.paint(Surface.FUR, PLUME)
+	s.melt(0.02)
 	s.path(
-		[Vector3(0.0, 1.83, 0.05), Vector3(0.0, 1.93, -0.03), Vector3(0.0, 1.92, -0.15), Vector3(0.0, 1.78, -0.25), Vector3(0.01, 1.58, -0.28)],
-		[0.026, 0.055, 0.062, 0.05, 0.016]
+		[Vector3(0.0, 1.85, 0.03), Vector3(0.0, 2.00, 0.03), Vector3(0.0, 2.07, -0.07), Vector3(0.0, 2.00, -0.20), Vector3(0.0, 1.82, -0.27), Vector3(0.0, 1.64, -0.27)],
+		[0.024, 0.052, 0.068, 0.066, 0.050, 0.014]
 	)
+	s.melt(0.0)
+
+
+func _add_helm(s: Sculpture) -> void:
+	s.refine(1.3)
+	add_great_helm(s, STEEL)
+	s.paint(Surface.METAL, BRASS)
+	s.hoop(Vector3(0.0, 1.735, 0.0), Vector2(0.139, 0.150), 0.014)
+	s.limb(Vector3(0.0, 1.51, 0.176), Vector3(0.0, 1.73, 0.160), 0.012, 0.015)
+	s.hoop(Vector3(0.0, 1.50, 0.022), Vector2(0.112, 0.130), 0.015)
+	s.limb(Vector3(0.0, 1.86, -0.02), Vector3(0.0, 1.745, 0.145), 0.013, 0.013)
+	add_plume(s)
 	s.refine(1.0)
 
 

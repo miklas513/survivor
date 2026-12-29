@@ -22,6 +22,9 @@ const int MAIL = 9;
 const int MOSS = 10;
 const int VOID = 11;
 const int SCALES = 12;
+const int CRYSTAL = 13;
+const int FLAME = 14;
+const int WING = 15;
 
 struct Piece {
 	vec3 center;
@@ -96,13 +99,13 @@ struct Region {
 	int count;
 };
 
-Region get_region(vec3 p, float around) {
+Region get_region(vec3 p, float around, float group) {
 	Region region;
 	region.count = 0;
 	for (int i = 0; i < piece_count && region.count < MOST_NEAR; i++) {
 		vec4 head = texelFetch(pieces, ivec2(0, i), 0);
-		float reach = texelFetch(pieces, ivec2(5, i), 0).y;
-		if (length(p - head.xyz) - reach > around) {
+		vec4 extra = texelFetch(pieces, ivec2(5, i), 0);
+		if ((group >= 0.0 && abs(extra.z - group) > 0.5) || length(p - head.xyz) - extra.y > around) {
 			continue;
 		}
 		vec4 mode = texelFetch(pieces, ivec2(4, i), 0);

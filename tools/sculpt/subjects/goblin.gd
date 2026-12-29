@@ -8,7 +8,7 @@ const DARK_SKIN := Color(0.44, 0.50, 0.20)
 const LEATHER := Color(0.36, 0.22, 0.12)
 const FUR := Color(0.38, 0.30, 0.22)
 const RAG := Color(0.42, 0.26, 0.13)
-const EYE := Color(1.0, 0.78, 0.18)
+const EYE := Color(0.95, 0.62, 0.12)
 const HOLLOW := Color(0.06, 0.03, 0.02)
 const TOOTH := Color(0.80, 0.74, 0.56)
 const STEEL := Color(0.60, 0.60, 0.60)
@@ -73,29 +73,31 @@ func _add_torso(s: Sculpture) -> void:
 
 func _add_head(s: Sculpture) -> void:
 	s.refine(1.5)
-	s.paint(Surface.SKIN, SKIN)
-	s.melt(0.028)
-	s.egg(Vector3(0.0, 0.95, 0.085), Vector3(0.132, 0.122, 0.135))
-	s.egg(Vector3(0.0, 0.875, 0.135), Vector3(0.09, 0.062, 0.095))
-	s.limb(Vector3(0.0, 0.955, 0.2), Vector3(0.0, 0.90, 0.30), 0.032, 0.013)
+	s.paint(Surface.SKIN, SKIN, 1.1)
+	s.melt(0.020)
+	s.egg(Vector3(0.0, 0.965, 0.065), Vector3(0.104, 0.118, 0.130))
+	s.egg(Vector3(0.0, 1.035, 0.02), Vector3(0.080, 0.050, 0.095))
+	s.limb(Vector3(0.0, 0.90, 0.12), Vector3(0.0, 0.822, 0.185), 0.062, 0.022)
+	s.path([Vector3(0.0, 0.975, 0.18), Vector3(0.0, 0.935, 0.275), Vector3(0.0, 0.875, 0.300)], [0.026, 0.026, 0.008])
 	for side in SIDES:
-		s.limb(Vector3(0.02 * side, 1.0, 0.205), Vector3(0.105 * side, 1.02, 0.15), 0.022, 0.016)
+		s.limb(Vector3(0.012 * side, 0.988, 0.200), Vector3(0.098 * side, 1.030, 0.140), 0.024, 0.014)
+		s.egg(Vector3(0.066 * side, 0.918, 0.150), Vector3(0.030, 0.024, 0.036))
 		s.limb(Vector3(0.11 * side, 0.95, 0.05), Vector3(0.235 * side, 1.02, 0.01), 0.05, 0.05, 0.42, Vector3(0.0, 0.2, 1.0))
 		s.limb(Vector3(0.235 * side, 1.02, 0.01), Vector3(0.375 * side, 1.12, -0.06), 0.05, 0.011, 0.42, Vector3(0.0, 0.2, 1.0))
 	s.melt(0.008)
 	s.paint(Surface.VOID, HOLLOW)
 	s.carve(func() -> void:
 		for side in SIDES:
-			s.egg(Vector3(0.055 * side, 0.965, 0.215), Vector3(0.036, 0.024, 0.036), Vector3(0.0, 0.0, 14.0 * side))
-		s.block(Vector3(0.0, 0.862, 0.22), Vector3(0.12, 0.02, 0.09))
+			s.egg(Vector3(0.050 * side, 0.962, 0.195), Vector3(0.028, 0.016, 0.040), Vector3(0.0, 0.0, 24.0 * side))
+		s.block(Vector3(0.0, 0.868, 0.20), Vector3(0.105, 0.022, 0.10), Vector3(8.0, 0.0, 0.0))
 	)
 	s.melt(0.0)
 	s.paint(Surface.GLOW, EYE)
 	for side in SIDES:
-		s.egg(Vector3(0.054 * side, 0.963, 0.198), Vector3(0.023, 0.016, 0.02))
+		s.egg(Vector3(0.049 * side, 0.960, 0.166), Vector3(0.013, 0.009, 0.013))
 	s.paint(Surface.BONE, TOOTH)
 	for side in SIDES:
-		s.limb(Vector3(0.042 * side, 0.85, 0.212), Vector3(0.045 * side, 0.893, 0.222), 0.0125, 0.007)
+		s.limb(Vector3(0.034 * side, 0.852, 0.196), Vector3(0.040 * side, 0.900, 0.208), 0.011, 0.004)
 	s.refine(1.0)
 
 

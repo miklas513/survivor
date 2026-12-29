@@ -8,7 +8,7 @@ const HOLLOW := Color(0.035, 0.025, 0.02)
 const RAG := Color(0.33, 0.12, 0.09)
 const RUST := Color(0.52, 0.47, 0.42)
 const GRIP := Color(0.25, 0.16, 0.1)
-const EYE := Color(0.35, 0.85, 1.0)
+const EYE := Color(0.30, 0.66, 0.78)
 
 const HIP_HEIGHT := 0.84
 const KNEE_HEIGHT := 0.45
@@ -76,12 +76,14 @@ func _add_skull(s: Sculpture) -> void:
 	s.melt(0.03)
 	s.egg(Vector3(0.0, 1.60, 0.055), Vector3(0.122, 0.12, 0.138))
 	s.block(Vector3(0.0, 1.515, 0.125), Vector3(0.115, 0.09, 0.09), Vector3.ZERO, 1.25, 0.02)
+	for side in SIDES:
+		s.limb(Vector3(0.018 * side, 1.622, 0.182), Vector3(0.092 * side, 1.632, 0.140), 0.017, 0.014)
 	s.melt(0.008)
 	s.block(Vector3(0.0, 1.448, 0.125), Vector3(0.1, 0.035, 0.1), Vector3(8.0, 0.0, 0.0), 1.1, 0.014)
 	s.paint(Surface.VOID, HOLLOW)
 	s.carve(func() -> void:
 		for side in SIDES:
-			s.egg(Vector3(0.049 * side, 1.585, 0.18), Vector3(0.036, 0.032, 0.05), Vector3(0.0, 0.0, -12.0 * side))
+			s.egg(Vector3(0.049 * side, 1.585, 0.18), Vector3(0.036, 0.030, 0.06), Vector3(0.0, 0.0, -16.0 * side))
 			s.egg(Vector3(0.10 * side, 1.52, 0.09), Vector3(0.026, 0.04, 0.05))
 		s.egg(Vector3(0.0, 1.535, 0.18), Vector3(0.016, 0.024, 0.03))
 		s.block(Vector3(0.0, 1.475, 0.16), Vector3(0.095, 0.014, 0.07))
@@ -89,7 +91,7 @@ func _add_skull(s: Sculpture) -> void:
 	s.melt(0.0)
 	s.paint(Surface.GLOW, EYE)
 	for side in SIDES:
-		s.egg(Vector3(0.049 * side, 1.583, 0.158), Vector3(0.019, 0.017, 0.017))
+		s.egg(Vector3(0.050 * side, 1.580, 0.142), Vector3(0.0115, 0.010, 0.012))
 	s.refine(1.0)
 
 

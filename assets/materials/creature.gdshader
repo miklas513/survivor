@@ -1,6 +1,8 @@
 shader_type spatial;
 
-uniform float flash_glow = 0.35;
+#include "hit_flash.gdshaderinc"
+
+uniform float flash_glow = 0.28;
 uniform float eye_glow = 2.5;
 uniform float bob_height = 0.05;
 uniform float flaps_per_stride = 2.0;
@@ -39,7 +41,7 @@ void vertex() {
 
 void fragment() {
 	vec3 color = srgb_to_linear(COLOR.rgb) * tint.rgb;
-	ALBEDO = mix(color, vec3(1.0), flash);
-	EMISSION = color * glow * eye_glow + vec3(flash * flash_glow);
+	ALBEDO = cover_with_flash(color, flash);
+	EMISSION = color * glow * eye_glow + FLASH_COLOR * flash * flash_glow;
 	ROUGHNESS = 0.9;
 }

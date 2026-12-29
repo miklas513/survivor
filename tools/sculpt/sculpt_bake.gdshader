@@ -5,6 +5,7 @@ render_mode unshaded, cull_disabled, depth_test_disabled, depth_draw_never, shad
 #include "sculpt_paint.gdshaderinc"
 
 uniform int layer;
+uniform bool has_headwear = false;
 uniform float shade_strength = 0.72;
 uniform float occlusion_reach = 0.16;
 uniform float saturation = 0.70;
@@ -15,6 +16,7 @@ const float GOLDEN = 2.399963;
 
 varying vec3 low_point;
 varying vec3 low_normal;
+varying float group;
 
 vec3 get_slope(vec3 p, float reach, Region region) {
 	const vec2 SIDE = vec2(1.0, -1.0);
@@ -58,16 +60,27 @@ vec3 to_linear(vec3 color) {
 	return mix(pow((color + 0.055) / 1.055, vec3(2.4)), color / 12.92, lessThan(color, vec3(0.04045)));
 }
 
+float get_glow(Piece piece, Look look) {
+	if (piece.surface == GLOW) {
+		return 1.0;
+	}
+	if (piece.surface == FLAME) {
+		return clamp(look.glow.r, 0.0, 1.0);
+	}
+	return piece.surface == CRYSTAL ? 0.5 : 0.0;
+}
+
 void vertex() {
 	low_point = VERTEX;
 	low_normal = NORMAL;
+	group = has_headwear ? step(CUSTOM0.w, -0.5) : -1.0;
 	POSITION = vec4(CUSTOM0.x * 2.0 - 1.0, CUSTOM0.y * 2.0 - 1.0, 0.5, 1.0);
 }
 
 void fragment() {
 	vec3 p = low_point;
 	vec3 n = normalize(low_normal);
-	Region region = get_region(p, layer == 0 ? occlusion_reach : 0.05);
+	Region region = get_region(p, layer == 0 ? occlusion_reach : 0.05, round(group));
 	for (int i = 0; i < 6; i++) {
 		float d = map(p, region).x;
 		p -= get_slope(p, 0.003, region) * clamp(d, -0.03, 0.03) * 0.9;
@@ -91,9 +104,9 @@ void fragment() {
 			float sky = mix(0.62, 1.08, smoothstep(-0.8, 0.9, fine.y));
 			vec3 color = worn * mix(1.0, open * sky, shade_strength);
 			color = mix(vec3(dot(color, vec3(0.3, 0.55, 0.15))), color, saturation);
-			ALBEDO = piece.surface == GLOW ? look.color : color;
+			ALBEDO = piece.surface == GLOW || piece.surface == FLAME || piece.surface == CRYSTAL ? look.color : color;
 		} else {
-			ALBEDO = to_linear(vec3(look.metal * (1.0 - look.rough * 0.35), piece.surface == GLOW ? 1.0 : 0.0, 1.0));
+			ALBEDO = to_linear(vec3(look.metal * (1.0 - look.rough * 0.35), get_glow(piece, look), 1.0));
 		}
 	}
 }

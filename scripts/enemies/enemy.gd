@@ -18,7 +18,8 @@ const SEPARATION_DISTANCE := 0.9
 const MIN_SEPARATION_DISTANCE := 0.001
 const SEPARATION_STRENGTH := 0.8
 const FLASH_DURATION := 0.08
-const MIN_HEALTH_BAR_SCALE := 0.001
+const HEALTH_BAR_MATERIAL: Material = preload("res://assets/materials/health_bar.tres")
+const HEALTH_SHARE_PARAMETER := &"share"
 const HEALTH_ORB_OFFSET := Vector3(0.6, 0.0, 0.0)
 const PICKUP_SPAWN_HEIGHT := 0.55
 const SLOW_PER_CHILL := 0.1
@@ -52,6 +53,7 @@ var _steering := ObstacleSteering.new()
 
 @onready var _body: CreatureBody = $Body
 @onready var _health_bar: Node3D = $HealthBar
+@onready var _health_mark: MeshInstance3D = $HealthBar/Bar
 
 
 func _ready() -> void:
@@ -60,6 +62,7 @@ func _ready() -> void:
 	health = max_health
 	_player = get_tree().get_first_node_in_group("player") as Node3D
 
+	_health_mark.material_override = HEALTH_BAR_MATERIAL
 	_update_health_bar()
 	health_changed.emit(health, max_health)
 
@@ -237,6 +240,8 @@ func _update_flash(delta: float) -> void:
 	_flash_time -= delta
 	if _flash_time <= 0.0:
 		_body.stop_flash()
+	else:
+		_body.fade_flash(_flash_time / FLASH_DURATION)
 
 
 func _suffer_damage_over_time(delta: float) -> void:
@@ -249,7 +254,8 @@ func _update_health_bar() -> void:
 	if not is_instance_valid(_health_bar):
 		return
 	var ratio := clampf(health / maxf(1.0, max_health), 0.0, 1.0)
-	_health_bar.scale.x = maxf(ratio, MIN_HEALTH_BAR_SCALE)
+	_health_bar.visible = ratio < 1.0
+	_health_mark.set_instance_shader_parameter(HEALTH_SHARE_PARAMETER, ratio)
 
 
 func _die() -> void:

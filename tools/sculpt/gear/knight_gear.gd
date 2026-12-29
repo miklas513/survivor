@@ -1,17 +1,23 @@
 extends "res://tools/sculpt/gear/gear_recipe.gd"
 
+const Knight := preload("res://tools/sculpt/subjects/knight.gd")
+
 
 func add_helmet() -> void:
-	start_plate(&"helmet", 150)
-	_s.melt(0.015)
-	_s.egg(Vector3(0.0, 1.735, 0.0), Vector3(0.134, 0.11, 0.142))
-	for side in SIDES:
-		_s.path([Vector3(0.12 * side, 1.73, 0.0), Vector3(0.215 * side, 1.79, -0.01), Vector3(0.25 * side, 1.92, 0.02)], [0.034, 0.028, 0.008])
-	start_trim(&"helmet", 110)
-	_s.hoop(Vector3(0.0, 1.722, 0.0), Vector2(0.131, 0.14), 0.018)
-	_s.limb(Vector3(0.0, 1.72, 0.142), Vector3(0.0, 1.85, 0.06), 0.017, 0.015)
+	start_plate(&"helmet", 330)
+	_s.refine(1.3)
+	Knight.add_great_helm(_s, WORN_METAL)
+	_s.paint(Surface.METAL, WORN_METAL)
+	_s.limb(Vector3(0.0, 1.50, 0.02), Vector3(0.0, 1.55, 0.015), 0.128, 0.118, 1.12)
+	start_trim(&"helmet", 130)
+	_s.hoop(Vector3(0.0, 1.735, 0.0), Vector2(0.139, 0.150), 0.013)
+	_s.limb(Vector3(0.0, 1.51, 0.178), Vector3(0.0, 1.73, 0.162), 0.011, 0.014)
+	_s.limb(Vector3(0.0, 1.865, -0.02), Vector3(0.0, 1.745, 0.150), 0.012, 0.012)
 	start_gem(&"helmet")
-	_s.egg(Vector3(0.0, 1.735, 0.156), Vector3(0.024, 0.03, 0.018))
+	_s.egg(Vector3(0.0, 1.748, 0.166), Vector3(0.019, 0.024, 0.014))
+	start_own(&"helmet", 100)
+	Knight.add_plume(_s)
+	_s.refine(1.0)
 
 
 func add_chest() -> void:
@@ -24,15 +30,14 @@ func add_chest() -> void:
 	for side in SIDES:
 		on_arm(side)
 		_s.egg(Vector3(0.262 * side, 1.43, 0.0), Vector3(0.132, 0.108, 0.144), Vector3(0.0, 0.0, -24.0 * side))
-		_s.limb(Vector3(0.21 * side, 1.52, -0.02), Vector3(0.30 * side, 1.60, -0.03), 0.030, 0.010)
 	start_trim(&"chest", 190)
-	_s.hoop(Vector3(0.0, 1.10, 0.012), Vector2(0.192, 0.165), 0.015)
-	_s.hoop(Vector3(0.0, 0.985, 0.0), Vector2(0.203, 0.175), 0.014)
+	_s.hoop(Vector3(0.0, 1.10, 0.012), Vector2(0.192, 0.165), 0.011)
+	_s.hoop(Vector3(0.0, 0.985, 0.0), Vector2(0.203, 0.175), 0.011)
 	for side in SIDES:
 		_s.limb(Vector3(0.025 * side, 1.18, 0.186), Vector3(0.12 * side, 1.36, 0.145), 0.014, 0.012)
 	for side in SIDES:
 		on_arm(side)
-		_s.hoop(Vector3(0.275 * side, 1.395, 0.0), Vector2(0.126, 0.139), 0.015, Vector3(0.0, 0.0, -24.0 * side))
+		_s.hoop(Vector3(0.275 * side, 1.395, 0.0), Vector2(0.126, 0.139), 0.011, Vector3(0.0, 0.0, -24.0 * side))
 
 
 func add_gloves() -> void:

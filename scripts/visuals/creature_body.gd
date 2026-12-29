@@ -4,6 +4,7 @@ class_name CreatureBody
 const FLASH_PARAMETER := &"flash"
 const WALK_PHASE_PARAMETER := &"walk_phase"
 const TINT_PARAMETER := &"tint"
+const BARE_HEAD_PARAMETER := &"bare_head"
 const FROST_TINT := Color(0.35, 0.85, 1.9)
 const SETTLE_RADIANS_PER_SECOND := 8.0
 
@@ -31,6 +32,10 @@ func is_flashing() -> bool:
 func start_flash() -> void:
 	_flashing = true
 	_show(FLASH_PARAMETER, 1.0)
+
+
+func fade_flash(strength: float) -> void:
+	_show(FLASH_PARAMETER, strength)
 
 
 func stop_flash() -> void:
@@ -66,6 +71,8 @@ func wear(gear: Mesh) -> void:
 		_gear.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(_gear)
 	_gear.mesh = gear
+	var covers_head: bool = gear != null and gear.has_meta(HeroOutfit.COVERS_HEAD)
+	set_instance_shader_parameter(BARE_HEAD_PARAMETER, 1.0 if covers_head else 0.0)
 	for parameter: StringName in [FLASH_PARAMETER, WALK_PHASE_PARAMETER, TINT_PARAMETER]:
 		var value: Variant = get_instance_shader_parameter(parameter)
 		if value != null:

@@ -328,7 +328,7 @@ func _begin_attack(kind: StringName) -> void:
 			_telegraph_shards()
 		ATTACK_NOVA:
 			_state_timer = nova_telegraph
-			_telegraphs.add_disc(global_position, nova_radius, SPIKE_MARKER_COLOR)
+			_telegraphs.add_disc(global_position, nova_radius, SPIKE_MARKER_COLOR, _state_timer)
 		ATTACK_RAIN:
 			_state_timer = rain_telegraph
 			_telegraph_rain()
@@ -337,10 +337,10 @@ func _begin_attack(kind: StringName) -> void:
 			_telegraph_charge()
 		ATTACK_SUMMON:
 			_state_timer = summon_telegraph
-			_telegraphs.add_disc(global_position, SUMMON_MARKER_RADIUS, SUMMON_MARKER_COLOR)
+			_telegraphs.add_disc(global_position, SUMMON_MARKER_RADIUS, SUMMON_MARKER_COLOR, _state_timer)
 		ATTACK_RAGE:
 			_state_timer = rage_telegraph
-			_telegraphs.add_disc(global_position, RAGE_MARKER_RADIUS, RAGE_MARKER_COLOR)
+			_telegraphs.add_disc(global_position, RAGE_MARKER_RADIUS, RAGE_MARKER_COLOR, _state_timer)
 
 	attack_telegraphed.emit(kind, _state_timer)
 
@@ -396,7 +396,7 @@ func _telegraph_rain() -> void:
 
 func _mark_strike_positions() -> void:
 	for strike_position in _strike_positions:
-		_telegraphs.add_disc(strike_position, spike_radius, SPIKE_MARKER_COLOR)
+		_telegraphs.add_disc(strike_position, spike_radius, SPIKE_MARKER_COLOR, _state_timer)
 
 
 func _execute_spikes() -> void:
@@ -424,7 +424,7 @@ func _telegraph_shards() -> void:
 	for i in shard_count:
 		var direction := _ring_offset(i, shard_count).rotated(Vector3.UP, turn)
 		_shard_directions.append(direction)
-		_telegraphs.add_line(global_position, direction * shard_length, SPIKE_MARKER_COLOR)
+		_telegraphs.add_line(global_position, direction * shard_length, SPIKE_MARKER_COLOR, _state_timer)
 
 
 func _execute_shards() -> void:
@@ -448,7 +448,7 @@ func _telegraph_charge() -> void:
 	_charge_direction = to_player.normalized()
 	rotation.y = atan2(_charge_direction.x, _charge_direction.z)
 	var charge_path := _charge_direction * charge_speed * charge_duration
-	_telegraphs.add_line(global_position, charge_path, CHARGE_MARKER_COLOR)
+	_telegraphs.add_line(global_position, charge_path, CHARGE_MARKER_COLOR, _state_timer)
 
 
 func _execute_summon() -> void:

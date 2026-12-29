@@ -3,7 +3,8 @@ extends RefCounted
 const SHARE_PER_PASS := 0.22
 const MIN_FACING := 0.25
 const EDGE_WEIGHT := 0.0008
-const MAX_PASSES := 60
+const MAX_PASSES := 90
+const STALLED_SHARE := 0.05
 
 var points: PackedVector3Array
 var indices := PackedInt32Array()
@@ -78,13 +79,16 @@ func _run_pass(triangle_count: int) -> void:
 	candidates.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	var budget := mini(maxi(1, int(candidates.size() * SHARE_PER_PASS)), candidates.size())
 	var touched := {}
-	for index in budget:
-		if _alive <= triangle_count:
+	var collapsed := 0
+	for index in candidates.size():
+		var is_tired := index >= budget and collapsed > budget * STALLED_SHARE
+		if _alive <= triangle_count or is_tired:
 			return
 		var candidate: Array = candidates[index]
 		if touched.has(candidate[1]) or touched.has(candidate[2]):
 			continue
 		if _collapse(candidate[1], candidate[2], candidate[3]):
+			collapsed += 1
 			for triangle_index in _around[candidate[1]]:
 				var triangle := _triangles[triangle_index]
 				for corner in 3:

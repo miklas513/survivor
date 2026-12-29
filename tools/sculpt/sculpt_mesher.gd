@@ -6,6 +6,9 @@ const MeshReducer := preload("res://tools/sculpt/mesh_reducer.gd")
 const JOINT_SOFTNESS := 0.022
 const DRAPE_WIDTH := 0.13
 const PACKING := 0.62
+const DEPTH_STEP := 0.02
+const DEPTH_STRIDE := 8.0
+const HEADWEAR_MARK := -1.0
 const HALF_CUSTOM := Mesh.ARRAY_CUSTOM_RGBA_HALF << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 
 var _sculpture: Sculpture
@@ -21,19 +24,25 @@ var _area := 0.0
 
 func create_mesh(sculpture: Sculpture) -> ArrayMesh:
 	_start(sculpture)
-	_add_group(sculpture)
+	_add_group(_pick_group(sculpture, 0, sculpture.triangles - sculpture.headwear_triangles))
+	if sculpture.headwear_triangles > 0:
+		_add_group(_pick_group(sculpture, Sculpture.HEADWEAR, sculpture.headwear_triangles), Color.WHITE, Sculpture.HEADWEAR)
 	return _to_mesh(_dress(_unwrap()))
 
 
 func create_gear(sculpture: Sculpture, groups: Array[Dictionary]) -> ArrayMesh:
 	_start(sculpture)
 	for index in groups.size():
-		var part := Sculpture.new()
-		part.cell = sculpture.cell
-		part.triangles = groups[index].triangles
-		part.pieces = sculpture.pieces.filter(func(piece: Sculpture.Piece) -> bool: return piece.group == index)
-		_add_group(part, groups[index].role, index)
+		_add_group(_pick_group(sculpture, index, groups[index].triangles), groups[index].role, index)
 	return _split(_dress(_unwrap()), groups)
+
+
+func _pick_group(sculpture: Sculpture, group: int, triangles: int) -> Sculpture:
+	var part := Sculpture.new()
+	part.cell = sculpture.cell
+	part.triangles = triangles
+	part.pieces = sculpture.pieces.filter(func(piece: Sculpture.Piece) -> bool: return piece.group == group)
+	return part
 
 
 func _start(sculpture: Sculpture) -> void:
@@ -130,10 +139,21 @@ func _dress(arrays: Array) -> Array:
 
 
 func _to_mesh(arrays: Array) -> ArrayMesh:
+	_mark_headwear(arrays)
 	arrays[Mesh.ARRAY_COLOR] = null
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, HALF_CUSTOM)
 	return mesh
+
+
+func _mark_headwear(arrays: Array) -> void:
+	if _sculpture.headwear_triangles == 0:
+		return
+	var custom: PackedByteArray = arrays[Mesh.ARRAY_CUSTOM0]
+	for index in _group_of.size():
+		if _group_of[index] == Sculpture.HEADWEAR:
+			custom.encode_half(index * 8 + 6, HEADWEAR_MARK)
+	arrays[Mesh.ARRAY_CUSTOM0] = custom
 
 
 func _split(arrays: Array, groups: Array[Dictionary]) -> ArrayMesh:
@@ -190,6 +210,7 @@ func _get_joint(point: Vector3, group: int) -> Dictionary:
 	var joint := {"limb": Vector2.ZERO, "step": Vector2.ZERO, "knee": Vector2.ZERO}
 	var pivots := 0.0
 	var pivot_share := 0.0
+	var depths := 0.0
 	var knees := 0.0
 	var knee_share := 0.0
 	for index in shares.size():
@@ -206,12 +227,14 @@ func _get_joint(point: Vector3, group: int) -> Dictionary:
 		var pivot := piece.flap.y if piece.flap.x != 0.0 else piece.swing.y
 		if pivot != 0.0:
 			pivots += pivot * share
+			depths += piece.pivot_depth * share
 			pivot_share += share
 		if piece.knee.y != 0.0:
 			knees += piece.knee.y * share
 			knee_share += share
 	if pivot_share > 0.0:
 		joint.limb.y = pivots / pivot_share
+		joint.step.x += DEPTH_STRIDE * roundf(depths / pivot_share / DEPTH_STEP)
 	if knee_share > 0.0:
 		joint.knee.y = knees / knee_share
 	return joint

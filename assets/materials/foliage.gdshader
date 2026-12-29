@@ -9,6 +9,8 @@ uniform float sway_reach = 0.05;
 uniform float hero_glow = 1.1;
 uniform float cut = 0.42;
 
+#include "hit_flash.gdshaderinc"
+
 instance uniform float flash = 0.0;
 
 varying vec3 place;
@@ -25,8 +27,8 @@ void fragment() {
 	vec4 look = texture(plants, UV);
 	NORMAL = normalize(soft_normal);
 	vec3 color = look.rgb * COLOR.rgb * brightness;
-	ALBEDO = mix(color, vec3(1.0), flash);
-	EMISSION = color * HERO_LIGHT_COLOR * get_hero_light(place) * hero_glow + vec3(flash * 0.35);
+	ALBEDO = cover_with_flash(color, flash);
+	EMISSION = color * HERO_LIGHT_COLOR * get_hero_light(place) * hero_glow + FLASH_COLOR * flash * 0.28;
 	ALPHA = look.a;
 	ALPHA_SCISSOR_THRESHOLD = cut;
 	ROUGHNESS = 0.95;
