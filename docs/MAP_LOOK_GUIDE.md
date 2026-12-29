@@ -1,7 +1,7 @@
 # How to give a map the dark medieval look
 
 For whoever does the next map. Goal: grim, detailed, medieval dark fantasy that reads on a phone. Never cute, never empty, never a flat colour.
-Technical contract: `docs/CONTRACTS.md`, "Sculpted models". Finished examples: Cursed Forest, Haunted Castle, Shadow Realm, Forgotten Mine.
+Technical contract: `docs/CONTRACTS.md`, "Sculpted models". Finished examples: Cursed Forest, Haunted Castle, Shadow Realm, Forgotten Mine, Frozen Lands.
 
 ## Rules that never bend
 
@@ -48,13 +48,15 @@ Technical contract: `docs/CONTRACTS.md`, "Sculpted models". Finished examples: C
 
 | Part | Variables | Used by | Meant for |
 |---|---|---|---|
-| `armored_knight.gd` | steel, trim, cloth, glow, blade, size; `add_head`, `add_horns`, `add_weapons` | haunted armor, executioner, shadow knight | frost and hell knight, tomb guard |
+| `armored_knight.gd` | steel, trim, cloth, glow, blade, size; `add_head`, `add_horns`, `add_weapons` | haunted armor, executioner, shadow and frost knight | hell knight, tomb guard |
 | `demon.gd` | skin, limbs, horn, glow, surface, bulk, stoop, wing_span, has_horns; `add_clothes`, `add_chest` | ghoul, gargoyle, void brute, soul eater | fire imp, demon brute, trolls |
-| `wraith.gd` | cloth, shroud, bone, glow, size; `add_face` | ghost, shade, shadow lord | frost wisp, pharaoh |
+| `wraith.gd` | cloth, shroud, bone, glow, size; `add_face` | ghost, shade, shadow lord, frost wisp | pharaoh |
 | `spider.gd` | shell, joint, marking, fang, glow, shell_surface, size; `add_back` | void spider, crystal spider, crystal queen (with a torso on top) | bog spider, scarab as a start |
-| `golem.gd` | rock, shade, pale, core, crystal, glow, growth (moss), size, crystal_length, arm_reach, triangles; `add_chest`, `add_head`, `add_back`, `add_forearm`, `add_rubble` | stone golem, crystal golem, mine warden | infernal smith, sphinx golem, yeti as a start |
-| `mineral.gd` (static) | `add_shard`, `add_growth` (shard, side shards, rock around the root) | crystal cluster, golems, spider, queen | ice spire, ice pillar, frost creatures |
-| `canine_recipe.gd` | fur, eye, size, bushiness, ruff; `add_extras` | fox, wolf, shadow hound | frost wolf, hellhound, jackal |
+| `golem.gd` | rock, shade, pale, core, crystal, glow, growth (moss), size, crystal_length, arm_reach, triangles; `add_chest`, `add_head`, `add_back`, `add_forearm`, `add_rubble` | stone golem, crystal golem, mine warden | infernal smith, sphinx golem |
+| `yeti.gd` | fur, under_fur, back_fur, skin, claw, horn, glow, size, triangles, horn_length; `add_clothes`, `add_forearm` | yeti, yeti chief | bog troll |
+| `subjects/frost_dragon.gd` | constants (neck, back, tail, wing points) | frost dragon | hydra as a start (necks, scales) |
+| `mineral.gd` (static) | `add_shard`, `add_growth` (shard, side shards, rock around the root) | crystal cluster, golems, spider, queen | other growths |
+| `canine_recipe.gd` | fur, eye, size, bushiness, ruff; `add_extras` | fox, wolf, shadow hound, frost wolf | hellhound, jackal |
 | `subjects/skeleton.gd` | bone, rag, rust, eye, size; `_add_equipment` | skeleton, champion, warlord | mummy as a start |
 | `rift_rim.gd` | glow | both rifts | other ground openings |
 | `broken_column.gd` | stone, dark | castle column | sand column |
@@ -71,6 +73,9 @@ relief, glow, metal, damp foot), `creature_spirit` (ghosts, torn, moving hem: `f
 `map_floor` can glow in its deepest cracks: `vein_color`, `vein_strength`. `tools/sculpt/sheets/sheet_cells.gdshaderinc` holds ready picture cells (cracks, bones, skulls, iron, wax) for a new cover sheet.
 **Danger zones behind obstacles:** obstacle shaders write stencil 1, creatures write 0, `danger_behind` draws the zone dimmed over stencil 1. A new obstacle shader needs `stencil_mode write, compare_always, 1;`, a new creature shader the same with 0.
 **Obstacles that can hide the hero** must include `clear_view.gdshaderinc` and discard on `is_hiding_hero(...)`.
+
+**Surfaces for beasts and cold:** `SCALES` (overlapping, tips point to the `to` end of a limb), `MEMBRANE` (veined wing skin, at least one `cell` thick), `FUR` with relief above 1 (matted dirt),
+`FROSTED` (rock with snow on top, relief = how much), `SNOW` (dirty crust). `foliage` has `snow` and `snow_color` for snow on plants. `BossTelegraphs.spike_mesh` gives a boss its own spike.
 
 **Builders:** `stone_builder.gd` (`add_block` with bevel, `add_card`, `add_flat_card`, `add_cloth`, `add_rod`) for long walls and floor cover;
 `plant_builder.gd` for plants. Sculpt compact things (columns, skull heaps), build long things from blocks with a repeating sheet: a 512 picture on a 10 m wall is mush.
@@ -91,13 +96,13 @@ In walls use a picture cell (`get_ore` in `mine_rock.gdshader`): a ragged pocket
 
 ## Palette and light
 
-| | Cursed Forest | Haunted Castle | Shadow Realm | Forgotten Mine |
-|---|---|---|---|---|
-| Ground | dark brown, moss | cold grey flagstone, rubble | black cracked crust, grey ash drifts | brown packed earth, gravel, coal |
-| Accent | moonlight shafts | candles, dried blood, red cloth | violet veins in the cracks, cold teal soul lanterns | amber lanterns and timber, cold cyan crystal |
-| Sun | (0.78, 0.87, 1) × 1.85, angle −55/−35 | (0.84, 0.88, 1) × 1.85, angle −52/30 | (0.90, 0.88, 1) × 1.8, angle −50/28 | (1, 0.89, 0.74) × 1.45, angle −52/32 |
-| Ambient | (0.50, 0.60, 0.80) × 0.62 | (0.52, 0.58, 0.76) × 0.62 | (0.60, 0.57, 0.70) × 0.62 | (0.52, 0.56, 0.70) × 0.55 |
-| Fog, 15 to 42 m, 0.6 | (0.15, 0.20, 0.235) | (0.135, 0.15, 0.20) | (0.10, 0.09, 0.14) | (0.085, 0.066, 0.055) |
+| | Cursed Forest | Haunted Castle | Shadow Realm | Forgotten Mine | Frozen Lands |
+|---|---|---|---|---|---|
+| Ground | dark brown, moss | cold grey flagstone, rubble | black cracked crust, grey ash drifts | brown packed earth, gravel, coal | grey wind-blown snow, dead grass, mud |
+| Accent | moonlight shafts | candles, dried blood, red cloth | violet veins in the cracks, cold teal soul lanterns | amber lanterns and timber, cold cyan crystal | dark teal ice with a pale rim, torn red banners |
+| Sun | (0.78, 0.87, 1) × 1.85, angle −55/−35 | (0.84, 0.88, 1) × 1.85, angle −52/30 | (0.90, 0.88, 1) × 1.8, angle −50/28 | (1, 0.89, 0.74) × 1.45, angle −52/32 | (0.86, 0.91, 1) × 1.6, angle −46/34 |
+| Ambient | (0.50, 0.60, 0.80) × 0.62 | (0.52, 0.58, 0.76) × 0.62 | (0.60, 0.57, 0.70) × 0.62 | (0.52, 0.56, 0.70) × 0.55 | (0.56, 0.64, 0.78) × 0.58 |
+| Fog, 15 to 42 m, 0.6 | (0.15, 0.20, 0.235) | (0.135, 0.15, 0.20) | (0.10, 0.09, 0.14) | (0.085, 0.066, 0.055) | (0.225, 0.255, 0.295), density 0.68 |
 
 - Shared: filmic tonemap, shadow opacity 0.9, one shadow split, 42 m shadow distance.
 - Recipe: dark, slightly desaturated ground; enemies one step lighter; the hero lightest and in warm light. One warm accent against cold light.
@@ -143,6 +148,11 @@ In walls use a picture cell (`get_ore` in `mine_rock.gdshader`): a ragged pocket
 - Fine speckles in rock turn into salt and pepper at 256². Use wide layers and a few long cracks.
 - Low `shade` with high `shine` in `map_floor` gives camouflage spots on brown ground. Keep them within about 0.7 to 1.1.
 
+- Snow painted as white burns out. Keep it at 0.19 to 0.25 linear, with drifts, mud and grass showing through.
+- Skin thinner than one `cell` breaks into crumbs, eats the triangle budget and ruins the rest of the body.
+- A bake that ends without a message hangs in the shader: too many pieces lie close together. Raise `MOST_NEAR` in `sculpt_field.gdshaderinc`.
+- Noise in a repeating sheet needs whole-number factors per axis, else seams appear on the ground.
+
 ## How to judge a render
 
 Look at the picture at half size first: do I find the hero in one second, can I name every enemy type, is the danger clear? Then at full size: is there an empty
@@ -170,11 +180,15 @@ or perfectly even area, does anything repeat in rows, does anything look like pl
 - Cost time: the explosive barrel (four tries: egg shape, hollow top, lost skulls), crystals and golems built twice (first plastic and rubber), camouflage spots on the ground, `add_rod` was inside out.
 - Next time: judge gameplay objects from the real camera first, pick enemy colours after the wall and ground colour are fixed, use the rock and crystal recipe from the first draft on, and look at the back in the line-up (`turns=20,200`).
 
+**Frozen Lands**
+- Helped: dark dirty snow first, then every creature got a dark belly side against it; own yeti part; wings raised into a V, so the dragon fills the screen from above; lakes darker than everything else with a pale rim.
+- Cost time: a hanging bake (see mistakes), thin wing skin, lakes like a swimming pool, snow blocks like sugar cubes, grass cards like fallen leaves, danger marks frozen at zero in the capture tool (fixed).
+- Next time: look at big wings and necks from the game camera first, use few thick blades per grass card, keep snow or moss off most stones so that they stay stones.
+
 ## Still old
 
 Delete an entry when it is done. Old recipes live in `tools/models/`, old materials are `creature.tres`, `scenery.tres` and `*_ground.tres`.
 
-- **Frozen Lands:** frost wisp, frost wolf, yeti, frost knight, yeti chief, boss frost dragon; ice lake, ice pillar, snow pine, frozen rock, ice spire, `ice_floor`, `ice_ground`.
 - **Poison Swamp:** toad, mosquito, bog spider, bog troll, treant, elder treant, boss hydra; mud pool, toxic pool, spore pod, mangrove, mossy rock, `swamp_floor`, `swamp_ground`.
 - **Desert Tombs:** scarab, locust, mummy, jackal, tomb guard, sphinx golem, boss pharaoh; ruin wall, spike trap, sandstorm, obelisk, sand column, cactus, `desert_floor`, `desert_ground`.
 - **Inferno:** fire imp, flame skull, hellhound, demon brute, hell knight, infernal smith, boss hell lord; lava river, lava pool, stone bridge, basalt pillar, charred tree, `inferno_floor`, `inferno_ground`.

@@ -48,7 +48,6 @@ const RAGE_CHARGE_SPEED_MULT := 1.15
 
 const SPIKE_MARKER_COLOR := Color(1.0, 0.16, 0.1, 0.35)
 const CHARGE_MARKER_COLOR := Color(1.0, 0.25, 0.05, 0.32)
-const SUMMON_MARKER_COLOR := Color(0.35, 1.0, 0.35, 0.28)
 const SUMMON_MARKER_RADIUS := 2.4
 const RAGE_MARKER_COLOR := Color(1.0, 0.35, 0.05, 0.4)
 const RAGE_MARKER_RADIUS := 2.8
@@ -335,9 +334,7 @@ func _begin_attack(kind: StringName) -> void:
 			_telegraph_charge()
 		ATTACK_SUMMON:
 			_state_timer = summon_telegraph
-			_telegraphs.add_disc(
-				global_position, SUMMON_MARKER_RADIUS, SUMMON_MARKER_COLOR, _state_timer
-			)
+			_telegraphs.add_summon_circle(global_position, SUMMON_MARKER_RADIUS, _state_timer)
 		ATTACK_RAGE:
 			_state_timer = rage_telegraph
 			_telegraphs.add_disc(

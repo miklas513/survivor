@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="ArrayMesh" path="res://assets/models/ice_pillar.res" id="model"]
-[ext_resource type="Material" path="res://assets/materials/creature.tres" id="material"]
 [ext_resource type="Script" path="res://scripts/hazards/breakable.gd" id="script"]
 
 [sub_resource type="CylinderShape3D" id="solid"]
@@ -14,13 +13,12 @@ radius = 1.05
 
 [node name="IcePillar" type="MeshInstance3D"]
 mesh = ExtResource("model")
-material_override = ExtResource("material")
 script = ExtResource("script")
 hits = 4
 reach = 0.8
 xp_value = 3
 health_orb_chance = 0.12
-rubble_color = Color(0.7, 0.94, 1, 1)
+rubble_color = Color(0.34, 0.46, 0.54, 1)
 
 [node name="Solid" type="StaticBody3D" parent="."]
 collision_mask = 0

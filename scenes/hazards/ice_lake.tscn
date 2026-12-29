@@ -1,13 +1,16 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/hazards/ground_zone.gd" id="zone"]
-[ext_resource type="ArrayMesh" path="res://assets/models/ice_lake.res" id="model"]
+[ext_resource type="Material" path="res://assets/materials/ice_lake.tres" id="ice"]
+[ext_resource type="Material" path="res://assets/materials/ice_rim.tres" id="rim"]
 
-[sub_resource type="StandardMaterial3D" id="material"]
-vertex_color_use_as_albedo = true
-vertex_color_is_srgb = true
-roughness = 0.15
-metallic_specular = 0.7
+[sub_resource type="PlaneMesh" id="PlaneMesh_ice"]
+material = ExtResource("ice")
+size = Vector2(10.2, 10.2)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_rim"]
+material = ExtResource("rim")
+size = Vector2(11.6, 11.6)
 
 [node name="IceLake" type="Node3D"]
 script = ExtResource("zone")
@@ -16,6 +19,11 @@ hero_speed_factor = 1.2
 hero_glide_acceleration = 13.0
 
 [node name="Surface" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.03, 0)
 cast_shadow = 0
-mesh = ExtResource("model")
-material_override = SubResource("material")
+mesh = SubResource("PlaneMesh_ice")
+
+[node name="Rim" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.012, 0)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_rim")

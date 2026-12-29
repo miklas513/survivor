@@ -28,6 +28,9 @@ const int FLAME = 14;
 const int WING = 15;
 const int CRAG = 16;
 const int MINERAL = 17;
+const int MEMBRANE = 18;
+const int SNOW = 19;
+const int FROSTED = 20;
 
 struct Piece {
 	vec3 center;
@@ -136,7 +139,7 @@ float melt(float a, float b, float radius) {
 	return min(a, b) - share * share * radius * 0.25;
 }
 
-const int MOST_NEAR = 40;
+const int MOST_NEAR = 72;
 
 struct Region {
 	int pieces[MOST_NEAR];

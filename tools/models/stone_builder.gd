@@ -45,10 +45,20 @@ func add_block(center: Vector3, size: Vector3, turn := Vector3.ZERO, shade := 1.
 	_add_masonry(frame, top, offset, true, shade * 1.08, true)
 
 
-func add_card(cell: Cell, corners: Array[Vector3], color := Color.WHITE, from := 0.0, to := 1.0) -> void:
+func add_tuft(cell: Cell, foot: Vector3, across: Vector3, up: Vector3, color := Color.WHITE) -> void:
+	for side: float in [-1.0, 1.0]:
+		var half := across * side
+		add_card(cell, [foot - half, foot + half, foot + half + up, foot - half + up], color, 0.0, 1.0, Vector3.UP)
+
+
+func add_card(
+	cell: Cell, corners: Array[Vector3], color := Color.WHITE, from := 0.0, to := 1.0, facing := Vector3.ZERO
+) -> void:
 	var rect: Rect2 = (RECTS[cell] as Rect2).grow(-RECT_MARGIN)
 	var places: Array[Vector2] = [Vector2(0, to), Vector2(1, to), Vector2(1, from), Vector2(0, from)]
 	var normal := (corners[3] - corners[0]).cross(corners[1] - corners[0]).normalized() * -1.0
+	if facing != Vector3.ZERO:
+		normal = facing
 	for index in QUAD:
 		_add_vertex(corners[index], rect.position + rect.size * places[index], normal, color)
 

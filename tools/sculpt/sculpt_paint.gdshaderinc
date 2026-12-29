@@ -1,5 +1,8 @@
 uniform float grain_scale = 2.6;
 
+const float SCALE_WIDTH = 0.150;
+const vec3 SNOW_COLOR = vec3(0.190, 0.212, 0.240);
+
 float get_strand_noise(vec3 q, float fineness, float seed) {
 	float bend = sin(q.y * 14.0 + seed) * 0.02 + cloud(q * 6.0 + seed) * 0.05;
 	return grain(vec3((q.x + bend) * fineness, q.y * fineness * 0.16, (q.z - bend) * fineness) + seed);
@@ -33,6 +36,29 @@ float get_flaw(vec3 s, float seed) {
 	return smoothstep(0.020, 0.0, abs(cloud(s * vec3(2.6, 1.5, 2.6) + seed) - 0.5));
 }
 
+struct Scale {
+	float height;
+	float chance;
+	float tip;
+};
+
+Scale get_scale(vec3 q, Piece piece) {
+	float count = clamp(floor(6.2831853 * piece.size.x / SCALE_WIDTH), 7.0, 40.0);
+	vec2 grid = vec2((atan(q.x, q.z) / 6.2831853 + 0.5) * count, q.y / (SCALE_WIDTH * 0.80));
+	float row = floor(grid.y);
+	float along = grid.y - row;
+	float shift = mod(row, 2.0) * 0.5;
+	float across = fract(grid.x + shift) - 0.5;
+	float inside = across * across * 3.6 + along * along;
+	if (inside < 1.0) {
+		float ridge = smoothstep(0.16, 0.0, abs(across));
+		return Scale(0.35 + along * 0.65 + ridge * 0.12, hash11(mod(floor(grid.x + shift), count) * 1.7 + row * 5.3), smoothstep(0.62, 0.98, inside));
+	}
+	float next = row + 1.0;
+	float other = grid.x + mod(next, 2.0) * 0.5;
+	return Scale(0.10 * along, hash11(mod(floor(other), count) * 1.7 + next * 5.3), -smoothstep(1.35, 1.0, inside));
+}
+
 float relief(vec3 p, Piece piece) {
 	vec3 q = get_local(piece, p);
 	vec3 s = p * grain_scale;
@@ -57,7 +83,7 @@ float relief(vec3 p, Piece piece) {
 		height = groove * 0.022 + cloud(s * 6.0) * 0.012;
 	} else if (piece.surface == STONE) {
 		height = cloud(s * 2.2) * 0.035 + cloud(s * 8.0) * 0.010;
-	} else if (piece.surface == CRAG) {
+	} else if (piece.surface == CRAG || piece.surface == FROSTED) {
 		height = cloud(s * 5.0) * 0.010 + get_layers(q, seed) * 0.016 - get_rock_split(s, seed) * 0.022;
 		return height * min(piece.relief, 1.0);
 	} else if (piece.surface == MINERAL) {
@@ -71,9 +97,11 @@ float relief(vec3 p, Piece piece) {
 	} else if (piece.surface == WING) {
 		height = get_wing_veins(q) * 0.003;
 	} else if (piece.surface == SCALES) {
-		vec2 cell = vec2(atan(q.z, q.x) * 3.0, q.y * 24.0);
-		cell.x += step(1.0, mod(cell.y, 2.0)) * 0.5;
-		height = (1.0 - length(fract(cell) - vec2(0.5, 0.2))) * 0.012;
+		height = get_scale(q, piece).height * 0.020 + cloud(s * 6.0) * 0.004;
+	} else if (piece.surface == MEMBRANE) {
+		height = smoothstep(0.05, 0.0, abs(cloud(s * 2.2 + seed) - 0.5)) * 0.007 + cloud(s * 5.0) * 0.012;
+	} else if (piece.surface == SNOW) {
+		height = cloud(s * vec3(2.0, 6.0, 3.6)) * 0.030 + grain(s * 34.0) * 0.004;
 	}
 	return height * piece.relief;
 }
@@ -110,7 +138,9 @@ Look paint(vec3 p, vec3 n, Piece piece, float edge) {
 	}
 	if (piece.surface == FUR) {
 		float strand = get_strand_noise(q, 95.0, seed) * 0.55 + get_strand_noise(q, 42.0, seed + 4.0) * 0.45;
-		return matte(color * mix(0.25, 1.65, smoothstep(0.2, 0.8, strand)) * mix(0.75, 1.1, stain), 0.9);
+		vec3 coat = color * mix(0.25, 1.65, smoothstep(0.2, 0.8, strand)) * mix(0.75, 1.1, stain);
+		float matted = clamp(piece.relief - 1.0, 0.0, 1.0) * smoothstep(0.44, 0.60, cloud(s * 2.1 + 23.0));
+		return matte(mix(coat, vec3(0.040, 0.027, 0.018) * mix(0.5, 1.5, strand), matted * 0.85), 0.9);
 	}
 	if (piece.surface == BONE) {
 		float crack = smoothstep(0.05, 0.0, abs(cloud(s * 4.0 + 9.0) - 0.5));
@@ -144,7 +174,7 @@ Look paint(vec3 p, vec3 n, Piece piece, float edge) {
 		look.glow = color * 0.5;
 		return look;
 	}
-	if (piece.surface == CRAG) {
+	if (piece.surface == CRAG || piece.surface == FROSTED) {
 		float own = hash11(seed * 3.7);
 		float layers = get_layers(q, seed);
 		float split = get_rock_split(s, seed);
@@ -153,6 +183,11 @@ Look paint(vec3 p, vec3 n, Piece piece, float edge) {
 		float dust = smoothstep(0.45, 0.95, n.y) * smoothstep(0.30, 0.62, cloud(s * 4.0 + 3.0));
 		tone = mix(tone, vec3(dot(color, vec3(0.45))) * vec3(1.35, 1.18, 0.95) + 0.035, dust * 0.55);
 		tone += color * edge * mix(0.25, 1.1, cloud(s * 6.0));
+		if (piece.surface == FROSTED) {
+			float lying = smoothstep(0.52, 0.80, n.y + (cloud(s * 1.1 + 11.0) - 0.5) * 0.7);
+			vec3 frost = SNOW_COLOR * mix(0.55, 1.10, cloud(s * 5.0 + 2.0)) * mix(0.85, 1.1, grain(s * 40.0));
+			return matte(mix(tone * (1.0 - split * 0.88), frost, lying * piece.relief), 0.92);
+		}
 		float moss = clamp(piece.relief - 1.0, 0.0, 1.0) * smoothstep(0.47, 0.57, cloud(s * 1.8 + 5.0)) * smoothstep(-0.25, 0.45, n.y);
 		tone = mix(tone, vec3(0.050, 0.075, 0.022) * mix(0.5, 1.6, grain(s * 50.0)), moss * 0.9);
 		return matte(tone * (1.0 - split * 0.88), 0.95);
@@ -188,12 +223,31 @@ Look paint(vec3 p, vec3 n, Piece piece, float edge) {
 		tone = mix(tone, vec3(0.045, 0.040, 0.030), max(vein * 0.75, max(rim * 0.8, spot * 0.9)));
 		return matte(tone, 0.6);
 	}
+	if (piece.surface == MEMBRANE) {
+		float vein = smoothstep(0.038, 0.0, abs(cloud(s * 2.2 + seed) - 0.5));
+		float branch = smoothstep(0.025, 0.0, abs(cloud(s * 6.5 + seed + 31.0) - 0.5));
+		vec3 tone = color * mix(0.50, 1.30, stain) * mix(0.80, 1.15, cloud(s * 9.0));
+		tone = mix(tone, color * vec3(0.42, 0.24, 0.26), max(vein * 0.9, branch * 0.5));
+		tone = mix(tone, vec3(0.20, 0.165, 0.150), smoothstep(0.62, 0.74, cloud(s * 1.9 + 71.0)) * 0.45);
+		return matte(tone + color * edge * 0.3, 0.7);
+	}
+	if (piece.surface == SNOW) {
+		float drift = cloud(s * vec3(2.0, 6.0, 3.6));
+		vec3 tone = color * mix(0.60, 1.15, drift) * mix(0.88, 1.08, grain(s * 34.0)) * mix(0.60, 1.05, smoothstep(-0.3, 0.8, n.y));
+		tone = mix(tone, vec3(0.085, 0.070, 0.055), smoothstep(0.55, 0.70, cloud(s * 2.7 + 19.0)) * 0.55);
+		return matte(tone, 0.95);
+	}
 	if (piece.surface == VOID) {
 		return matte(color, 1.0);
 	}
 	if (piece.surface == SCALES) {
-		Look look = matte(color * mix(0.4, 1.3, stain) + color * edge * 0.5, 0.5);
-		look.metal = 0.18;
+		Scale plate = get_scale(q, piece);
+		vec3 tone = color * mix(0.72, 1.25, plate.chance * plate.chance) * mix(0.55, 1.15, stain) * mix(0.38, 1.15, plate.height);
+		tone += vec3(dot(color, vec3(0.3333))) * 0.8 * max(plate.tip, 0.0) * mix(0.35, 1.0, plate.chance);
+		tone *= 1.0 - 0.72 * max(-plate.tip, 0.0);
+		tone = mix(tone, vec3(0.105, 0.080, 0.068) * mix(0.6, 1.2, plate.height), smoothstep(0.60, 0.68, cloud(s * 1.7 + 57.0)) * 0.75);
+		Look look = matte(tone + color * edge * 0.25, 0.5);
+		look.metal = 0.30 * plate.height;
 		return look;
 	}
 	float vein = smoothstep(0.045, 0.0, abs(cloud(s * 2.6 + 31.0) - 0.5));

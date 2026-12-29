@@ -5,10 +5,8 @@ const CrystalModel := preload("res://tools/models/crystal_model.gd")
 const GolemModel := preload("res://tools/models/golem_model.gd")
 const SpiderModel := preload("res://tools/models/spider_model.gd")
 const RubbleFloorModel := preload("res://tools/models/rubble_floor_model.gd")
-const SnowPineModel := preload("res://tools/models/snow_pine_model.gd")
 const DeadTreeModel := preload("res://tools/models/dead_tree_model.gd")
 const RockPillarModel := preload("res://tools/models/rock_pillar_model.gd")
-const CrystalClusterModel := preload("res://tools/models/crystal_cluster_model.gd")
 const WolfModel := preload("res://tools/models/wolf_model.gd")
 const YetiModel := preload("res://tools/models/yeti_model.gd")
 const ArmoredKnightModel := preload("res://tools/models/armored_knight_model.gd")
@@ -26,14 +24,7 @@ const OBSIDIAN := Color(0.24, 0.2, 0.3)
 const AMBER := Color(1.0, 0.62, 0.2)
 const SNOW := Color(0.9, 0.95, 1.0)
 const SNOW_SHADE := Color(0.66, 0.77, 0.9)
-const WOLF_FUR := Color(0.42, 0.47, 0.6)
-const DARK_WOLF_FUR := Color(0.25, 0.29, 0.42)
-const ICE := Color(0.5, 0.88, 1.0)
-const DEEP_ICE := Color(0.3, 0.6, 0.92)
 const FROZEN_ROCK := Color(0.4, 0.48, 0.62)
-const DARK_FROZEN_ROCK := Color(0.29, 0.36, 0.5)
-const STEEL := Color(0.56, 0.72, 0.88)
-const DARK_STEEL := Color(0.28, 0.38, 0.56)
 const BASALT := Color(0.27, 0.22, 0.25)
 const DARK_BASALT := Color(0.18, 0.14, 0.17)
 const LIGHT_BASALT := Color(0.37, 0.29, 0.3)
@@ -58,17 +49,7 @@ const LAPIS := Color(0.14, 0.34, 0.72)
 const TOMB_GLOW := Color(0.3, 1.0, 0.86)
 const JACKAL_FUR := Color(0.2, 0.18, 0.24)
 const BLOOD := Color(1.0, 0.2, 0.22)
-const PINE_TRUNK := Color(0.42, 0.27, 0.18)
-const SNOW_PINE_TIERS: Array[Color] = [
-	Color(0.24, 0.44, 0.5), Color(0.5, 0.68, 0.76), Color(0.72, 0.84, 0.92), Color(0.93, 0.97, 1.0)
-]
 const FLOOR_PALETTES := {
-	"ice_floor":
-	{
-		"stones": [Color(0.86, 0.92, 1.0), Color(0.7, 0.8, 0.92), Color(0.46, 0.55, 0.7)],
-		"shards": [Color(0.55, 0.88, 1.0), Color(0.4, 0.7, 0.98)],
-		"debris": Color(0.4, 0.3, 0.26),
-	},
 	"swamp_floor":
 	{
 		"stones": [Color(0.3, 0.42, 0.2), Color(0.22, 0.33, 0.18), Color(0.36, 0.33, 0.24)],
@@ -89,8 +70,6 @@ const FLOOR_PALETTES := {
 	},
 }
 const MODEL_NAMES: Array[String] = [
-	"frost_wisp",
-	"frost_dragon",
 	"flame_skull",
 	"lava_pool",
 	"hell_lord",
@@ -103,8 +82,6 @@ const MODEL_NAMES: Array[String] = [
 	"scarab",
 	"pharaoh",
 	"cactus",
-	"ice_pillar",
-	"ice_lake",
 	"lava_river",
 	"stone_bridge",
 	"ruin_wall",
@@ -121,7 +98,6 @@ func _init() -> void:
 		for floor_name: String in FLOOR_PALETTES:
 			_save_floor(floor_name, variant)
 	_save_model("cursed_crystal", CrystalModel.new(0.25, 1.15))
-	_save_ice_models()
 	_save_inferno_models()
 	_save_swamp_models()
 	_save_desert_models()
@@ -136,17 +112,6 @@ func _save_floor(floor_name: String, variant: int) -> void:
 	shards.assign(palette.shards)
 	var recipe := RubbleFloorModel.new(variant, stones, shards, palette.debris)
 	_save_model("%s_%d" % [floor_name, variant], recipe)
-
-
-func _save_ice_models() -> void:
-	_save_model("snow_pine", SnowPineModel.new(PINE_TRUNK, SNOW_PINE_TIERS))
-	var pillar := RockPillarModel.new(FROZEN_ROCK, DARK_FROZEN_ROCK, SNOW_SHADE, SNOW)
-	_save_model("frozen_rock", pillar)
-	_save_model("ice_spire", CrystalClusterModel.new(ICE, DEEP_ICE, SNOW, SNOW_SHADE))
-	_save_model("frost_wolf", WolfModel.new(WOLF_FUR, DARK_WOLF_FUR, ICE, 0.95))
-	_save_model("yeti", YetiModel.new(SNOW, SNOW_SHADE, 1.0, 0.35))
-	_save_model("yeti_chief", YetiModel.new(SNOW_SHADE, DEEP_ICE, 1.75, 0.8))
-	_save_model("frost_knight", ArmoredKnightModel.new(STEEL, DARK_STEEL, ICE, 1.2))
 
 
 func _save_inferno_models() -> void:

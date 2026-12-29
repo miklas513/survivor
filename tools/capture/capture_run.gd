@@ -22,6 +22,7 @@ const RAGE_FRAMES := 60
 const RUBBLE_FRAMES := 12
 const RUBBLE_REACH := 9.0
 const RIFT_FRAMES := 5
+const MARK_PROGRESS := 0.65
 
 var _options := {"map": DEFAULT_MAP, "at": "-3,-2", "attack": "spikes"}
 var _game: Node = null
@@ -204,8 +205,14 @@ func _shoot_boss(hero_id: String) -> void:
 	boss.force_attack(StringName(_options.attack))
 	_hero.joystick_input = Vector2(-0.6, 0.2)
 	await _advance(16)
+	_fill_marks(boss)
 	await _snap("boss_%s" % _options.attack)
 	await _stop()
+
+
+func _fill_marks(boss: Node) -> void:
+	for mark in boss.get_node("Telegraphs").find_children("*", "MeshInstance3D", true, false):
+		mark.set_instance_shader_parameter(&"progress", MARK_PROGRESS)
 
 
 func _shoot_strike(hero_id: String) -> void:
@@ -219,6 +226,7 @@ func _shoot_strike(hero_id: String) -> void:
 	for spike in 5:
 		telegraphs.add_spike(_hero.global_position + Vector3(spike * 1.1 - 2.2, 0.0, 1.8))
 	await _advance(4)
+	_fill_marks(boss)
 	await _snap("strike_%s" % _options.attack)
 	await _stop()
 
