@@ -1,7 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/map_select.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://scenes/ui/menu_background.tscn" id="bg_forest"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_room.tscn" id="room"]
+[ext_resource type="Texture2D" path="res://assets/menu/room_map_select.webp" id="room_picture"]
+[ext_resource type="Theme" path="res://assets/menu/menu_theme.tres" id="theme"]
+[ext_resource type="Script" path="res://scripts/ui/menu_frame.gd" id="frame"]
+[ext_resource type="Script" path="res://scripts/ui/fading_scroll.gd" id="scroll"]
 
 [node name="MapSelect" type="Control"]
 process_mode = 3
@@ -11,10 +15,12 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("theme")
 script = ExtResource("1_script")
 
-[node name="Background" parent="." instance=ExtResource("bg_forest")]
+[node name="Background" parent="." instance=ExtResource("room")]
 layout_mode = 1
+texture = ExtResource("room_picture")
 
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -23,10 +29,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 48
-theme_override_constants/margin_top = 32
-theme_override_constants/margin_right = 48
-theme_override_constants/margin_bottom = 28
+script = ExtResource("frame")
+max_width = 1240.0
 
 [node name="Root" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
@@ -54,12 +58,14 @@ text = "Zurück"
 [node name="Subtitle" type="Label" parent="Margin/Root"]
 theme_type_variation = &"SubtitleLabel"
 layout_mode = 2
+size_flags_horizontal = 0
 text = "Wähle, wo dein Run stattfindet. Bosse schalten neue Karten frei."
 
 [node name="Scroll" type="ScrollContainer" parent="Margin/Root"]
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
+script = ExtResource("scroll")
 
 [node name="Maps" type="VBoxContainer" parent="Margin/Root/Scroll"]
 layout_mode = 2

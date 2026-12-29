@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://assets/menu/room_equipment.webp" id="room_picture"]
 [ext_resource type="Theme" path="res://assets/menu/menu_theme.tres" id="theme"]
 [ext_resource type="Script" path="res://scripts/ui/menu_frame.gd" id="frame"]
+[ext_resource type="Script" path="res://scripts/ui/fading_scroll.gd" id="scroll"]
 [ext_resource type="Script" path="res://scripts/ui/hero_tabs.gd" id="2_tabs"]
 [ext_resource type="Script" path="res://scripts/ui/slot_filter.gd" id="3_filter"]
 [ext_resource type="PackedScene" path="res://scenes/equipment/boss_treasures.tscn" id="4_treasures"]
@@ -80,7 +81,7 @@ script = ExtResource("2_tabs")
 
 [node name="Totals" type="Label" parent="Margin/Root"]
 unique_name_in_owner = true
-theme_type_variation = &"SubtitleLabel"
+theme_type_variation = &"LedgerLabel"
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 autowrap_mode = 3
@@ -95,6 +96,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(406, 0)
 layout_mode = 2
 horizontal_scroll_mode = 0
+script = ExtResource("scroll")
 
 [node name="Worn" type="VBoxContainer" parent="Margin/Root/Columns/WornScroll"]
 unique_name_in_owner = true
@@ -147,6 +149,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
+script = ExtResource("scroll")
 
 [node name="Items" type="VBoxContainer" parent="Margin/Root/Columns/Bag/ItemScroll"]
 unique_name_in_owner = true

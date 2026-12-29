@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/menu/room_quests.webp" id="room_picture"]
 [ext_resource type="Theme" path="res://assets/menu/menu_theme.tres" id="theme"]
 [ext_resource type="Script" path="res://scripts/ui/menu_frame.gd" id="frame"]
+[ext_resource type="Script" path="res://scripts/ui/fading_scroll.gd" id="scroll"]
 
 [node name="Quests" type="Control"]
 process_mode = 3
@@ -77,6 +78,7 @@ size_flags_vertical = 3
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
+script = ExtResource("scroll")
 
 [node name="Content" type="VBoxContainer" parent="Margin/Root/Board/Scroll"]
 layout_mode = 2

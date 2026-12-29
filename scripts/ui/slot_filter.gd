@@ -5,7 +5,7 @@ signal slot_chosen(slot_id: StringName)
 const ALL_SLOTS := &""
 const BUTTON_SIZE := Vector2(50.0, 46.0)
 const VARIATION := &"SlotButton"
-const ICON_WIDTH := 26
+const ICON_WIDTH := 30
 
 
 func show_slots(slots: Array[EquipmentSlotDefinition]) -> void:

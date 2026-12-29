@@ -9,6 +9,7 @@ const ICON_SIZE := Vector2(46.0, 46.0)
 const EMPTY_TINT := Color(0.4, 0.4, 0.45)
 const NEW_TEXT := "Neu"
 const NEW_VARIATION := &"BadgePanel"
+const BADGE_GAP := 6
 const RARITY_SHINE := 1.5
 
 static var _requested_hero: StringName = &""
@@ -239,8 +240,11 @@ func _mark_as_new(info: Node) -> void:
 	badge.theme_type_variation = NEW_VARIATION
 	badge.show_text(NEW_TEXT)
 	badge.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	info.add_child(badge)
-	info.move_child(badge, 0)
+	var room := MarginContainer.new()
+	room.add_theme_constant_override("margin_top", BADGE_GAP)
+	room.add_child(badge)
+	info.add_child(room)
+	info.move_child(room, 0)
 
 
 func _create_wearer_mark(wearer: CharacterDefinition) -> HBoxContainer:

@@ -298,13 +298,13 @@ func build_mage_tower() -> void:
 	masonry.cone_roof(Vector3(0, 2.4, 0), 3.3, 5.3, Color(0.17, 0.2, 0.27), Vector2(0.45, 0.0))
 	for angle: float in [-52.0, 0.0, 52.0]:
 		kit.push(Vector3.ZERO, angle)
-		_pointed_window(Vector3(0, 1.2, 2.9), Vector2(0.9, 1.5), 3.2)
+		build_pointed_window(Vector3(0, 1.2, 2.9), Vector2(0.9, 1.5), 3.2)
 		kit.pop()
 	kit.pop()
 	kit.pop()
 	for spot: Vector3 in [Vector3(24.0, 4.2, 2.5), Vector3(-26.0, 5.2, 2.42)]:
 		kit.push(Vector3.ZERO, spot.x)
-		_pointed_window(Vector3(0, spot.y, spot.z), Vector2(0.55, 1.2), 2.4)
+		build_pointed_window(Vector3(0, spot.y, spot.z), Vector2(0.55, 1.2), 2.4)
 		kit.pop()
 	masonry.door(Vector3(0, 0.45, 2.62), Vector2(1.25, 1.9), Color(0.16, 0.17, 0.2))
 	for step in 4:
@@ -326,7 +326,7 @@ func build_mage_tower() -> void:
 	props.grass(Vector3(2.8, 0, 3.4), 1.6, 160)
 
 
-func _pointed_window(at: Vector3, size: Vector2, glow: float) -> void:
+func build_pointed_window(at: Vector3, size: Vector2, glow: float) -> void:
 	kit.push(at)
 	var half := size.x * 0.5
 	var outline := PackedVector2Array([Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.15), Vector2(0.3, 0.36), Vector2(0, 0.5), Vector2(-0.3, 0.36), Vector2(-0.5, 0.15)])
@@ -348,7 +348,7 @@ func _turret() -> void:
 	kit.push(Vector3(0, 1.7, 0))
 	masonry.round_wall(Vector2(1.15, 1.1), 2.6, Vector3(0.38, 0.28, 0.25), STONE.darkened(0.12))
 	masonry.cone_roof(Vector3(0, 2.5, 0), 1.45, 3.2, Color(0.17, 0.2, 0.27), Vector2(-0.15, 0.0))
-	_pointed_window(Vector3(0.1, 1.3, 1.12), Vector2(0.5, 1.1), 2.6)
+	build_pointed_window(Vector3(0.1, 1.3, 1.12), Vector2(0.5, 1.1), 2.6)
 	kit.pop()
 	kit.pop()
 

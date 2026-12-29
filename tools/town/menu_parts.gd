@@ -14,13 +14,14 @@ const BRASS := TownPlaces.BRASS
 const VERDIGRIS := Color(0.13, 0.42, 0.37)
 const OXBLOOD := Color(0.3, 0.06, 0.05)
 const WAX := Color(0.42, 0.035, 0.03)
+const SLATE := Color(0.23, 0.29, 0.33)
 const SURFACES := {
 	"cloth": {"noise_scale": 20.0, "contrast": 0.45, "bump": 0.7, "streaks": 0.0},
 	"wood": {"noise_scale": 13.0, "contrast": 0.7, "bump": 0.55, "cracks": 0.3},
 	"metal": {"noise_scale": 14.0, "bump": 0.4, "base_metallic": 0.3, "base_roughness": 0.6},
 }
 const PARTS := {
-	"board": {"size": Vector2(880, 480), "build": "build_board"},
+	"board": {"size": Vector2(880, 480), "density": 1.0, "build": "build_board"},
 	"plate": {"size": Vector2(560, 260), "build": "build_plate", "with": [IRON]},
 	"plate_unique": {"size": Vector2(560, 260), "build": "build_plate", "with": [VERDIGRIS]},
 	"button": {"size": Vector2(200, 48), "build": "build_button", "with": [WORN_WOOD, IRON]},
@@ -30,6 +31,8 @@ const PARTS := {
 	"label": {"size": Vector2(280, 34), "build": "build_label"},
 	"frame": {"size": Vector2(84, 84), "build": "build_frame", "with": [Color(0.27, 0.27, 0.28)]},
 	"frame_chosen": {"size": Vector2(84, 84), "build": "build_frame", "with": [Color(0.62, 0.46, 0.2)]},
+	"slot": {"size": Vector2(64, 60), "build": "build_frame", "with": [Color(0.27, 0.27, 0.28), SLATE]},
+	"slot_chosen": {"size": Vector2(64, 60), "build": "build_frame", "with": [Color(0.62, 0.46, 0.2), SLATE]},
 	"track": {"size": Vector2(160, 16), "build": "build_track"},
 	"fill": {"size": Vector2(160, 16), "build": "build_fill"},
 	"knob": {"size": Vector2(32, 32), "density": 1.0, "build": "build_knob"},
@@ -89,6 +92,7 @@ func build_plate(metal: Color) -> void:
 
 
 func build_button(wood: Color, metal: Color) -> void:
+	kit.box("wood", Vector3(0, 0, -0.12), Vector3(half.x * 2.0 - 0.15, half.y * 2.0 - 0.15, 0.05), wood.darkened(0.8))
 	_planks(Rect2(-half + Vector2(0.05, 0.05), half * 2.0 - Vector2(0.1, 0.1)), 2, wood, 1)
 	for level: float in [-1.0, 1.0]:
 		var y := level * (half.y - 0.055)
@@ -128,8 +132,8 @@ func build_label() -> void:
 		kit.lump("metal", Vector3(side * (half.x - 0.2), 0, 0.09), Vector3(0.16, 0.16, 0.1), BRASS.lightened(0.2))
 
 
-func build_frame(metal: Color) -> void:
-	kit.box("plaster", Vector3(0, 0, -0.06), Vector3(half.x * 2.0 - 0.2, half.y * 2.0 - 0.2, 0.05), Color(0.06, 0.05, 0.045))
+func build_frame(metal: Color, ground := Color(0.06, 0.05, 0.045)) -> void:
+	kit.box("plaster", Vector3(0, 0, -0.06), Vector3(half.x * 2.0 - 0.2, half.y * 2.0 - 0.2, 0.05), ground)
 	for side: float in [-1.0, 1.0]:
 		var edge := side * (half.x - 0.1)
 		kit.beam(Vector3(-half.x + 0.03, edge, 0.06), Vector3(half.x - 0.03, edge, 0.06), Vector2(0.15, 0.13), metal, "metal")
