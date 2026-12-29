@@ -73,7 +73,8 @@ func _check_places() -> void:
 			"%s shows its name" % definition.id
 		)
 		_expect(
-			texts.get_node("PurposeLabel").text == definition.purpose, "%s shows its purpose" % definition.id
+			texts.get_node("PurposeLabel").text == definition.purpose,
+			"%s shows its purpose" % definition.id
 		)
 		_expect(texts.is_visible_in_tree(), "%s is always labelled" % definition.id)
 		destinations[definition.target_scene] = true
@@ -110,7 +111,9 @@ func _check_feedback() -> void:
 		_expect(place.get_glow_goal() == TownPlace.CHOSEN, "%s glows with focus" % place.name)
 		_expect(place.get_node("Sign/FocusFrame").visible, "%s shows its focus frame" % place.name)
 		place.release_focus()
-		_expect(not place.get_node("Sign/FocusFrame").visible, "%s hides its focus frame" % place.name)
+		_expect(
+			not place.get_node("Sign/FocusFrame").visible, "%s hides its focus frame" % place.name
+		)
 
 
 func _check_screen(screen: Vector2) -> void:
@@ -126,7 +129,10 @@ func _check_screen(screen: Vector2) -> void:
 		_expect(smallest >= SMALLEST_TAP_AREA, "%s is big enough on %s" % [stop.name, screen])
 	for place in _get_places(_menu):
 		var sign_area := (place.get_node("Sign") as Control).get_global_rect()
-		_expect(place.get_global_rect().grow(1.0).encloses(sign_area), "the sign of %s can be tapped" % place.name)
+		_expect(
+			place.get_global_rect().grow(1.0).encloses(sign_area),
+			"the sign of %s can be tapped" % place.name
+		)
 		var texts := place.get_node("Sign/Texts") as Control
 		_expect(
 			texts.get_combined_minimum_size().x <= place.definition.sign_area.size.x,
@@ -148,12 +154,16 @@ func _expect_no_overlap(areas: Dictionary, screen: Vector2) -> void:
 
 
 func _check_notch() -> void:
-	for screen in SCREENS.filter(func(size: Vector2) -> bool: return size.aspect() > NARROWEST_NOTCHED):
+	for screen in SCREENS.filter(
+		func(size: Vector2) -> bool: return size.aspect() > NARROWEST_NOTCHED
+	):
 		var frame := TownFrame.fit(screen, NOTCH)
 		var free := Rect2(NOTCH.x, 0, screen.x - NOTCH.x - NOTCH.z, screen.y - NOTCH.w)
 		for place in _get_places(_menu):
 			var area := frame * place.definition.tap_area
-			_expect(free.grow(1.0).encloses(area), "%s avoids the notch on %s" % [place.name, screen])
+			_expect(
+				free.grow(1.0).encloses(area), "%s avoids the notch on %s" % [place.name, screen]
+			)
 
 
 func _check_notices() -> void:

@@ -21,7 +21,9 @@ var _fade: Tween
 
 
 func _ready() -> void:
-	for change: Signal in [focus_entered, focus_exited, mouse_entered, mouse_exited, button_down, button_up]:
+	for change: Signal in [
+		focus_entered, focus_exited, mouse_entered, mouse_exited, button_down, button_up
+	]:
 		change.connect(_update_glow)
 	_show_glow(RESTING)
 

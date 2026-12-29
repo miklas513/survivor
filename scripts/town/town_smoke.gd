@@ -12,4 +12,6 @@ func _draw() -> void:
 		var chimney := chimneys[index]
 		var plume := PLUME_SIZE * chimney.z
 		var corner := Vector2(chimney.x, chimney.y) - plume * PLUME_ROOT
-		draw_texture_rect(noise, Rect2(corner, plume), false, Color(float(index) / chimneys.size(), 1.0, 1.0))
+		draw_texture_rect(
+			noise, Rect2(corner, plume), false, Color(float(index) / chimneys.size(), 1.0, 1.0)
+		)
