@@ -111,7 +111,7 @@ Look paint(vec3 p, vec3 n, Piece piece, float edge) {
 	}
 	if (piece.surface == STONE) {
 		vec3 tone = color * mix(0.45, 1.2, stain) * mix(0.8, 1.15, cloud(s * 14.0));
-		float moss = smoothstep(0.44, 0.58, cloud(s * 1.7 + 5.0)) * smoothstep(0.1, 0.75, n.y);
+		float moss = smoothstep(0.44, 0.58, cloud(s * 1.7 + 5.0)) * smoothstep(0.1, 0.75, n.y) * smoothstep(0.35, 0.8, piece.relief);
 		return matte(mix(tone + color * edge * 0.35, vec3(0.06, 0.095, 0.026) * mix(0.6, 1.4, grain(s * 50.0)), moss), 0.9);
 	}
 	if (piece.surface == MOSS) {

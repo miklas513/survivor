@@ -55,6 +55,7 @@ var _flap := Vector2.ZERO
 var _detail := 1.0
 var _relief := 1.0
 var _frame := Transform3D.IDENTITY
+var _size := 1.0
 
 
 func paint(surface: Surface, color: Color, relief := 1.0) -> void:
@@ -101,12 +102,17 @@ func stop_moving() -> void:
 	_pivot_depth = 0.0
 
 
+func scale_everything(size: float) -> void:
+	_size = size
+	reset_place()
+
+
 func place(frame: Transform3D) -> void:
-	_frame = frame
+	_frame = Transform3D(Basis.from_scale(Vector3.ONE * _size), Vector3.ZERO) * frame
 
 
 func reset_place() -> void:
-	_frame = Transform3D.IDENTITY
+	place(Transform3D.IDENTITY)
 
 
 func egg(center: Vector3, radii: Vector3, turn := Vector3.ZERO) -> Piece:
@@ -126,7 +132,7 @@ func path(points: Array[Vector3], radii: Array[float], flatness := 1.0, facing :
 
 func block(center: Vector3, size: Vector3, turn := Vector3.ZERO, taper := 1.0, roundness := 0.01) -> Piece:
 	var piece := _add(Shape.BLOCK, center, _to_rotation(turn), size * 0.5, taper)
-	piece.folds.x = roundness
+	piece.folds.x = roundness * _size
 	return piece
 
 
@@ -144,7 +150,7 @@ func skirt(bottom: Vector3, top: Vector3, radius_bottom: float, radius_top: floa
 	var along := top - bottom
 	var size := Vector3(radius_bottom, along.length() * 0.5, radius_top)
 	var piece := _add(Shape.SKIRT, (bottom + top) * 0.5, _align(along, Vector3.BACK), size, flatness)
-	piece.folds = folds
+	piece.folds = Vector2(folds.x, folds.y * _size)
 	return piece
 
 
@@ -225,15 +231,15 @@ func _add(shape: Shape, center: Vector3, turn: Quaternion, size: Vector3, form: 
 	piece.turn = (_frame.basis.get_rotation_quaternion() * turn).normalized()
 	piece.size = size * _frame.basis.get_scale().x
 	piece.form = form
-	piece.blend = _blend
+	piece.blend = _blend * _size
 	piece.is_carving = _is_carving
-	piece.swing = _swing
+	piece.swing = Vector2(_swing.x, _swing.y * _size)
 	piece.swing_end = _swing.x
-	piece.knee = _knee
+	piece.knee = Vector2(_knee.x, _knee.y * _size)
 	piece.drape = _drape
-	piece.pivot_depth = _pivot_depth
+	piece.pivot_depth = _pivot_depth * _size
 	piece.bob = _bob
-	piece.flap = _flap
+	piece.flap = Vector2(_flap.x, _flap.y * _size)
 	piece.detail = _detail
 	piece.relief = _relief
 	piece.group = group

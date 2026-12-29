@@ -110,3 +110,7 @@ func _add_scythe() -> void:
 	_s.paint(Surface.GLOW, SOUL)
 	_s.egg(Vector3(0.35, 1.945, 0.335), Vector3(0.018, 0.022, 0.014))
 	_s.stop_moving()
+
+
+func get_look() -> Dictionary:
+	return {"brightness": 2.2, "rim_strength": 2.4, "rim_color": Color(0.52, 0.95, 0.72), "hero_glow": 1.2}

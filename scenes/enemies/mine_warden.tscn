@@ -5,26 +5,15 @@
 [ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="3_body"]
 [ext_resource type="Material" path="res://assets/materials/creature.tres" id="4_creature"]
 [ext_resource type="ArrayMesh" path="res://assets/models/mine_warden.res" id="5_model"]
+[ext_resource type="Material" path="res://assets/materials/aura_miniboss.tres" id="aura"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_warlord"]
 radius = 0.95
 height = 3.1
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aura"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(0.55, 0.18, 0.95, 0.24)
-emission_enabled = true
-emission = Color(0.5, 0.12, 1, 1)
-emission_energy_multiplier = 1.8
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_aura"]
-top_radius = 1.25
-bottom_radius = 1.25
-height = 0.06
-radial_segments = 24
-rings = 1
-material = SubResource("StandardMaterial3D_aura")
+[sub_resource type="PlaneMesh" id="PlaneMesh_aura"]
+material = ExtResource("aura")
+size = Vector2(3.2, 3.2)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_health"]
 albedo_color = Color(0.85, 0.25, 0.95, 1)
@@ -56,7 +45,7 @@ stride_radians_per_meter = 1.3
 [node name="Aura" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.04, 0)
 cast_shadow = 0
-mesh = SubResource("CylinderMesh_aura")
+mesh = SubResource("PlaneMesh_aura")
 
 [node name="HealthBar" type="Node3D" parent="."]
 position = Vector3(0, 4.1, 0)

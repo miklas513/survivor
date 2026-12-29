@@ -10,6 +10,7 @@ uniform float hero_glow = 1.1;
 uniform float cut = 0.42;
 
 #include "hit_flash.gdshaderinc"
+#include "clear_view.gdshaderinc"
 
 instance uniform float flash = 0.0;
 
@@ -24,6 +25,9 @@ void vertex() {
 }
 
 void fragment() {
+	if (is_hiding_hero(place, CAMERA_POSITION_WORLD, FRAGCOORD.xy)) {
+		discard;
+	}
 	vec4 look = texture(plants, UV);
 	NORMAL = normalize(soft_normal);
 	vec3 color = look.rgb * COLOR.rgb * brightness;

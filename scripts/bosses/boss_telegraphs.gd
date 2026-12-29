@@ -4,12 +4,9 @@ const MARKER_HEIGHT := 0.04
 const LINE_WIDTH := 1.2
 const PROGRESS_PARAMETER := &"progress"
 const WARNING_MATERIAL: ShaderMaterial = preload("res://assets/materials/danger.tres")
-const TELEGRAPH_GLOW_ENERGY := 2.0
-const SPIKE_COLOR := Color(0.45, 0.08, 0.06, 1.0)
-const SPIKE_GLOW_COLOR := Color(0.9, 0.25, 0.1)
-const SPIKE_GLOW_ENERGY := 1.2
-const SPIKE_HEIGHT := 1.2
-const SPIKE_BASE_RADIUS := 0.16
+const AURA_MATERIAL: ShaderMaterial = preload("res://assets/materials/aura_rage.tres")
+const SPIKE_MESH: Mesh = preload("res://assets/models/boss_spike.res")
+const SPIKE_TURN := 2.4
 const SPIKE_LIFETIME := 0.35
 
 
@@ -60,50 +57,21 @@ func _fill(marker: MeshInstance3D, seconds: float) -> void:
 
 func add_spike(ground_position: Vector3) -> void:
 	var spike := MeshInstance3D.new()
-	spike.mesh = _create_spike_mesh()
+	spike.mesh = SPIKE_MESH
 	add_child(spike)
-	spike.global_position = Vector3(ground_position.x, SPIKE_HEIGHT * 0.5, ground_position.z)
+	spike.global_position = Vector3(ground_position.x, 0.0, ground_position.z)
+	spike.rotation.y = ground_position.x * SPIKE_TURN
 
 	var tween := spike.create_tween()
 	tween.tween_interval(SPIKE_LIFETIME)
 	tween.tween_callback(spike.queue_free)
 
 
-func create_disc_mesh(radius: float, height: float, color: Color) -> CylinderMesh:
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = radius
-	mesh.bottom_radius = radius
-	mesh.height = height
-	mesh.radial_segments = 32
-	mesh.rings = 1
-	mesh.material = _create_telegraph_material(color)
-	return mesh
-
-
-func _create_telegraph_material(color: Color) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.emission_enabled = true
-	material.emission = Color(color.r, color.g, color.b)
-	material.emission_energy_multiplier = TELEGRAPH_GLOW_ENERGY
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	return material
-
-
-func _create_spike_mesh() -> CylinderMesh:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = SPIKE_COLOR
-	material.emission_enabled = true
-	material.emission = SPIKE_GLOW_COLOR
-	material.emission_energy_multiplier = SPIKE_GLOW_ENERGY
-	material.roughness = 0.7
-
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = 0.0
-	mesh.bottom_radius = SPIKE_BASE_RADIUS
-	mesh.height = SPIKE_HEIGHT
-	mesh.radial_segments = 8
-	mesh.rings = 1
-	mesh.material = material
-	return mesh
+func create_aura(radius: float) -> MeshInstance3D:
+	var plane := PlaneMesh.new()
+	plane.size = Vector2.ONE * radius * 2.0
+	plane.material = AURA_MATERIAL
+	var aura := MeshInstance3D.new()
+	aura.mesh = plane
+	aura.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return aura

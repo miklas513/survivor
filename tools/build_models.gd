@@ -70,11 +70,6 @@ const SUN_GOLD := Color(1.0, 0.76, 0.26)
 const LAPIS := Color(0.14, 0.34, 0.72)
 const TOMB_GLOW := Color(0.3, 1.0, 0.86)
 const JACKAL_FUR := Color(0.2, 0.18, 0.24)
-const RAT_FUR := Color(0.4, 0.34, 0.36)
-const DARK_RAT_FUR := Color(0.27, 0.22, 0.25)
-const CASTLE_STONE := Color(0.5, 0.48, 0.6)
-const DARK_CASTLE_STONE := Color(0.34, 0.32, 0.43)
-const PALE_SKIN := Color(0.66, 0.64, 0.7)
 const BLOOD := Color(1.0, 0.2, 0.22)
 const SPIRIT := Color(0.8, 0.9, 1.0)
 const DARK_SPIRIT := Color(0.52, 0.66, 0.88)
@@ -110,12 +105,6 @@ const FLOOR_PALETTES := {
 		"shards": [Color(0.72, 0.6, 0.32), Color(0.56, 0.5, 0.26)],
 		"debris": Color(0.94, 0.9, 0.78),
 	},
-	"castle_floor":
-	{
-		"stones": [Color(0.36, 0.34, 0.45), Color(0.28, 0.26, 0.36), Color(0.44, 0.42, 0.53)],
-		"shards": [Color(0.62, 0.12, 0.2), Color(0.42, 0.4, 0.5)],
-		"debris": Color(0.82, 0.78, 0.68),
-	},
 	"shadow_floor":
 	{
 		"stones": [Color(0.27, 0.22, 0.38), Color(0.2, 0.16, 0.3), Color(0.34, 0.28, 0.46)],
@@ -130,9 +119,6 @@ const FLOOR_PALETTES := {
 	},
 }
 const MODEL_NAMES: Array[String] = [
-	"shadow_bat",
-	"skeleton_champion",
-	"skeleton_warlord",
 	"mine_cart",
 	"crystal_queen",
 	"frost_wisp",
@@ -149,8 +135,6 @@ const MODEL_NAMES: Array[String] = [
 	"scarab",
 	"pharaoh",
 	"cactus",
-	"castle_wall",
-	"vampire_count",
 	"shadow_lord",
 	"mine_wall",
 	"explosive_barrel",
@@ -161,7 +145,6 @@ const MODEL_NAMES: Array[String] = [
 	"ruin_wall",
 	"spike_plate",
 	"spikes",
-	"cracked_wall",
 	"spore_pod",
 ]
 
@@ -182,7 +165,6 @@ func _init() -> void:
 	_save_inferno_models()
 	_save_swamp_models()
 	_save_desert_models()
-	_save_castle_models()
 	_save_shadow_models()
 	quit()
 
@@ -250,16 +232,6 @@ func _save_desert_models() -> void:
 	_save_model("jackal", WolfModel.new(JACKAL_FUR, DARK_SANDSTONE, SUN_GOLD, 1.05))
 	_save_model("tomb_guard", ArmoredKnightModel.new(SUN_GOLD, LAPIS, TOMB_GLOW, 1.2))
 	_save_model("sphinx_golem", GolemModel.new(SANDSTONE, DARK_SANDSTONE, TOMB_GLOW, 1.8, 0.7))
-
-
-func _save_castle_models() -> void:
-	_save_model("castle_column", BrokenColumnModel.new(CASTLE_STONE, DARK_CASTLE_STONE))
-	_save_model("rat", WolfModel.new(RAT_FUR, DARK_RAT_FUR, BLOOD, 0.72))
-	_save_model("ghost", GhostModel.new(SPIRIT, DARK_SPIRIT, CYAN, 0.95))
-	_save_model("ghoul", DemonModel.new(PALE_SKIN, DARK_RAT_FUR, BLOOD, 1.0, 1.25, 0.0))
-	_save_model("gargoyle", DemonModel.new(CASTLE_STONE, DARK_CASTLE_STONE, AMBER, 0.95, 1.1, 0.95))
-	_save_model("haunted_armor", ArmoredKnightModel.new(CASTLE_STONE, JACKAL_FUR, BLOOD, 1.2))
-	_save_model("executioner", ArmoredKnightModel.new(JACKAL_FUR, DARK_RED_SKIN, BLOOD, 1.7))
 
 
 func _save_shadow_models() -> void:
