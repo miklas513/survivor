@@ -19,6 +19,20 @@ float get_wing_veins(vec3 q) {
 	return max(smoothstep(0.14, 0.03, abs(fract(fan) - 0.5)), smoothstep(0.10, 0.02, abs(fract(across + sin(fan * 3.0) * 0.2) - 0.5)) * 0.6);
 }
 
+float get_rock_split(vec3 s, float seed) {
+	float wide = abs(cloud(s * vec3(1.5, 2.1, 1.5) + seed * 1.3) - 0.5);
+	float thin = abs(cloud(s * 3.6 + seed + 17.0) - 0.5);
+	return max(smoothstep(0.026, 0.006, wide), smoothstep(0.012, 0.002, thin) * 0.6);
+}
+
+float get_layers(vec3 q, float seed) {
+	return cloud(vec3(q.x * 2.5, q.y * 20.0 + cloud(q * 6.0 + seed) * 1.6, q.z * 2.5) + seed);
+}
+
+float get_flaw(vec3 s, float seed) {
+	return smoothstep(0.020, 0.0, abs(cloud(s * vec3(2.6, 1.5, 2.6) + seed) - 0.5));
+}
+
 float relief(vec3 p, Piece piece) {
 	vec3 q = get_local(piece, p);
 	vec3 s = p * grain_scale;
@@ -43,6 +57,11 @@ float relief(vec3 p, Piece piece) {
 		height = groove * 0.022 + cloud(s * 6.0) * 0.012;
 	} else if (piece.surface == STONE) {
 		height = cloud(s * 2.2) * 0.035 + cloud(s * 8.0) * 0.010;
+	} else if (piece.surface == CRAG) {
+		height = cloud(s * 5.0) * 0.010 + get_layers(q, seed) * 0.016 - get_rock_split(s, seed) * 0.022;
+		return height * min(piece.relief, 1.0);
+	} else if (piece.surface == MINERAL) {
+		height = (get_chance(int(get_spar(q, piece.size, piece.folds).y), 2.0) * 0.004 + sin(q.y * 150.0) * 0.0006) - get_flaw(s, seed) * 0.004;
 	} else if (piece.surface == MAIL) {
 		height = get_rings(q) * 0.007;
 	} else if (piece.surface == MOSS) {
@@ -123,6 +142,35 @@ Look paint(vec3 p, vec3 n, Piece piece, float edge) {
 		Look look = matte(color * mix(0.32, 1.25, facet * facet) + color * edge * 0.7 + flaw * color * 0.35, 0.2);
 		look.metal = 0.3;
 		look.glow = color * 0.5;
+		return look;
+	}
+	if (piece.surface == CRAG) {
+		float own = hash11(seed * 3.7);
+		float layers = get_layers(q, seed);
+		float split = get_rock_split(s, seed);
+		vec3 tone = color * mix(0.62, 1.35, own) * mix(vec3(1.10, 0.96, 0.84), vec3(0.88, 0.98, 1.08), hash11(seed * 5.1));
+		tone *= mix(0.50, 1.35, smoothstep(0.25, 0.75, layers)) * mix(0.90, 1.08, grain(s * 26.0)) * mix(0.62, 1.12, 0.5 + 0.5 * dot(n, normalize(vec3(0.5, 0.7, 0.35))));
+		float dust = smoothstep(0.45, 0.95, n.y) * smoothstep(0.30, 0.62, cloud(s * 4.0 + 3.0));
+		tone = mix(tone, vec3(dot(color, vec3(0.45))) * vec3(1.35, 1.18, 0.95) + 0.035, dust * 0.55);
+		tone += color * edge * mix(0.25, 1.1, cloud(s * 6.0));
+		float moss = clamp(piece.relief - 1.0, 0.0, 1.0) * smoothstep(0.47, 0.57, cloud(s * 1.8 + 5.0)) * smoothstep(-0.25, 0.45, n.y);
+		tone = mix(tone, vec3(0.050, 0.075, 0.022) * mix(0.5, 1.6, grain(s * 50.0)), moss * 0.9);
+		return matte(tone * (1.0 - split * 0.88), 0.95);
+	}
+	if (piece.surface == MINERAL) {
+		float up = clamp(q.y / piece.size.y * 0.5 + 0.5, 0.0, 1.0);
+		float face = get_chance(int(get_spar(q, piece.size, piece.folds).y), piece.folds.x + 3.0);
+		float haze = cloud(s * 3.4 + seed);
+		float clear = smoothstep(0.18, 0.92, up + (haze - 0.5) * 0.7);
+		vec3 pale = mix(color, vec3(dot(color, vec3(0.3333))), 0.30) * 2.3 + 0.03;
+		vec3 tone = mix(color * 0.16 + vec3(0.010, 0.009, 0.008), color, clear) * mix(0.14, 2.0, face * face);
+		tone = mix(tone, pale, clamp(edge * mix(0.25, 0.75, up) + smoothstep(0.66, 1.02, up) * mix(0.15, 0.65, face), 0.0, 0.9));
+		float flaw = get_flaw(s, seed);
+		tone = mix(tone, mix(color * 0.10, pale, step(0.5, face)), flaw * 0.65);
+		tone *= mix(0.72, 1.12, cloud(s * 11.0));
+		Look look = matte(tone, 0.25);
+		look.metal = mix(0.05, 0.60, face);
+		look.glow = vec3(flaw * smoothstep(0.55, 0.62, haze) * smoothstep(0.7, 0.2, up));
 		return look;
 	}
 	if (piece.surface == FLAME) {

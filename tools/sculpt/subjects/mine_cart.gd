@@ -7,7 +7,7 @@ const WOOD := Color(0.38, 0.26, 0.16)
 const DARK_WOOD := Color(0.24, 0.16, 0.10)
 const IRON := Color(0.34, 0.29, 0.26)
 const COAL := Color(0.10, 0.09, 0.09)
-const ORE := Color(0.10, 0.52, 0.70)
+const ORE := Color(0.12, 0.31, 0.41)
 const SLEEPERS := 5
 const LUMPS := 13
 
@@ -53,13 +53,13 @@ func _add_tub(s: Sculpture) -> void:
 func _add_load(s: Sculpture) -> void:
 	for lump in LUMPS:
 		var place := Vector3(0.50 * sin(lump * 2.4), 0.95 + 0.09 * cos(lump * 1.7), 0.26 * cos(lump * 3.9))
-		s.paint(Surface.STONE, COAL, 0.35)
-		s.block(place, Vector3(0.24, 0.20, 0.22), Vector3(lump * 40.0, lump * 63.0, 20.0), 0.75, 0.02)
-	s.paint(Surface.CRYSTAL, ORE)
+		s.paint(Surface.CRAG, COAL)
+		s.boulder(place, Vector3(0.24, 0.20, 0.22), Vector3(lump * 40.0, lump * 63.0, 20.0))
+	s.paint(Surface.MINERAL, ORE)
 	for shard: Array in [
 		[Vector3(-0.22, 1.00, 0.04), Vector3(-0.12, 0.30, 0.06)], [Vector3(0.18, 1.00, -0.08), Vector3(0.14, 0.24, -0.05)], [Vector3(0.05, 1.00, 0.16), Vector3(0.04, 0.17, 0.12)]
 	]:
-		s.blade(shard[0], shard[0] + shard[1], 0.150, 0.105, Vector3.BACK, 0.5)
+		s.spar(shard[0], shard[0] + shard[1], 0.150, 0.115, 0.4)
 
 
 func get_shader() -> String:

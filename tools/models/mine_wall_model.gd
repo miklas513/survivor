@@ -4,13 +4,14 @@ const StoneBuilder := preload("res://tools/models/stone_builder.gd")
 const Cell := StoneBuilder.Cell
 const SIDES: Array[float] = [-1.0, 1.0]
 const LENGTH := 11.2
-const BOULDERS := 9
+const BOULDERS := 8
 const FRAMES: Array[float] = [-5.05, -1.75, 1.75, 5.05]
 const LAMP_FRAMES: Array[int] = [1, 2]
 const HALF_DEPTH := 0.98
 const SEAMS: Array[Vector2] = [Vector2(-3.5, 0.95), Vector2(3.3, 1.05)]
 const FLAME := Color(1.0, 0.52, 0.16, 0.0)
-const SEAM_COLOR := Color(0.025, 0.20, 0.62, 0.85)
+const VEIN_CARDS := 3
+const CRYSTAL_COLOR := Color(0.115, 0.215, 0.300)
 
 var _random := RandomNumberGenerator.new()
 
@@ -59,14 +60,30 @@ func _add_lamp(builder: StoneBuilder, place: Vector3) -> void:
 
 
 func _add_seam(builder: StoneBuilder, seam: Vector2, side: float) -> void:
-	for shard in 5:
-		var root := Vector3(seam.x + 0.22 * (shard - 2) * side, seam.y - 0.12 * absf(shard - 2.0), 0.90 * side)
-		var way := Vector3(_random.randf_range(-0.18, 0.18), _random.randf_range(0.22, 0.48), _random.randf_range(0.16, 0.26) * side)
-		builder.add_rod(Cell.WAX, root, root + way, 0.085, 0.040, SEAM_COLOR)
+	var turn := Basis.from_euler(Vector3(-0.07 * side, 0.10 * side, 0.05))
+	var middle := Vector3(seam.x, seam.y - 0.05, 0.62 * side)
+	var size := Vector3(1.75, 1.45, 0.72)
+	builder.add_block(middle, size, turn.get_euler() * 180.0 / PI, 0.82, 0.12)
+	for card in VEIN_CARDS:
+		var place := Vector3(0.44 * (card - 1), 0.18 * sin(card * 2.2 + seam.x), (size.z * 0.5 + 0.012 + 0.004 * card) * side)
+		var half := Vector2(0.40, 0.36) * (1.0 - 0.16 * card)
+		var corners: Array[Vector3] = []
+		for corner in StoneBuilder.CORNERS:
+			corners.append(middle + turn * (place + Vector3(corner.x * half.x * side, corner.y * half.y, 0.0)))
+		builder.add_card(Cell.CRACK, corners)
+		_add_crystals(builder, middle + turn * place, side)
+
+
+func _add_crystals(builder: StoneBuilder, root: Vector3, side: float) -> void:
+	for shard in 2:
+		var from := root + Vector3(_random.randf_range(-0.14, 0.14), _random.randf_range(-0.12, 0.10), -0.06 * side)
+		var way := Vector3(_random.randf_range(-0.14, 0.14), _random.randf_range(0.02, 0.20), _random.randf_range(0.14, 0.24) * side)
+		var width := _random.randf_range(0.035, 0.060)
+		builder.add_rod(Cell.WAX, from, from + way, width, width * 0.2, CRYSTAL_COLOR.darkened(0.35 * shard))
 
 
 func _add_rubble(builder: StoneBuilder) -> void:
-	for stone in 12:
+	for stone in 9:
 		var tall := _random.randf_range(0.16, 0.34)
 		var place := Vector3(_random.randf_range(-5.1, 5.1), tall * 0.35, SIDES[stone % 2] * _random.randf_range(0.98, 1.10))
 		builder.add_block(place, Vector3(tall * 1.3, tall, tall * 1.1), Vector3(_random.randf_range(-20.0, 20.0), _random.randf_range(0.0, 90.0), 0.0), _random.randf_range(0.8, 1.1), 0.05, 0.7)

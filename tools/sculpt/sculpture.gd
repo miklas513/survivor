@@ -1,12 +1,14 @@
 extends RefCounted
 
-enum Shape { EGG, LIMB, BLOCK, HOOP, BLADE, SKIRT }
-enum Surface { SKIN, METAL, CLOTH, LEATHER, FUR, BONE, BARK, GLOW, STONE, MAIL, MOSS, VOID, SCALES, CRYSTAL, FLAME, WING }
+enum Shape { EGG, LIMB, BLOCK, HOOP, BLADE, SKIRT, SPAR }
+enum Surface { SKIN, METAL, CLOTH, LEATHER, FUR, BONE, BARK, GLOW, STONE, MAIL, MOSS, VOID, SCALES, CRYSTAL, FLAME, WING, CRAG, MINERAL }
 
 const TEXELS_PER_PIECE := 7
 const SIDES: Array[float] = [-1.0, 1.0]
 const MAX_SHAPE_ERROR := 0.62
 const HEADWEAR := 1
+const CORNERS := 8
+const SPAR_SIDES := 6
 
 
 class Piece:
@@ -17,6 +19,7 @@ class Piece:
 	var size: Vector3
 	var form: float
 	var folds := Vector2.ZERO
+	var cuts: Array[Plane] = []
 	var color: Color
 	var blend: float
 	var is_carving: bool
@@ -136,6 +139,21 @@ func block(center: Vector3, size: Vector3, turn := Vector3.ZERO, taper := 1.0, r
 	return piece
 
 
+func boulder(center: Vector3, size: Vector3, turn := Vector3.ZERO, taper := 1.0) -> Piece:
+	var piece := block(center, size, turn, taper, 0.004)
+	piece.folds.y = 1.0 + pieces.size() % 23
+	piece.cuts = _get_corner_cuts(piece)
+	return piece
+
+
+func spar(from: Vector3, to: Vector3, width: float, thickness: float, tip := 0.3, is_broken := false) -> Piece:
+	var along := to - from
+	var size := Vector3(width * 0.5, along.length() * 0.5, thickness * 0.5)
+	var piece := _add(Shape.SPAR, (from + to) * 0.5, _align(along, Vector3.BACK), size, tip)
+	piece.folds = Vector2(1.0 + pieces.size() % 23, 1.0 if is_broken else 0.0)
+	return piece
+
+
 func hoop(center: Vector3, radii: Vector2, thickness: float, turn := Vector3.ZERO) -> Piece:
 	return _add(Shape.HOOP, center, _to_rotation(turn), Vector3(radii.x, thickness, radii.y), 1.0)
 
@@ -194,7 +212,10 @@ static func measure(piece: Piece, point: Vector3) -> float:
 			var wall := (Vector3(q.x / share, q.y, q.z / share)).abs() - size + Vector3.ONE * piece.folds.x
 			var outside := wall.max(Vector3.ZERO).length()
 			var inside := minf(maxf(wall.x, maxf(wall.y, wall.z)), 0.0)
-			return (outside + inside - piece.folds.x) * minf(1.0, share)
+			var walls := (outside + inside - piece.folds.x) * minf(1.0, share)
+			for cut in piece.cuts:
+				walls = maxf(walls, cut.distance_to(q))
+			return walls
 		Shape.HOOP:
 			var stretch := size.z / size.x
 			var ring := Vector2(Vector2(q.x, q.z / stretch).length() - size.x, q.y)
@@ -205,6 +226,8 @@ static func measure(piece: Piece, point: Vector3) -> float:
 			var slope := Vector2(size.z, width).normalized()
 			var side := Vector2(absf(q.x), absf(q.z)).dot(slope) - width * slope.x
 			return maxf(side, absf(q.y) - size.y)
+		Shape.SPAR:
+			return _measure_spar(q, piece)
 		_:
 			q.z /= piece.form
 			var height := clampf(q.y / size.y * 0.5 + 0.5, 0.0, 1.0)
@@ -213,6 +236,41 @@ static func measure(piece: Piece, point: Vector3) -> float:
 			radius += _get_fold(angle, height, piece.folds) * (1.0 - height * 0.85)
 			var wall := Vector2(q.x, q.z).length() - radius
 			return maxf(wall, absf(q.y) - size.y) * minf(1.0, piece.form) * 0.75
+
+
+static func _get_corner_cuts(piece: Piece) -> Array[Plane]:
+	var cuts: Array[Plane] = []
+	var seed_value := piece.folds.y
+	for corner in CORNERS:
+		var way := Vector3(1.0 if corner % 2 == 0 else -1.0, 1.0 if (corner >> 1) % 2 == 0 else -1.0, 1.0 if corner < 4 else -1.0)
+		way *= Vector3(0.3 + _get_chance(corner, seed_value), 0.3 + _get_chance(corner + 8, seed_value), 0.3 + _get_chance(corner + 16, seed_value))
+		way = way.normalized()
+		cuts.append(Plane(way, piece.size.dot(way.abs()) * lerpf(0.58, 0.96, _get_chance(corner + 24, seed_value))))
+	return cuts
+
+
+static func _measure_spar(q: Vector3, piece: Piece) -> float:
+	var size := piece.size
+	var stretch := size.z / size.x
+	q.z /= stretch
+	var seed_value := piece.folds.x
+	var height := 2.0 * size.y * piece.form
+	var apex := Vector3((_get_chance(30, seed_value) - 0.5) * size.x, size.y, (_get_chance(31, seed_value) - 0.5) * size.x)
+	var narrowing := lerpf(1.0, 0.80, clampf(q.y / size.y * 0.5 + 0.5, 0.0, 1.0))
+	var wall := absf(q.y) - size.y
+	for side in SPAR_SIDES:
+		var angle := (side + 0.5 * _get_chance(side, seed_value)) * TAU / SPAR_SIDES
+		var way := Vector3(cos(angle), 0.0, sin(angle))
+		wall = maxf(wall, q.dot(way) - size.x * lerpf(0.68, 0.98, _get_chance(side + 6, seed_value)) * narrowing)
+		wall = maxf(wall, (q - apex).dot(Vector3(way.x * height, size.x, way.z * height).normalized()))
+	if piece.folds.y > 0.0:
+		var lean := Vector3(_get_chance(20, seed_value) - 0.5, 1.0, _get_chance(21, seed_value) - 0.5).normalized()
+		wall = maxf(wall, (q - Vector3(0.0, size.y - height * 0.9, 0.0)).dot(lean))
+	return wall * minf(1.0, stretch)
+
+
+static func _get_chance(index: int, seed_value: float) -> float:
+	return fposmod(sin(index * 4.137 + seed_value * 1.713) * 17.3, 1.0)
 
 
 static func _get_fold(angle: float, height: float, folds: Vector2) -> float:

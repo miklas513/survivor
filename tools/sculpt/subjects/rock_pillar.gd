@@ -20,17 +20,15 @@ func build(s: Sculpture) -> void:
 	s.texture_size = 512
 	for layer in LAYERS:
 		var wide := 1.36 - 0.10 * layer + 0.10 * sin(layer * 2.6)
-		s.paint(Surface.STONE, [DARK_ROCK, ROCK][layer % 2], 0.35)
-		s.melt(0.09)
+		s.paint(Surface.CRAG, [DARK_ROCK, ROCK][layer % 2])
 		for lump in LUMPS:
 			var angle := TAU * lump / LUMPS + layer * 0.45
 			var out := Vector3(cos(angle), 0.0, sin(angle)) * wide * 0.62
 			var tall := 0.50 + 0.10 * sin(lump * 1.7 + layer)
-			s.block(out + Vector3.UP * (0.20 + 0.44 * layer), Vector3(0.86, tall, 0.86), Vector3(24.0 * sin(lump * 2.3 + layer), lump * 47.0 + layer * 31.0, 20.0 * cos(lump * 1.9 + layer)), 0.78, 0.09)
-	s.paint(Surface.STONE, TOP, 0.35)
-	s.block(Vector3(0.05, 2.18, 0.0), Vector3(1.30, 0.34, 1.20), Vector3(4.0, 24.0, -3.0), 0.72, 0.07)
-	s.block(Vector3(-0.40, 2.32, 0.22), Vector3(0.66, 0.34, 0.60), Vector3(8.0, 60.0, 5.0), 0.65, 0.06)
-	s.melt(0.0)
+			s.boulder(out + Vector3.UP * (0.20 + 0.44 * layer), Vector3(0.86, tall, 0.86), Vector3(24.0 * sin(lump * 2.3 + layer), lump * 47.0 + layer * 31.0, 20.0 * cos(lump * 1.9 + layer)), 0.86)
+	s.paint(Surface.CRAG, TOP)
+	s.boulder(Vector3(0.05, 2.18, 0.0), Vector3(1.30, 0.34, 1.20), Vector3(4.0, 24.0, -3.0), 0.8)
+	s.boulder(Vector3(-0.40, 2.32, 0.22), Vector3(0.66, 0.34, 0.60), Vector3(8.0, 60.0, 5.0), 0.8)
 	_add_props(s)
 	_add_lamp(s)
 

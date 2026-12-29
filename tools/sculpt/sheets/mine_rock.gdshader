@@ -12,7 +12,7 @@ const float WALL_SHARE = 0.75;
 const vec3 ROCK_DARK = vec3(0.050, 0.037, 0.028);
 const vec3 ROCK_PALE = vec3(0.180, 0.140, 0.104);
 const vec3 TIMBER = vec3(0.150, 0.088, 0.046);
-const vec3 ORE = vec3(0.10, 0.72, 0.95);
+const vec3 ORE = vec3(0.045, 0.135, 0.200);
 
 Look get_rock(vec2 uv) {
 	float grit = wrapped_cloud(uv, 56.0, 5.0);
@@ -51,6 +51,27 @@ Look get_planks(vec2 p) {
 	return look;
 }
 
+Look get_ore(vec2 p) {
+	float ragged = (wrapped_cloud(p, 9.0, 81.0) - 0.5) * 0.24 + (wrapped_cloud(p, 30.0, 83.0) - 0.5) * 0.07;
+	float pocket = length((p - 0.5) * vec2(1.0, 1.25)) + ragged;
+	vec2 id;
+	vec2 facet = get_edges(vec2(p.x + p.y * 0.18, p.y * 0.62), 9.0, 140.0, id);
+	vec2 small_id;
+	vec2 chip = get_edges(p, 17.0, 150.0, small_id);
+	float gap = smoothstep(0.02, 0.10, facet.y - facet.x);
+	float shine = hash21(id + 4.0);
+	float haze = wrapped_cloud(p, 14.0, 85.0);
+	vec3 crystal = ORE * mix(0.22, 2.0, shine * shine) * mix(0.55, 1.2, haze) * mix(0.6, 1.15, hash21(small_id));
+	crystal = mix(crystal, vec3(0.20, 0.29, 0.33), smoothstep(0.16, 0.08, facet.y - facet.x) * gap * shine * 0.6);
+	float is_ore = step(0.30, hash21(id + 9.0)) * smoothstep(0.40, 0.34, pocket);
+	vec3 matrix = ROCK_DARK * mix(0.25, 0.9, haze);
+	vec3 color = mix(matrix, crystal * mix(0.12, 1.0, gap), is_ore);
+	color *= mix(1.0, 0.35, smoothstep(0.30, 0.38, pocket) * smoothstep(0.46, 0.40, pocket));
+	float height = is_ore * gap * (0.02 + shine * 0.05) + (1.0 - is_ore) * haze * 0.02;
+	float spark = is_ore * smoothstep(0.90, 0.97, shine) * smoothstep(0.55, 0.65, haze);
+	return Look(color, height, spark * 0.6, is_ore * 0.4, step(pocket, 0.46));
+}
+
 Look get_look(vec2 uv) {
 	if (uv.y < WALL_SHARE) {
 		return get_rock(vec2(uv.x, uv.y / WALL_SHARE));
@@ -66,7 +87,7 @@ Look get_look(vec2 uv) {
 		return get_wax(p * vec2(4.0, 2.0));
 	}
 	if (p.x < 2.0) {
-		return get_crack(p - vec2(1.0, 0.0), ORE);
+		return get_ore(p - vec2(1.0, 0.0));
 	}
 	if (p.x < 3.0) {
 		return get_bones(p - vec2(2.0, 0.0));

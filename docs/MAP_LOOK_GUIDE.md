@@ -52,8 +52,8 @@ Technical contract: `docs/CONTRACTS.md`, "Sculpted models". Finished examples: C
 | `demon.gd` | skin, limbs, horn, glow, surface, bulk, stoop, wing_span, has_horns; `add_clothes`, `add_chest` | ghoul, gargoyle, void brute, soul eater | fire imp, demon brute, trolls |
 | `wraith.gd` | cloth, shroud, bone, glow, size; `add_face` | ghost, shade, shadow lord | frost wisp, pharaoh |
 | `spider.gd` | shell, joint, marking, fang, glow, shell_surface, size; `add_back` | void spider, crystal spider, crystal queen (with a torso on top) | bog spider, scarab as a start |
-| `golem.gd` | rock, shade, crystal, glow, size, crystal_length, arm_reach, triangles; `add_chest`, `add_head`, `add_back`, `add_forearm` | stone golem, crystal golem, mine warden | infernal smith, sphinx golem, yeti as a start |
-| `crystal_spires.gd` | glass, edge, vein, rock | void crystal, crystal cluster | ice spire |
+| `golem.gd` | rock, shade, pale, core, crystal, glow, growth (moss), size, crystal_length, arm_reach, triangles; `add_chest`, `add_head`, `add_back`, `add_forearm`, `add_rubble` | stone golem, crystal golem, mine warden | infernal smith, sphinx golem, yeti as a start |
+| `mineral.gd` (static) | `add_shard`, `add_growth` (shard, side shards, rock around the root) | crystal cluster, golems, spider, queen | ice spire, ice pillar, frost creatures |
 | `canine_recipe.gd` | fur, eye, size, bushiness, ruff; `add_extras` | fox, wolf, shadow hound | frost wolf, hellhound, jackal |
 | `subjects/skeleton.gd` | bone, rag, rust, eye, size; `_add_equipment` | skeleton, champion, warlord | mummy as a start |
 | `rift_rim.gd` | glow | both rifts | other ground openings |
@@ -63,7 +63,7 @@ Technical contract: `docs/CONTRACTS.md`, "Sculpted models". Finished examples: C
 
 **Sculpture API:** `paint(surface, colour, relief)`, `melt(radius)` joins pieces softly, `refine(share)` more triangles for heads, `swing_from`, `bend_from`,
 `drape_from`, `flap_from`, `bob_with_steps`, `stop_moving`, `place(transform)`, `scale_everything(size)` for the whole body. Shapes: `egg`, `limb`, `path`,
-`block`, `hoop`, `blade`, `skirt`, `carve`. A recipe may have `get_look()` (material values) and `get_shader()` (`creature_spirit`, `scenery_sculpted`).
+`block`, `boulder` (block with eight random corner cuts), `spar` (six-sided crystal, tip can be broken), `hoop`, `blade`, `skirt`, `carve`. A recipe may have `get_look()` (material values) and `get_shader()` (`creature_spirit`, `scenery_sculpted`).
 
 **Shaders:** `map_floor` (two sheets, wet and blood spots, moonlight patches, mist, hero light), `stonework` (walls and cover: picture with opacity,
 relief, glow, metal, damp foot), `creature_spirit` (ghosts, torn, moving hem: `fade_top`, `fade_bottom`, `strands`), `scenery_sculpted` (sculpted obstacles that open up for the hero),
@@ -75,6 +75,13 @@ relief, glow, metal, damp foot), `creature_spirit` (ghosts, torn, moving hem: `f
 **Builders:** `stone_builder.gd` (`add_block` with bevel, `add_card`, `add_flat_card`, `add_cloth`, `add_rod`) for long walls and floor cover;
 `plant_builder.gd` for plants. Sculpt compact things (columns, skull heaps), build long things from blocks with a repeating sheet: a 512 picture on a 10 m wall is mush.
 `GroundCover.accent` puts one special scene on a third of the chunks.
+
+**Rock recipe** (`Surface.CRAG`): thin dark `core` inside, then many `boulder` slabs of different size around it with 1 to 3 cm of gap, `add_rubble` in the joints. Never `melt`, never round.
+Give neighbours a different tone (rock, shade, pale). The surface adds layers, cracks, dust on top and chipped edges; relief above 1 adds moss. Build the back as carefully as the front.
+
+**Crystal recipe** (`Surface.MINERAL` with `spar`): colour about (0.08, 0.30, 0.44) for blue, never brighter. The surface gives every face its own brightness, a dark cloudy foot, pale edges and tip, and glow only in a few flaws.
+Always grow it out of rock with `add_growth`, mix lengths 1 : 0.6 : 0.3, tilt every shard differently, break every third one. The old `Surface.CRYSTAL` glows evenly: only for tiny gems and magic.
+In walls use a picture cell (`get_ore` in `mine_rock.gdshader`): a ragged pocket with a dark rim, flat on a block with a known turn, plus a few small rods out of it.
 
 ## Budgets
 
@@ -132,6 +139,8 @@ relief, glow, metal, damp foot), `creature_spirit` (ghosts, torn, moving hem: `f
 - Pieces with a thin offset from the chest (straps, chains) sink in and leave black stubs once `bulk` grows. Leave them out or test the back and front.
 - `limb` has round ends: a barrel or drum becomes an egg. Make the limb longer and cut it flat with `carve`; the cut takes the current paint.
 - Things are seen from above. Put the sign that matters (skull, lamp, eyes) on top, not only on the sides.
+- Crystals in one bright colour with even glow look like plastic, rock with `melt` and rounded blocks looks like rubber muscles. Use the two recipes above.
+- Fine speckles in rock turn into salt and pepper at 256². Use wide layers and a few long cracks.
 - Low `shade` with high `shine` in `map_floor` gives camouflage spots on brown ground. Keep them within about 0.7 to 1.1.
 
 ## How to judge a render
@@ -158,8 +167,8 @@ or perfectly even area, does anything repeat in rows, does anything look like pl
 
 **Forgotten Mine**
 - Helped: one golem part gave three enemies; each golem got its own rock (pale limestone, coal, iron red) that exists nowhere in the scenery; wall frames, rails and lamps from `add_rod` in one material.
-- Cost time: the explosive barrel (four tries: egg shape, hollow top, lost skulls), crystals first as bright as toys, camouflage spots on the ground, `add_rod` was inside out.
-- Next time: judge gameplay objects from the real camera first, pick enemy colours after the wall and ground colour are fixed, paint crystal and ice at a third of the brightness you want to see.
+- Cost time: the explosive barrel (four tries: egg shape, hollow top, lost skulls), crystals and golems built twice (first plastic and rubber), camouflage spots on the ground, `add_rod` was inside out.
+- Next time: judge gameplay objects from the real camera first, pick enemy colours after the wall and ground colour are fixed, use the rock and crystal recipe from the first draft on, and look at the back in the line-up (`turns=20,200`).
 
 ## Still old
 

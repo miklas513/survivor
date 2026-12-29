@@ -1,6 +1,7 @@
 extends "res://tools/sculpt/parts/spider.gd"
 
-const SHARD := Color(0.06, 0.33, 0.44)
+const Mineral := preload("res://tools/sculpt/parts/mineral.gd")
+const SHARD := Color(0.085, 0.315, 0.450)
 const FLESH := Color(0.62, 0.64, 0.66)
 const GOLD := Color(0.62, 0.44, 0.18)
 const HOLLOW := Color(0.02, 0.02, 0.03)
@@ -12,7 +13,7 @@ const CROWN := 7
 func _init() -> void:
 	shell = Color(0.17, 0.21, 0.29)
 	joint = Color(0.08, 0.09, 0.13)
-	marking = Color(0.14, 0.42, 0.54)
+	marking = Color(0.15, 0.27, 0.34)
 	fang = Color(0.60, 0.54, 0.44)
 	glow = Color(0.45, 0.95, 1.0)
 	size = 1.9
@@ -29,15 +30,14 @@ func build(s: Sculpture) -> void:
 
 
 func add_back(s: Sculpture) -> void:
-	s.paint(Surface.CRYSTAL, SHARD)
 	for shard: Array in [
-		[Vector3(0.0, 0.74, -0.42), Vector3(0.0, 0.66, -0.30), 0.19],
-		[Vector3(-0.14, 0.72, -0.34), Vector3(-0.32, 0.48, -0.10), 0.14],
-		[Vector3(0.14, 0.72, -0.34), Vector3(0.34, 0.44, -0.10), 0.14],
-		[Vector3(-0.10, 0.70, -0.56), Vector3(-0.22, 0.38, -0.36), 0.13],
-		[Vector3(0.11, 0.70, -0.56), Vector3(0.22, 0.42, -0.34), 0.13],
+		[Vector3(0.01, 0.76, -0.42), Vector3(0.05, 0.64, -0.28), 0.175, false],
+		[Vector3(-0.14, 0.74, -0.32), Vector3(-0.34, 0.42, -0.06), 0.130, false],
+		[Vector3(0.15, 0.74, -0.36), Vector3(0.38, 0.30, -0.12), 0.140, true],
+		[Vector3(-0.11, 0.72, -0.58), Vector3(-0.20, 0.26, -0.38), 0.120, true],
+		[Vector3(0.12, 0.72, -0.58), Vector3(0.20, 0.42, -0.30), 0.115, false],
 	]:
-		s.blade(shard[0], shard[0] + shard[1], shard[2], shard[2] * 0.72, Vector3.BACK, 0.45)
+		Mineral.add_growth(s, shard[0], shard[1], shard[2], SHARD, joint, 2, shard[3])
 
 
 func _add_body_of_queen(s: Sculpture) -> void:
@@ -55,11 +55,11 @@ func _add_body_of_queen(s: Sculpture) -> void:
 		s.egg(Vector3(0.056 * side, 0.985, 0.285), Vector3(0.062, 0.060, 0.046))
 		s.egg(Vector3(0.150 * side, SHOULDER, 0.20), Vector3(0.078, 0.050, 0.070), Vector3(0.0, 0.0, -22.0 * side))
 	s.melt(0.0)
-	s.paint(Surface.CRYSTAL, SHARD)
+	s.paint(Surface.MINERAL, SHARD)
 	for side in SIDES:
 		for spike in 3:
 			var root := Vector3((0.07 + 0.045 * spike) * side, SHOULDER + 0.02, 0.15)
-			s.blade(root, root + Vector3((0.05 + 0.09 * spike) * side, 0.31 - 0.07 * spike, -0.10), 0.062, 0.042, Vector3.BACK, 0.5)
+			s.spar(root, root + Vector3((0.05 + 0.09 * spike) * side, 0.31 - 0.07 * spike, -0.10), 0.062, 0.042, 0.4)
 	s.paint(Surface.GLOW, glow)
 	s.egg(Vector3(0.0, 0.90, 0.300), Vector3(0.016, 0.026, 0.012))
 	s.refine(1.0)
@@ -86,12 +86,12 @@ func _add_head(s: Sculpture) -> void:
 		s.egg(Vector3(0.029 * side, 1.317, 0.300), Vector3(0.014, 0.006, 0.010), Vector3(0.0, 0.0, 16.0 * side))
 	s.paint(Surface.METAL, GOLD)
 	s.hoop(Vector3(0.0, 1.372, 0.235), Vector2(0.076, 0.084), 0.016, Vector3(-10.0, 0.0, 0.0))
-	s.paint(Surface.CRYSTAL, SHARD)
+	s.paint(Surface.MINERAL, SHARD)
 	for spike in CROWN:
 		var angle := PI * (spike / float(CROWN - 1) - 0.5) * 1.5
 		var way := Vector3(sin(angle), 0.0, cos(angle) * 0.6)
 		var root := Vector3(0.0, 1.375, 0.225) + way * 0.074
-		s.blade(root, root + Vector3(way.x * 0.12, 0.25 - 0.09 * absf(sin(angle)), -0.03), 0.040, 0.028, Vector3.BACK, 0.5)
+		s.spar(root, root + Vector3(way.x * 0.12, 0.25 - 0.09 * absf(sin(angle)), -0.03), 0.040, 0.028, 0.4)
 	s.refine(1.0)
 
 
@@ -108,11 +108,11 @@ func _add_arm(s: Sculpture, side: float) -> void:
 	s.melt(0.004)
 	s.egg(wrist + Vector3(0.0, 0.0, 0.035), Vector3(0.030, 0.022, 0.040))
 	s.melt(0.0)
-	s.paint(Surface.CRYSTAL, SHARD)
+	s.paint(Surface.MINERAL, SHARD)
 	for finger in 4:
 		var spread := 0.020 * (finger - 1.5)
 		var root := wrist + Vector3(spread, 0.0, 0.060)
-		s.path([root, root + Vector3(spread, 0.020, 0.070), root + Vector3(spread * 1.6, -0.045, 0.130)], [0.013, 0.012, 0.003])
+		s.spar(root, root + Vector3(spread * 1.6, -0.045, 0.130), 0.028, 0.024, 0.6)
 	s.stop_moving()
 
 

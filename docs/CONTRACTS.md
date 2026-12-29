@@ -468,8 +468,8 @@ The detailed look comes from sculpted models: rounded shapes with a baked colour
 How to give a whole map this look: `docs/MAP_LOOK_GUIDE.md`. `tools/capture/look.sh` wraps all build, bake and picture commands.
 
 - A recipe (`tools/sculpt/subjects/<name>.gd`, `gear/<hero>_gear.gd` or `sheets/projectiles.gd`) describes a body as `Sculpture` pieces
-  (`egg`, `limb`, `path`, `block`, `hoop`, `blade`, `skirt`), each with a surface (skin, metal, cloth, fur …) and a colour. Shared parts:
-  `tools/sculpt/parts/hero_recipe.gd`, `canine_recipe.gd`, `armored_knight.gd`, `demon.gd`, `wraith.gd`, `spider.gd`, `golem.gd`, `crystal_spires.gd`, `rift_rim.gd`, `broken_column.gd`, `tools/sculpt/gear/gear_recipe.gd`, `robed_gear.gd`.
+  (`egg`, `limb`, `path`, `block`, `boulder`, `spar`, `hoop`, `blade`, `skirt`), each with a surface (skin, metal, cloth, fur …) and a colour. Shared parts:
+  `tools/sculpt/parts/hero_recipe.gd`, `canine_recipe.gd`, `armored_knight.gd`, `demon.gd`, `wraith.gd`, `spider.gd`, `golem.gd`, `mineral.gd`, `rift_rim.gd`, `broken_column.gd`, `tools/sculpt/gear/gear_recipe.gd`, `robed_gear.gd`.
 - **Build in three steps**, `<names>` separated by spaces:
   1. `godot --headless --path . -s res://tools/build_sculptures.gd -- <names>` writes the mesh with its joints.
   2. `godot --path . --rendering-method forward_plus res://tools/sculpt/bake_sculptures.tscn -- [draft] <names>` needs a renderer and writes
