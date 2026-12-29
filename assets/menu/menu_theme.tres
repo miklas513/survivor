@@ -201,6 +201,7 @@ script = ExtResource("script")
 texture = ExtResource("sign")
 region = Rect2(0, 63, 390, 87)
 border = Vector4(18, 10, 18, 12)
+tint = Color(1.35, 1.25, 1.15, 1)
 content_margin_left = 30.0
 content_margin_top = 0.0
 content_margin_right = 30.0

@@ -83,22 +83,6 @@ corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
 
-[sub_resource type="StyleBoxFlat" id="hud"]
-content_margin_left = 12.0
-content_margin_top = 4.0
-content_margin_right = 12.0
-content_margin_bottom = 4.0
-bg_color = Color(0.05, 0.047, 0.075, 0.78)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.62, 0.49, 0.22, 0.75)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
 [sub_resource type="StyleBoxFlat" id="button"]
 content_margin_left = 18.0
 content_margin_top = 8.0
@@ -245,38 +229,6 @@ corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 draw_center = false
 
-[sub_resource type="StyleBoxFlat" id="round"]
-content_margin_left = 8.0
-content_margin_top = 8.0
-content_margin_right = 8.0
-content_margin_bottom = 8.0
-bg_color = Color(0.05, 0.047, 0.075, 0.75)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1, 0.86, 0.45, 1)
-corner_radius_top_left = 55
-corner_radius_top_right = 55
-corner_radius_bottom_right = 55
-corner_radius_bottom_left = 55
-
-[sub_resource type="StyleBoxFlat" id="round_pressed"]
-content_margin_left = 8.0
-content_margin_top = 8.0
-content_margin_right = 8.0
-content_margin_bottom = 8.0
-bg_color = Color(0.62, 0.49, 0.22, 0.9)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1, 0.86, 0.45, 1)
-corner_radius_top_left = 55
-corner_radius_top_right = 55
-corner_radius_bottom_right = 55
-corner_radius_bottom_left = 55
-
 [sub_resource type="StyleBoxFlat" id="track"]
 content_margin_left = 0.0
 content_margin_top = 0.0
@@ -288,54 +240,6 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.62, 0.49, 0.22, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="fill_health"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-bg_color = Color(0.83, 0.2, 0.27, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.04, 0.037, 0.06, 0)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="fill_boss"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-bg_color = Color(0.6, 0.29, 0.85, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.04, 0.037, 0.06, 0)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="fill_xp"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-bg_color = Color(0.22, 0.66, 0.88, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.04, 0.037, 0.06, 0)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -455,12 +359,6 @@ PrimaryButton/colors/font_focus_color = Color(0.12, 0.08, 0.03, 1)
 PrimaryButton/colors/font_hover_color = Color(0.12, 0.08, 0.03, 1)
 PrimaryButton/colors/font_hover_pressed_color = Color(0.12, 0.08, 0.03, 1)
 PrimaryButton/colors/font_pressed_color = Color(0.12, 0.08, 0.03, 1)
-RoundButton/base_type = &"Button"
-RoundButton/styles/disabled = SubResource("round")
-RoundButton/styles/hover = SubResource("round")
-RoundButton/styles/hover_pressed = SubResource("round_pressed")
-RoundButton/styles/normal = SubResource("round")
-RoundButton/styles/pressed = SubResource("round_pressed")
 CheckButton/styles/disabled = SubResource("empty")
 CheckButton/styles/hover = SubResource("empty")
 CheckButton/styles/hover_pressed = SubResource("empty")
@@ -488,8 +386,6 @@ HintLabel/colors/font_color = Color(0.66, 0.65, 0.72, 1)
 TitleLabel/colors/font_shadow_color = Color(0, 0, 0, 0.8)
 TitleLabel/constants/shadow_offset_x = 2
 TitleLabel/constants/shadow_offset_y = 3
-HudLabel/base_type = &"Label"
-HudLabel/styles/normal = SubResource("hud")
 PanelContainer/styles/panel = SubResource("panel")
 CardPanel/base_type = &"PanelContainer"
 CardPanel/styles/panel = SubResource("card")
@@ -499,16 +395,8 @@ UniqueCardPanel/base_type = &"PanelContainer"
 UniqueCardPanel/styles/panel = SubResource("unique_card")
 MedallionPanel/base_type = &"PanelContainer"
 MedallionPanel/styles/panel = SubResource("medallion")
-HudPanel/base_type = &"Panel"
-HudPanel/styles/panel = SubResource("hud")
 ProgressBar/styles/background = SubResource("track")
 ProgressBar/styles/fill = SubResource("fill_steps")
-HealthBar/base_type = &"ProgressBar"
-HealthBar/styles/fill = SubResource("fill_health")
-BossBar/base_type = &"ProgressBar"
-BossBar/styles/fill = SubResource("fill_boss")
-XpBar/base_type = &"ProgressBar"
-XpBar/styles/fill = SubResource("fill_xp")
 HSeparator/styles/separator = SubResource("divider")
 HSlider/styles/grabber_area = SubResource("slider_fill")
 HSlider/styles/grabber_area_highlight = SubResource("slider_fill")

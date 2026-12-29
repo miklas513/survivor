@@ -7,12 +7,12 @@
 [ext_resource type="Script" path="res://scripts/ui/health_bar.gd" id="health_bar"]
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/minimap.tscn" id="minimap"]
-[ext_resource type="Texture2D" path="res://assets/icons/heart.svg" id="heart"]
-[ext_resource type="Texture2D" path="res://assets/icons/skull.svg" id="skull"]
-[ext_resource type="Texture2D" path="res://assets/icons/coin.svg" id="coin"]
+[ext_resource type="Texture2D" path="res://assets/icons/heart.webp" id="heart"]
+[ext_resource type="Texture2D" path="res://assets/icons/skull.webp" id="skull"]
+[ext_resource type="Texture2D" path="res://assets/icons/coin.webp" id="coin"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ultra_banner.tscn" id="ultra_banner"]
 [ext_resource type="Script" path="res://scripts/ui/dash_indicator.gd" id="dash_script"]
-[ext_resource type="Texture2D" path="res://assets/icons/dash.svg" id="dash_icon"]
+[ext_resource type="Texture2D" path="res://assets/icons/dash.webp" id="dash_icon"]
 [ext_resource type="Script" path="res://scripts/ui/goal_waypoints.gd" id="waypoints"]
 
 [sub_resource type="AtlasTexture" id="disc"]
@@ -30,7 +30,7 @@ mouse_filter = 2
 script = ExtResource("waypoints")
 badge = SubResource("disc")
 
-[node name="HPBox" type="VBoxContainer" parent="."]
+[node name="HPBox" type="VBoxContainer" parent="." groups=["waypoint_obstacles"]]
 theme = ExtResource("theme")
 offset_left = 36.0
 offset_top = 18.0
@@ -163,9 +163,9 @@ vertical_alignment = 1
 
 [node name="Skull" type="TextureRect" parent="KillsLabel"]
 offset_left = 8.0
-offset_top = 4.0
-offset_right = 32.0
-offset_bottom = 28.0
+offset_top = 2.0
+offset_right = 36.0
+offset_bottom = 30.0
 mouse_filter = 2
 texture = ExtResource("skull")
 expand_mode = 1
@@ -188,9 +188,9 @@ vertical_alignment = 1
 
 [node name="Coin" type="TextureRect" parent="GoldLabel"]
 offset_left = 8.0
-offset_top = 4.0
-offset_right = 32.0
-offset_bottom = 28.0
+offset_top = 2.0
+offset_right = 36.0
+offset_bottom = 30.0
 mouse_filter = 2
 texture = ExtResource("coin")
 expand_mode = 1
