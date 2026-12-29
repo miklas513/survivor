@@ -9,16 +9,20 @@ const CROWD_SIZE := 70
 var _failures: Array[String] = []
 var _player: Node3D = null
 var _effect: Node3D = null
+var _direct_hits: int = 0
 
 
 func _ready() -> void:
 	seed(5)
+	add_to_group("hit_listeners")
 	RunManager.start_run()
 	await _check_thorns()
 	await _check_shattering()
 	await _check_freezing()
 	await _check_fire_trail()
 	await _check_venom()
+	await _check_harmless_spit()
+	_check_venom_text()
 	await _check_second_sun()
 	await _check_life_drain()
 	await _check_shadow()
@@ -28,6 +32,10 @@ func _ready() -> void:
 	else:
 		push_error("TEST_BOSS_ITEM_EFFECTS FAILED: " + ", ".join(_failures))
 	get_tree().quit(0 if _failures.is_empty() else 1)
+
+
+func on_enemy_hit(_enemy: Node3D) -> void:
+	_direct_hits += 1
 
 
 func _check_thorns() -> void:
@@ -95,14 +103,42 @@ func _check_fire_trail() -> void:
 func _check_venom() -> void:
 	_equip(&"hydra_claws")
 	_effect._until_spit = 0.0
+	var enemies := _add_scattered_enemies()
+	var direct_hits := _direct_hits
+	await _wait(35)
+	_expect(_is_poisoned(enemies[0]) and _is_poisoned(enemies[1]), "two heads poison two enemies")
+	_expect(not _is_poisoned(enemies[2]), "the third enemy is spared")
+	_expect(_is_hurt(enemies[0]) and _is_hurt(enemies[1]), "the poison hurts")
+	_expect(_direct_hits == direct_hits, "venom triggers no hit effects")
+	await _clean_up()
+
+
+func _check_harmless_spit() -> void:
+	_equip(&"hydra_claws")
+	_effect._until_spit = 0.0
+	_effect.poison_damage_per_second = 0.0
+	var enemies := _add_scattered_enemies()
+	await _wait(35)
+	_expect(not enemies.any(_is_hurt), "the spit itself deals no damage")
+	_expect(_effect._until_spit > 5.0, "the heads spit rarely")
+	await _clean_up()
+
+
+func _check_venom_text() -> void:
+	var claws := EquipmentCatalog.new().get_unique(&"hydra_claws")
+	var heads := claws.effect_scene.instantiate()
+	_expect("Alle %d Sekunden" % heads.interval in claws.effect_text, "the text names the interval")
+	_expect("%d Sekunden lang" % heads.poison_duration in claws.effect_text, "and the poison time")
+	_expect(heads.head_count == 2 and "zwei Giftköpfe" in claws.effect_text, "and the heads")
+	heads.free()
+
+
+func _add_scattered_enemies() -> Array[Node3D]:
 	var enemies: Array[Node3D] = []
 	for distance: float in [4.0, 5.0, 6.0]:
 		enemies.append(_add_enemy(distance))
 		enemies[-1].position = enemies[-1].position.rotated(Vector3.UP, distance * 2.0)
-	await _wait(35)
-	_expect(enemies.all(_is_hurt), "three heads hit three enemies")
-	_expect(enemies.all(_is_poisoned), "and poison them")
-	await _clean_up()
+	return enemies
 
 
 func _check_second_sun() -> void:

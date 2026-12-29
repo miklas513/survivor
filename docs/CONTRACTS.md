@@ -769,6 +769,8 @@ func apply_to(player, hero_id) -> void               # called by game.gd for the
   (25 %, 35 %, 50 %). A duplicate is sold for the price of the rarity (500 gold). A unique goes into a full bag too (61/60).
 - Effects: `scenes/equipment/effects/<id>.tscn` with a small script in `scripts/equipment/effects/`, based on `UniqueEffect`.
   `apply_to()` adds them to the hero at run start. Damage grows with `damage_mult` and 8 % per hero level, radii with `area_mult`.
+  `PiercingProjectile` with `damage` 0 is no hit at all: it calls no `take_damage`, so no flash, sound or `on_enemy_hit`, and only applies its
+  poison and chill. The Hydra claws use this: the spit only poisons, so the effect stays below 5 % of the damage of a mid-run build.
 - Hooks for effects: hero signals `struck` (a hit got through) and `revived`, hero property `revival_health` (one saved life), and
   `on_enemy_hit(enemy)` on group `hit_listeners` (direct hits only, no burn or poison, not the killing blow). Do not deal damage in
   `on_enemy_hit`, it would call itself.
