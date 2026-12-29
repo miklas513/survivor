@@ -8,10 +8,8 @@
 [ext_resource type="Script" path="res://scripts/town/town_crows.gd" id="6_crows"]
 [ext_resource type="Shader" path="res://assets/town/town_picture.gdshader" id="7_picture"]
 [ext_resource type="Shader" path="res://assets/town/town_smoke.gdshader" id="8_smoke"]
-[ext_resource type="Shader" path="res://assets/town/town_walker.gdshader" id="9_walker"]
 [ext_resource type="Texture2D" path="res://assets/town/town.webp" id="10_town"]
 [ext_resource type="Texture2D" path="res://assets/town/town_light.webp" id="11_light"]
-[ext_resource type="Texture2D" path="res://assets/town/town_depth.png" id="12_depth"]
 [ext_resource type="Texture2D" path="res://assets/town/mist.png" id="13_mist"]
 [ext_resource type="Texture2D" path="res://assets/town/walker_1.png" id="14_walker"]
 [ext_resource type="Texture2D" path="res://assets/town/walker_2.png" id="15_walker"]
@@ -20,37 +18,46 @@
 [sub_resource type="ShaderMaterial" id="Material_picture"]
 shader = ExtResource("7_picture")
 shader_parameter/light_picture = ExtResource("11_light")
-shader_parameter/depth_picture = ExtResource("12_depth")
 shader_parameter/noise = ExtResource("13_mist")
 
 [sub_resource type="ShaderMaterial" id="Material_smoke"]
 shader = ExtResource("8_smoke")
 
-[sub_resource type="ShaderMaterial" id="Material_walker"]
-shader = ExtResource("9_walker")
-shader_parameter/depth_picture = ExtResource("12_depth")
-
-[sub_resource type="Resource" id="Walker_staff"]
+[sub_resource type="Resource" id="Walker_south"]
 script = ExtResource("5_walker")
 texture = ExtResource("14_walker")
-from = 200.0
-to = 1560.0
-feet = 837.0
-height = 95.0
-distance = 30.3
-speed = 21.0
-start = 380.0
+from = Vector2(884, 694)
+to = Vector2(890, 900)
+height = 37.0
+speed = 8.0
+start = 40.0
 
-[sub_resource type="Resource" id="Walker_lantern"]
+[sub_resource type="Resource" id="Walker_west"]
 script = ExtResource("5_walker")
 texture = ExtResource("15_walker")
-from = 800.0
-to = 1050.0
-feet = 643.0
-height = 55.0
-distance = 52.0
+from = Vector2(762, 722)
+to = Vector2(640, 788)
+height = 37.0
+speed = 7.0
+start = 20.0
+
+[sub_resource type="Resource" id="Walker_east"]
+script = ExtResource("5_walker")
+texture = ExtResource("15_walker")
+from = Vector2(990, 552)
+to = Vector2(1330, 556)
+height = 37.0
 speed = 9.0
-start = 60.0
+start = 90.0
+
+[sub_resource type="Resource" id="Walker_forge"]
+script = ExtResource("5_walker")
+texture = ExtResource("14_walker")
+from = Vector2(1024, 728)
+to = Vector2(1420, 815)
+height = 37.0
+speed = 8.0
+start = 200.0
 
 [sub_resource type="CanvasItemMaterial" id="Material_sparks"]
 blend_mode = 1
@@ -59,7 +66,8 @@ blend_mode = 1
 colors = PackedColorArray(1, 0.72, 0.3, 1, 1, 0.25, 0.05, 0)
 
 [sub_resource type="Gradient" id="Gradient_bar"]
-colors = PackedColorArray(0.012, 0.014, 0.02, 0.88, 0.012, 0.014, 0.02, 0)
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.012, 0.014, 0.02, 0.93, 0.012, 0.014, 0.02, 0.72, 0.012, 0.014, 0.02, 0)
 
 [sub_resource type="GradientTexture2D" id="Texture_bar"]
 gradient = SubResource("Gradient_bar")
@@ -115,36 +123,35 @@ expand_mode = 1
 
 [node name="Crows" type="Node2D" parent="Town"]
 script = ExtResource("6_crows")
-center = Vector2(690, 235)
+center = Vector2(600, 262)
 
 [node name="Smoke" type="Node2D" parent="Town"]
 texture_repeat = 2
 material = SubResource("Material_smoke")
 script = ExtResource("3_smoke")
 noise = ExtResource("13_mist")
-chimneys = PackedVector3Array(567, 312, 1, 1281, 441, 1.15, 222, 300, 0.75, 1486, 377, 0.75, 1644, 296, 0.7, 1709, 346, 0.85, 60, 370, 0.95, 426, 390, 0.7)
+chimneys = PackedVector3Array(518, 304, 0.7, 1232, 567, 0.85, 330, 249, 0.5, 674, 270, 0.55, 273, 480, 0.55, 343, 634, 0.55, 1110, 260, 0.5, 1461, 274, 0.55, 1518, 432, 0.5, 1493, 614, 0.6)
 
 [node name="Walkers" type="Node2D" parent="Town"]
-material = SubResource("Material_walker")
 script = ExtResource("4_walkers")
-walkers = Array[ExtResource("5_walker")]([SubResource("Walker_staff"), SubResource("Walker_lantern")])
+walkers = Array[ExtResource("5_walker")]([SubResource("Walker_south"), SubResource("Walker_west"), SubResource("Walker_east"), SubResource("Walker_forge")])
 
 [node name="Sparks" type="CPUParticles2D" parent="Town"]
 material = SubResource("Material_sparks")
-position = Vector2(1176, 712)
-amount = 14
+position = Vector2(1152, 716)
+amount = 10
 lifetime = 1.6
 preprocess = 1.6
 randomness = 0.6
 emission_shape = 3
-emission_rect_extents = Vector2(26, 4)
+emission_rect_extents = Vector2(18, 3)
 direction = Vector2(0.2, -1)
 spread = 26.0
 gravity = Vector2(6, -14)
-initial_velocity_min = 14.0
-initial_velocity_max = 40.0
+initial_velocity_min = 8.0
+initial_velocity_max = 24.0
 scale_amount_min = 1.0
-scale_amount_max = 2.2
+scale_amount_max = 1.7
 color_ramp = SubResource("Gradient_sparks")
 
 [node name="Places" type="Control" parent="Town"]
@@ -158,7 +165,7 @@ mouse_filter = 2
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 96.0
+offset_bottom = 118.0
 grow_horizontal = 2
 mouse_filter = 2
 texture = SubResource("Texture_bar")

@@ -19,7 +19,6 @@ const SCREENS: Array[Vector2] = [
 	Vector2(1280, 960),
 ]
 const NOTCH := Vector4(80, 0, 40, 24)
-const NARROWEST_NOTCHED := 1.7
 const SMALLEST_TAP_AREA := 90.0
 const ENOUGH_KILLS := 1000000
 
@@ -35,6 +34,8 @@ func _ready() -> void:
 
 	_check_places()
 	_check_focus()
+	_check_focus_by_position()
+	_check_picture_parts()
 	_check_feedback()
 	for screen in SCREENS:
 		await _check_screen(screen)
@@ -105,6 +106,46 @@ func _check_focus() -> void:
 		_expect(by_tab.has(stop), "tab reaches %s" % stop.name)
 
 
+func _check_focus_by_position() -> void:
+	var settings := _menu.get_node("TopBar/Row/SettingsButton")
+	for place in _get_places(_menu):
+		var above := place.get_node(place.focus_neighbor_top) as Control
+		var below := place.get_node(place.focus_neighbor_bottom) as Control
+		var middle := place.get_global_rect().get_center().y
+		_expect(
+			above == settings or above.get_global_rect().get_center().y < middle,
+			"up from %s leads up" % place.name
+		)
+		_expect(
+			below == place or below.get_global_rect().get_center().y > middle,
+			"down from %s leads down" % place.name
+		)
+	var gate := _get_places(_menu)[0]
+	_expect(
+		(gate.get_node(gate.focus_neighbor_bottom) as TownPlace).definition.id == &"notice_board",
+		"down from the city gate leads to the notice board"
+	)
+
+
+func _check_picture_parts() -> void:
+	var picture := Rect2(Vector2.ZERO, TownFrame.PICTURE_SIZE)
+	for place in _get_places(_menu):
+		var definition := place.definition
+		_expect(
+			TownFrame.SAFE_AREA.encloses(definition.tap_area), "%s is always visible" % place.name
+		)
+		_expect(
+			definition.highlight_area.has_point(
+				definition.tap_area.get_center() - Vector2(0, definition.sign_area.size.y * 0.5)
+			),
+			"%s glows where it is tapped" % place.name
+		)
+		_expect(picture.encloses(definition.highlight_area), "%s glows inside" % place.name)
+	for walker: TownWalker in _menu.get_node("Town/Walkers").walkers:
+		for seconds in range(0, 400, 7):
+			_expect(picture.has_point(walker.get_feet(seconds)), "walkers stay in the town")
+
+
 func _check_feedback() -> void:
 	for place in _get_places(_menu):
 		place.grab_focus()
@@ -154,11 +195,14 @@ func _expect_no_overlap(areas: Dictionary, screen: Vector2) -> void:
 
 
 func _check_notch() -> void:
-	for screen in SCREENS.filter(
-		func(size: Vector2) -> bool: return size.aspect() > NARROWEST_NOTCHED
-	):
+	for screen in SCREENS:
 		var frame := TownFrame.fit(screen, NOTCH)
 		var free := Rect2(NOTCH.x, 0, screen.x - NOTCH.x - NOTCH.z, screen.y - NOTCH.w)
+		var picture := frame * Rect2(Vector2.ZERO, TownFrame.PICTURE_SIZE)
+		_expect(
+			picture.grow(1.0).encloses(Rect2(Vector2.ZERO, screen)),
+			"the town fills %s with a notch" % screen
+		)
 		for place in _get_places(_menu):
 			var area := frame * place.definition.tap_area
 			_expect(

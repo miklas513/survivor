@@ -82,13 +82,17 @@ func create_plate(outline: PackedVector2Array) -> ArrayMesh:
 	return tool.commit()
 
 
-func create_grid(columns: int, rows: int, shape: Callable) -> ArrayMesh:
+func create_grid(
+	columns: int, rows: int, shape: Callable, paint := Callable()
+) -> ArrayMesh:
 	var tool := _begin()
 	for row in rows:
 		for column in columns:
 			for corner: Vector2i in _quad_corners(row, column):
+				var point: Vector3 = shape.call(float(corner.y) / columns, float(corner.x) / rows)
 				tool.set_smooth_group(0)
-				tool.add_vertex(shape.call(float(corner.y) / columns, float(corner.x) / rows))
+				tool.set_color(Color.WHITE if paint.is_null() else paint.call(point))
+				tool.add_vertex(point)
 	tool.index()
 	tool.generate_normals()
 	return tool.commit()

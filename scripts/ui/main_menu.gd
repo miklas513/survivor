@@ -54,17 +54,35 @@ func _arrange() -> void:
 func _link_focus() -> void:
 	var stops: Array[Control] = []
 	stops.assign(_town.get_places())
-	stops.sort_custom(
-		func(a: Control, b: Control) -> bool:
-			return a.get_rect().get_center().x < b.get_rect().get_center().x
-	)
+	stops.sort_custom(_is_further_left)
 	stops.append(_settings_button)
 	for index in stops.size():
 		var following := stops[(index + 1) % stops.size()]
 		stops[index].focus_neighbor_right = stops[index].get_path_to(following)
 		following.focus_neighbor_left = following.get_path_to(stops[index])
 	for place in _town.get_places():
-		place.focus_neighbor_top = place.get_path_to(_settings_button)
+		var above := _find_next_place(place, -1.0)
+		var below := _find_next_place(place, 1.0)
+		place.focus_neighbor_top = place.get_path_to(above if above != null else _settings_button)
+		place.focus_neighbor_bottom = place.get_path_to(below if below != null else place)
+
+
+func _is_further_left(a: Control, b: Control) -> bool:
+	var from := a.get_rect().get_center()
+	var to := b.get_rect().get_center()
+	return from.y < to.y if is_equal_approx(from.x, to.x) else from.x < to.x
+
+
+func _find_next_place(from: TownPlace, direction: float) -> TownPlace:
+	var nearest: TownPlace = null
+	var shortest := INF
+	for place in _town.get_places():
+		var way := place.get_rect().get_center() - from.get_rect().get_center()
+		var climb := way.y * direction
+		if climb > absf(way.x) and way.length() < shortest:
+			nearest = place
+			shortest = way.length()
+	return nearest
 
 
 func _open_scene(scene_path: String) -> void:

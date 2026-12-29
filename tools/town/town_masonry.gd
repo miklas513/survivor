@@ -295,8 +295,6 @@ func round_wall(radius: Vector2, height: float, stone: Vector3, color: Color, is
 		var from := TAU * side / sides
 		var to := TAU * (side + 1) / sides
 		var middle := (from + to) * 0.5
-		if cos(middle) < -0.35:
-			continue
 		var corners: Array[Vector3] = [
 			Vector3(sin(from) * radius.x, 0.0, cos(from) * radius.x),
 			Vector3(sin(to) * radius.x, 0.0, cos(to) * radius.x),
@@ -317,8 +315,6 @@ func cone_roof(at: Vector3, radius: float, height: float, color: Color, lean := 
 	for side in sides:
 		var from := TAU * side / sides
 		var to := TAU * (side + 1) / sides
-		if cos((from + to) * 0.5) < -0.4:
-			continue
 		for ring in rings.size() - 1:
 			var low := rings[ring]
 			var high := rings[ring + 1]
@@ -356,8 +352,6 @@ func round_battlements(at: Vector3, radius: float, color: Color) -> void:
 	var count := roundi(TAU * radius / 1.0)
 	for index in count:
 		var angle := 360.0 * index / count
-		if cos(deg_to_rad(angle)) < -0.5:
-			continue
 		kit.push(Vector3.ZERO, angle)
 		for row in 3:
 			kit.box("stone", Vector3(0.0, row * 0.29 + 0.14, radius), Vector3(0.62, 0.28, 0.4), color)

@@ -1,8 +1,9 @@
 extends Node2D
 
-const SCENE_DEPTH := 160.0
-const STEPS_PER_PIXEL := 0.32
-const BOB_SHARE := 0.028
+const STEPS_PER_PIXEL := 0.7
+const BOB_SHARE := 0.035
+const FEET_SHARE := 0.88
+const TINT := Color(1.15, 1.15, 1.2)
 
 @export var walkers: Array[TownWalker]
 
@@ -20,15 +21,11 @@ func _draw() -> void:
 
 
 func _draw_walker(walker: TownWalker) -> void:
-	var stretch := walker.get_stretch(_seconds)
-	var turn := -1.0 if walker.is_returning(_seconds) else 1.0
+	var feet := walker.get_feet(_seconds)
+	var turn := -1.0 if walker.faces_left(_seconds) else 1.0
 	var width := walker.height * walker.texture.get_width() / walker.texture.get_height()
-	var bob := absf(sin(stretch * STEPS_PER_PIXEL)) * walker.height * BOB_SHARE
-	var corner := Vector2(walker.from + stretch - width * 0.5, walker.feet - walker.height - bob)
-	var depth := walker.distance / SCENE_DEPTH
+	var bob := absf(sin((feet.x + feet.y) * STEPS_PER_PIXEL)) * walker.height * BOB_SHARE
+	var corner := feet - Vector2(width * 0.5, walker.height * FEET_SHARE + bob)
 	draw_texture_rect(
-		walker.texture,
-		Rect2(corner, Vector2(width * turn, walker.height)),
-		false,
-		Color(depth, depth, depth).linear_to_srgb()
+		walker.texture, Rect2(corner, Vector2(width * turn, walker.height)), false, TINT
 	)

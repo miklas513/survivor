@@ -1,7 +1,7 @@
 shader_type canvas_item;
 
-uniform vec3 smoke_color : source_color = vec3(0.32, 0.35, 0.39);
-uniform float density = 0.6;
+uniform vec3 smoke_color : source_color = vec3(0.5, 0.54, 0.6);
+uniform float density = 0.75;
 
 varying float seed;
 

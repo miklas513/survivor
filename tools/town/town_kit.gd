@@ -23,10 +23,9 @@ const SURFACES := {
 		"base_roughness": 0.45
 	},
 	"cloth": {"noise_scale": 7.0, "contrast": 0.5, "bump": 0.3, "streaks": 0.4},
-	"banner": {"noise_scale": 5.0, "contrast": 0.5, "bump": 0.3, "streaks": 0.5, "sway": 1.0},
-	"soil": {"noise_scale": 1.4, "contrast": 0.8, "bump": 1.2, "moss": 0.5, "wetness": 0.8},
-	"peak":
-	{"noise_scale": 0.05, "contrast": 0.9, "bump": 14.0, "moss": 1.0, "moss_color": Color(0.5, 0.56, 0.64)},
+	"banner": {"noise_scale": 5.0, "contrast": 0.5, "bump": 0.3, "streaks": 0.5},
+	"earth": {"noise_scale": 1.1, "contrast": 0.5, "bump": 0.9, "turf": 1.0},
+	"river": {"noise_scale": 0.9, "contrast": 0.35, "bump": 0.35, "base_roughness": 0.14, "sheen": 0.35},
 	"cobble":
 	{"noise_scale": 5.0, "contrast": 0.6, "bump": 0.5, "moss": 0.35, "wetness": 1.0, "base_roughness": 0.7},
 	"leaf": {"noise_scale": 5.0, "contrast": 0.7, "bump": 0.4},
@@ -72,16 +71,16 @@ func push(at: Vector3, yaw_degrees := 0.0) -> void:
 	_frames.append(_frames[-1] * Transform3D(Basis(Vector3.UP, deg_to_rad(yaw_degrees)), at))
 
 
+func enlarge(share: float) -> void:
+	_frames[-1] = _frames[-1] * Transform3D(Basis.from_scale(Vector3.ONE * share), Vector3.ZERO)
+
+
 func pop() -> void:
 	_frames.pop_back()
 
 
 func to_world(point: Vector3) -> Vector3:
 	return _frames[-1] * point
-
-
-func has_shape(shape: String) -> bool:
-	return _library.has(shape)
 
 
 func define_shape(shape: String, mesh: Mesh) -> void:
@@ -204,7 +203,7 @@ func shingles(corners: Array[Vector3], tile: Vector2, color: Color, sag := 0.0) 
 					Vector3(random.randf_range(0.09, 0.18), 0.0, random.randf_range(-0.05, 0.05))
 				)
 				* Basis.from_scale(
-					Vector3(width * 0.95, tile.y * random.randf_range(1.35, 1.65), 0.07)
+					Vector3(width * 0.99, tile.y * random.randf_range(1.35, 1.65), 0.07)
 				)
 			)
 			var center := left + along * length * share + dip + normal * 0.03
@@ -216,7 +215,7 @@ func light(at: Vector3, color: Color, energy: float, reach: float, has_shadow :=
 	lamp.position = _frames[-1] * at
 	lamp.light_color = color
 	lamp.light_energy = energy
-	lamp.omni_range = reach
+	lamp.omni_range = reach * _frames[-1].basis.get_scale().x
 	lamp.omni_attenuation = 1.3
 	lamp.light_size = 0.15
 	lamp.shadow_enabled = has_shadow

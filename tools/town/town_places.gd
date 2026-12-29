@@ -435,36 +435,37 @@ func _portcullis() -> void:
 
 
 func build_notice_board() -> void:
-	for x: float in [-1.75, 1.75]:
-		kit.beam(Vector3(x, 0, 0), Vector3(x * 0.98, 3.15, 0), Vector2(0.24, 0.24), TIMBER)
-		kit.box("stone", Vector3(x, 0.15, 0), Vector3(0.6, 0.34, 0.6), STONE)
-		kit.beam(Vector3(x, 2.3, 0), Vector3(x * 1.3, 2.95, 0), Vector2(0.12, 0.12), TIMBER)
-	for board in 7:
-		kit.box("wood", Vector3(0, 0.95 + board * 0.265, 0.02), Vector3(3.35, 0.255, 0.08), OLD_TIMBER)
-	for level: float in [0.82, 2.72]:
-		kit.beam(Vector3(-1.85, level, 0.08), Vector3(1.85, level, 0.08), Vector2(0.14, 0.13), TIMBER)
+	for x: float in [-1.9, 1.9]:
+		kit.beam(Vector3(x, 0, 0.25), Vector3(x, 3.0, -0.75), Vector2(0.24, 0.24), TIMBER)
+		kit.beam(Vector3(x, 0, -1.3), Vector3(x, 2.4, -0.6), Vector2(0.16, 0.16), TIMBER)
+		kit.box("stone", Vector3(x, 0.15, 0.2), Vector3(0.6, 0.34, 0.6), STONE)
+	var lean := Basis(Vector3.RIGHT, -0.32)
+	for board in 9:
+		var middle := Vector3(0, 0.75, 0.05) + lean * Vector3(0, board * 0.265, 0)
+		kit.box("wood", middle, Vector3(3.7, 0.255, 0.08), OLD_TIMBER, Vector3(-0.32, 0, 0))
+	for level: float in [-0.16, 2.28]:
+		var from := Vector3(-2.0, 0.75, 0.05) + lean * Vector3(0, level, 0.07)
+		kit.beam(from, from + Vector3(4.0, 0, 0), Vector2(0.15, 0.14), TIMBER)
 	for side: float in [1.0, -1.0]:
-		var roof: Array[Vector3] = [Vector3(-2.3 * side, 2.9, 0.95 * side), Vector3(2.3 * side, 2.9, 0.95 * side), Vector3(2.3 * side, 3.75, 0), Vector3(-2.3 * side, 3.75, 0)]
-		kit.shingles(roof, Vector2(0.26, 0.24), TownMasonry.SLATE, 0.08)
-	for sheet in 17:
-		_notice(Vector3(kit.random.randf_range(-1.4, 1.4), kit.random.randf_range(1.15, 2.45), 0.085 + sheet * 0.004))
-	kit.beam(Vector3(0.55, 1.85, 0.12), Vector3(0.62, 2.0, 0.55), Vector2(0.05, 0.05), Color(0.2, 0.1, 0.07))
-	kit.beam(Vector3(0.45, 1.88, 0.3), Vector3(0.75, 1.83, 0.3), Vector2(0.05, 0.05), BRASS, "metal")
-	kit.push(Vector3(1.95, 0, 0.2))
+		var roof: Array[Vector3] = [Vector3(-2.4 * side, 3.0, -0.8 + 0.4 * side), Vector3(2.4 * side, 3.0, -0.8 + 0.4 * side), Vector3(2.4 * side, 3.35, -0.8), Vector3(-2.4 * side, 3.35, -0.8)]
+		kit.shingles(roof, Vector2(0.26, 0.24), TownMasonry.SLATE, 0.04)
+	for sheet in 14:
+		var column := sheet % 7
+		var spot := Vector3((column - 3) * 0.5 + kit.random.randf_range(-0.07, 0.07), 0.55 + int(sheet / 7.0) * 1.0 + kit.random.randf_range(-0.14, 0.14), 0.06 + sheet * 0.004)
+		_notice(Vector3(0, 0.75, 0.05) + lean * spot, lean)
+	kit.push(Vector3(2.15, 0, 0.2))
 	props.lantern(Vector3(0.25, 2.35, 0.25), 2.6, 9.0, true)
-	kit.beam(Vector3(-0.1, 2.75, 0), Vector3(0.35, 2.78, 0.3), Vector2(0.06, 0.06), IRON, "metal")
+	kit.beam(Vector3(-0.1, 2.75, -0.6), Vector3(0.35, 2.78, 0.3), Vector2(0.06, 0.06), IRON, "metal")
 	kit.pop()
-	kit.light(Vector3(-1.2, 2.2, 1.6), CANDLE, 1.0, 5.0)
-	props.crate(Vector3(-2.6, 0, 0.3), 0.7, 25.0)
-	props.sack(Vector3(-2.2, 0, 0.9), 0.55)
-	props.grass(Vector3(1.7, 0, 0.3), 0.7, 70)
-	props.grass(Vector3(-1.7, 0, 0.3), 0.6, 60)
+	kit.light(Vector3(-0.8, 2.6, 2.2), CANDLE, 2.2, 5.0)
+	props.crate(Vector3(-2.8, 0, 0.3), 0.7, 25.0)
+	props.sack(Vector3(-2.5, 0, 0.9), 0.55)
 
 
-func _notice(at: Vector3) -> void:
+func _notice(at: Vector3, lean: Basis) -> void:
 	var size := Vector2(kit.random.randf_range(0.34, 0.6), kit.random.randf_range(0.42, 0.75))
-	var tilt := Basis(Vector3.BACK, kit.random.randf_range(-0.14, 0.14))
-	var paper := kit.vary(Color(0.6, 0.52, 0.37), 0.2)
+	var tilt := lean * Basis(Vector3.BACK, kit.random.randf_range(-0.14, 0.14))
+	var paper := kit.vary(Color(0.78, 0.7, 0.53), 0.2)
 	var curl := func(across: float, down: float) -> Vector3:
 		return Vector3((across - 0.5) * size.x, (0.5 - down) * size.y, pow(down, 3.0) * 0.09)
 	var shape := "notice_%d" % kit.random.randi()

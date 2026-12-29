@@ -945,7 +945,7 @@ countdown.
 
 ## UI (Agent D)
 
-- `scenes/main_menu/main_menu.tscn` — `Control`, `process_mode = ALWAYS`, project start scene: a town at night. Each
+- `scenes/main_menu/main_menu.tscn` — `Control`, `process_mode = ALWAYS`, project start scene: a town at night, seen from above. Each
   building opens a screen; the gear button opens the settings. The top bar shows the saved gold, the best level, the
   save hint and the version. See „Start page town“. Tests: `tests/test_main_menu.tscn`, `tests/test_town.tscn`.
 - `assets/ui/dark_fantasy_theme.tres` — project-wide theme (`gui/theme/custom`). Screens pick a look with
@@ -1051,11 +1051,14 @@ Offers: 3 random, no duplicates, skip maxed-out.
 - **Places are data:** one `TownPlaceDefinition` per building in `data/town/` (name, purpose, `target_scene`, tap area, sign,
   highlight mask, `notice`). `TownView` builds a `TownPlace` button for each, `sort_order` 0 gets the first focus. All areas are in
   pixels of the 1760x960 town picture. `main_menu.gd` maps a `notice` key (`new_items`, `new_pet`) to the text of the red badge.
-- **Framing:** `TownFrame.fit(view_size, insets)` keeps the inner 1280x720 (`SAFE_AREA`) visible on every screen from 4:3 to
-  21:9 and fills the rest with town. Keep every sign and tap area inside `SAFE_AREA`.
-- **The picture is baked, not live 3D:** `tools/town/` builds the town from single stones, shingles and planks and renders it once
+- **Framing:** `TownFrame.fit(view_size, insets)` keeps the inner 1000x720 (`SAFE_AREA`) visible on every screen from 4:3 to
+  21:9, also beside a notch, and fills the rest with town. Keep every sign and tap area inside `SAFE_AREA`.
+- **The picture is baked, not live 3D:** the town is seen from high above (55 degrees down, no sky). `tools/town/` builds it from single stones, shingles and planks and renders it once
   with Forward+. The phone draws only 2D layers: `town.webp` (colour), `town_light.webp` (fire and window light, for the flicker),
-  `town_depth.png` (red = distance for mist and walkers, green = cloth that sways) and one `place_<id>.png` mask per building.
+  one `place_<id>.png` mask per building. Mist, smoke, sparks, crows and walkers are drawn on top. Walkers have no depth, so keep
+  their straight ways (`TownWalker`) on open streets.
+- **Layout:** `town_scene.gd` holds the buildings, houses and walls, `town_land.gd` the ground, streets, trails and river. Keep the
+  buildings apart, none may hide another; 1 m is about 17.5 px across and 14 px in depth.
 - **Bake again** after changing `tools/town/`: run `tools/town/bake_town.tscn` with `--rendering-method forward_plus -- final`
   (without `final`: quick preview, `picture`: colour layer only) and `tools/town/bake_props.tscn`. Both write to `res://out/`; copy
   the files to `assets/town/` and the printed `PLACE` rectangles to `highlight_area`. Both webp files are imported as lossy.

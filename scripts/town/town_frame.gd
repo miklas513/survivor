@@ -2,7 +2,7 @@ extends RefCounted
 class_name TownFrame
 
 const PICTURE_SIZE := Vector2(1760.0, 960.0)
-const SAFE_AREA := Rect2(240.0, 120.0, 1280.0, 720.0)
+const SAFE_AREA := Rect2(380.0, 120.0, 1000.0, 720.0)
 
 
 static func fit(view_size: Vector2, insets := Vector4.ZERO) -> Transform2D:

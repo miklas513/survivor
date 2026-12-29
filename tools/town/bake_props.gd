@@ -3,23 +3,24 @@ extends Node
 const TownKit := preload("res://tools/town/town_kit.gd")
 const TownProps := preload("res://tools/town/town_props.gd")
 const PLAQUE_SIZE := Vector2(4.4, 1.5)
-const FIGURE_SIZE := Vector2(1.3, 2.3)
+const FIGURE_SIZE := Vector2(1.5, 2.1)
 const PLAQUE_DENSITY := 60.0
-const FIGURE_DENSITY := 100.0
+const FIGURE_DENSITY := 44.0
+const VIEW_FROM_ABOVE := 55.0
 const OUTPUT := "res://out/"
 const BOARD := Color(0.23, 0.165, 0.115)
 const IRON := Color(0.3, 0.29, 0.28)
 
 
 func _ready() -> void:
-	await _bake("plaque", PLAQUE_SIZE, PLAQUE_DENSITY, _build_plaque)
-	await _bake("walker_1", FIGURE_SIZE, FIGURE_DENSITY, _build_walker.bind(0))
-	await _bake("walker_2", FIGURE_SIZE, FIGURE_DENSITY, _build_walker.bind(2))
+	await _bake("plaque", PLAQUE_SIZE, PLAQUE_DENSITY, _build_plaque, 0.0)
+	await _bake("walker_1", FIGURE_SIZE, FIGURE_DENSITY, _build_walker.bind(0), VIEW_FROM_ABOVE)
+	await _bake("walker_2", FIGURE_SIZE, FIGURE_DENSITY, _build_walker.bind(2), VIEW_FROM_ABOVE)
 	_save_mist()
 	get_tree().quit()
 
 
-func _bake(layer: String, size: Vector2, density: float, build: Callable) -> void:
+func _bake(layer: String, size: Vector2, density: float, build: Callable, pitch: float) -> void:
 	var view := SubViewport.new()
 	view.size = Vector2i(size * density)
 	view.transparent_bg = true
@@ -30,7 +31,8 @@ func _bake(layer: String, size: Vector2, density: float, build: Callable) -> voi
 	var camera := Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = size.y
-	camera.position = Vector3(0.0, 0.0, 6.0)
+	camera.rotation_degrees.x = -pitch
+	camera.position = camera.basis.z * 6.0
 	view.add_child(camera)
 	var sun := DirectionalLight3D.new()
 	sun.look_at_from_position(Vector3(-2.0, 5.0, 4.0), Vector3.ZERO)
@@ -77,7 +79,7 @@ func _build_plaque(kit: TownKit) -> void:
 
 func _build_walker(kit: TownKit, cloak: int) -> void:
 	var props := TownProps.new(kit)
-	var foot := Vector3(0.0, -FIGURE_SIZE.y * 0.5 + 0.08, 0.0)
+	var foot := Vector3(0.0, -0.9, 0.0)
 	props.person(foot, 1.85, 75.0, cloak)
 	if cloak == 0:
 		kit.beam(foot + Vector3(0.42, 0, 0.1), foot + Vector3(0.36, 2.0, 0.1), Vector2(0.05, 0.05), BOARD)

@@ -33,7 +33,7 @@ Each scene prints a `TEST_<AREA> OK` line on success. `tests/helpers/` holds dum
 ## Layout
 
 ```
-scenes/main_menu/ start scene: a town whose buildings open the other screens
+scenes/main_menu/ start scene: a town seen from above whose buildings open the other screens
 scenes/game/      main game scene (world, spawner, HUD)
 scenes/player/    player character scene
 scenes/enemies/   enemy scenes

@@ -14,7 +14,7 @@ uniform float edge_wear = 0.0;
 uniform float streaks = 0.0;
 uniform float moss = 0.0;
 uniform float wetness = 0.0;
-uniform float sway = 0.0;
+uniform float turf = 0.0;
 uniform float sheen = 0.0;
 uniform vec3 moss_color : source_color = vec3(0.16, 0.19, 0.09);
 
@@ -71,6 +71,12 @@ void fragment() {
 
 	vec3 color = COLOR.rgb;
 	color *= mix(1.0, 0.35 + height * 1.35, contrast);
+	if (turf > 0.0) {
+		float green = smoothstep(0.0, 0.05, COLOR.g - COLOR.r) * turf;
+		float blades = value_noise(world * vec3(8.5, 1.0, 3.6)) * 0.6 + value_noise(world * vec3(15.0, 1.0, 6.0) + 9.0) * 0.4;
+		float grit = value_noise(world * vec3(6.5, 1.0, 7.5) + 5.0);
+		color *= mix(0.6 + grit * 0.75, 0.3 + blades * 1.4, green);
+	}
 	float broad = fbm(world * 0.55);
 	color *= 0.62 + broad * 0.78;
 	float tint = fbm(world * 0.9 + 31.0);
@@ -93,11 +99,10 @@ void fragment() {
 	if (bake_pass > 0) {
 		int place = int(info.x * 8.0 + 0.5);
 		vec3 place_bits = vec3(float(place & 1), float((place >> 1) & 1), float((place >> 2) & 1));
-		vec3 depth = vec3(clamp(-VERTEX.z / 160.0, 0.0, 1.0), sway, 0.0);
 		ALBEDO = vec3(0.0);
 		SPECULAR = 0.0;
 		ROUGHNESS = 1.0;
 		METALLIC = 0.0;
-		EMISSION = bake_pass == 1 ? place_bits : depth;
+		EMISSION = place_bits;
 	}
 }
