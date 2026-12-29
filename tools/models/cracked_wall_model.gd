@@ -1,37 +1,42 @@
 extends RefCounted
 
-const LENGTH := 9.6
-const COLUMNS := 8
-const ROWS := 3
-const STONE := Color(0.62, 0.55, 0.56)
-const DARK_STONE := Color(0.48, 0.42, 0.45)
-const PALE_STONE := Color(0.74, 0.67, 0.64)
-const CRACK := Color(1.0, 0.6, 0.25)
-const MISSING_TOP: Array[int] = [2, 5, 6]
+const StoneBuilder := preload("res://tools/models/stone_builder.gd")
+const Cell := StoneBuilder.Cell
+const SIDES: Array[float] = [-1.0, 1.0]
+const LENGTH := 9.7
+const THICKNESS := 0.76
+const HEIGHTS: Array[float] = [1.74, 1.50, 1.12, 1.56, 1.78, 1.20, 0.92, 1.48]
+const CRACK_PLACES: Array[Vector2] = [Vector2(-3.0, 1.25), Vector2(-0.35, 1.45), Vector2(2.05, 1.05)]
+const EMBER := Color(1.0, 0.92, 0.85)
+const FALLEN_STONES := 12
+
+var _random := RandomNumberGenerator.new()
 
 
-func build(builder: RefCounted) -> void:
-	var colors: Array[Color] = [STONE, PALE_STONE, DARK_STONE]
-	var size := Vector3(LENGTH / COLUMNS, 0.62, 0.92)
-	for column in COLUMNS:
-		var x := (column + 0.5) * size.x - LENGTH * 0.5
-		for row in ROWS:
-			if row == ROWS - 1 and column in MISSING_TOP:
-				continue
-			var lean := Vector3(0.0, 4.0 * ((column + row) % 3 - 1), 3.0 * ((column * 2 + row) % 3 - 1))
-			var place := Vector3(x, (row + 0.5) * size.y, 0.06 * ((column + row) % 3 - 1))
-			builder.add_box(place, size - Vector3.ONE * 0.08, colors[(column + row * 2) % 3], lean)
-	for side in [-1.0, 1.0]:
-		_add_crack(builder, Vector3(-1.4, 0.95, 0.5 * side))
-		_add_crack(builder, Vector3(2.2, 0.8, 0.5 * side))
-		for stone in 4:
-			var place := Vector3(-3.6 + stone * 2.3, 0.12, (0.75 + 0.1 * (stone % 2)) * side)
-			builder.add_blob(place, Vector3(0.26, 0.2, 0.22), colors[stone % 3], 5)
+func build(builder: StoneBuilder) -> void:
+	_random.seed = 31
+	var width := LENGTH / HEIGHTS.size()
+	for index in HEIGHTS.size():
+		var x := -LENGTH * 0.5 + width * (index + 0.5)
+		var turn := Vector3(_random.randf_range(-3.0, 3.0), _random.randf_range(-5.0, 5.0), _random.randf_range(-3.0, 3.0))
+		builder.add_block(Vector3(x, HEIGHTS[index] * 0.5, 0.0), Vector3(width + 0.03, HEIGHTS[index], THICKNESS), turn, _shade(), 0.05)
+		builder.add_block(Vector3(x + _random.randf_range(-0.3, 0.3), HEIGHTS[index] + 0.10, _random.randf_range(-0.08, 0.08)), Vector3(_random.randf_range(0.45, 0.75), 0.26, 0.62), turn * 3.0, _shade(), 0.05)
+	builder.add_block(Vector3(0.0, 0.13, 0.0), Vector3(LENGTH, 0.26, 0.98), Vector3.ZERO, 0.8, 0.08)
+	for stone in FALLEN_STONES:
+		var place := Vector3(_random.randf_range(-4.4, 4.4), 0.11, SIDES[stone % 2] * _random.randf_range(0.46, 0.58))
+		builder.add_block(place, Vector3(0.34, 0.24, 0.26), Vector3(_random.randf_range(-25.0, 25.0), _random.randf_range(0.0, 90.0), 0.0), _shade(), 0.04)
+	for side in SIDES:
+		for crack in CRACK_PLACES:
+			_add_crack(builder, crack.x * side, crack.y, side)
 
 
-func _add_crack(builder: RefCounted, center: Vector3) -> void:
-	var glow: Color = builder.glowing(CRACK)
-	builder.add_box(center + Vector3(0.0, 0.4, 0.0), Vector3(0.1, 0.62, 0.1), glow, Vector3(0.0, 0.0, 28.0))
-	builder.add_box(center, Vector3(0.1, 0.5, 0.1), glow, Vector3(0.0, 0.0, -35.0))
-	builder.add_box(center - Vector3(0.0, 0.4, 0.0), Vector3(0.1, 0.55, 0.1), glow, Vector3(0.0, 0.0, 22.0))
-	builder.add_box(center + Vector3(0.3, 0.1, 0.0), Vector3(0.08, 0.5, 0.1), glow, Vector3(0.0, 0.0, -70.0))
+func _shade() -> float:
+	return _random.randf_range(0.78, 1.12)
+
+
+func _add_crack(builder: StoneBuilder, x: float, height: float, side: float) -> void:
+	var z := (THICKNESS * 0.5 + 0.075) * side
+	var across := Vector3(height * 0.36 * side, 0.0, 0.0)
+	var low := Vector3(x, 0.20, z)
+	var high := Vector3(x, 0.20 + height, z)
+	builder.add_card(Cell.CRACK, [low - across, low + across, high + across, high - across], EMBER)

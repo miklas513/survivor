@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/scenery_sculpted.gdshader" id="1_u6yeq"]
+[ext_resource type="Texture2D" path="res://assets/models/sculpted/castle_remains_color.webp" id="2_qeary"]
+[ext_resource type="Texture2D" path="res://assets/models/sculpted/castle_remains_form.webp" id="3_ukg0r"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_u6yeq")
+shader_parameter/bob_height = null
+shader_parameter/flaps_per_stride = null
+shader_parameter/color_map = ExtResource("2_qeary")
+shader_parameter/form_map = ExtResource("3_ukg0r")
+shader_parameter/brightness = 1.2
+shader_parameter/flash_glow = null
+shader_parameter/eye_glow = 1.8
+shader_parameter/rim_color = null
+shader_parameter/rim_strength = null
+shader_parameter/hero_glow = null
+shader_parameter/sky_color = null

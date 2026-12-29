@@ -45,7 +45,7 @@ Use these instead of writing the same logic again:
 - `AutoWeapon`: base class of the three weapons (level, player multipliers, aiming, projectile fan).
 - `CardBuilder`: styled cards, labels and buttons for the menu screens.
 - `TimeFormat.minutes_and_seconds(total_seconds)`: `MM:SS` text.
-- `scripts/bosses/boss_telegraphs.gd`: attack markers and spike effects of the Forest King.
+- `scripts/bosses/boss_telegraphs.gd`: attack markers, spikes and rage ring of all bosses.
 
 ## Autoload: `RunManager` (`res://scripts/managers/run_manager.gd`, owned by Agent D)
 
@@ -460,15 +460,16 @@ draw call plus its shadow.
   `stride_radians_per_meter` sets the step length; larger creatures use smaller values.
 - `assets/materials/creature.tres` is only for built models. Godot primitives lack the swing data and would be drawn
   distorted. Headless tests cannot detect this, so check a new model in the real renderer.
-- Scenery outside the forest uses `scenery.tres`, which shows the vertex colours of built models.
+- Scenery of maps without the new look uses `scenery.tres`, which shows the vertex colours of built models.
 
-### Sculpted models (heroes, gear, pets, projectiles, forest creatures)
+### Sculpted models (heroes, gear, pets, projectiles, creatures of the finished maps)
 
 The detailed look comes from sculpted models: rounded shapes with a baked colour picture and a baked relief picture.
+How to give a whole map this look: `docs/MAP_LOOK_GUIDE.md`. `tools/capture/look.sh` wraps all build, bake and picture commands.
 
 - A recipe (`tools/sculpt/subjects/<name>.gd`, `gear/<hero>_gear.gd` or `sheets/projectiles.gd`) describes a body as `Sculpture` pieces
   (`egg`, `limb`, `path`, `block`, `hoop`, `blade`, `skirt`), each with a surface (skin, metal, cloth, fur …) and a colour. Shared parts:
-  `tools/sculpt/parts/hero_recipe.gd`, `canine_recipe.gd`, `tools/sculpt/gear/gear_recipe.gd`, `robed_gear.gd`.
+  `tools/sculpt/parts/hero_recipe.gd`, `canine_recipe.gd`, `armored_knight.gd`, `demon.gd`, `wraith.gd`, `broken_column.gd`, `tools/sculpt/gear/gear_recipe.gd`, `robed_gear.gd`.
 - **Build in three steps**, `<names>` separated by spaces:
   1. `godot --headless --path . -s res://tools/build_sculptures.gd -- <names>` writes the mesh with its joints.
   2. `godot --path . --rendering-method forward_plus res://tools/sculpt/bake_sculptures.tscn -- [draft] <names>` needs a renderer and writes
@@ -489,6 +490,11 @@ The detailed look comes from sculpted models: rounded shapes with a baked colour
 - **Projectiles, XP crystals, health orbs** share one picture. A material differs only in `tint`, `light` and `edge_glow`.
 - **Danger zones** use `danger.tres` (`color`, `half_size`, `progress`, `is_round`): the fill reaches the edge when the blow lands. The size on screen is the size of the hit.
 - **Health bars** of enemies appear with the first damage (`health_bar.tres`, instance parameter `share`).
+- **Recipe extras:** `get_look()` returns material values of the body, `get_shader()` another shader (`creature_spirit`, `scenery_sculpted`).
+- **Auras** of elites, minibosses and an enraged boss are rune rings (`aura_elite.tres`, `aura_miniboss.tres`, `aura_rage.tres`). They only mark, they never hurt.
+- **View on the hero:** foliage, `stonework` and `scenery_sculpted` include `clear_view.gdshaderinc` and turn see-through between camera and hero. Collision stays.
+- **Stonework:** `tools/build_stonework.gd` builds walls and `castle_floor_*` with `stone_builder.gd` from one repeating sheet (`castle_stone.tres`).
+- **Floors:** `map_floor.gdshader` mixes two baked sheets per map (`forest_floor.tres`, `castle_floor.tres`). Sheets come from `tools/sculpt/bake_sheets.tscn`.
 - **Forest plants:** `tools/build_plants.gd` builds trees, thickets and `ground_cover_*` from `forest_plants.webp`. Ground cover never blocks and stays below 0.75 m.
   `GroundCover.accent` places a scene (light shafts in the forest) on some chunks.
 
@@ -941,7 +947,7 @@ func force_attack(kind: StringName) -> void   # spikes / charge / summon / rage 
 Attacks: **spikes** (red discs, first on the player's position, hit only if the player stays inside),
 **charge** (red line telegraph, one hit, then recovery), **summon** (green disc, three skeletons), and
 **rage** below 50 % HP (orange disc, +40 % speed, +25 % contact damage, +15 % charge speed, faster attack
-interval, aura). Telegraphs are unshaded emissive transparent primitives under a top-level `Telegraphs`
+interval, aura). Telegraphs use `danger.tres`, spikes the sculpted `boss_spike.res`, both under a top-level `Telegraphs`
 node. Summoned skeleton deaths report `skeleton` to `QuestManager` and `RunManager`. Death registers the
 boss kill, emits `boss_died` and calls `RunManager.end_run(true)`.
 

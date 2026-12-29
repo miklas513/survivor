@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="ArrayMesh" path="res://assets/models/cracked_wall.res" id="model"]
-[ext_resource type="Material" path="res://assets/materials/creature.tres" id="material"]
+[ext_resource type="Material" path="res://assets/materials/castle_stone.tres" id="material"]
 [ext_resource type="Script" path="res://scripts/hazards/bursting_obstacle.gd" id="script"]
 [ext_resource type="Script" path="res://scripts/hazards/blast.gd" id="blast"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/danger_circle.tscn" id="circle"]

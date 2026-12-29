@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/castle_remains.res" id="1_model"]
+[ext_resource type="Material" path="res://assets/materials/candle_glow.tres" id="2_glow"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_glow"]
+material = ExtResource("2_glow")
+size = Vector2(6, 6)
+
+[node name="CastleRemains" type="Node3D"]
+
+[node name="Remains" type="MeshInstance3D" parent="."]
+position = Vector3(2.6, 0, -2.2)
+rotation_degrees = Vector3(0, 25, 0)
+scale = Vector3(1.25, 1.25, 1.25)
+cast_shadow = 0
+mesh = ExtResource("1_model")
+
+[node name="Glow" type="MeshInstance3D" parent="."]
+position = Vector3(2.6, 0.05, -2.2)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_glow")

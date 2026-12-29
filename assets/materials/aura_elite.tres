@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/aura.gdshader" id="1_shader"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_embers"]
+noise_type = 2
+seed = 9
+frequency = 0.06
+fractal_type = 0
+cellular_return_type = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_embers"]
+width = 64
+height = 64
+generate_mipmaps = true
+seamless = true
+noise = SubResource("FastNoiseLite_embers")
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/cracks = SubResource("NoiseTexture2D_embers")
+shader_parameter/color = Color(1, 0.58, 0.16, 1)
+shader_parameter/strength = 0.45

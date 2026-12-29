@@ -1,0 +1,24 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/creature_spirit.gdshader" id="1_masel"]
+[ext_resource type="Texture2D" path="res://assets/models/sculpted/ghost_color.webp" id="2_yl3l5"]
+[ext_resource type="Texture2D" path="res://assets/models/sculpted/ghost_form.webp" id="3_sfil7"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_masel")
+shader_parameter/bob_height = null
+shader_parameter/flaps_per_stride = null
+shader_parameter/color_map = ExtResource("2_yl3l5")
+shader_parameter/form_map = ExtResource("3_sfil7")
+shader_parameter/brightness = 1.25
+shader_parameter/flash_glow = null
+shader_parameter/eye_glow = 1.6
+shader_parameter/rim_color = null
+shader_parameter/rim_strength = null
+shader_parameter/hero_glow = null
+shader_parameter/sky_color = null
+shader_parameter/fade_top = null
+shader_parameter/fade_bottom = null
+shader_parameter/veil_color = null
+shader_parameter/veil_strength = null

@@ -52,9 +52,7 @@ const SUMMON_MARKER_COLOR := Color(0.35, 1.0, 0.35, 0.28)
 const SUMMON_MARKER_RADIUS := 2.4
 const RAGE_MARKER_COLOR := Color(1.0, 0.35, 0.05, 0.4)
 const RAGE_MARKER_RADIUS := 2.8
-const RAGE_AURA_COLOR := Color(1.0, 0.4, 0.05, 0.3)
 const RAGE_AURA_RADIUS := 2.2
-const RAGE_AURA_HEIGHT := 0.06
 
 @export var display_name: String = "Der Waldkönig"
 @export var max_health: float = 4000.0
@@ -552,8 +550,7 @@ func _horizontal_offset(target: Vector3) -> Vector3:
 
 
 func _add_rage_aura() -> void:
-	var aura := MeshInstance3D.new()
+	var aura: MeshInstance3D = _telegraphs.create_aura(RAGE_AURA_RADIUS)
 	aura.name = "RageAura"
-	aura.mesh = _telegraphs.create_disc_mesh(RAGE_AURA_RADIUS, RAGE_AURA_HEIGHT, RAGE_AURA_COLOR)
 	add_child(aura)
 	aura.position = Vector3(0.0, 0.05, 0.0)

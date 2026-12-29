@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://assets/materials/forest_floor.gdshader" id="1_shader"]
+[ext_resource type="Shader" path="res://assets/materials/map_floor.gdshader" id="1_shader"]
 [ext_resource type="Texture2D" path="res://assets/materials/forest/forest_litter.webp" id="2_litter"]
 [ext_resource type="Texture2D" path="res://assets/materials/forest/forest_moss.webp" id="3_moss"]
 [ext_resource type="Texture2D" path="res://assets/materials/forest/forest_form.webp" id="4_form"]

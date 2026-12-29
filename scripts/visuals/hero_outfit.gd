@@ -9,8 +9,9 @@ const STEEL := Color(0.74, 0.76, 0.80)
 const COVERS_HEAD := &"covers_head"
 const HELMET := &"helmet"
 const STEEL_SHARE := 0.93
-const TRIM_STEEL_SHARE := 0.5
-const GEM_LIGHTENING := 0.25
+const TRIM_STEEL_SHARE := 0.35
+const TRIM_DARKENING := 0.32
+const GEM_DARKENING := 0.12
 const GEM_GLOW := 0.4
 
 var _catalog: EquipmentCatalog
@@ -66,15 +67,13 @@ func _paint(roles: PackedColorArray, item: EquipmentItem) -> PackedColorArray:
 	var rarity := _catalog.get_rarity(item.rarity)
 	var accent := _catalog.get_accent_color(item)
 	var plate := accent.lerp(STEEL, STEEL_SHARE) * rarity.brightness
-	var gem := accent.lightened(GEM_LIGHTENING)
+	var trim := rarity.color.lerp(STEEL, TRIM_STEEL_SHARE).darkened(TRIM_DARKENING)
+	var gem := accent.darkened(GEM_DARKENING)
 	var colors := PackedColorArray()
 	for role in roles:
 		var is_trim := role.g
 		var is_gem := role.b
-		var color := (
-			plate.lerp(rarity.color.lerp(STEEL, TRIM_STEEL_SHARE), is_trim).lerp(gem, is_gem)
-			* role.r
-		)
+		var color := plate.lerp(trim, is_trim).lerp(gem, is_gem) * role.r
 		color.a = 1.0 - maxf(is_gem * GEM_GLOW, is_trim * rarity.glow)
 		colors.append(color if role.a > 0.5 else Color.WHITE)
 	return colors

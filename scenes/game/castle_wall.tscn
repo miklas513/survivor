@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="ArrayMesh" path="res://assets/models/castle_wall.res" id="1_model"]
-[ext_resource type="Material" path="res://assets/materials/scenery.tres" id="2_material"]
+[ext_resource type="Material" path="res://assets/materials/castle_stone.tres" id="2_material"]
 
 [sub_resource type="BoxShape3D" id="solid"]
 size = Vector3(10.2, 2.2, 1.1)

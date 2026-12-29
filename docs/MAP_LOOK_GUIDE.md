@@ -1,0 +1,150 @@
+# How to give a map the dark medieval look
+
+For whoever does the next map. Goal: grim, detailed, medieval dark fantasy that reads on a phone. Never cute, never empty, never a flat colour.
+Technical contract: `docs/CONTRACTS.md`, "Sculpted models". Finished examples: Cursed Forest, Haunted Castle.
+
+## Rules that never bend
+
+- No gameplay change: collision shapes, footprints, speeds, reach, damage, spawn and timing stay exactly the same.
+- One draw call per creature plus its shadow. One light with shadow. No new lights per object, glow is painted.
+- Never open a game window on the owner's PC. Render only in the sandbox VM. Headless runs are fine.
+- Never touch the real save: `look.sh` and the capture scenes use their own data folder.
+- No comments in code. Every new file needs its `.uid` or `.import` committed. Delete `out/` before you commit.
+
+## Order of work
+
+1. Read the map scene, `data/maps/<map>.tres`, `data/enemies/<map>/`, the boss and the old recipes in `tools/models/`. Write down size, height and colours.
+2. Take the BEFORE pictures (same `at`, same shots, keep them).
+3. Give every enemy one clear silhouette and one colour before you build anything (table below).
+4. Build all bodies, bake as `draft`, look at one line-up. Fix shapes. Then bake in full quality.
+5. Ground sheets, then walls and scenery, then cover, then light and fog. Look at the ground without creatures first.
+6. At least four rounds in the real game view: calm, crowd, miniboss, boss, effects, hero behind a wall.
+7. Tests, `docs/CONTRACTS.md`, `docs/ROADMAP.md`, this guide, full suite, local commit.
+
+## Commands
+
+`tools/capture/look.sh` wraps everything. `RENDER` is the script that renders a scene in the sandbox VM
+(`<project> <scene> <output folder> <size>`), `SHOTS` is a folder outside the project.
+
+| Command | What it does |
+|---|---|
+| `look.sh mesh <names>` | recipe to mesh, about 10 to 30 s each, three at once |
+| `look.sh draft <names>` / `bake <names>` | paints the pictures, imports them, puts the material on the mesh |
+| `look.sh dress <names>` | only writes the material again (after changing `get_look()`) |
+| `look.sh sheets <folder> <sheets>` | ground and wall pictures to `assets/materials/<folder>/` |
+| `look.sh stone` | walls and floor cover from `stone_builder.gd` |
+| `look.sh run <folder> map=<id> at=<x,z> attack=<kind> <shots>` | game pictures; shot `name` or `name:hero` |
+| `look.sh line file=<name> floor=<material> gap=2.6 size=1.3 turns=20,200 <subjects>` | line-up of enemies, bosses, scenery; heroes as `knight:dragon_slayer:epic` |
+
+- Shots: `calm`, `crowd` (64 enemies), `miniboss`, `boss`, `strike` (blow lands), `effects` (weapons, flash, bars), `hero`, `scenery` (low camera), `preview`.
+- Each `run` prints `STAT`: triangles, draw calls and texture memory. Write them down each round.
+- Bake at most about ten subjects per call, the sandbox stops after 90 s. Anything over two minutes belongs in the background.
+- `godot --headless --path . --check-only --script <file>` finds typing errors before a slow render does.
+
+## What there is to reuse
+
+**Bodies** (`tools/sculpt/parts/`): extend, set variables in `_init()`, override single parts.
+
+| Part | Variables | Used by | Meant for |
+|---|---|---|---|
+| `armored_knight.gd` | steel, trim, cloth, glow, blade, size; `add_head`, `add_weapons` | haunted armor, executioner | shadow, frost and hell knight, tomb guard |
+| `demon.gd` | skin, limbs, horn, glow, surface, bulk, stoop, wing_span, has_horns; `add_clothes` | ghoul, gargoyle | fire imp, demon brute, void brute |
+| `wraith.gd` | cloth, shroud, bone, glow, size; `add_face` | ghost | shade |
+| `canine_recipe.gd` | fur, eye, size, bushiness, ruff; `add_extras` | fox, wolf | shadow hound, frost wolf, hellhound, jackal |
+| `subjects/skeleton.gd` | bone, rag, rust, eye, size; `_add_equipment` | skeleton, champion, warlord | mummy as a start |
+| `broken_column.gd` | stone, dark | castle column | sand column |
+| `subjects/shadow_bat.gd`, `rat.gd` | constants | bat (also cave bat), rat | other small beasts |
+| `hero_recipe.gd` | see file | heroes | humans |
+
+**Sculpture API:** `paint(surface, colour, relief)`, `melt(radius)` joins pieces softly, `refine(share)` more triangles for heads, `swing_from`, `bend_from`,
+`drape_from`, `flap_from`, `bob_with_steps`, `stop_moving`, `place(transform)`, `scale_everything(size)` for the whole body. Shapes: `egg`, `limb`, `path`,
+`block`, `hoop`, `blade`, `skirt`, `carve`. A recipe may have `get_look()` (material values) and `get_shader()` (`creature_spirit`, `scenery_sculpted`).
+
+**Shaders:** `map_floor` (two sheets, wet and blood spots, moonlight patches, mist, hero light), `stonework` (walls and cover: picture with opacity,
+relief, glow, metal, damp foot), `creature_spirit` (ghosts, fading hem), `scenery_sculpted` (sculpted obstacles that open up for the hero),
+`aura` (rune ring: `aura_elite`, `aura_miniboss`, `aura_rage`), `candle_glow`, `light_shaft`, `danger`.
+**Obstacles that can hide the hero** must include `clear_view.gdshaderinc` and discard on `is_hiding_hero(...)`.
+
+**Builders:** `stone_builder.gd` (`add_block` with bevel, `add_card`, `add_flat_card`, `add_cloth`, `add_rod`) for long walls and floor cover;
+`plant_builder.gd` for plants. Sculpt compact things (columns, skull heaps), build long things from blocks with a repeating sheet: a 512 picture on a 10 m wall is mush.
+`GroundCover.accent` puts one special scene on a third of the chunks.
+
+## Budgets
+
+- Common enemy 1000 to 1500 triangles, winged or elite up to 1700, champion and miniboss 2000 to 2400, boss 3300, column 900, wall 1100, cover chunk 600 (stone) to 1550 (plants).
+- Pictures 256² for enemies, 512² for bosses, minibosses and champions, 1024² for ground and wall sheets (at most five per map).
+- A crowd picture should stay near 130k + 120k shadow triangles, 140 + 105 draw calls. Texture memory grows about 9 MB per finished map.
+
+## Palette and light
+
+| | Cursed Forest | Haunted Castle |
+|---|---|---|
+| Ground | dark brown, moss | cold grey flagstone, rubble |
+| Accent | moonlight shafts | candles, dried blood, red cloth |
+| Sun | (0.78, 0.87, 1) × 1.85, angle −55/−35 | (0.84, 0.88, 1) × 1.85, angle −52/30 |
+| Ambient | (0.50, 0.60, 0.80) × 0.62 | (0.52, 0.58, 0.76) × 0.62 |
+| Fog, 15 to 42 m, 0.6 | (0.15, 0.20, 0.235) | (0.135, 0.15, 0.20) |
+
+- Shared: filmic tonemap, shadow opacity 0.9, one shadow split, 42 m shadow distance.
+- Recipe: dark, slightly desaturated ground; enemies one step lighter; the hero lightest and in warm light. One warm accent against cold light.
+- Paint ground sheets in linear colour between 0.03 and 0.13. Judge them in the game, not in the picture viewer: light and ambient add a lot.
+
+## Grown-up instead of toy-like
+
+- Human proportions: head about 1/7 of the height, long limbs, visible neck, hands with fingers or claws. Big head and big eyes mean toy.
+- Small glowing eyes deep in carved sockets. Teeth and claws thin and pointed.
+- Mixed surfaces on every body: metal beside cloth beside skin. Rust, rags, blood, patina. No pure colours, no even colour.
+- Broken outline: horns, spikes, torn hems, uneven stones. Nothing perfectly straight, round or mirrored in scenery.
+- Glow is rare and small. If everything glows, it is a toy again.
+- No flat coloured discs, cones or boxes as effects. Use `aura`, `danger`, a sculpted spike, sculpted rubble.
+
+## Readability
+
+- Every enemy type differs in at least two of: outline, size, brightness, colour. Test it with the `crowd` shot at half size.
+- An enemy must not have the colour of its ground (grey gargoyles on grey stone vanished, sandstone with ember cracks works).
+- Danger zones stay the brightest thing on screen. Red ground decoration must be darker and never round and bright.
+- Cover that does not block stays below 0.75 m, better 0.4 m, and must not look like an obstacle. Obstacles get pale tops.
+- The size a player sees must fit the collision: see `_check_is_fair` in `tests/test_sculpted_models.gd`. Wings do not count as body.
+
+## Mistakes already made
+
+- After `carve` the paint is still `VOID`. Always `paint` again, or the next piece is black.
+- `SKIN` with relief 0.7 or more looks like wool in game light. Bare skin 0.4, pale faces 0.12.
+- `STONE` grows moss on top with relief above 0.35. Use 0.35 for creatures, about 0.6 for columns.
+- Godot wants front faces clockwise. Walls that look hollow have the wrong winding.
+- Dark, even, straight joints look like a comic outline. Thin joints, bent lines, joint colour close to the stone.
+- Thin rings and chains (below about 1.5 cells) break apart. Make them thicker or leave them out.
+- `get_look()` applies to the body only, not to gear. A brighter body picture must not burn out the steel.
+- A full hit flash on a 10 m wall blinds the player. `stonework` uses 40 %.
+- Additive light turns pink on violet ground. Give candle light a yellow tone.
+- `material_override` on `Body` hides the baked material: leave it empty.
+- Bent bodies need the joint depth in `swing_from`, or arms leave the shoulder.
+
+## How to judge a render
+
+Look at the picture at half size first: do I find the hero in one second, can I name every enemy type, is the danger clear? Then at full size: is there an empty
+or perfectly even area, does anything repeat in rows, does anything look like plastic? Then compare with BEFORE. Name three faults per round and fix them.
+
+## Lessons per map
+
+**Cursed Forest and heroes**
+- Helped: one recipe language for all bodies, two ground sheets mixed by noise, light around the hero, brighter material for heroes than for enemies.
+- Cost time: bald spots behind hair, gloves flickering inside sleeves, too many pale stumps, danger zones hidden by plants.
+- Next time: bake drafts first, check backs and heads from above, decide colours for the whole crowd at once.
+
+**Haunted Castle**
+- Helped: shared bodies with variables (ten creatures from four parts and the skeleton), all bodies in one draft bake, the wall sheet with a strip of extras (cloth, crack, bones, carpet) for a whole map in one material.
+- Cost time: ground first far too bright and violet, wrong winding of the blocks, gargoyles invisible on stone, a woolly ghoul.
+- Next time: set light and fog before you paint the ground, start with the crowd colours, write the test entry together with the recipe.
+
+## Still old
+
+Delete an entry when it is done. Old recipes live in `tools/models/`, old materials are `creature.tres`, `scenery.tres` and `*_ground.tres`.
+
+- **Shadow Realm:** shade, shadow hound, void spider, void brute, shadow knight, soul eater, boss shadow lord; shadow lantern, void crystal, shadow tree, violet and cyan rift, darkness, `shadow_floor`, `shadow_ground`.
+- **Forgotten Mine:** (its cave bat is already new) crystal spider, stone golem, crystal golem, mine warden, boss crystal queen; mine wall, explosive barrel, rock pillar, crystal cluster, mine cart, `mine_floor`, `mine_ground`.
+- **Frozen Lands:** frost wisp, frost wolf, yeti, frost knight, yeti chief, boss frost dragon; ice lake, ice pillar, snow pine, frozen rock, ice spire, `ice_floor`, `ice_ground`.
+- **Poison Swamp:** toad, mosquito, bog spider, bog troll, treant, elder treant, boss hydra; mud pool, toxic pool, spore pod, mangrove, mossy rock, `swamp_floor`, `swamp_ground`.
+- **Desert Tombs:** scarab, locust, mummy, jackal, tomb guard, sphinx golem, boss pharaoh; ruin wall, spike trap, sandstorm, obelisk, sand column, cactus, `desert_floor`, `desert_ground`.
+- **Inferno:** fire imp, flame skull, hellhound, demon brute, hell knight, infernal smith, boss hell lord; lava river, lava pool, stone bridge, basalt pillar, charred tree, `inferno_floor`, `inferno_ground`.
+- **Shared by all maps:** portal, shrine, treasure chest and lid, cursed crystals, goal ring and beam, loot beam, weapon effects in `weapon_effects.gd` (blast sphere, sector, lightning), danger circle colour of breakables.

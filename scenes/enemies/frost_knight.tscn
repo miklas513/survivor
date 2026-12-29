@@ -5,26 +5,15 @@
 [ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="3_body"]
 [ext_resource type="Material" path="res://assets/materials/creature.tres" id="4_creature"]
 [ext_resource type="ArrayMesh" path="res://assets/models/frost_knight.res" id="5_model"]
+[ext_resource type="Material" path="res://assets/materials/aura_elite.tres" id="aura"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_champion"]
 radius = 0.65
 height = 2.4
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aura"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(1, 0.72, 0.2, 0.28)
-emission_enabled = true
-emission = Color(1, 0.62, 0.12, 1)
-emission_energy_multiplier = 1.4
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_aura"]
-top_radius = 1.0
-bottom_radius = 1.0
-height = 0.06
-radial_segments = 24
-rings = 1
-material = SubResource("StandardMaterial3D_aura")
+[sub_resource type="PlaneMesh" id="PlaneMesh_aura"]
+material = ExtResource("aura")
+size = Vector2(2.5, 2.5)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_health"]
 albedo_color = Color(0.95, 0.75, 0.2, 1)
@@ -56,7 +45,7 @@ stride_radians_per_meter = 2.0
 [node name="Aura" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.04, 0)
 cast_shadow = 0
-mesh = SubResource("CylinderMesh_aura")
+mesh = SubResource("PlaneMesh_aura")
 
 [node name="HealthBar" type="Node3D" parent="."]
 position = Vector3(0, 3.1, 0)

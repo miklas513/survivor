@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://assets/materials/creature_sculpted.gdshader" id="1_6a3l8"]
+[ext_resource type="Shader" path="res://assets/materials/scenery_sculpted.gdshader" id="1_6a3l8"]
 [ext_resource type="Texture2D" path="res://assets/models/sculpted/dead_tree_color.webp" id="2_u7i6k"]
 [ext_resource type="Texture2D" path="res://assets/models/sculpted/dead_tree_form.webp" id="3_114hc"]
 

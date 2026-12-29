@@ -1,0 +1,255 @@
+extends Node
+
+const OUTPUT := "res://out/"
+const SAVE_PATH := "user://capture.cfg"
+const MAP_PATTERN := "res://data/maps/%s.tres"
+const GAME_SCENE := "res://scenes/game/game.tscn"
+const EQUIPMENT_SCENE := "res://scenes/equipment/equipment.tscn"
+const DEFAULT_MAP := "cursed_forest"
+const DEFAULT_HERO := "mage"
+const OPTION_MARK := "="
+const HEROES: Array[StringName] = [
+	&"knight", &"rogue", &"berserker", &"druid", &"frost_witch", &"necromancer"
+]
+const WEAPONS: Array[StringName] = [
+	&"fireball", &"poison_nova", &"chain_lightning", &"orbit_blades", &"meteor_strike"
+]
+const WEAPON_LEVELS := 4
+const HERO_HEALTH := 9000.0
+const GOLDEN_ANGLE := 2.399963
+const SEED := 4
+
+var _options := {"map": DEFAULT_MAP, "at": "-3,-2", "attack": "spikes"}
+var _game: Node = null
+var _hero: Node3D = null
+var _spawner: Node = null
+var _map: MapDefinition = null
+var _roster: Array[EnemyDefinition] = []
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	DirAccess.make_dir_absolute(OUTPUT)
+	SaveManager.save_path = SAVE_PATH
+	SaveManager.reset_progress()
+	for hero in HEROES:
+		SaveManager.unlock_character(hero)
+	for wish in OS.get_cmdline_user_args():
+		if OPTION_MARK in wish:
+			_options[wish.get_slice(OPTION_MARK, 0)] = wish.get_slice(OPTION_MARK, 1)
+		else:
+			await _shoot(wish)
+	get_tree().quit()
+
+
+func _shoot(wish: String) -> void:
+	var shot := wish.get_slice(":", 0)
+	var hero := wish.get_slice(":", 1) if ":" in wish else DEFAULT_HERO
+	var shooter := "_shoot_" + shot
+	if not has_method(shooter):
+		push_error("capture_run: unknown shot %s" % shot)
+		return
+	await call(shooter, hero)
+
+
+func _start(hero_id: String, wears_gear: bool) -> void:
+	SaveManager.set_selected_character(StringName(hero_id))
+	if wears_gear:
+		_dress(hero_id)
+	seed(SEED)
+	_map = load(MAP_PATTERN % _options.map)
+	RunManager.map = _map
+	_game = (load(GAME_SCENE) as PackedScene).instantiate()
+	add_child(_game)
+	_game.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_hero = get_tree().get_first_node_in_group("player")
+	_hero.max_health = HERO_HEALTH
+	_hero.health = HERO_HEALTH
+	var place: String = _options.at
+	var start := Vector3(float(place.get_slice(",", 0)), 0.0, float(place.get_slice(",", 1)))
+	_hero.global_position = start
+	_game.get_node("CameraRig").global_position = start
+	_spawner = _game.get_node("EnemySpawner")
+	_spawner.process_mode = Node.PROCESS_MODE_DISABLED
+	_read_roster()
+
+
+func _read_roster() -> void:
+	_roster.clear()
+	for file in ResourceLoader.list_directory(_map.enemy_directory):
+		if not file.ends_with(".tres"):
+			continue
+		var enemy := load(_map.enemy_directory.path_join(file)) as EnemyDefinition
+		if enemy != null and enemy.id != _map.miniboss_id:
+			_roster.append(enemy)
+
+
+func _dress(hero_id: String) -> void:
+	var inventory := EquipmentInventory.new()
+	for slot in inventory.catalog.slots:
+		var item := EquipmentItem.new()
+		item.slot = slot.id
+		item.rarity = &"epic"
+		item.set_id = inventory.catalog.sets[0].id
+		inventory.add(item)
+		inventory.equip(StringName(hero_id), item)
+
+
+func _stop() -> void:
+	RunManager.abort_run()
+	_game.free()
+	await get_tree().process_frame
+
+
+func _advance(frames: int) -> void:
+	get_viewport().disable_3d = true
+	for frame in frames:
+		await get_tree().process_frame
+		if RunManager.level_up_active:
+			RunManager.consume_level_up()
+			_game.get_node("LevelUpScreen").hide()
+			get_tree().paused = false
+	get_viewport().disable_3d = false
+
+
+func _snap(shot: String) -> void:
+	for frame in 3:
+		await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(OUTPUT + shot + ".png")
+	var view := get_viewport().get_viewport_rid()
+	var seen := RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE
+	var shade := RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW
+	var triangles := RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME
+	var calls := RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME
+	print(
+		(
+			"STAT %s triangles %d+%d shadow, draws %d+%d shadow, textures %.1f MB"
+			% [
+				shot,
+				RenderingServer.viewport_get_render_info(view, seen, triangles),
+				RenderingServer.viewport_get_render_info(view, shade, triangles),
+				RenderingServer.viewport_get_render_info(view, seen, calls),
+				RenderingServer.viewport_get_render_info(view, shade, calls),
+				Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0,
+			]
+		)
+	)
+
+
+func _place(scene_path: String, offset: Vector3) -> Node3D:
+	return _spawner._spawn_at(load(scene_path), _hero.global_position + offset)
+
+
+func _place_crowd(count: int, nearest: float, spread: float) -> void:
+	for index in count:
+		var angle := index * GOLDEN_ANGLE
+		var enemy := _roster[index % _roster.size()]
+		var away := nearest + sqrt(index) * spread
+		_place(enemy.scene_path, Vector3(cos(angle) * 1.25, 0.0, sin(angle)) * away)
+
+
+func _shoot_calm(hero_id: String) -> void:
+	_start(hero_id, false)
+	_place_crowd(6, 8.0, 1.0)
+	_hero.joystick_input = Vector2(0.7, 0.4)
+	await _advance(14)
+	await _snap("calm_" + hero_id)
+	await _stop()
+
+
+func _shoot_hero(hero_id: String) -> void:
+	_start(hero_id, false)
+	_place_crowd(26, 3.6, 1.4)
+	_hero.joystick_input = Vector2(0.5, 0.5)
+	await _advance(20)
+	await _snap("hero_" + hero_id)
+	await _stop()
+
+
+func _shoot_crowd(hero_id: String) -> void:
+	_start(hero_id, true)
+	_place_crowd(64, 3.0, 1.25)
+	await _advance(16)
+	await _snap("crowd_" + hero_id)
+	await _stop()
+
+
+func _shoot_miniboss(hero_id: String) -> void:
+	_start(hero_id, true)
+	_place_crowd(12, 5.0, 1.2)
+	_place(_find_miniboss().scene_path, Vector3(3.2, 0.0, -2.4))
+	await _advance(16)
+	await _snap("miniboss_" + hero_id)
+	await _stop()
+
+
+func _find_miniboss() -> EnemyDefinition:
+	for file in ResourceLoader.list_directory(_map.enemy_directory):
+		var enemy := load(_map.enemy_directory.path_join(file)) as EnemyDefinition
+		if enemy != null and enemy.id == _map.miniboss_id:
+			return enemy
+	push_error("capture_run: no miniboss in %s" % _map.enemy_directory)
+	return null
+
+
+func _shoot_boss(hero_id: String) -> void:
+	_start(hero_id, true)
+	var boss := _place("res://scenes/bosses/%s.tscn" % _map.boss_id, Vector3(4.6, 0.0, -3.0))
+	_place_crowd(9, 5.0, 1.0)
+	await _advance(6)
+	boss.force_attack(StringName(_options.attack))
+	_hero.joystick_input = Vector2(-0.6, 0.2)
+	await _advance(16)
+	await _snap("boss_%s" % _options.attack)
+	await _stop()
+
+
+func _shoot_strike(hero_id: String) -> void:
+	_start(hero_id, true)
+	var boss := _place("res://scenes/bosses/%s.tscn" % _map.boss_id, Vector3(4.6, 0.0, -3.0))
+	await _advance(2)
+	boss.force_attack(StringName(_options.attack))
+	var telegraphs := boss.get_node("Telegraphs")
+	telegraphs.child_entered_tree.connect(func(_mark: Node) -> void: boss.set_meta("marked", true))
+	await _advance(14)
+	for spike in 5:
+		telegraphs.add_spike(_hero.global_position + Vector3(spike * 1.1 - 2.2, 0.0, 1.8))
+	await _advance(4)
+	await _snap("strike_%s" % _options.attack)
+	await _stop()
+
+
+func _shoot_effects(hero_id: String) -> void:
+	_start(hero_id, true)
+	for weapon in WEAPONS:
+		for level in WEAPON_LEVELS:
+			get_tree().call_group("upgrade_system", "grant", weapon)
+	_place_crowd(34, 3.5, 1.3)
+	await _advance(75)
+	await _snap("effects_" + hero_id)
+	await _stop()
+
+
+func _shoot_scenery(hero_id: String) -> void:
+	_start(hero_id, false)
+	_game.get_node("HUD").hide()
+	_game.get_node("TouchControls").hide()
+	await _advance(6)
+	_hero.process_mode = Node.PROCESS_MODE_DISABLED
+	var camera := Camera3D.new()
+	camera.fov = 34.0
+	_game.add_child(camera)
+	var here := _hero.global_position
+	camera.look_at_from_position(here + Vector3(0.0, 6.0, 11.0), here + Vector3(0.0, 0.9, -1.5))
+	camera.make_current()
+	await _snap("scenery_" + hero_id)
+	await _stop()
+
+
+func _shoot_preview(hero_id: String) -> void:
+	SaveManager.set_selected_character(StringName(hero_id))
+	_dress(hero_id)
+	var menu := (load(EQUIPMENT_SCENE) as PackedScene).instantiate()
+	add_child(menu)
+	await _snap("preview_" + hero_id)
+	menu.free()

@@ -7,6 +7,11 @@ const SHEETS := {
 	"forest_litter": ["forest_ground", 0, Vector2i(1024, 1024)],
 	"forest_moss": ["forest_ground", 1, Vector2i(1024, 1024)],
 	"forest_form": ["forest_ground", 2, Vector2i(1024, 1024)],
+	"castle_slabs": ["castle_ground", 0, Vector2i(1024, 1024)],
+	"castle_ruin": ["castle_ground", 1, Vector2i(1024, 1024)],
+	"castle_form": ["castle_ground", 2, Vector2i(1024, 1024)],
+	"castle_stone": ["castle_stone", 0, Vector2i(1024, 1024)],
+	"castle_stone_form": ["castle_stone", 1, Vector2i(1024, 1024)],
 	"forest_plants": ["forest_plants", 0, Vector2i(1024, 512)],
 }
 

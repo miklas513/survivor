@@ -4,7 +4,17 @@ const CREATURE_BUDGETS: Dictionary[String, int] = {
 	"res://scenes/enemies/skeleton.tscn": 1500,
 	"res://scenes/enemies/goblin.tscn": 1100,
 	"res://scenes/enemies/zombie.tscn": 1150,
+	"res://scenes/enemies/shadow_bat.tscn": 950,
+	"res://scenes/enemies/skeleton_champion.tscn": 2000,
+	"res://scenes/enemies/skeleton_warlord.tscn": 2300,
+	"res://scenes/enemies/rat.tscn": 1000,
+	"res://scenes/enemies/ghost.tscn": 1050,
+	"res://scenes/enemies/ghoul.tscn": 1350,
+	"res://scenes/enemies/gargoyle.tscn": 1650,
+	"res://scenes/enemies/haunted_armor.tscn": 1700,
+	"res://scenes/enemies/executioner.tscn": 2400,
 	"res://scenes/bosses/forest_king.tscn": 3300,
+	"res://scenes/bosses/vampire_count.tscn": 3300,
 }
 const PETS: Array[String] = ["fox", "wolf", "owl", "fairy"]
 const PET_PATTERN := "res://scenes/pets/%s.tscn"
@@ -37,8 +47,13 @@ const SCENERY_BUDGETS: Dictionary[String, int] = {
 	"res://scenes/game/boulder.tscn": 450,
 	"res://scenes/game/fallen_log.tscn": 900,
 	"res://scenes/hazards/thicket.tscn": 1962,
+	"res://scenes/game/castle_wall.tscn": 1100,
+	"res://scenes/game/castle_column.tscn": 900,
+	"res://scenes/hazards/cracked_wall.tscn": 600,
 }
-const COVER_PATTERN := "res://assets/models/ground_cover_%d.res"
+const COVER_PATTERNS: Array[String] = [
+	"res://assets/models/ground_cover_%d.res", "res://assets/models/castle_floor_%d.res"
+]
 const COVER_VARIANTS := 4
 const COVER_BUDGET := 1550
 const COVER_HEIGHT := 0.75
@@ -46,6 +61,8 @@ const LARGEST_TEXTURE := 512
 const LEAST_SWING := 0.3
 const LEAST_WIDTH_SHARE := 0.8
 const LEAST_HEIGHT_SHARE := 0.9
+const LOW_BEASTS: Array[String] = ["res://scenes/enemies/rat.tscn"]
+const LOW_BEAST_SHARE := 0.6
 
 var _failures: Array[String] = []
 
@@ -63,8 +80,9 @@ func _ready() -> void:
 	await _check_health_bar()
 	for scene_path in SCENERY_BUDGETS:
 		_check_scenery(scene_path)
-	for variant in range(1, COVER_VARIANTS + 1):
-		_check_ground_cover(COVER_PATTERN % variant)
+	for pattern in COVER_PATTERNS:
+		for variant in range(1, COVER_VARIANTS + 1):
+			_check_ground_cover(pattern % variant)
 	_finish()
 
 
@@ -145,13 +163,18 @@ func _check_health_bar() -> void:
 func _check_motion(mesh: Mesh, subject: String) -> void:
 	var arrays := mesh.surface_get_arrays(0)
 	var swings: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
+	var flaps: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
 	var strongest := 0.0
 	var weakest := 0.0
+	var strongest_flap := 0.0
 	for swing in swings:
 		strongest = maxf(strongest, swing.x)
 		weakest = minf(weakest, swing.x)
+	for flap in flaps:
+		strongest_flap = maxf(strongest_flap, flap.y)
 	_expect(
-		strongest > LEAST_SWING and weakest < -LEAST_SWING, "%s swings its limbs in turn" % subject
+		strongest_flap > LEAST_SWING or (strongest > LEAST_SWING and weakest < -LEAST_SWING),
+		"%s swings its limbs in turn or beats its wings" % subject
 	)
 	_expect(arrays[Mesh.ARRAY_CUSTOM0] != null, "%s knows its picture and its knees" % subject)
 
@@ -175,16 +198,34 @@ func _check_fits_collision(creature: Node, body: MeshInstance3D, scene_path: Str
 		creature.find_children("*", "CollisionShape3D", true, false)[0] as CollisionShape3D
 	)
 	var capsule := shape_node.shape as CapsuleShape3D
+	if capsule == null:
+		_check_fits_ball(shape_node, body, scene_path)
+		return
+	var is_low := scene_path in LOW_BEASTS
+	var least_height := LOW_BEAST_SHARE if is_low else LEAST_HEIGHT_SHARE
+	var least_width := LOW_BEAST_SHARE if is_low else LEAST_WIDTH_SHARE
 	var room := body.transform * body.mesh.get_aabb()
 	_expect(
-		room.size.y >= capsule.height * LEAST_HEIGHT_SHARE,
+		room.size.y >= capsule.height * least_height,
 		"%s fills the height it is hit in" % scene_path
 	)
 	_expect(
-		room.size.x >= capsule.radius * 2.0 * LEAST_WIDTH_SHARE,
+		room.size.x >= capsule.radius * 2.0 * least_width,
 		"%s fills the width it is hit in" % scene_path
 	)
 	_check_is_fair(body, capsule, scene_path)
+
+
+func _check_fits_ball(
+	shape_node: CollisionShape3D, body: MeshInstance3D, scene_path: String
+) -> void:
+	var ball := shape_node.shape as SphereShape3D
+	var room := body.transform * body.mesh.get_aabb()
+	_expect(room.has_point(shape_node.position), "%s flies where it is hit" % scene_path)
+	_expect(
+		room.size.x >= ball.radius * 2.0 * LEAST_WIDTH_SHARE,
+		"%s fills the width it is hit in" % scene_path
+	)
 
 
 func _check_is_fair(body: MeshInstance3D, capsule: CapsuleShape3D, scene_path: String) -> void:
@@ -192,9 +233,13 @@ func _check_is_fair(body: MeshInstance3D, capsule: CapsuleShape3D, scene_path: S
 		return
 	var half_width := 0.0
 	var front := 0.0
-	for vertex: Vector3 in body.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
-		var place := body.transform * vertex
-		if place.y < CHEST_BAND.x or place.y > CHEST_BAND.y:
+	var arrays := body.mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var flaps: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	for index in vertices.size():
+		var place := body.transform * vertices[index]
+		var is_wing := flaps[index].y > 0.0
+		if is_wing or place.y < CHEST_BAND.x or place.y > CHEST_BAND.y:
 			continue
 		half_width = maxf(half_width, absf(place.x))
 		front = maxf(front, absf(place.z))
