@@ -4,7 +4,7 @@ const TEST_SAVE := "user://test_visible_gear.cfg"
 const MAGE := &"mage"
 const KNIGHT := &"knight"
 const GEAR_REACH := 0.25
-const BADGE_PATH := "Center/Panel/VBox/Buttons/EquipmentButton/NewItemsBadge"
+const BADGE_PATH := "Town/Places/Forge/Sign/NoticeBadge"
 
 var _failures: Array[String] = []
 var _catalog := EquipmentCatalog.new()

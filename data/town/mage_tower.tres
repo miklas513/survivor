@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="TownPlaceDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/town/town_place_definition.gd" id="1_place"]
+[ext_resource type="Texture2D" path="res://assets/town/place_mage_tower.png" id="2_highlight"]
+
+[resource]
+script = ExtResource("1_place")
+id = &"mage_tower"
+display_name = "Magierturm"
+purpose = "Upgrades"
+target_scene = "res://scenes/haven/haven.tscn"
+notice = &""
+sort_order = 4
+tap_area = Rect2(1046, 235, 190, 336)
+sign_area = Rect2(1056, 505, 170, 60)
+purpose_font_size = 23
+highlight = ExtResource("2_highlight")
+highlight_area = Rect2(1018, 228, 226, 462)

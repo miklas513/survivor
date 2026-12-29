@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="TownPlaceDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/town/town_place_definition.gd" id="1_place"]
+[ext_resource type="Texture2D" path="res://assets/town/place_city_gate.png" id="2_highlight"]
+
+[resource]
+script = ExtResource("1_place")
+id = &"city_gate"
+display_name = "Stadttor"
+purpose = "Spielen"
+target_scene = "res://scenes/map_select/map_select.tscn"
+notice = &""
+sort_order = 0
+tap_area = Rect2(790, 235, 250, 415)
+sign_area = Rect2(800, 325, 230, 74)
+purpose_font_size = 31
+highlight = ExtResource("2_highlight")
+highlight_area = Rect2(732, 206, 344, 448)

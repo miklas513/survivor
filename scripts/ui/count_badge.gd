@@ -27,3 +27,7 @@ func show_count(count: int) -> void:
 
 func show_text(text: String) -> void:
 	_label.text = text
+
+
+func get_text() -> String:
+	return _label.text

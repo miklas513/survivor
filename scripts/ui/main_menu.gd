@@ -1,45 +1,70 @@
 extends Control
 
-const MAP_SELECT_SCENE := "res://scenes/map_select/map_select.tscn"
-const HAVEN_SCENE := "res://scenes/haven/haven.tscn"
-const HEROES_SCENE := "res://scenes/heroes/heroes.tscn"
-const EQUIPMENT_SCENE := "res://scenes/equipment/equipment.tscn"
-const PETS_SCENE := "res://scenes/pets/pets.tscn"
-const QUESTS_SCENE := "res://scenes/quests/quests.tscn"
 const SETTINGS_SCENE := "res://scenes/settings/settings.tscn"
+const FIRST_PLACE := 0
 
-@onready var _gold_label: Label = $Center/Panel/VBox/MetaBox/GoldLabel
-@onready var _best_level_label: Label = $Center/Panel/VBox/MetaBox/BestLevelLabel
-@onready var _play_button: Button = $Center/Panel/VBox/Buttons/PlayButton
-@onready var _heroes_button: Button = $Center/Panel/VBox/Buttons/HeroesButton
-@onready var _equipment_button: Button = $Center/Panel/VBox/Buttons/EquipmentButton
-@onready var _pets_button: Button = $Center/Panel/VBox/Buttons/PetsButton
-@onready var _new_items_badge: CountBadge = $Center/Panel/VBox/Buttons/EquipmentButton/NewItemsBadge
-@onready var _upgrades_button: Button = $Center/Panel/VBox/Buttons/UpgradesButton
-@onready var _quests_button: Button = $Center/Panel/VBox/Buttons/QuestsButton
-@onready var _settings_button: Button = $Center/Panel/VBox/Buttons/SettingsButton
+var _notices := {&"new_items": _describe_new_items, &"new_pet": _describe_new_pet}
+
+@onready var _town: TownView = $Town
+@onready var _top_bar: MarginContainer = $TopBar
+@onready var _gold_label: Label = $TopBar/Row/GoldLabel
+@onready var _best_level_label: Label = $TopBar/Row/BestLevelLabel
+@onready var _settings_button: Button = $TopBar/Row/SettingsButton
 
 
 func _ready() -> void:
 	get_tree().paused = false
-	_play_button.pressed.connect(_open_scene.bind(MAP_SELECT_SCENE))
-	_heroes_button.pressed.connect(_open_scene.bind(HEROES_SCENE))
-	_equipment_button.pressed.connect(_open_scene.bind(EQUIPMENT_SCENE))
-	_pets_button.pressed.connect(_open_scene.bind(PETS_SCENE))
-	_upgrades_button.pressed.connect(_open_scene.bind(HAVEN_SCENE))
-	_quests_button.pressed.connect(_open_scene.bind(QUESTS_SCENE))
+	for place in _town.get_places():
+		place.pressed.connect(_open_scene.bind(place.definition.target_scene))
 	_settings_button.pressed.connect(_open_scene.bind(SETTINGS_SCENE))
 	SaveManager.save_loaded.connect(refresh_meta)
+	resized.connect(_arrange)
+	_arrange()
+	_link_focus()
 	refresh_meta()
-	_play_button.grab_focus()
+	_town.get_places()[FIRST_PLACE].grab_focus()
 
 
 func refresh_meta() -> void:
 	var best := SaveManager.get_best_run()
 	_gold_label.text = "Gold: %d" % SaveManager.get_gold()
 	_best_level_label.text = "Bestes Level: %d" % maxi(1, int(best.get("level", 1)))
-	_pets_button.text = "Haustiere (neu!)" if PetCatalog.new().has_new_pet() else "Haustiere"
-	_new_items_badge.show_count(EquipmentInventory.new().get_new_items().size())
+	for place in _town.get_places():
+		if _notices.has(place.definition.notice):
+			place.show_notice(_notices[place.definition.notice].call())
+
+
+func _describe_new_items() -> String:
+	var count := EquipmentInventory.new().get_new_items().size()
+	return "%d neu" % count if count > 0 else ""
+
+
+func _describe_new_pet() -> String:
+	return "neu!" if PetCatalog.new().has_new_pet() else ""
+
+
+func _arrange() -> void:
+	var insets := SafeArea.get_insets(size)
+	_town.fit_into(size, insets)
+	_top_bar.offset_left = insets.x
+	_top_bar.offset_top = insets.y
+	_top_bar.offset_right = -insets.z
+
+
+func _link_focus() -> void:
+	var stops: Array[Control] = []
+	stops.assign(_town.get_places())
+	stops.sort_custom(
+		func(a: Control, b: Control) -> bool:
+			return a.get_rect().get_center().x < b.get_rect().get_center().x
+	)
+	stops.append(_settings_button)
+	for index in stops.size():
+		var following := stops[(index + 1) % stops.size()]
+		stops[index].focus_neighbor_right = stops[index].get_path_to(following)
+		following.focus_neighbor_left = following.get_path_to(stops[index])
+	for place in _town.get_places():
+		place.focus_neighbor_top = place.get_path_to(_settings_button)
 
 
 func _open_scene(scene_path: String) -> void:

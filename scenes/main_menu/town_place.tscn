@@ -1,0 +1,99 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/town/town_place.gd" id="1_place"]
+[ext_resource type="Script" path="res://scripts/ui/count_badge.gd" id="2_badge"]
+[ext_resource type="Shader" path="res://assets/town/town_highlight.gdshader" id="3_highlight"]
+[ext_resource type="Texture2D" path="res://assets/town/plaque.png" id="4_plaque"]
+
+[sub_resource type="ShaderMaterial" id="Material_highlight"]
+resource_local_to_scene = true
+shader = ExtResource("3_highlight")
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_button"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_plaque"]
+texture = ExtResource("4_plaque")
+texture_margin_left = 22.0
+texture_margin_top = 22.0
+texture_margin_right = 22.0
+texture_margin_bottom = 22.0
+modulate_color = Color(0.72, 0.7, 0.7, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_focus"]
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.8, 0.42, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+shadow_color = Color(1, 0.6, 0.2, 0.35)
+shadow_size = 8
+
+[node name="TownPlace" type="Button"]
+theme_override_styles/normal = SubResource("StyleBoxEmpty_button")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_button")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_button")
+theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_button")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_button")
+script = ExtResource("1_place")
+
+[node name="Highlight" type="TextureRect" parent="."]
+material = SubResource("Material_highlight")
+layout_mode = 0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Sign" type="Panel" parent="."]
+layout_mode = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_plaque")
+
+[node name="FocusFrame" type="Panel" parent="Sign"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_focus")
+
+[node name="Texts" type="VBoxContainer" parent="Sign"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/separation = -6
+alignment = 1
+
+[node name="NameLabel" type="Label" parent="Sign/Texts"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.83, 0.7, 0.47, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.025, 0.015, 0.9)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 1
+
+[node name="PurposeLabel" type="Label" parent="Sign/Texts"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.92, 0.8, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.025, 0.015, 0.95)
+theme_override_constants/outline_size = 7
+horizontal_alignment = 1
+
+[node name="NoticeBadge" type="PanelContainer" parent="Sign"]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = 6.0
+offset_top = -14.0
+offset_right = 6.0
+offset_bottom = 12.0
+grow_horizontal = 0
+script = ExtResource("2_badge")

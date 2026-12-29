@@ -5,6 +5,8 @@ const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
 const MAP_SELECT_SCENE := "res://scenes/map_select/map_select.tscn"
 const HAVEN_SCENE := "res://scenes/haven/haven.tscn"
 const HEROES_SCENE := "res://scenes/heroes/heroes.tscn"
+const EQUIPMENT_SCENE := "res://scenes/equipment/equipment.tscn"
+const PETS_SCENE := "res://scenes/pets/pets.tscn"
 const QUESTS_SCENE := "res://scenes/quests/quests.tscn"
 const SETTINGS_SCENE := "res://scenes/settings/settings.tscn"
 
@@ -53,39 +55,31 @@ func _verify_meta_labels() -> void:
 
 
 func _verify_buttons() -> void:
-	var play := _button("PlayButton")
-	_check(play != null and play.text == "Spielen", "play button")
-	_check(play != null and not play.disabled, "play button is enabled")
-	_check(play != null and play.pressed.get_connections().size() > 0, "play button is connected")
+	var play := _place(&"city_gate")
+	_check(play != null and play.definition.purpose == "Spielen", "play button")
+	_verify_place(&"city_gate", MAP_SELECT_SCENE)
+	_verify_place(&"tavern", HEROES_SCENE)
+	_verify_place(&"mage_tower", HAVEN_SCENE)
+	_verify_place(&"notice_board", QUESTS_SCENE)
+	_verify_place(&"forge", EQUIPMENT_SCENE)
+	_verify_place(&"kennel", PETS_SCENE)
 
-	var heroes := _button("HeroesButton")
-	_check(heroes != null and not heroes.disabled, "heroes button is enabled")
-	_check(
-		heroes != null and heroes.pressed.get_connections().size() > 0, "heroes button is connected"
-	)
-
-	var upgrades := _button("UpgradesButton")
-	_check(upgrades != null and not upgrades.disabled, "upgrades button is enabled")
-	_check(
-		upgrades != null and upgrades.pressed.get_connections().size() > 0,
-		"upgrades button is connected"
-	)
-
-	var quests := _button("QuestsButton")
-	_check(quests != null and not quests.disabled, "quests button is enabled")
-	_check(
-		quests != null and quests.pressed.get_connections().size() > 0, "quests button is connected"
-	)
-
-	var settings := _button("SettingsButton")
+	var settings := _menu.get_node_or_null("TopBar/Row/SettingsButton") as Button
 	_check(settings != null and not settings.disabled, "settings button is enabled")
 	_check(
 		settings != null and settings.pressed.get_connections().size() > 0,
 		"settings button is connected"
 	)
 
-	var hint := _menu.get_node_or_null("Center/Panel/VBox/HintLabel") as Label
+	var hint := _menu.get_node_or_null("TopBar/Row/Titles/HintLabel") as Label
 	_check(hint != null and hint.text.contains("gespeichert"), "save hint exists")
+
+
+func _verify_place(id: StringName, scene: String) -> void:
+	var place := _place(id)
+	_check(place != null and not place.disabled, "%s is enabled" % id)
+	_check(place != null and place.pressed.get_connections().size() > 0, "%s is connected" % id)
+	_check(place != null and place.definition.target_scene == scene, "%s leads to %s" % [id, scene])
 
 
 func _cleanup() -> void:
@@ -100,12 +94,15 @@ func _delete_test_save() -> void:
 
 
 func _label(key: String) -> String:
-	var label := _menu.get_node_or_null("Center/Panel/VBox/MetaBox/" + key) as Label
+	var label := _menu.get_node_or_null("TopBar/Row/" + key) as Label
 	return label.text if label != null else ""
 
 
-func _button(key: String) -> Button:
-	return _menu.get_node_or_null("Center/Panel/VBox/Buttons/" + key) as Button
+func _place(id: StringName) -> TownPlace:
+	for place: TownPlace in (_menu.get_node("Town") as TownView).get_places():
+		if place.definition.id == id:
+			return place
+	return null
 
 
 func _check(condition: bool, message: String) -> void:
