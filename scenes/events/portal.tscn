@@ -6,7 +6,7 @@
 [ext_resource type="Material" path="res://assets/materials/creature.tres" id="4_creature"]
 [ext_resource type="ArrayMesh" path="res://assets/models/portal.res" id="5_model"]
 [ext_resource type="PackedScene" path="res://scenes/events/goal_beacon.tscn" id="6_beacon"]
-[ext_resource type="Texture2D" path="res://assets/icons/goals/portal.svg" id="7_icon"]
+[ext_resource type="Texture2D" path="res://assets/icons/goals/goal_portal.webp" id="7_icon"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_zombie"]
 radius = 0.6

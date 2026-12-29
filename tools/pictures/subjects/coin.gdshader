@@ -37,10 +37,10 @@ float relief(vec3 p, float part) {
 
 Look paint(vec3 p, vec3 n, float part, float edge) {
 	float wear = cloud(p * 5.0 + 3.0);
-	Look look = metal(vec3(1.25, 0.66, 0.11) * mix(0.62, 1.08, smoothstep(0.30, 0.58, wear)), 0.36);
+	Look look = metal(vec3(1.25, 0.66, 0.11) * mix(0.42, 1.08, smoothstep(0.32, 0.56, wear)), 0.36);
 	look.color = mix(look.color, vec3(1.15, 0.82, 0.36), edge * 0.7);
 	look.metal = 0.70;
-	look.glow = look.color * vec3(0.16, 0.11, 0.03);
+	look.glow = look.color * vec3(0.09, 0.06, 0.02);
 	return look;
 }
 

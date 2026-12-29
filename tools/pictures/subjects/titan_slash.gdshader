@@ -78,11 +78,7 @@ Look paint(vec3 p, vec3 n, float part, float edge) {
 		look.glow = vec3(1.9, 0.72, 0.10) * clamp(rune, 0.0, 1.0) * smoothstep(0.10, 0.16, s.y) * smoothstep(1.10, 0.95, s.y);
 		return look;
 	}
-	Look look = aged_metal(part == HALO ? vec3(0.62, 0.37, 0.11) : vec3(0.84, 0.54, 0.17), p, edge);
-	if (part == HALO) {
-		look.glow = vec3(0.34, 0.10, 0.01) * edge;
-	}
-	return look;
+	return part == HALO ? get_halo_look(p, edge) : aged_metal(vec3(0.84, 0.54, 0.17), p, edge);
 }
 
 #include "../light.gdshaderinc"

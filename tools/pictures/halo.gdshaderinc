@@ -15,3 +15,9 @@ float get_halo(vec3 p, float radius) {
 	float blade = max(abs(at.x) * 0.55 + abs(p.z) - 0.062 * (1.0 - up), max(radius - at.y, at.y - radius - reach));
 	return min(rim, blade * 0.75) * 0.8;
 }
+
+Look get_halo_look(vec3 p, float edge) {
+	Look look = aged_metal(vec3(0.62, 0.37, 0.11), p, edge);
+	look.glow = vec3(0.34, 0.10, 0.01) * edge;
+	return look;
+}

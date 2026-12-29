@@ -1,9 +1,12 @@
 extends Node
 
 const SUBJECT_PATTERN := "res://tools/pictures/subjects/%s.gdshader"
+const ICON_PATTERN := "res://assets/icons/%s.webp"
 const FILTER_SETTING := "rendering/textures/canvas_textures/default_texture_filter"
 const LINEAR_WITH_MIPMAPS := 2
-const PICTURE_SIZE := Vector2i(256, 256)
+const LARGE := Vector2i(256, 256)
+const MIDDLE := Vector2i(192, 192)
+const SMALL := Vector2i(128, 128)
 const SOLID_ALPHA := 0.9
 const EMPTY_ALPHA := 0.1
 const SMALLEST_SOLID_SHARE := 0.12
@@ -15,13 +18,22 @@ const SMALLEST_BRIGHTNESS_RANGE := 0.4
 const PERCENTILE := 0.05
 
 var _owners: Array[Dictionary] = [
-	{"directory": "res://data/characters", "type": CharacterDefinition, "count": 7},
-	{"directory": "res://data/pets", "type": PetDefinition, "count": 4},
-	{"directory": "res://data/equipment/slots", "type": EquipmentSlotDefinition, "count": 6},
-	{"directory": "res://data/equipment/uniques", "type": UniqueItemDefinition, "count": 8},
+	{"directory": "res://data/characters", "type": CharacterDefinition, "count": 7, "size": LARGE},
+	{"directory": "res://data/pets", "type": PetDefinition, "count": 4, "size": LARGE},
+	{"directory": "res://data/equipment/slots", "type": EquipmentSlotDefinition, "count": 6, "size": LARGE},
+	{"directory": "res://data/equipment/uniques", "type": UniqueItemDefinition, "count": 8, "size": LARGE},
+	{"directory": "res://data/upgrades", "type": UpgradeDefinition, "count": 24, "size": MIDDLE},
+	{"directory": "res://data/ultra_weapons", "type": UltraWeaponDefinition, "count": 12, "size": MIDDLE},
+	{"directory": "res://data/maps", "type": MapDefinition, "count": 8, "size": MIDDLE},
 ]
+var _shared: Array[Dictionary] = [
+	{"directory": "res://data/haven", "type": PermanentUpgradeDefinition, "count": 12},
+	{"directory": "res://data/shrines", "type": ShrineDefinition, "count": 5},
+	{"directory": "res://data/goals", "type": GoalDefinition, "count": 6},
+]
+var _single: Array[String] = ["unknown", "heart", "skull", "dash", "coin", "goals/goal_badge"]
 var _failures: Array[String] = []
-var _seen: Dictionary[String, String] = {}
+var _seen: Dictionary[Texture2D, bool] = {}
 
 
 func _ready() -> void:
@@ -30,10 +42,16 @@ func _ready() -> void:
 		"2D pictures are drawn with their mipmaps"
 	)
 	for owners in _owners:
-		var definitions := ResourceDirectory.load_of_type(owners["directory"], owners["type"])
-		_expect(definitions.size() == owners["count"], "%s is complete" % owners["directory"])
-		for definition: Resource in definitions:
-			_check_picture(String(definition.get("id")), definition.get("icon"))
+		for definition in _load_all(owners):
+			var picture: Texture2D = definition.get("icon")
+			var id := String(definition.get("id"))
+			_expect(not _seen.has(picture), "%s has a picture of its own" % id)
+			_check_picture(id, picture, owners["size"])
+	for owners in _shared:
+		for definition in _load_all(owners):
+			_check_shared(definition.resource_path, definition.get("icon"))
+	for name in _single:
+		_check_shared(name, load(ICON_PATTERN % name))
 
 	if _failures.is_empty():
 		print("TEST_PICTURES OK")
@@ -42,19 +60,29 @@ func _ready() -> void:
 	get_tree().quit(0 if _failures.is_empty() else 1)
 
 
-func _check_picture(id: String, picture: Texture2D) -> void:
+func _load_all(owners: Dictionary) -> Array[Resource]:
+	var definitions := ResourceDirectory.load_of_type(owners["directory"], owners["type"])
+	_expect(definitions.size() == owners["count"], "%s is complete" % owners["directory"])
+	return definitions
+
+
+func _check_shared(id: String, picture: Texture2D) -> void:
+	if not _seen.has(picture):
+		var is_small := picture != null and picture.get_width() < MIDDLE.x
+		_check_picture(id, picture, SMALL if is_small else MIDDLE)
+
+
+func _check_picture(id: String, picture: Texture2D, size: Vector2i) -> void:
 	_expect(picture != null, "%s has a picture" % id)
 	if picture == null:
 		return
-	var path := picture.resource_path
-	_expect(not _seen.has(path), "%s has a picture of its own" % id)
-	_seen[path] = id
+	_seen[picture] = true
 	_expect(
-		ResourceLoader.exists(SUBJECT_PATTERN % path.get_file().get_basename()),
+		ResourceLoader.exists(SUBJECT_PATTERN % picture.resource_path.get_file().get_basename()),
 		"%s can be baked again" % id
 	)
 	var image := picture.get_image()
-	_expect(image.get_size() == PICTURE_SIZE, "%s has the agreed size" % id)
+	_expect(image.get_size() == size, "%s has the agreed size" % id)
 	_expect(image.has_mipmaps(), "%s has mipmaps" % id)
 	image.clear_mipmaps()
 	image.convert(Image.FORMAT_RGBA8)
@@ -83,7 +111,7 @@ func _check_silhouette(id: String, image: Image) -> void:
 		"%s has a sharp outline (%.3f blurred)" % [id, blurred / pixels]
 	)
 	var used := image.get_used_rect().size
-	var reach := maxi(used.x, used.y) / float(PICTURE_SIZE.x)
+	var reach := maxi(used.x, used.y) / float(image.get_width())
 	_expect(reach >= SMALLEST_REACH, "%s fills its frame (%.2f)" % [id, reach])
 
 

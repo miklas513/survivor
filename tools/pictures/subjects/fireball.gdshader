@@ -3,6 +3,7 @@ render_mode blend_disabled;
 
 #include "../shapes.gdshaderinc"
 #include "../flame.gdshaderinc"
+#include "../ember.gdshaderinc"
 
 const vec3 FRAME = vec3(0.03, 0.03, 0.88);
 const float FALLOFF = 0.0;
@@ -31,31 +32,19 @@ vec2 map(vec3 p) {
 	return nearer(vec2(rock * 0.8, ROCK), vec2(get_flames(p) * 0.7, FLAME));
 }
 
-float get_crack(vec3 p) {
-	return smoothstep(0.045, 0.006, abs(cloud(p * 3.4 + 7.0) - 0.5));
-}
-
 float relief(vec3 p, float part) {
 	if (part == FLAME) {
-		vec3 f = to_flight(p);
-		return cloud(f * vec3(11.0, 3.4, 9.0)) * 0.06;
+		return get_flame_relief(to_flight(p));
 	}
-	return cloud(p * 11.0) * 0.022 + get_crack(p) * 0.03;
+	return get_ember_relief(p);
 }
 
 Look paint(vec3 p, vec3 n, float part, float edge) {
 	if (part == FLAME) {
 		vec3 f = to_flight(p);
-		float streak = cloud(f * vec3(10.0, 2.6, 8.0));
-		float heat = pow(max(n.z, 0.0), 1.5) * mix(1.0, 0.36, smoothstep(0.1, 1.2, f.y));
-		Look look = matte(vec3(0.0), 1.0);
-		look.glow = get_fire(clamp(heat * mix(0.22, 1.18, streak), 0.0, 1.0));
-		return look;
+		return get_flame(f, n, smoothstep(0.1, 1.2, f.y));
 	}
-	Look look = matte(vec3(0.040, 0.027, 0.024) * mix(0.5, 1.4, cloud(p * 9.0)), 0.7);
-	look.glow = get_fire(0.80) * get_crack(p) * 0.9 + vec3(0.30, 0.055, 0.004) * edge;
-	look.glow += vec3(0.40, 0.06, 0.003) * pow(1.0 - max(n.z, 0.0), 2.0);
-	return look;
+	return get_ember(p, n, edge);
 }
 
 #include "../light.gdshaderinc"
