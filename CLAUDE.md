@@ -33,7 +33,7 @@ Each scene prints a `TEST_<AREA> OK` line on success. `tests/helpers/` holds dum
 ## Layout
 
 ```
-scenes/main_menu/ start scene (gold, best level, play, heroes, quests, settings)
+scenes/main_menu/ start scene: a town seen from above whose buildings open the other screens
 scenes/game/      main game scene (world, spawner, HUD)
 scenes/player/    player character scene
 scenes/enemies/   enemy scenes
@@ -48,6 +48,7 @@ data/characters/  CharacterDefinition resources (.tres)
 data/quests/      QuestDefinition resources (.tres)
 data/upgrades/    UpgradeDefinition resources (.tres) — data-driven upgrades
 data/haven/       PermanentUpgradeDefinition resources (.tres)
+data/town/        TownPlaceDefinition resources (.tres), one per building of the start scene
 assets/           meshes, materials, effects, audio
 ```
 

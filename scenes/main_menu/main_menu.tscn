@@ -1,9 +1,97 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_script"]
-[ext_resource type="Script" path="res://scripts/ui/count_badge.gd" id="2_badge"]
-[ext_resource type="Texture2D" path="res://assets/ui/moon.svg" id="moon"]
-[ext_resource type="PackedScene" path="res://scenes/ui/menu_background.tscn" id="bg_forest"]
+[ext_resource type="Script" path="res://scripts/town/town_view.gd" id="2_view"]
+[ext_resource type="Script" path="res://scripts/town/town_smoke.gd" id="3_smoke"]
+[ext_resource type="Script" path="res://scripts/town/town_walkers.gd" id="4_walkers"]
+[ext_resource type="Script" path="res://scripts/town/town_walker.gd" id="5_walker"]
+[ext_resource type="Script" path="res://scripts/town/town_crows.gd" id="6_crows"]
+[ext_resource type="Shader" path="res://assets/town/town_picture.gdshader" id="7_picture"]
+[ext_resource type="Shader" path="res://assets/town/town_smoke.gdshader" id="8_smoke"]
+[ext_resource type="Texture2D" path="res://assets/town/town.webp" id="10_town"]
+[ext_resource type="Texture2D" path="res://assets/town/town_light.webp" id="11_light"]
+[ext_resource type="Texture2D" path="res://assets/town/mist.png" id="13_mist"]
+[ext_resource type="Texture2D" path="res://assets/town/walker_1.png" id="14_walker"]
+[ext_resource type="Texture2D" path="res://assets/town/walker_2.png" id="15_walker"]
+[ext_resource type="Texture2D" path="res://assets/ui/gear.svg" id="16_gear"]
+
+[sub_resource type="ShaderMaterial" id="Material_picture"]
+shader = ExtResource("7_picture")
+shader_parameter/light_picture = ExtResource("11_light")
+shader_parameter/noise = ExtResource("13_mist")
+
+[sub_resource type="ShaderMaterial" id="Material_smoke"]
+shader = ExtResource("8_smoke")
+
+[sub_resource type="Resource" id="Walker_south"]
+script = ExtResource("5_walker")
+texture = ExtResource("14_walker")
+from = Vector2(884, 694)
+to = Vector2(890, 900)
+height = 37.0
+speed = 8.0
+start = 40.0
+
+[sub_resource type="Resource" id="Walker_west"]
+script = ExtResource("5_walker")
+texture = ExtResource("15_walker")
+from = Vector2(762, 722)
+to = Vector2(640, 788)
+height = 37.0
+speed = 7.0
+start = 20.0
+
+[sub_resource type="Resource" id="Walker_east"]
+script = ExtResource("5_walker")
+texture = ExtResource("15_walker")
+from = Vector2(990, 552)
+to = Vector2(1330, 556)
+height = 37.0
+speed = 9.0
+start = 90.0
+
+[sub_resource type="Resource" id="Walker_forge"]
+script = ExtResource("5_walker")
+texture = ExtResource("14_walker")
+from = Vector2(1024, 728)
+to = Vector2(1420, 815)
+height = 37.0
+speed = 8.0
+start = 200.0
+
+[sub_resource type="CanvasItemMaterial" id="Material_sparks"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_sparks"]
+colors = PackedColorArray(1, 0.72, 0.3, 1, 1, 0.25, 0.05, 0)
+
+[sub_resource type="Gradient" id="Gradient_bar"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.012, 0.014, 0.02, 0.93, 0.012, 0.014, 0.02, 0.72, 0.012, 0.014, 0.02, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_bar"]
+gradient = SubResource("Gradient_bar")
+width = 4
+height = 64
+fill_to = Vector2(0, 1)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_gear"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gear_focus"]
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.8, 0.42, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+expand_margin_left = -8.0
+expand_margin_top = -8.0
+expand_margin_right = -8.0
+expand_margin_bottom = -8.0
 
 [node name="MainMenu" type="Control"]
 process_mode = 3
@@ -13,161 +101,143 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+clip_contents = true
 script = ExtResource("1_script")
 
-[node name="Background" parent="." instance=ExtResource("bg_forest")]
-self_modulate = Color(1, 1, 1, 1)
-layout_mode = 1
-
-[node name="Moon" type="TextureRect" parent="."]
-layout_mode = 1
-anchor_left = 0.84
-anchor_right = 0.84
-offset_left = -120.0
-offset_top = 30.0
-offset_right = 120.0
-offset_bottom = 270.0
+[node name="Town" type="Control" parent="."]
+layout_mode = 0
+offset_right = 1760.0
+offset_bottom = 960.0
 mouse_filter = 2
-texture = ExtResource("moon")
+script = ExtResource("2_view")
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Picture" type="TextureRect" parent="Town"]
+material = SubResource("Material_picture")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("10_town")
+expand_mode = 1
 
-[node name="Panel" type="PanelContainer" parent="Center"]
-custom_minimum_size = Vector2(620, 0)
-layout_mode = 2
+[node name="Crows" type="Node2D" parent="Town"]
+script = ExtResource("6_crows")
+center = Vector2(600, 262)
 
-[node name="VBox" type="VBoxContainer" parent="Center/Panel"]
-layout_mode = 2
-theme_override_constants/separation = 14
-alignment = 1
+[node name="Smoke" type="Node2D" parent="Town"]
+texture_repeat = 2
+material = SubResource("Material_smoke")
+script = ExtResource("3_smoke")
+noise = ExtResource("13_mist")
+chimneys = PackedVector3Array(518, 304, 0.7, 1232, 567, 0.85, 330, 249, 0.5, 674, 270, 0.55, 273, 480, 0.55, 343, 634, 0.55, 1110, 260, 0.5, 1461, 274, 0.55, 1518, 432, 0.5, 1493, 614, 0.6)
 
-[node name="Title" type="Label" parent="Center/Panel/VBox"]
-theme_type_variation = &"TitleLabel"
-layout_mode = 2
-theme_override_font_sizes/font_size = 54
-text = "PROJECT SURVIVOR"
-horizontal_alignment = 1
+[node name="Walkers" type="Node2D" parent="Town"]
+script = ExtResource("4_walkers")
+walkers = Array[ExtResource("5_walker")]([SubResource("Walker_south"), SubResource("Walker_west"), SubResource("Walker_east"), SubResource("Walker_forge")])
 
-[node name="Subtitle" type="Label" parent="Center/Panel/VBox"]
-theme_type_variation = &"SubtitleLabel"
-layout_mode = 2
-text = "Shadows of the Forgotten Realm"
-horizontal_alignment = 1
+[node name="Sparks" type="CPUParticles2D" parent="Town"]
+material = SubResource("Material_sparks")
+position = Vector2(1152, 716)
+amount = 10
+lifetime = 1.6
+preprocess = 1.6
+randomness = 0.6
+emission_shape = 3
+emission_rect_extents = Vector2(18, 3)
+direction = Vector2(0.2, -1)
+spread = 26.0
+gravity = Vector2(6, -14)
+initial_velocity_min = 8.0
+initial_velocity_max = 24.0
+scale_amount_min = 1.0
+scale_amount_max = 1.7
+color_ramp = SubResource("Gradient_sparks")
 
-[node name="Divider" type="HSeparator" parent="Center/Panel/VBox"]
-layout_mode = 2
-
-[node name="MetaBox" type="HBoxContainer" parent="Center/Panel/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 36
-alignment = 1
-
-[node name="GoldLabel" type="Label" parent="Center/Panel/VBox/MetaBox"]
-theme_type_variation = &"GoldLabel"
-layout_mode = 2
-text = "Gold: 0"
-horizontal_alignment = 1
-
-[node name="BestLevelLabel" type="Label" parent="Center/Panel/VBox/MetaBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.66, 0.83, 0.92, 1)
-theme_override_font_sizes/font_size = 22
-text = "Bestes Level: 1"
-horizontal_alignment = 1
-
-[node name="Buttons" type="VBoxContainer" parent="Center/Panel/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 10
-alignment = 1
-
-[node name="PlayButton" type="Button" parent="Center/Panel/VBox/Buttons"]
-theme_type_variation = &"PrimaryButton"
-custom_minimum_size = Vector2(340, 56)
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "Spielen"
-
-[node name="HeroesButton" type="Button" parent="Center/Panel/VBox/Buttons"]
-custom_minimum_size = Vector2(340, 46)
-layout_mode = 2
-tooltip_text = "Wähle deinen Helden für den nächsten Run."
-theme_override_font_sizes/font_size = 20
-text = "Helden"
-
-[node name="EquipmentButton" type="Button" parent="Center/Panel/VBox/Buttons"]
-custom_minimum_size = Vector2(340, 46)
-layout_mode = 2
-tooltip_text = "Beute von Bossen anlegen oder verkaufen."
-theme_override_font_sizes/font_size = 20
-text = "Ausrüstung"
-
-[node name="NewItemsBadge" type="PanelContainer" parent="Center/Panel/VBox/Buttons/EquipmentButton"]
-visible = false
+[node name="Places" type="Control" parent="Town"]
 layout_mode = 1
-anchors_preset = 6
-anchor_left = 1.0
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -12.0
-offset_right = -12.0
-grow_horizontal = 0
-grow_vertical = 2
-script = ExtResource("2_badge")
-
-[node name="PetsButton" type="Button" parent="Center/Panel/VBox/Buttons"]
-custom_minimum_size = Vector2(340, 46)
-layout_mode = 2
-tooltip_text = "Wähle ein Haustier, das dich begleitet."
-theme_override_font_sizes/font_size = 20
-text = "Haustiere"
-
-[node name="UpgradesButton" type="Button" parent="Center/Panel/VBox/Buttons"]
-custom_minimum_size = Vector2(340, 46)
-layout_mode = 2
-tooltip_text = "Permanente Verbesserungen in der Heimatbasis kaufen."
-theme_override_font_sizes/font_size = 20
-text = "Upgrades"
-
-[node name="QuestsButton" type="Button" parent="Center/Panel/VBox/Buttons"]
-custom_minimum_size = Vector2(340, 46)
-layout_mode = 2
-tooltip_text = "Hauptquest und Herausforderungen ansehen."
-theme_override_font_sizes/font_size = 20
-text = "Quests"
-
-[node name="SettingsButton" type="Button" parent="Center/Panel/VBox/Buttons"]
-custom_minimum_size = Vector2(340, 46)
-layout_mode = 2
-tooltip_text = "Lautstärke und Audioeinstellungen anpassen."
-theme_override_font_sizes/font_size = 20
-text = "Einstellungen"
-
-[node name="HintLabel" type="Label" parent="Center/Panel/VBox"]
-theme_type_variation = &"HintLabel"
-layout_mode = 2
-text = "Fortschritt und Einstellungen werden automatisch gespeichert."
-horizontal_alignment = 1
-
-[node name="VersionLabel" type="Label" parent="."]
-theme_type_variation = &"HintLabel"
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -200.0
-offset_top = -36.0
-offset_right = -20.0
-offset_bottom = -12.0
-grow_horizontal = 0
-grow_vertical = 0
+mouse_filter = 2
+
+[node name="TopShade" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 118.0
+grow_horizontal = 2
+mouse_filter = 2
+texture = SubResource("Texture_bar")
+expand_mode = 1
+
+[node name="TopBar" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 90.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 22
+
+[node name="Row" type="HBoxContainer" parent="TopBar"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="Titles" type="VBoxContainer" parent="TopBar/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = -3
+
+[node name="Title" type="Label" parent="TopBar/Row/Titles"]
+theme_type_variation = &"TitleLabel"
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.77, 0.5, 1)
+theme_override_font_sizes/font_size = 27
+text = "PROJECT SURVIVOR"
+
+[node name="HintLabel" type="Label" parent="TopBar/Row/Titles"]
+theme_type_variation = &"HintLabel"
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Fortschritt wird automatisch gespeichert"
+
+[node name="VersionLabel" type="Label" parent="TopBar/Row/Titles"]
+theme_type_variation = &"HintLabel"
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
 text = "0.1 · Vertical Slice"
-horizontal_alignment = 2
+
+[node name="GoldLabel" type="Label" parent="TopBar/Row"]
+theme_type_variation = &"GoldLabel"
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.95, 0.79, 0.45, 1)
+theme_override_font_sizes/font_size = 20
+text = "Gold: 0"
+
+[node name="BestLevelLabel" type="Label" parent="TopBar/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.72, 0.8, 0.84, 1)
+theme_override_font_sizes/font_size = 20
+text = "Bestes Level: 1"
+
+[node name="SettingsButton" type="Button" parent="TopBar/Row"]
+custom_minimum_size = Vector2(90, 90)
+layout_mode = 2
+size_flags_vertical = 0
+tooltip_text = "Einstellungen"
+theme_override_styles/normal = SubResource("StyleBoxEmpty_gear")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gear")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_gear")
+theme_override_styles/focus = SubResource("StyleBoxFlat_gear_focus")
+theme_override_colors/icon_normal_color = Color(0.88, 0.86, 0.82, 1)
+theme_override_colors/icon_hover_color = Color(1.2, 1.1, 0.95, 1)
+theme_override_colors/icon_focus_color = Color(1.2, 1.1, 0.95, 1)
+theme_override_colors/icon_pressed_color = Color(0.7, 0.6, 0.45, 1)
+theme_override_constants/icon_max_width = 46
+icon = ExtResource("16_gear")
+icon_alignment = 1

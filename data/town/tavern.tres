@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="TownPlaceDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/town/town_place_definition.gd" id="1_place"]
+[ext_resource type="Texture2D" path="res://assets/town/place_tavern.png" id="2_highlight"]
+
+[resource]
+script = ExtResource("1_place")
+id = &"tavern"
+display_name = "Taverne"
+purpose = "Helden"
+target_scene = "res://scenes/heroes/heroes.tscn"
+notice = &""
+sort_order = 1
+tap_area = Rect2(384, 330, 205, 280)
+sign_area = Rect2(390, 548, 180, 60)
+purpose_font_size = 23
+highlight = ExtResource("2_highlight")
+highlight_area = Rect2(362.0, 286.0, 248.0, 288.0)

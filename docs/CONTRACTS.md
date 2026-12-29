@@ -787,7 +787,7 @@ func apply_to(player, hero_id) -> void               # called by game.gd for the
 - **Result:** `LootPanel` lists `get_found_items()` (`get_sold_items()` were sold because the bag was full) beside the statistics.
 - **New items:** `EquipmentItem.is_new` is saved as `new` with the item. `EquipmentInventory.add()` sets it, `mark_all_seen()` clears it
   when the equipment screen opens; the marks stay for that visit. Items of older saves have no field and count as seen.
-  `CountBadge` shows `get_new_items().size()` on the main menu.
+  `CountBadge` shows `get_new_items().size()` on the sign of the forge in the main menu.
 - **Comparison:** `EquipmentAdvisor.get_changes(hero_id, item)` is the difference of the totals after a swap, so gained and lost set
   bonuses count. The rating of values (`EquipmentCatalog.rate()`) is the sum of `value / value_max`: one perfect common roll is one
   point, whatever the stat. An item is better when the rating of its changes is above 0.01.
@@ -821,7 +821,7 @@ level for `power`, `interval` and `reach`; `effect_text` fills them in as `{powe
 - `Pet` (`scripts/pets/pet.gd`) follows, keeps up with the hero's speed and returns just out of view beyond 22 m. Subclasses override `_act(delta)`.
   Pets are plain `Node3D`s without collision or groups, so nothing can hit, target or be blocked by them. They walk through obstacles.
 - `expose(bonus, duration)` on enemies and bosses (`WeakSpot`) raises the damage they take. XP crystals are in group `xp_crystals`.
-- `scenes/pets/pets.tscn` is the „Haustiere“ screen. The main menu button reads „Haustiere (neu!)“ while a revealed pet is not bought.
+- `scenes/pets/pets.tscn` is the „Haustiere“ screen. The kennel in the main menu shows the badge „neu!“ while a revealed pet is not bought.
 - Pets are not on the minimap: they always stay close to the hero. Tests: `tests/test_pets.tscn`, `tests/test_pet_shop.tscn`.
 
 ## Difficulty and endless mode
@@ -945,10 +945,9 @@ countdown.
 
 ## UI (Agent D)
 
-- `scenes/main_menu/main_menu.tscn` — `Control`, `process_mode = ALWAYS`, project start scene. Shows the
-  saved gold balance and best-run level, offers „Spielen“ (opens the map choice; the game scene starts
-  the run), „Upgrades“ (Haven), „Helden“ (character select), „Quests“ (quest overview) and
-  „Einstellungen“ (audio settings). Test: `tests/test_main_menu.tscn`.
+- `scenes/main_menu/main_menu.tscn` — `Control`, `process_mode = ALWAYS`, project start scene: a town at night, seen from above. Each
+  building opens a screen; the gear button opens the settings. The top bar shows the saved gold, the best level, the
+  save hint and the version. See „Start page town“. Tests: `tests/test_main_menu.tscn`, `tests/test_town.tscn`.
 - `assets/ui/dark_fantasy_theme.tres` — project-wide theme (`gui/theme/custom`). Screens pick a look with
   `theme_type_variation` (`PrimaryButton`, `CardPanel`, `HudLabel`, `HealthBar`, …) instead of local style boxes. It
   must not reference imported files: it loads before the first import, so its small pictures are embedded.
@@ -1046,6 +1045,29 @@ Effects live in the `.tres` files: `weapon_node_name` names the player child to 
 `stat_bonus` go to `apply_stat_bonus()`. A new upgrade needs no script change.
 The hero's start weapon is granted at the start of the run, so it is offered four times.
 Offers: 3 random, no duplicates, skip maxed-out.
+
+### Start page town
+
+- **Places are data:** one `TownPlaceDefinition` per building in `data/town/` (name, purpose, `target_scene`, tap area, sign,
+  highlight mask, `notice`). `TownView` builds a `TownPlace` button for each, `sort_order` 0 gets the first focus. All areas are in
+  pixels of the 1760x960 town picture. `main_menu.gd` maps a `notice` key (`new_items`, `new_pet`) to the text of the red badge.
+- **Framing:** `TownFrame.fit(view_size, insets)` keeps the inner 1000x720 (`SAFE_AREA`) visible on every screen from 4:3 to
+  21:9, also beside a notch, and fills the rest with town. Keep every sign and tap area inside `SAFE_AREA`.
+- **The picture is baked, not live 3D:** the town is seen from high above (55 degrees down, no sky). `tools/town/` builds it from single stones, shingles and planks and renders it once
+  with Forward+. The phone draws only 2D layers: `town.webp` (colour), `town_light.webp` (fire and window light, for the flicker),
+  one `place_<id>.png` mask per building. Mist, smoke, sparks, crows and walkers are drawn on top. Walkers have no depth, so keep
+  their straight ways (`TownWalker`) on open streets.
+- **Layout:** `town_scene.gd` holds the buildings, houses and walls, `town_land.gd` the ground, streets, trails and river. Keep the
+  buildings apart, none may hide another; 1 m is about 17.5 px across and 14 px in depth.
+- **Bake again** after changing `tools/town/`: run `tools/town/bake_town.tscn` with `--rendering-method forward_plus -- final`
+  (without `final`: quick preview, `picture`: colour layer only) and `tools/town/bake_props.tscn`. Both write to `res://out/`; copy
+  the files to `assets/town/` and the printed `PLACE` rectangles to `highlight_area`. Both webp files are imported as lossy.
+- **Look rules for later restyling:** night, muted colours, cold moonlight against warm fire. Base colours: stone (0.40, 0.39, 0.38),
+  timber (0.21, 0.15, 0.105), plaster (0.50, 0.45, 0.36), slate (0.20, 0.22, 0.26), oxblood cloth (0.36, 0.07, 0.06), brass
+  (0.50, 0.38, 0.17); candle light (1.0, 0.56, 0.2), arcane light (0.32, 0.72, 0.78). Saturated colour only for light sources.
+  No flat surfaces: every material has grain or pits, uneven brightness, worn edges, moss or a wet film
+  (`town_surface.gdshader`). No two pieces are the same: vary size, tilt and shade, let roofs sag. Signs are dark wood with
+  iron, a small brass name and a large cream purpose text; focus is a gold frame plus a glowing outline.
 
 ## Ownership
 

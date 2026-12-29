@@ -122,9 +122,10 @@ func _check_screen() -> void:
 
 	var menu := (load(MAIN_MENU_SCENE) as PackedScene).instantiate()
 	add_child(menu)
-	var button := menu.get_node("Center/Panel/VBox/Buttons/PetsButton") as Button
-	_expect(button.pressed.get_connections().size() > 0, "the main menu opens the pets")
-	_expect(button.text == "Haustiere", "nothing new to announce")
+	var kennel := menu.get_node("Town/Places/Kennel") as TownPlace
+	_expect(kennel.pressed.get_connections().size() > 0, "the main menu opens the pets")
+	_expect(kennel.definition.purpose == "Haustiere", "the kennel is for pets")
+	_expect(kennel.get_notice().is_empty(), "nothing new to announce")
 	menu.queue_free()
 	await get_tree().process_frame
 

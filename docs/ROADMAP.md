@@ -260,6 +260,9 @@ Nur die abgehakten Punkte sind gebaut. Offene Fragen vor dem Bauen mit Miklas kl
 - [x] Schreine und Nebenaufträge im Run (Portale, Jagd, Unverletzt, Kreis halten).
 - [x] Drei Schwierigkeitsstufen je Karte und Endlosmodus mit Rekord.
 - [x] Ausrüstung: sechs Plätze, zufällige Werte, vier Sets, Beute von Bossen.
+- [x] Alles auf Maximum: ein Level-up bietet dann Gold (+25) oder Leben (30 % Heilung, +10 maximale Lebenspunkte) an.
+- [x] Startseite als Stadt von oben: Jedes Gebäude (Stadttor, Taverne, Schmiede, Zwinger, Magierturm, Schwarzes Brett) führt zu einem Bildschirm.
+  Das düstere, detailreiche Nachtbild ist aus eigenen 3D-Modellen vorberechnet und gibt den neuen Stil vor.
 - [x] Alles auf Maximum: ein Level-up bietet dann Gold (+25) oder einen Heiltrank (heilt fest 30 Lebenspunkte, ohne Bonus auf das Maximum) an.
 - [ ] Weitere Bosse und Elite-Varianten.
 - [ ] Object Pooling für Gegner/Projektile.

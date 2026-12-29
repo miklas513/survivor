@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://8tj66yldir3n"
-path="res://.godot/imported/moon.svg-1314a8da509d939558f5b0cb15b76bfe.ctex"
+uid="uid://b8onko26ugw1r"
+path="res://.godot/imported/gear.svg-71d75c57145b3797cac8d4eb6104b786.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/moon.svg"
-dest_files=["res://.godot/imported/moon.svg-1314a8da509d939558f5b0cb15b76bfe.ctex"]
+source_file="res://assets/ui/gear.svg"
+dest_files=["res://.godot/imported/gear.svg-71d75c57145b3797cac8d4eb6104b786.ctex"]
 
 [params]
 
