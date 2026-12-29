@@ -10,7 +10,17 @@ const PETS: Array[String] = ["fox", "wolf", "owl", "fairy"]
 const PET_PATTERN := "res://scenes/pets/%s.tscn"
 const PET_BUDGET := 1200
 const PROJECTILES: Array[String] = [
-	"orbit_blade", "dagger", "axe", "fireball", "magic_bolt", "ice_shard", "nature_orb", "soul_skull", "meteor", "xp_crystal", "health_orb"
+	"orbit_blade",
+	"dagger",
+	"axe",
+	"fireball",
+	"magic_bolt",
+	"ice_shard",
+	"nature_orb",
+	"soul_skull",
+	"meteor",
+	"xp_crystal",
+	"health_orb"
 ]
 const MODEL_PATTERN := "res://assets/models/%s.res"
 const PROJECTILE_BUDGET := 350
@@ -62,7 +72,10 @@ func _check_creature(scene_path: String) -> void:
 	var creature := (load(scene_path) as PackedScene).instantiate()
 	var body := creature.get_node("Body") as MeshInstance3D
 	_expect(body.material_override == null, "%s shows its baked material" % scene_path)
-	_expect(_count_triangles(body.mesh) <= CREATURE_BUDGETS[scene_path], "%s keeps its budget" % scene_path)
+	_expect(
+		_count_triangles(body.mesh) <= CREATURE_BUDGETS[scene_path],
+		"%s keeps its budget" % scene_path
+	)
 	_check_motion(body.mesh, scene_path)
 	_check_material(body.mesh, scene_path)
 	_check_fits_collision(creature, body, scene_path)
@@ -89,9 +102,17 @@ func _check_headwear(hero: CharacterDefinition) -> void:
 	body.mesh = hero.model
 	add_child(body)
 	body.wear(HeroOutfit.new(catalog).create_mesh(hero.gear, worn))
-	_expect(body.get_instance_shader_parameter(&"bare_head") == 1.0, "%s takes the own helmet off" % hero.id)
-	body.wear(HeroOutfit.new(catalog).create_mesh(hero.gear, {} as Dictionary[StringName, EquipmentItem]))
-	_expect(body.get_instance_shader_parameter(&"bare_head") == 0.0, "%s puts the own helmet back on" % hero.id)
+	_expect(
+		body.get_instance_shader_parameter(&"bare_head") == 1.0,
+		"%s takes the own helmet off" % hero.id
+	)
+	body.wear(
+		HeroOutfit.new(catalog).create_mesh(hero.gear, {} as Dictionary[StringName, EquipmentItem])
+	)
+	_expect(
+		body.get_instance_shader_parameter(&"bare_head") == 0.0,
+		"%s puts the own helmet back on" % hero.id
+	)
 	body.free()
 
 
@@ -129,7 +150,9 @@ func _check_motion(mesh: Mesh, subject: String) -> void:
 	for swing in swings:
 		strongest = maxf(strongest, swing.x)
 		weakest = minf(weakest, swing.x)
-	_expect(strongest > LEAST_SWING and weakest < -LEAST_SWING, "%s swings its limbs in turn" % subject)
+	_expect(
+		strongest > LEAST_SWING and weakest < -LEAST_SWING, "%s swings its limbs in turn" % subject
+	)
 	_expect(arrays[Mesh.ARRAY_CUSTOM0] != null, "%s knows its picture and its knees" % subject)
 
 
@@ -141,15 +164,26 @@ func _check_material(mesh: Mesh, subject: String) -> void:
 			continue
 		for map: String in ["color_map", "form_map"]:
 			var texture := material.get_shader_parameter(map) as CompressedTexture2D
-			_expect(texture != null and texture.get_width() <= LARGEST_TEXTURE, "%s has a small %s" % [subject, map])
+			_expect(
+				texture != null and texture.get_width() <= LARGEST_TEXTURE,
+				"%s has a small %s" % [subject, map]
+			)
 
 
 func _check_fits_collision(creature: Node, body: MeshInstance3D, scene_path: String) -> void:
-	var shape_node := creature.find_children("*", "CollisionShape3D", true, false)[0] as CollisionShape3D
+	var shape_node := (
+		creature.find_children("*", "CollisionShape3D", true, false)[0] as CollisionShape3D
+	)
 	var capsule := shape_node.shape as CapsuleShape3D
 	var room := body.transform * body.mesh.get_aabb()
-	_expect(room.size.y >= capsule.height * LEAST_HEIGHT_SHARE, "%s fills the height it is hit in" % scene_path)
-	_expect(room.size.x >= capsule.radius * 2.0 * LEAST_WIDTH_SHARE, "%s fills the width it is hit in" % scene_path)
+	_expect(
+		room.size.y >= capsule.height * LEAST_HEIGHT_SHARE,
+		"%s fills the height it is hit in" % scene_path
+	)
+	_expect(
+		room.size.x >= capsule.radius * 2.0 * LEAST_WIDTH_SHARE,
+		"%s fills the width it is hit in" % scene_path
+	)
 	_check_is_fair(body, capsule, scene_path)
 
 
@@ -165,13 +199,18 @@ func _check_is_fair(body: MeshInstance3D, capsule: CapsuleShape3D, scene_path: S
 		half_width = maxf(half_width, absf(place.x))
 		front = maxf(front, absf(place.z))
 	_expect(front + HERO_CHEST <= CONTACT_REACH + 0.1, "%s hurts when it touches" % scene_path)
-	_expect(half_width <= capsule.radius + SMALLEST_SHOT, "%s lets no shot pass through" % scene_path)
+	_expect(
+		half_width <= capsule.radius + SMALLEST_SHOT, "%s lets no shot pass through" % scene_path
+	)
 
 
 func _check_scenery(scene_path: String) -> void:
 	var scenery := (load(scene_path) as PackedScene).instantiate() as MeshInstance3D
 	var triangles := _count_triangles(scenery.mesh)
-	_expect(triangles > 0 and triangles <= SCENERY_BUDGETS[scene_path], "%s keeps its budget" % scene_path)
+	_expect(
+		triangles > 0 and triangles <= SCENERY_BUDGETS[scene_path],
+		"%s keeps its budget" % scene_path
+	)
 	scenery.free()
 
 

@@ -337,10 +337,14 @@ func _begin_attack(kind: StringName) -> void:
 			_telegraph_charge()
 		ATTACK_SUMMON:
 			_state_timer = summon_telegraph
-			_telegraphs.add_disc(global_position, SUMMON_MARKER_RADIUS, SUMMON_MARKER_COLOR, _state_timer)
+			_telegraphs.add_disc(
+				global_position, SUMMON_MARKER_RADIUS, SUMMON_MARKER_COLOR, _state_timer
+			)
 		ATTACK_RAGE:
 			_state_timer = rage_telegraph
-			_telegraphs.add_disc(global_position, RAGE_MARKER_RADIUS, RAGE_MARKER_COLOR, _state_timer)
+			_telegraphs.add_disc(
+				global_position, RAGE_MARKER_RADIUS, RAGE_MARKER_COLOR, _state_timer
+			)
 
 	attack_telegraphed.emit(kind, _state_timer)
 
@@ -424,7 +428,9 @@ func _telegraph_shards() -> void:
 	for i in shard_count:
 		var direction := _ring_offset(i, shard_count).rotated(Vector3.UP, turn)
 		_shard_directions.append(direction)
-		_telegraphs.add_line(global_position, direction * shard_length, SPIKE_MARKER_COLOR, _state_timer)
+		_telegraphs.add_line(
+			global_position, direction * shard_length, SPIKE_MARKER_COLOR, _state_timer
+		)
 
 
 func _execute_shards() -> void:
