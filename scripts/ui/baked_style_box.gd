@@ -21,8 +21,12 @@ func _draw(canvas_item: RID, rect: Rect2) -> void:
 		inner_height = minf(inner_height, maxf(area.size.y - border.y - border.w, 0.0))
 	var target_x := _split(area.position.x, area.size.x, border.x, border.z)
 	var target_y := _split(area.position.y, area.size.y, border.y, border.w)
-	var source_x := _split(part.position.x, source.x, border.x * pixels_per_unit, border.z * pixels_per_unit)
-	var source_y := _split(part.position.y, source.y, border.y * pixels_per_unit, border.w * pixels_per_unit)
+	var source_x := _split(
+		part.position.x, source.x, border.x * pixels_per_unit, border.z * pixels_per_unit
+	)
+	var source_y := _split(
+		part.position.y, source.y, border.y * pixels_per_unit, border.w * pixels_per_unit
+	)
 	for row in 3:
 		var source_height := source_y[row + 1] - source_y[row]
 		if row == 1:

@@ -20,10 +20,25 @@ const PERCENTILE := 0.05
 var _owners: Array[Dictionary] = [
 	{"directory": "res://data/characters", "type": CharacterDefinition, "count": 7, "size": LARGE},
 	{"directory": "res://data/pets", "type": PetDefinition, "count": 4, "size": LARGE},
-	{"directory": "res://data/equipment/slots", "type": EquipmentSlotDefinition, "count": 6, "size": LARGE},
-	{"directory": "res://data/equipment/uniques", "type": UniqueItemDefinition, "count": 8, "size": LARGE},
+	{
+		"directory": "res://data/equipment/slots",
+		"type": EquipmentSlotDefinition,
+		"count": 6,
+		"size": LARGE
+	},
+	{
+		"directory": "res://data/equipment/uniques",
+		"type": UniqueItemDefinition,
+		"count": 8,
+		"size": LARGE
+	},
 	{"directory": "res://data/upgrades", "type": UpgradeDefinition, "count": 24, "size": MIDDLE},
-	{"directory": "res://data/ultra_weapons", "type": UltraWeaponDefinition, "count": 12, "size": MIDDLE},
+	{
+		"directory": "res://data/ultra_weapons",
+		"type": UltraWeaponDefinition,
+		"count": 12,
+		"size": MIDDLE
+	},
 	{"directory": "res://data/maps", "type": MapDefinition, "count": 8, "size": MIDDLE},
 ]
 var _shared: Array[Dictionary] = [

@@ -159,7 +159,9 @@ func _create_name_and_steps(
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_child(name_line)
-	var color: Color = UpgradeCard.CATEGORY_COLORS.get(definition.category, UpgradeCard.DEFAULT_COLOR)
+	var color: Color = UpgradeCard.CATEGORY_COLORS.get(
+		definition.category, UpgradeCard.DEFAULT_COLOR
+	)
 	column.add_child(StepBar.new(level, definition.max_level, color, STEP_SIZE, STEP_GAP))
 	return column
 

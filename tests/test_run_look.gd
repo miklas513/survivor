@@ -12,8 +12,15 @@ const NOTCHES: Array[Vector4] = [
 	Vector4(0.0, 0.0, 64.0, 16.0),
 ]
 const HUD_BLOCKS: Array[String] = [
-	"HPBox", "QuestLabel", "TimerPanel", "KillsLabel", "GoldLabel", "PauseButton", "Minimap",
-	"XPBar", "DashIndicator",
+	"HPBox",
+	"QuestLabel",
+	"TimerPanel",
+	"KillsLabel",
+	"GoldLabel",
+	"PauseButton",
+	"Minimap",
+	"XPBar",
+	"DashIndicator",
 ]
 const LONG_ACHIEVEMENTS: Array[String] = [
 	"Erster Kill", "50 Kills", "500 Kills", "Waldkönig besiegt", "Zehn Minuten überlebt"
@@ -138,8 +145,10 @@ func _check_game_over(view_size: Vector2i, victory: bool) -> void:
 
 func _create_stats() -> Dictionary:
 	return {
-		"time": 1799.0, "kills": 12345,
-		"level": 48, "gold": 23456,
+		"time": 1799.0,
+		"kills": 12345,
+		"level": 48,
+		"gold": 23456,
 		"achievements": LONG_ACHIEVEMENTS,
 	}
 
