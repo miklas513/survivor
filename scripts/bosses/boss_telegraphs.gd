@@ -3,6 +3,11 @@ extends Node3D
 const MARKER_HEIGHT := 0.04
 const LINE_WIDTH := 1.2
 const PROGRESS_PARAMETER := &"progress"
+const PROGRESS_PATH := "instance_shader_parameters/progress"
+const DANGER_GROUP := &"danger_zones"
+const LIGHT_RADIUS_META := &"light_radius"
+const LONGEST_LINE_LIGHT := 6.5
+const DISC_LIGHT_SHARE := 1.8
 const WARNING_MATERIAL: ShaderMaterial = preload("res://assets/materials/danger.tres")
 const AURA_MATERIAL: ShaderMaterial = preload("res://assets/materials/aura_rage.tres")
 const SPIKE_MESH: Mesh = preload("res://assets/models/boss_spike.res")
@@ -38,21 +43,27 @@ func add_line(origin: Vector3, path: Vector3, color: Color, seconds: float) -> v
 func _create_marker(half_size: Vector2, color: Color, is_round: bool) -> MeshInstance3D:
 	var plane := PlaneMesh.new()
 	plane.size = half_size * 2.0
-	var material := WARNING_MATERIAL.duplicate() as ShaderMaterial
-	material.set_shader_parameter(&"color", color)
-	material.set_shader_parameter(&"half_size", half_size)
-	material.set_shader_parameter(&"is_round", is_round)
 	var marker := MeshInstance3D.new()
 	marker.mesh = plane
-	marker.material_override = material
+	marker.material_override = WARNING_MATERIAL
+	marker.set_instance_shader_parameter(&"color", color)
+	marker.set_instance_shader_parameter(&"half_size", half_size)
+	marker.set_instance_shader_parameter(&"is_round", is_round)
+	marker.set_meta(LIGHT_RADIUS_META, _get_light_radius(half_size, is_round))
+	marker.add_to_group(DANGER_GROUP)
 	marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return marker
 
 
+func _get_light_radius(half_size: Vector2, is_round: bool) -> float:
+	if is_round:
+		return half_size.x * DISC_LIGHT_SHARE
+	return minf(half_size.length(), LONGEST_LINE_LIGHT)
+
+
 func _fill(marker: MeshInstance3D, seconds: float) -> void:
-	var material := marker.material_override as ShaderMaterial
-	material.set_shader_parameter(PROGRESS_PARAMETER, 0.0)
-	marker.create_tween().tween_property(material, "shader_parameter/progress", 1.0, seconds)
+	marker.set_instance_shader_parameter(PROGRESS_PARAMETER, 0.0)
+	marker.create_tween().tween_property(marker, PROGRESS_PATH, 1.0, seconds)
 
 
 func add_spike(ground_position: Vector3) -> void:

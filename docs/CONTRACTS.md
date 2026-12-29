@@ -469,7 +469,7 @@ How to give a whole map this look: `docs/MAP_LOOK_GUIDE.md`. `tools/capture/look
 
 - A recipe (`tools/sculpt/subjects/<name>.gd`, `gear/<hero>_gear.gd` or `sheets/projectiles.gd`) describes a body as `Sculpture` pieces
   (`egg`, `limb`, `path`, `block`, `hoop`, `blade`, `skirt`), each with a surface (skin, metal, cloth, fur …) and a colour. Shared parts:
-  `tools/sculpt/parts/hero_recipe.gd`, `canine_recipe.gd`, `armored_knight.gd`, `demon.gd`, `wraith.gd`, `broken_column.gd`, `tools/sculpt/gear/gear_recipe.gd`, `robed_gear.gd`.
+  `tools/sculpt/parts/hero_recipe.gd`, `canine_recipe.gd`, `armored_knight.gd`, `demon.gd`, `wraith.gd`, `spider.gd`, `rift_rim.gd`, `broken_column.gd`, `tools/sculpt/gear/gear_recipe.gd`, `robed_gear.gd`.
 - **Build in three steps**, `<names>` separated by spaces:
   1. `godot --headless --path . -s res://tools/build_sculptures.gd -- <names>` writes the mesh with its joints.
   2. `godot --path . --rendering-method forward_plus res://tools/sculpt/bake_sculptures.tscn -- [draft] <names>` needs a renderer and writes
@@ -488,13 +488,15 @@ How to give a whole map this look: `docs/MAP_LOOK_GUIDE.md`. `tools/capture/look
   materials get a brighter key and a rim light from `HERO_LOOK` in `tools/sculpt/sculpt_files.gd`.
 - **Hit flash:** all creature shaders share `hit_flash.gdshaderinc`: a red-orange tint that fades within 0.08 s.
 - **Projectiles, XP crystals, health orbs** share one picture. A material differs only in `tint`, `light` and `edge_glow`.
-- **Danger zones** use `danger.tres` (`color`, `half_size`, `progress`, `is_round`): the fill reaches the edge when the blow lands. The size on screen is the size of the hit.
+- **Danger zones** use `danger.tres` (instance parameters `color`, `half_size`, `progress`, `is_round`): the fill reaches the edge when the blow lands. The size on screen is the size of the hit.
+  Behind obstacles `danger_behind.gdshader` keeps them visible: obstacle shaders write stencil 1, creature shaders 0. Markers of bosses join the group
+  `danger_zones` with the meta value `light_radius`, so the darkness of the Shadow Realm never hides them.
 - **Health bars** of enemies appear with the first damage (`health_bar.tres`, instance parameter `share`).
 - **Recipe extras:** `get_look()` returns material values of the body, `get_shader()` another shader (`creature_spirit`, `scenery_sculpted`).
 - **Auras** of elites, minibosses and an enraged boss are rune rings (`aura_elite.tres`, `aura_miniboss.tres`, `aura_rage.tres`). They only mark, they never hurt.
 - **View on the hero:** foliage, `stonework` and `scenery_sculpted` include `clear_view.gdshaderinc` and turn see-through between camera and hero. Collision stays.
-- **Stonework:** `tools/build_stonework.gd` builds walls and `castle_floor_*` with `stone_builder.gd` from one repeating sheet (`castle_stone.tres`).
-- **Floors:** `map_floor.gdshader` mixes two baked sheets per map (`forest_floor.tres`, `castle_floor.tres`). Sheets come from `tools/sculpt/bake_sheets.tscn`.
+- **Stonework:** `tools/build_stonework.gd` builds walls, `castle_floor_*` and `shadow_floor_*` with `stone_builder.gd`, one repeating sheet per map (`castle_stone.tres`, `shadow_debris.tres`).
+- **Floors:** `map_floor.gdshader` mixes two baked sheets per map (`forest_floor.tres`, `castle_floor.tres`, `shadow_floor.tres`). Sheets come from `tools/sculpt/bake_sheets.tscn`.
 - **Forest plants:** `tools/build_plants.gd` builds trees, thickets and `ground_cover_*` from `forest_plants.webp`. Ground cover never blocks and stays below 0.75 m.
   `GroundCover.accent` places a scene (light shafts in the forest) on some chunks.
 
@@ -505,6 +507,7 @@ damage, critical hits, attack interval). Weapons that fire on a timer extend `Co
 `_attack() -> bool` (false = no target, try again soon). A critical hit deals double damage. Every enemy in group
 `enemies` needs `take_damage`, `apply_burn`, `apply_poison` and `apply_chill`; burn and poison use `DamageOverTime` and add up.
 Short visuals come from `WeaponEffects` (`blast`, `sector`, `lightning`) as self-freeing `FadingEffect` nodes.
+An effect with a `look` (a `ShaderMaterial` with `color` and `age`, such as `blast.tres`) burns out through `age` instead of fading its alpha.
 
 | Weapon | Script | Behaviour (level 1) |
 |---|---|---|
@@ -717,7 +720,7 @@ Special rules live in the terrain scene as nodes from `scenes/hazards/`:
   frames), slows or poisons enemies and lets the hero slide (`glide()`). `half_length` stretches the circle into a lane.
 - `sandstorm.tscn`: 35 s calm, 3 s warning, 10 s storm; the storm sets `player.wind`.
 - `castle_wall.tscn`: long walls (box shape).
-- `darkness.tscn`: covers the screen below the HUD except around the hero, goals and the nodes in group `light_sources`.
+- `darkness.tscn`: covers the screen below the HUD except around the hero, goals and the nodes in group `light_sources`, and around boss markers in group `danger_zones`.
 
 The spawner hands its `EnemyDefinition` to the enemy, so several definitions can share one scene (`cave_bat` uses
 `shadow_bat.tscn`).

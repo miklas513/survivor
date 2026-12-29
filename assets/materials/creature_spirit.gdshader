@@ -1,4 +1,5 @@
 shader_type spatial;
+stencil_mode write, compare_always, 0;
 
 #define SPIRIT
 #include "creature_sculpted.gdshaderinc"

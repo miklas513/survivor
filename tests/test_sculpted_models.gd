@@ -13,8 +13,15 @@ const CREATURE_BUDGETS: Dictionary[String, int] = {
 	"res://scenes/enemies/gargoyle.tscn": 1650,
 	"res://scenes/enemies/haunted_armor.tscn": 1700,
 	"res://scenes/enemies/executioner.tscn": 2400,
+	"res://scenes/enemies/shade.tscn": 1050,
+	"res://scenes/enemies/shadow_hound.tscn": 1300,
+	"res://scenes/enemies/void_spider.tscn": 1350,
+	"res://scenes/enemies/void_brute.tscn": 1500,
+	"res://scenes/enemies/shadow_knight.tscn": 1700,
+	"res://scenes/enemies/soul_eater.tscn": 2400,
 	"res://scenes/bosses/forest_king.tscn": 3300,
 	"res://scenes/bosses/vampire_count.tscn": 3300,
+	"res://scenes/bosses/shadow_lord.tscn": 3300,
 }
 const PETS: Array[String] = ["fox", "wolf", "owl", "fairy"]
 const PET_PATTERN := "res://scenes/pets/%s.tscn"
@@ -50,9 +57,14 @@ const SCENERY_BUDGETS: Dictionary[String, int] = {
 	"res://scenes/game/castle_wall.tscn": 1100,
 	"res://scenes/game/castle_column.tscn": 900,
 	"res://scenes/hazards/cracked_wall.tscn": 600,
+	"res://scenes/game/shadow_tree.tscn": 1100,
+	"res://scenes/game/void_crystal.tscn": 650,
+	"res://scenes/game/shadow_lantern.tscn": 1150,
 }
 const COVER_PATTERNS: Array[String] = [
-	"res://assets/models/ground_cover_%d.res", "res://assets/models/castle_floor_%d.res"
+	"res://assets/models/ground_cover_%d.res",
+	"res://assets/models/castle_floor_%d.res",
+	"res://assets/models/shadow_floor_%d.res"
 ]
 const COVER_VARIANTS := 4
 const COVER_BUDGET := 1550
@@ -61,7 +73,9 @@ const LARGEST_TEXTURE := 512
 const LEAST_SWING := 0.3
 const LEAST_WIDTH_SHARE := 0.8
 const LEAST_HEIGHT_SHARE := 0.9
-const LOW_BEASTS: Array[String] = ["res://scenes/enemies/rat.tscn"]
+const LOW_BEASTS: Array[String] = [
+	"res://scenes/enemies/rat.tscn", "res://scenes/enemies/shadow_hound.tscn"
+]
 const LOW_BEAST_SHARE := 0.6
 
 var _failures: Array[String] = []

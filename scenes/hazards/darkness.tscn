@@ -3,10 +3,22 @@
 [ext_resource type="Script" path="res://scripts/hazards/darkness.gd" id="1_script"]
 [ext_resource type="Shader" path="res://scenes/hazards/darkness.gdshader" id="2_shader"]
 
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_smoke"]
+seed = 12
+frequency = 0.03
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_smoke"]
+width = 128
+height = 128
+seamless = true
+noise = SubResource("FastNoiseLite_smoke")
+
 [sub_resource type="ShaderMaterial" id="shade"]
 resource_local_to_scene = true
 shader = ExtResource("2_shader")
 shader_parameter/light_count = 0
+shader_parameter/smoke = SubResource("NoiseTexture2D_smoke")
 
 [node name="Darkness" type="CanvasLayer"]
 layer = 0

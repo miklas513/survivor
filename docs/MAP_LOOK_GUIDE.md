@@ -1,7 +1,7 @@
 # How to give a map the dark medieval look
 
 For whoever does the next map. Goal: grim, detailed, medieval dark fantasy that reads on a phone. Never cute, never empty, never a flat colour.
-Technical contract: `docs/CONTRACTS.md`, "Sculpted models". Finished examples: Cursed Forest, Haunted Castle.
+Technical contract: `docs/CONTRACTS.md`, "Sculpted models". Finished examples: Cursed Forest, Haunted Castle, Shadow Realm.
 
 ## Rules that never bend
 
@@ -36,7 +36,8 @@ Technical contract: `docs/CONTRACTS.md`, "Sculpted models". Finished examples: C
 | `look.sh run <folder> map=<id> at=<x,z> attack=<kind> <shots>` | game pictures; shot `name` or `name:hero` |
 | `look.sh line file=<name> floor=<material> gap=2.6 size=1.3 turns=20,200 <subjects>` | line-up of enemies, bosses, scenery; heroes as `knight:dragon_slayer:epic` |
 
-- Shots: `calm`, `crowd` (64 enemies), `miniboss`, `boss`, `strike` (blow lands), `effects` (weapons, flash, bars), `hero`, `scenery` (low camera), `preview`.
+- Shots: `calm`, `crowd` (64 enemies), `miniboss`, `boss`, `strike` (blow lands), `rage` (rune ring after the rage), `effects` (weapons, flash, bars), `hero`, `scenery` (low camera), `preview`;
+  `rubble` (breaks what stands within 9 m of `at`), `rift` (put `at` on a rift).
 - Each `run` prints `STAT`: triangles, draw calls and texture memory. Write them down each round.
 - Bake at most about ten subjects per call, the sandbox stops after 90 s. Anything over two minutes belongs in the background.
 - `godot --headless --path . --check-only --script <file>` finds typing errors before a slow render does.
@@ -47,11 +48,13 @@ Technical contract: `docs/CONTRACTS.md`, "Sculpted models". Finished examples: C
 
 | Part | Variables | Used by | Meant for |
 |---|---|---|---|
-| `armored_knight.gd` | steel, trim, cloth, glow, blade, size; `add_head`, `add_weapons` | haunted armor, executioner | shadow, frost and hell knight, tomb guard |
-| `demon.gd` | skin, limbs, horn, glow, surface, bulk, stoop, wing_span, has_horns; `add_clothes` | ghoul, gargoyle | fire imp, demon brute, void brute |
-| `wraith.gd` | cloth, shroud, bone, glow, size; `add_face` | ghost | shade |
-| `canine_recipe.gd` | fur, eye, size, bushiness, ruff; `add_extras` | fox, wolf | shadow hound, frost wolf, hellhound, jackal |
+| `armored_knight.gd` | steel, trim, cloth, glow, blade, size; `add_head`, `add_horns`, `add_weapons` | haunted armor, executioner, shadow knight | frost and hell knight, tomb guard |
+| `demon.gd` | skin, limbs, horn, glow, surface, bulk, stoop, wing_span, has_horns; `add_clothes`, `add_chest` | ghoul, gargoyle, void brute, soul eater | fire imp, demon brute, trolls, golems (change surface and bulk) |
+| `wraith.gd` | cloth, shroud, bone, glow, size; `add_face` | ghost, shade, shadow lord | frost wisp, pharaoh |
+| `spider.gd` | shell, joint, marking, fang, glow, shell_surface, size; `add_back` | void spider | crystal spider, bog spider, scarab as a start |
+| `canine_recipe.gd` | fur, eye, size, bushiness, ruff; `add_extras` | fox, wolf, shadow hound | frost wolf, hellhound, jackal |
 | `subjects/skeleton.gd` | bone, rag, rust, eye, size; `_add_equipment` | skeleton, champion, warlord | mummy as a start |
+| `rift_rim.gd` | glow | both rifts | other ground openings |
 | `broken_column.gd` | stone, dark | castle column | sand column |
 | `subjects/shadow_bat.gd`, `rat.gd` | constants | bat (also cave bat), rat | other small beasts |
 | `hero_recipe.gd` | see file | heroes | humans |
@@ -61,8 +64,10 @@ Technical contract: `docs/CONTRACTS.md`, "Sculpted models". Finished examples: C
 `block`, `hoop`, `blade`, `skirt`, `carve`. A recipe may have `get_look()` (material values) and `get_shader()` (`creature_spirit`, `scenery_sculpted`).
 
 **Shaders:** `map_floor` (two sheets, wet and blood spots, moonlight patches, mist, hero light), `stonework` (walls and cover: picture with opacity,
-relief, glow, metal, damp foot), `creature_spirit` (ghosts, fading hem), `scenery_sculpted` (sculpted obstacles that open up for the hero),
-`aura` (rune ring: `aura_elite`, `aura_miniboss`, `aura_rage`), `candle_glow`, `light_shaft`, `danger`.
+relief, glow, metal, damp foot), `creature_spirit` (ghosts, torn, moving hem: `fade_top`, `fade_bottom`, `strands`), `scenery_sculpted` (sculpted obstacles that open up for the hero),
+`aura` (rune ring: `aura_elite`, `aura_miniboss`, `aura_rage`), `candle_glow` (also `soul_glow`), `light_shaft`, `danger`, `rift` (swirling hole), `blast` (torn smoke ball for every explosion).
+`map_floor` can glow in its deepest cracks: `vein_color`, `vein_strength`. `tools/sculpt/sheets/sheet_cells.gdshaderinc` holds ready picture cells (cracks, bones, skulls, iron, wax) for a new cover sheet.
+**Danger zones behind obstacles:** obstacle shaders write stencil 1, creatures write 0, `danger_behind` draws the zone dimmed over stencil 1. A new obstacle shader needs `stencil_mode write, compare_always, 1;`, a new creature shader the same with 0.
 **Obstacles that can hide the hero** must include `clear_view.gdshaderinc` and discard on `is_hiding_hero(...)`.
 
 **Builders:** `stone_builder.gd` (`add_block` with bevel, `add_card`, `add_flat_card`, `add_cloth`, `add_rod`) for long walls and floor cover;
@@ -73,17 +78,17 @@ relief, glow, metal, damp foot), `creature_spirit` (ghosts, fading hem), `scener
 
 - Common enemy 1000 to 1500 triangles, winged or elite up to 1700, champion and miniboss 2000 to 2400, boss 3300, column 900, wall 1100, cover chunk 600 (stone) to 1550 (plants).
 - Pictures 256² for enemies, 512² for bosses, minibosses and champions, 1024² for ground and wall sheets (at most five per map).
-- A crowd picture should stay near 130k + 120k shadow triangles, 140 + 105 draw calls. Texture memory grows about 9 MB per finished map.
+- A crowd picture should stay near 130k + 130k shadow triangles, 140 + 105 draw calls. Texture memory grows about 9 MB per finished map.
 
 ## Palette and light
 
-| | Cursed Forest | Haunted Castle |
-|---|---|---|
-| Ground | dark brown, moss | cold grey flagstone, rubble |
-| Accent | moonlight shafts | candles, dried blood, red cloth |
-| Sun | (0.78, 0.87, 1) × 1.85, angle −55/−35 | (0.84, 0.88, 1) × 1.85, angle −52/30 |
-| Ambient | (0.50, 0.60, 0.80) × 0.62 | (0.52, 0.58, 0.76) × 0.62 |
-| Fog, 15 to 42 m, 0.6 | (0.15, 0.20, 0.235) | (0.135, 0.15, 0.20) |
+| | Cursed Forest | Haunted Castle | Shadow Realm |
+|---|---|---|---|
+| Ground | dark brown, moss | cold grey flagstone, rubble | black cracked crust, grey ash drifts |
+| Accent | moonlight shafts | candles, dried blood, red cloth | violet veins in the cracks, cold teal soul lanterns |
+| Sun | (0.78, 0.87, 1) × 1.85, angle −55/−35 | (0.84, 0.88, 1) × 1.85, angle −52/30 | (0.90, 0.88, 1) × 1.8, angle −50/28 |
+| Ambient | (0.50, 0.60, 0.80) × 0.62 | (0.52, 0.58, 0.76) × 0.62 | (0.60, 0.57, 0.70) × 0.62 |
+| Fog, 15 to 42 m, 0.6 | (0.15, 0.20, 0.235) | (0.135, 0.15, 0.20) | (0.10, 0.09, 0.14) |
 
 - Shared: filmic tonemap, shadow opacity 0.9, one shadow split, 42 m shadow distance.
 - Recipe: dark, slightly desaturated ground; enemies one step lighter; the hero lightest and in warm light. One warm accent against cold light.
@@ -119,6 +124,10 @@ relief, glow, metal, damp foot), `creature_spirit` (ghosts, fading hem), `scener
 - Additive light turns pink on violet ground. Give candle light a yellow tone.
 - `material_override` on `Body` hides the baked material: leave it empty.
 - Bent bodies need the joint depth in `swing_from`, or arms leave the shoulder.
+- A dithered fade shows a dot pattern close up. Tear the edge with noise instead.
+- Bright flat cards on the ground (cracks, magic circles) look like stickers. Put them into the ground shader or keep them darker than the ground light.
+- Pink skin on violet light looks like rubber. Mix red skin towards brown and lower the saturation.
+- Pieces with a thin offset from the chest (straps, chains) sink in and leave black stubs once `bulk` grows. Leave them out or test the back and front.
 
 ## How to judge a render
 
@@ -137,14 +146,18 @@ or perfectly even area, does anything repeat in rows, does anything look like pl
 - Cost time: ground first far too bright and violet, wrong winding of the blocks, gargoyles invisible on stone, a woolly ghoul.
 - Next time: set light and fog before you paint the ground, start with the crowd colours, write the test entry together with the recipe.
 
+**Shadow Realm**
+- Helped: all bodies came from shared parts, one new part (spider); bone against dark fur, brown skin and grey steel kept the crowd apart without violet; darkness lights up danger zones by itself.
+- Cost time: ash ground first too pale and patchy, glow discs under the lanterns far too large and green, everything violet again through veil and rim light, crack cards like sticks.
+- Next time: start accents at a third of the strength you think, use the accent colour in one or two places only, look at `rage`, `rubble` and the effects of the map in the first round.
+
 ## Still old
 
 Delete an entry when it is done. Old recipes live in `tools/models/`, old materials are `creature.tres`, `scenery.tres` and `*_ground.tres`.
 
-- **Shadow Realm:** shade, shadow hound, void spider, void brute, shadow knight, soul eater, boss shadow lord; shadow lantern, void crystal, shadow tree, violet and cyan rift, darkness, `shadow_floor`, `shadow_ground`.
 - **Forgotten Mine:** (its cave bat is already new) crystal spider, stone golem, crystal golem, mine warden, boss crystal queen; mine wall, explosive barrel, rock pillar, crystal cluster, mine cart, `mine_floor`, `mine_ground`.
 - **Frozen Lands:** frost wisp, frost wolf, yeti, frost knight, yeti chief, boss frost dragon; ice lake, ice pillar, snow pine, frozen rock, ice spire, `ice_floor`, `ice_ground`.
 - **Poison Swamp:** toad, mosquito, bog spider, bog troll, treant, elder treant, boss hydra; mud pool, toxic pool, spore pod, mangrove, mossy rock, `swamp_floor`, `swamp_ground`.
 - **Desert Tombs:** scarab, locust, mummy, jackal, tomb guard, sphinx golem, boss pharaoh; ruin wall, spike trap, sandstorm, obelisk, sand column, cactus, `desert_floor`, `desert_ground`.
 - **Inferno:** fire imp, flame skull, hellhound, demon brute, hell knight, infernal smith, boss hell lord; lava river, lava pool, stone bridge, basalt pillar, charred tree, `inferno_floor`, `inferno_ground`.
-- **Shared by all maps:** portal, shrine, treasure chest and lid, cursed crystals, goal ring and beam, loot beam, weapon effects in `weapon_effects.gd` (blast sphere, sector, lightning), danger circle colour of breakables.
+- **Shared by all maps:** portal, shrine, treasure chest and lid, cursed crystals, goal ring and beam, loot beam, weapon effects in `weapon_effects.gd` (sector, lightning), danger circle colour of breakables.

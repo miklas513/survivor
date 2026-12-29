@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/creature_spirit.gdshader" id="1_k3nu0"]
+[ext_resource type="Texture2D" path="res://assets/models/sculpted/shadow_lord_color.webp" id="2_pyin7"]
+[ext_resource type="Texture2D" path="res://assets/models/sculpted/shadow_lord_form.webp" id="3_x8fc6"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_k3nu0")
+shader_parameter/bob_height = null
+shader_parameter/flaps_per_stride = null
+shader_parameter/color_map = ExtResource("2_pyin7")
+shader_parameter/form_map = ExtResource("3_x8fc6")
+shader_parameter/brightness = 1.7
+shader_parameter/flash_glow = null
+shader_parameter/eye_glow = 1.1
+shader_parameter/rim_color = Color(0.62, 0.58, 0.74, 1)
+shader_parameter/rim_strength = 1.0
+shader_parameter/hero_glow = null
+shader_parameter/sky_color = null
+shader_parameter/fade_top = 1.75
+shader_parameter/fade_bottom = 0.15
+shader_parameter/strands = 8.0
+shader_parameter/veil_color = Color(0.36, 0.26, 0.44, 1)
+shader_parameter/veil_strength = 0.28

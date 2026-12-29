@@ -1,11 +1,11 @@
 shader_type spatial;
 render_mode unshaded, depth_draw_never, shadows_disabled;
 
-uniform vec4 color : source_color = vec4(1.0, 0.25, 0.09, 1.0);
+instance uniform vec4 color : source_color = vec4(1.0, 0.25, 0.09, 1.0);
 uniform sampler2D cracks : repeat_enable, filter_linear_mipmap;
-uniform vec2 half_size = vec2(1.0);
-uniform float progress : hint_range(0.0, 1.0) = 1.0;
-uniform bool is_round = true;
+instance uniform vec2 half_size = vec2(1.0);
+instance uniform float progress : hint_range(0.0, 1.0) = 1.0;
+instance uniform bool is_round = true;
 uniform float lift = 0.45;
 
 varying vec2 inside;

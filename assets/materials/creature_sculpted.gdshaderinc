@@ -24,13 +24,32 @@ varying vec3 paint;
 varying vec3 place;
 
 #ifdef SPIRIT
-uniform float fade_top = 0.95;
-uniform float fade_bottom = 0.25;
+uniform float fade_top = 0.80;
+uniform float fade_bottom = 0.12;
+uniform float strands = 5.0;
 uniform vec3 veil_color : source_color = vec3(0.45, 0.72, 0.86);
 uniform float veil_strength = 0.9;
+
+varying vec3 cloth;
+
+float get_spot(vec2 cell) {
+	return fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+float get_tatters(vec2 spot) {
+	vec2 cell = floor(spot);
+	vec2 inside = fract(spot);
+	inside = inside * inside * (3.0 - 2.0 * inside);
+	return mix(
+			mix(get_spot(cell), get_spot(cell + vec2(1.0, 0.0)), inside.x),
+			mix(get_spot(cell + vec2(0.0, 1.0)), get_spot(cell + vec2(1.0)), inside.x), inside.y);
+}
 #endif
 
 void vertex() {
+#ifdef SPIRIT
+	cloth = VERTEX;
+#endif
 	atlas = CUSTOM0.xy;
 	paint = pow(COLOR.rgb, vec3(2.2));
 	hero_light = get_hero_light(NODE_POSITION_WORLD);
@@ -63,8 +82,11 @@ void fragment() {
 	}
 #endif
 #ifdef SPIRIT
-	float wisps = sin(place.y * 9.0 + TIME * 2.6 + place.x * 7.0) * 0.10 + sin(place.z * 11.0 - TIME * 1.9) * 0.08;
-	if (smoothstep(fade_bottom, fade_top, place.y + wisps) < get_dither(FRAGCOORD.xy)) {
+	float around = atan(cloth.z, cloth.x) * strands;
+	float tatters = get_tatters(vec2(around, cloth.y * 2.2 / fade_top)) * 0.65
+			+ get_tatters(vec2(around * 2.7 + 9.0, cloth.y * 5.0 / fade_top - TIME * 0.5)) * 0.35;
+	float torn = tatters - smoothstep(fade_bottom, fade_top, cloth.y);
+	if (torn > 0.0) {
 		discard;
 	}
 #endif
@@ -86,6 +108,6 @@ void fragment() {
 			+ sky_color * color * metal * mirrored_sky * 1.1
 			+ FLASH_COLOR * flash * flash_glow;
 #ifdef SPIRIT
-	EMISSION += veil_color * (pow(1.0 - facing, 2.0) * veil_strength + 0.10) * (1.0 - flash);
+	EMISSION += veil_color * smoothstep(0.002, 0.012, dot(look.rgb, vec3(0.3333))) * (pow(1.0 - facing, 2.0) * veil_strength + 0.10 + smoothstep(-0.10, 0.0, torn) * 0.35) * (1.0 - flash);
 #endif
 }

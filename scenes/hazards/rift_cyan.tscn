@@ -3,8 +3,11 @@
 [ext_resource type="Script" path="res://scripts/hazards/rift.gd" id="script"]
 [ext_resource type="Script" path="res://scripts/hazards/light_source.gd" id="light"]
 [ext_resource type="ArrayMesh" path="res://assets/models/rift_rim_cyan.res" id="rim"]
-[ext_resource type="ArrayMesh" path="res://assets/models/rift_core_cyan.res" id="core"]
-[ext_resource type="Material" path="res://assets/materials/creature.tres" id="material"]
+[ext_resource type="Material" path="res://assets/materials/rift_cyan.tres" id="material"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_core"]
+material = ExtResource("material")
+size = Vector2(2.9, 2.9)
 
 [sub_resource type="CylinderShape3D" id="reserved"]
 height = 2.2
@@ -16,14 +19,13 @@ color = Color(0.3, 0.88, 1, 0.6)
 
 [node name="Rim" type="MeshInstance3D" parent="."]
 mesh = ExtResource("rim")
-material_override = ExtResource("material")
 script = ExtResource("light")
 light_radius = 4.5
 
 [node name="Core" type="MeshInstance3D" parent="."]
 cast_shadow = 0
-mesh = ExtResource("core")
-material_override = ExtResource("material")
+position = Vector3(0, 0.06, 0)
+mesh = SubResource("PlaneMesh_core")
 
 [node name="Reserved" type="StaticBody3D" parent="."]
 collision_layer = 32

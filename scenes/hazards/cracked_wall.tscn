@@ -48,4 +48,4 @@ color = Color(0.75, 0.7, 0.68, 0.45)
 
 [node name="DangerCircle" parent="." instance=ExtResource("circle")]
 scale = Vector3(4.6, 1, 4.6)
-color = Color(0.55, 0.85, 1, 0.8)
+color = Color(0.30, 0.48, 0.60, 0.55)

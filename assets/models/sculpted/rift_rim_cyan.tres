@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/creature_sculpted.gdshader" id="1_wvm2c"]
+[ext_resource type="Texture2D" path="res://assets/models/sculpted/rift_rim_cyan_color.webp" id="2_4dpwk"]
+[ext_resource type="Texture2D" path="res://assets/models/sculpted/rift_rim_cyan_form.webp" id="3_2wyhr"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_wvm2c")
+shader_parameter/bob_height = null
+shader_parameter/flaps_per_stride = null
+shader_parameter/color_map = ExtResource("2_4dpwk")
+shader_parameter/form_map = ExtResource("3_2wyhr")
+shader_parameter/brightness = 1.5
+shader_parameter/flash_glow = null
+shader_parameter/eye_glow = 1.6
+shader_parameter/rim_color = Color(0.58, 0.56, 0.68, 1)
+shader_parameter/rim_strength = 0.7
+shader_parameter/hero_glow = null
+shader_parameter/sky_color = null

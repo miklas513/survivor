@@ -18,6 +18,10 @@ const WEAPON_LEVELS := 4
 const HERO_HEALTH := 9000.0
 const GOLDEN_ANGLE := 2.399963
 const SEED := 4
+const RAGE_FRAMES := 60
+const RUBBLE_FRAMES := 12
+const RUBBLE_REACH := 9.0
+const RIFT_FRAMES := 5
 
 var _options := {"map": DEFAULT_MAP, "at": "-3,-2", "attack": "spikes"}
 var _game: Node = null
@@ -216,6 +220,34 @@ func _shoot_strike(hero_id: String) -> void:
 		telegraphs.add_spike(_hero.global_position + Vector3(spike * 1.1 - 2.2, 0.0, 1.8))
 	await _advance(4)
 	await _snap("strike_%s" % _options.attack)
+	await _stop()
+
+
+func _shoot_rage(hero_id: String) -> void:
+	_start(hero_id, true)
+	var boss := _place("res://scenes/bosses/%s.tscn" % _map.boss_id, Vector3(4.2, 0.0, -1.0))
+	await _advance(6)
+	boss.process_mode = Node.PROCESS_MODE_PAUSABLE
+	boss.force_attack(&"rage")
+	await _advance(RAGE_FRAMES)
+	await _snap("rage_" + _map.boss_id)
+	await _stop()
+
+
+func _shoot_rubble(hero_id: String) -> void:
+	_start(hero_id, true)
+	await _advance(6)
+	for breakable in Breakable.find_near(get_tree(), _hero.global_position, RUBBLE_REACH):
+		breakable.smash()
+	await _advance(RUBBLE_FRAMES)
+	await _snap("rubble_" + hero_id)
+	await _stop()
+
+
+func _shoot_rift(hero_id: String) -> void:
+	_start(hero_id, true)
+	await _advance(RIFT_FRAMES)
+	await _snap("rift_" + hero_id)
 	await _stop()
 
 

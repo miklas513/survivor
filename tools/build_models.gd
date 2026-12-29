@@ -16,13 +16,9 @@ const DemonModel := preload("res://tools/models/demon_model.gd")
 const InsectModel := preload("res://tools/models/insect_model.gd")
 const TreantModel := preload("res://tools/models/treant_model.gd")
 const MummyModel := preload("res://tools/models/mummy_model.gd")
-const GhostModel := preload("res://tools/models/ghost_model.gd")
 const PoolModel := preload("res://tools/models/pool_model.gd")
 const ObeliskModel := preload("res://tools/models/obelisk_model.gd")
 const BrokenColumnModel := preload("res://tools/models/broken_column_model.gd")
-const LanternModel := preload("res://tools/models/lantern_model.gd")
-const RiftRimModel := preload("res://tools/models/rift_rim_model.gd")
-const RiftCoreModel := preload("res://tools/models/rift_core_model.gd")
 const RECIPE_PATTERN := "res://tools/models/%s_model.gd"
 const OUTPUT_PATTERN := "res://assets/models/%s.res"
 const FLOOR_VARIANTS := 4
@@ -71,11 +67,6 @@ const LAPIS := Color(0.14, 0.34, 0.72)
 const TOMB_GLOW := Color(0.3, 1.0, 0.86)
 const JACKAL_FUR := Color(0.2, 0.18, 0.24)
 const BLOOD := Color(1.0, 0.2, 0.22)
-const SPIRIT := Color(0.8, 0.9, 1.0)
-const DARK_SPIRIT := Color(0.52, 0.66, 0.88)
-const VOID := Color(0.24, 0.17, 0.36)
-const DARK_VOID := Color(0.14, 0.1, 0.22)
-const RIFT := Color(0.82, 0.38, 1.0)
 const PINE_TRUNK := Color(0.42, 0.27, 0.18)
 const SNOW_PINE_TIERS: Array[Color] = [
 	Color(0.24, 0.44, 0.5), Color(0.5, 0.68, 0.76), Color(0.72, 0.84, 0.92), Color(0.93, 0.97, 1.0)
@@ -105,12 +96,6 @@ const FLOOR_PALETTES := {
 		"shards": [Color(0.72, 0.6, 0.32), Color(0.56, 0.5, 0.26)],
 		"debris": Color(0.94, 0.9, 0.78),
 	},
-	"shadow_floor":
-	{
-		"stones": [Color(0.27, 0.22, 0.38), Color(0.2, 0.16, 0.3), Color(0.34, 0.28, 0.46)],
-		"shards": [Color(0.7, 0.34, 0.95), Color(0.4, 0.26, 0.72)],
-		"debris": Color(0.6, 0.55, 0.68),
-	},
 	"inferno_floor":
 	{
 		"stones": [Color(0.25, 0.2, 0.23), Color(0.18, 0.14, 0.17), Color(0.36, 0.27, 0.28)],
@@ -135,7 +120,6 @@ const MODEL_NAMES: Array[String] = [
 	"scarab",
 	"pharaoh",
 	"cactus",
-	"shadow_lord",
 	"mine_wall",
 	"explosive_barrel",
 	"ice_pillar",
@@ -165,7 +149,6 @@ func _init() -> void:
 	_save_inferno_models()
 	_save_swamp_models()
 	_save_desert_models()
-	_save_shadow_models()
 	quit()
 
 
@@ -232,22 +215,6 @@ func _save_desert_models() -> void:
 	_save_model("jackal", WolfModel.new(JACKAL_FUR, DARK_SANDSTONE, SUN_GOLD, 1.05))
 	_save_model("tomb_guard", ArmoredKnightModel.new(SUN_GOLD, LAPIS, TOMB_GLOW, 1.2))
 	_save_model("sphinx_golem", GolemModel.new(SANDSTONE, DARK_SANDSTONE, TOMB_GLOW, 1.8, 0.7))
-
-
-func _save_shadow_models() -> void:
-	_save_model("shadow_lantern", LanternModel.new(VOID, DARK_VOID, Color(0.8, 0.92, 1.0)))
-	_save_model("void_crystal", CrystalClusterModel.new(RIFT, VOID, DEEP_ICE, DARK_VOID))
-	_save_model("shadow_tree", DeadTreeModel.new(VOID, DARK_VOID))
-	_save_model("shade", GhostModel.new(VOID, DARK_VOID, RIFT, 0.9))
-	_save_model("shadow_hound", WolfModel.new(VOID, DARK_VOID, RIFT, 1.05))
-	_save_model("void_spider", SpiderModel.new(VOID, DARK_VOID, RIFT, 1.05))
-	_save_model("void_brute", DemonModel.new(VOID, DARK_VOID, RIFT, 1.05, 1.45, 0.0))
-	_save_model("shadow_knight", ArmoredKnightModel.new(DARK_VOID, VOID, RIFT, 1.2))
-	_save_model("soul_eater", GolemModel.new(DARK_VOID, VOID, RIFT, 1.85, 1.0))
-	_save_model("rift_rim_violet", RiftRimModel.new(RIFT))
-	_save_model("rift_core_violet", RiftCoreModel.new(RIFT, Color(0.4, 0.1, 0.7)))
-	_save_model("rift_rim_cyan", RiftRimModel.new(CYAN))
-	_save_model("rift_core_cyan", RiftCoreModel.new(CYAN, Color(0.05, 0.35, 0.6)))
 
 
 func _save_model(model_name: String, recipe: RefCounted) -> void:

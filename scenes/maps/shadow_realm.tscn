@@ -6,10 +6,11 @@
 [ext_resource type="PackedScene" path="res://scenes/game/shadow_lantern.tscn" id="shadow_lantern"]
 [ext_resource type="PackedScene" path="res://scenes/game/void_crystal.tscn" id="void_crystal"]
 [ext_resource type="PackedScene" path="res://scenes/game/shadow_tree.tscn" id="shadow_tree"]
-[ext_resource type="Material" path="res://assets/materials/shadow_ground.tres" id="ground"]
-[ext_resource type="Material" path="res://assets/materials/scenery.tres" id="scenery"]
+[ext_resource type="Material" path="res://assets/materials/shadow_floor.tres" id="ground"]
+[ext_resource type="Material" path="res://assets/materials/shadow_debris.tres" id="scenery"]
 [ext_resource type="Script" path="res://scripts/game/ground_cover.gd" id="cover"]
 [ext_resource type="Script" path="res://scripts/game/endless_map.gd" id="map"]
+[ext_resource type="PackedScene" path="res://scenes/game/shadow_remains.tscn" id="remains"]
 [ext_resource type="ArrayMesh" path="res://assets/models/shadow_floor_1.res" id="floor_1"]
 [ext_resource type="ArrayMesh" path="res://assets/models/shadow_floor_2.res" id="floor_2"]
 [ext_resource type="ArrayMesh" path="res://assets/models/shadow_floor_3.res" id="floor_3"]
@@ -17,11 +18,18 @@
 
 [sub_resource type="Environment" id="Environment_shadow_realm"]
 background_mode = 1
-background_color = Color(0.02, 0.01, 0.04, 1)
+background_color = Color(0.045, 0.04, 0.06, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.62, 0.55, 0.95, 1)
-ambient_light_energy = 0.75
+ambient_light_color = Color(0.60, 0.57, 0.70, 1)
+ambient_light_energy = 0.62
 tonemap_mode = 2
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.10, 0.09, 0.14, 1)
+fog_density = 0.6
+fog_sky_affect = 0.0
+fog_depth_begin = 15.0
+fog_depth_end = 42.0
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
 material = ExtResource("ground")
@@ -38,12 +46,13 @@ script = ExtResource("map")
 environment = SubResource("Environment_shadow_realm")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-60, 30, 0)
-light_color = Color(0.8, 0.75, 1, 1)
-light_energy = 0.9
+rotation_degrees = Vector3(-50, 28, 0)
+light_color = Color(0.90, 0.88, 1, 1)
+light_energy = 1.8
 shadow_enabled = true
-shadow_opacity = 0.85
-directional_shadow_max_distance = 60.0
+shadow_opacity = 0.9
+directional_shadow_mode = 0
+directional_shadow_max_distance = 42.0
 
 [node name="Ground" type="StaticBody3D" parent="."]
 collision_layer = 1
@@ -60,6 +69,8 @@ shape = SubResource("BoxShape3D_ground")
 script = ExtResource("cover")
 chunk_meshes = Array[Mesh]([ExtResource("floor_1"), ExtResource("floor_2"), ExtResource("floor_3"), ExtResource("floor_4")])
 material = ExtResource("scenery")
+accent = ExtResource("remains")
+accent_chance = 0.35
 
 [node name="Tree01" parent="Props" instance=ExtResource("shadow_tree")]
 position = Vector3(10.5, 0, -36.0)
