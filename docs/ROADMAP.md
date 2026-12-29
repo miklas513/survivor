@@ -235,6 +235,7 @@ Nur die abgehakten Punkte sind gebaut. Offene Fragen vor dem Bauen mit Miklas kl
   erscheint eine bewachte Schatztruhe, die immer ein Item enthält.
 - [x] **Eigenes Item pro Boss:** jeder der acht Endbosse hat einen einzigartigen Schatz mit eigenem Effekt, zum Beispiel Dornen bei Treffern
   oder eine Feuerspur beim Dash. Der erste Sieg bringt ihn sicher; die Sammlung „Boss-Schätze“ im Ausrüstungsmenü zeigt, was noch fehlt.
+  Die Hydraklauen sind entschärft: Ihre Giftspucke trifft nicht mehr selbst, sondern vergiftet nur noch leicht (zwei Köpfe alle 6 Sekunden).
 - [x] **Ausrüstung sichtbar machen:** Beute springt mit Lichtstrahl aus dem Boss, ein Banner nennt das Item, das Rundenende listet
   alles auf und das Hauptmenü zeigt neue Items an. Die Ausrüstung vergleicht jedes Item, legt auf Knopfdruck die besten an und ist
   am Helden selbst zu sehen, im Menü und im Run.
@@ -262,6 +263,7 @@ Nur die abgehakten Punkte sind gebaut. Offene Fragen vor dem Bauen mit Miklas kl
 - [x] Alles auf Maximum: ein Level-up bietet dann Gold (+25) oder Leben (30 % Heilung, +10 maximale Lebenspunkte) an.
 - [x] Startseite als Stadt: Jedes Gebäude (Stadttor, Taverne, Schmiede, Zwinger, Magierturm, Schwarzes Brett) führt zu einem Bildschirm.
   Das düstere, detailreiche Nachtbild ist aus eigenen 3D-Modellen vorberechnet und gibt den neuen Stil vor.
+- [x] Alles auf Maximum: ein Level-up bietet dann Gold (+25) oder einen Heiltrank (heilt fest 30 Lebenspunkte, ohne Bonus auf das Maximum) an.
 - [ ] Weitere Bosse und Elite-Varianten.
 - [ ] Object Pooling für Gegner/Projektile.
 - [ ] Finaler Audio-Mix, Animationen, Partikel, echte Audio- und Low-Poly-Assets.

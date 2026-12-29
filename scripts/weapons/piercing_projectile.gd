@@ -37,7 +37,8 @@ func _on_body_entered(body: Node3D) -> void:
 	if hits_left <= 0 or not body.is_in_group("enemies"):
 		return
 	hits_left -= 1
-	body.call("take_damage", damage)
+	if damage > 0.0:
+		body.call("take_damage", damage)
 	body.call("apply_poison", poison_dps, poison_duration)
 	body.call("apply_chill", chill_stacks)
 	if hits_left <= 0:

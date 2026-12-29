@@ -4,13 +4,12 @@ const LAUNCH_HEIGHT := 1.1
 const RETARGET_DELAY := 0.2
 
 @export var spit_scene: PackedScene
-@export var interval: float = 3.5
-@export var head_count: int = 3
+@export var interval: float = 6.0
+@export var head_count: int = 2
 @export var reach: float = 10.0
-@export var damage: float = 10.0
-@export var poison_damage_per_second: float = 8.0
+@export var poison_damage_per_second: float = 3.0
 @export var poison_duration: float = 3.0
-@export var enemies_per_spit: int = 2
+@export var enemies_per_spit: int = 1
 
 var _until_spit: float = 1.0
 
@@ -46,7 +45,7 @@ func _spit_at(target: Node3D) -> void:
 	if direction.is_zero_approx():
 		direction = Vector3.FORWARD
 	var spit := spit_scene.instantiate() as PiercingProjectile
-	spit.damage = _scaled_damage(damage)
+	spit.damage = 0.0
 	spit.hits_left = enemies_per_spit
 	spit.poison_dps = _scaled_damage(poison_damage_per_second) * float(_hero.get("poison_mult"))
 	spit.poison_duration = poison_duration
