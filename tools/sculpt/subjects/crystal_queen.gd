@@ -53,6 +53,8 @@ func _add_leg(s: Sculpture, pair: int, side: float) -> void:
 	var out := Vector3(cos(ahead) * side, 0.0, sin(ahead))
 	var knee := Vector3(0.0, HIP_HEIGHT + 0.36, 0.10) + out * 0.50
 	s.swing_from(HIP_HEIGHT, LEG_SWING * side * turn)
+	if pair == 0:
+		s.strike_with_wing(side)
 	s.paint(Surface.CRAG, shell.lightened(0.10))
 	s.boulder(knee - out * 0.10 - Vector3.UP * 0.02, Vector3(0.115, 0.075, 0.130), Vector3(20.0 * pair, 60.0 * ahead, 30.0 * side))
 	s.paint(Surface.MINERAL, SHARD.darkened(0.12 * pair))
@@ -74,6 +76,7 @@ func _add_broken_shell(s: Sculpture) -> void:
 
 
 func _add_body_of_queen(s: Sculpture) -> void:
+	s.strike_with([Sculpture.Part.UPPER])
 	s.refine(1.2)
 	s.melt(0.03)
 	s.paint(Surface.SKIN, FLESH, 0.3)
@@ -130,11 +133,13 @@ func _add_head(s: Sculpture) -> void:
 
 func _add_arm(s: Sculpture, side: float) -> void:
 	s.swing_from(SHOULDER, 0.22 * side, 0.20)
-	var elbow := Vector3(0.300 * side, 0.92, 0.20)
-	var wrist := Vector3(0.265 * side, 0.90, 0.44)
+	s.strike_with_arm(side)
+	var elbow := Vector3(0.290 * side, 0.94, 0.12)
+	var wrist := Vector3(0.140 * side, 0.96, 0.40)
 	s.paint(Surface.SKIN, FLESH, 0.3)
 	s.melt(0.014)
 	s.limb(Vector3(0.150 * side, SHOULDER - 0.01, 0.20), elbow, 0.040, 0.030)
+	s.strike_with_forearm(side)
 	s.paint(shell_surface, shell)
 	s.limb(elbow, wrist, 0.040, 0.030)
 	s.limb(elbow, elbow + Vector3(0.05 * side, 0.02, -0.13), 0.030, 0.004)
@@ -151,3 +156,26 @@ func _add_arm(s: Sculpture, side: float) -> void:
 
 func get_look() -> Dictionary:
 	return {"brightness": 1.8, "rim_strength": 1.1, "rim_color": Color(0.55, 0.78, 0.88), "eye_glow": 1.5}
+
+
+func get_strikes() -> Dictionary:
+	return {
+		"size": size,
+		"bends_between": Vector2(0.48, 1.60),
+		"joints": {
+			"arms": Vector3(0.150, SHOULDER, 0.20), "forearms": Vector3(0.290, 0.94, 0.12),
+			"front_legs": Vector3(0.10, HIP_HEIGHT, 0.24), "upper": Vector3(0.0, 0.62, 0.18)
+		},
+		"blow": {
+			"wind_up": {"front_legs": Vector3(-52.0, 0.0, 8.0), "arms": Vector3(-105.0, 0.0, 52.0), "forearms": Vector3(-10.0, 0.0, 0.0), "upper": Vector3(-18.0, 0.0, 0.0), "body": Vector4(-9.0, 0.0, 0.26, -0.10)},
+			"strike": {"front_legs": Vector3(-15.0, 0.0, 0.0), "arms": Vector3(-20.0, 0.0, -10.0), "forearms": Vector3(30.0, 0.0, 0.0), "upper": Vector3(14.0, 0.0, 0.0), "body": Vector4(3.0, 0.0, -0.12, 0.10)},
+		},
+		"charge": {
+			"wind_up": {"front_legs": Vector3(-6.0, 0.0, 0.0), "arms": Vector3(40.0, 0.0, 34.0), "upper": Vector3(-24.0, 0.0, 0.0), "body": Vector4(-5.0, 0.0, -0.10, -0.20)},
+			"strike": {"front_legs": Vector3(-12.0, 0.0, 0.0), "arms": Vector3(-55.0, 0.0, 6.0), "forearms": Vector3(30.0, 0.0, 0.0), "upper": Vector3(20.0, 0.0, 0.0), "body": Vector4(4.0, 0.0, -0.05, 0.18)},
+		},
+		"cast": {
+			"wind_up": {"arms": Vector3(-45.0, 0.0, 104.0), "forearms": Vector3(-5.0, 0.0, 0.0), "upper": Vector3(-10.0, 0.0, 0.0), "body": Vector4(0.0, 0.0, 0.32, 0.0)},
+			"strike": {"front_legs": Vector3(-13.0, 0.0, 0.0), "arms": Vector3(-60.0, 0.0, 0.0), "forearms": Vector3(40.0, 0.0, 0.0), "upper": Vector3(11.0, 0.0, 0.0), "body": Vector4(0.0, 0.0, -0.14, 0.04)},
+		},
+	}

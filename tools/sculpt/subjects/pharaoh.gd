@@ -219,13 +219,18 @@ func _add_staff_arm(s: Sculpture) -> void:
 
 
 func _add_wrapped_arm(s: Sculpture, shoulder: Vector3, elbow: Vector3, wrist: Vector3) -> void:
+	var side := signf(elbow.x)
+	s.strike_with_arm(side)
 	s.paint(Surface.SKIN, FLESH, 0.9)
 	s.melt(0.012)
 	s.limb(shoulder, elbow, 0.060, 0.046)
+	s.strike_with_forearm(side)
 	s.limb(elbow, wrist, 0.046, 0.036)
+	s.strike_with_arm(side)
 	s.melt(0.0)
 	s.paint(Surface.CLOTH, LINEN, 1.5)
 	s.limb(shoulder.lerp(elbow, 0.30), shoulder.lerp(elbow, 0.62), 0.066, 0.060)
+	s.strike_with_forearm(side)
 	s.paint(Surface.METAL, GOLD)
 	s.limb(elbow.lerp(wrist, 0.35), elbow.lerp(wrist, 0.82), 0.060, 0.054)
 	s.paint(Surface.CLOTH, OLD_LINEN, 1.6)
@@ -244,6 +249,7 @@ func _add_casting_arm(s: Sculpture) -> void:
 
 func _add_wing(s: Sculpture, side: float) -> void:
 	s.flap_from(WING_HEIGHT, WING_FLAP)
+	s.strike_with_wing(side)
 	var root := Vector3(0.100 * side, 1.300, -0.200)
 	var bow: Array[Vector3] = [root, root + Vector3(0.260 * side, 0.330, -0.060), root + Vector3(0.560 * side, 0.560, -0.090), root + Vector3(0.800 * side, 0.600, -0.100)]
 	for feather in FEATHERS:
@@ -262,3 +268,26 @@ func _add_wing(s: Sculpture, side: float) -> void:
 	s.paint(Surface.METAL, GOLD)
 	s.path(bow, [0.050, 0.056, 0.046, 0.018])
 	s.stop_moving()
+
+
+func get_strikes() -> Dictionary:
+	return {
+		"size": SIZE,
+		"bends_between": Vector2(0.94, 1.22),
+		"joints": {
+			"arms": Vector3(0.265, 1.400, 0.0), "left_forearm": Vector3(0.400, 1.140, 0.050), "right_forearm": Vector3(0.440, 1.210, 0.090),
+			"wings": Vector3(0.10, 1.30, -0.20)
+		},
+		"blow": {
+			"wind_up": {"left_arm": Vector3(-95.0, 0.0, 12.0), "left_forearm": Vector3(68.0, 0.0, 0.0), "right_arm": Vector3(-45.0, 0.0, 40.0), "wings": Vector3(0.0, 8.0, 20.0), "body": Vector4(-12.0, 0.0, 0.03, -0.05)},
+			"strike": {"left_arm": Vector3(-26.0, 0.0, 0.0), "left_forearm": Vector3(8.0, 0.0, 0.0), "right_arm": Vector3(-20.0, 0.0, 0.0), "wings": Vector3(0.0, -18.0, -16.0), "body": Vector4(20.0, 0.0, -0.05, 0.10)},
+		},
+		"charge": {
+			"wind_up": {"left_arm": Vector3(20.0, 0.0, 12.0), "right_arm": Vector3(40.0, 0.0, 20.0), "wings": Vector3(0.0, 30.0, 0.0), "body": Vector4(-20.0, 0.0, 0.0, -0.14)},
+			"strike": {"left_arm": Vector3(-50.0, 0.0, 0.0), "left_forearm": Vector3(24.0, 0.0, 0.0), "right_arm": Vector3(-20.0, 0.0, 0.0), "wings": Vector3(0.0, 40.0, -10.0), "body": Vector4(28.0, 0.0, -0.04, 0.16)},
+		},
+		"cast": {
+			"wind_up": {"left_arm": Vector3(-20.0, 0.0, 34.0), "left_forearm": Vector3(8.0, 0.0, -20.0), "right_arm": Vector3(-20.0, 0.0, 88.0), "wings": Vector3(0.0, 14.0, 24.0), "body": Vector4(-12.0, 0.0, 0.04, -0.02)},
+			"strike": {"left_arm": Vector3(-34.0, 0.0, 0.0), "left_forearm": Vector3(20.0, 0.0, 0.0), "right_arm": Vector3(-34.0, 10.0, -6.0), "right_forearm": Vector3(24.0, 0.0, 0.0), "wings": Vector3(0.0, -26.0, 0.0), "body": Vector4(14.0, 0.0, -0.03, 0.08)},
+		},
+	}

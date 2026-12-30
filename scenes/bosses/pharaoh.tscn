@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/bosses/boss.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/bosses/boss_telegraphs.gd" id="2_telegraphs"]
 [ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="3_body"]
+[ext_resource type="Script" path="res://scripts/visuals/attack_motion.gd" id="4_motion"]
 [ext_resource type="ArrayMesh" path="res://assets/models/pharaoh.res" id="5_model"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/scarab.tscn" id="6_skeleton"]
 [ext_resource type="ArrayMesh" path="res://assets/models/tomb_stake.res" id="7_spike"]
@@ -42,3 +43,7 @@ stride_radians_per_meter = 1.4
 script = ExtResource("2_telegraphs")
 top_level = true
 spike_mesh = ExtResource("7_spike")
+
+[node name="AttackMotion" type="Node" parent="." node_paths=PackedStringArray("body")]
+script = ExtResource("4_motion")
+body = NodePath("../Body")

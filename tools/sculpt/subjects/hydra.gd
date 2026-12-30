@@ -47,7 +47,7 @@ func build(s: Sculpture) -> void:
 
 
 func get_look() -> Dictionary:
-	return {"brightness": 1.75, "rim_strength": 1.0, "rim_color": Color(0.72, 0.78, 0.56), "eye_glow": 2.0, "strike_angle": 0.45}
+	return {"brightness": 1.75, "rim_strength": 1.0, "rim_color": Color(0.72, 0.78, 0.56), "eye_glow": 2.0}
 
 
 func _add_body(s: Sculpture) -> void:
@@ -191,3 +191,8 @@ func _add_leg(s: Sculpture, side: float, depth: float, swing: float) -> void:
 	s.paint(Surface.BONE, HORN.darkened(0.2))
 	s.limb(knee, knee + Vector3(0.120 * side, 0.150, -0.130), 0.060, 0.006)
 	s.stop_moving()
+
+
+func get_strikes() -> Dictionary:
+	var pose := {"wind_up": {"body": Vector4(-26.0, 0.0, 0.0, 0.0)}, "strike": {"body": Vector4(26.0, 0.0, 0.0, 0.0)}}
+	return {"bends_between": Vector2(1.0, 3.2), "sway": 0.25, "blow": pose, "charge": pose, "cast": pose}

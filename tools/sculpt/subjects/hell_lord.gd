@@ -138,6 +138,7 @@ func _add_horns(s: Sculpture) -> void:
 func _add_arm(s: Sculpture, side: float) -> void:
 	super(s, side)
 	s.swing_from(SHOULDER_HEIGHT, -arm_swing * side, _get_shoulder_depth())
+	s.strike_with_forearm(side)
 	var elbow := Vector3((0.215 + 0.15 * bulk) * side, 0.96, -0.02)
 	var wrist := Vector3((0.205 + 0.15 * bulk) * side, 0.72, 0.17)
 	s.paint(Surface.METAL, IRON)
@@ -203,6 +204,7 @@ func _add_little_skull(s: Sculpture, spot: Vector3, wide: float) -> void:
 
 func _add_wing(s: Sculpture, side: float) -> void:
 	s.flap_from(FLIGHT_HEIGHT, WING_FLAP)
+	s.strike_with_wing(side)
 	s.paint(Surface.MEMBRANE, WING, 0.3)
 	s.melt(0.012)
 	for index in TIPS.size() - 1:
@@ -252,3 +254,23 @@ func _add_wing_bones(s: Sculpture, side: float) -> void:
 		s.path([wrist, joint, end], [0.030, 0.023, 0.006])
 	s.paint(Surface.BONE, BONE)
 	s.path([wrist, wrist + Vector3(0.020 * side, 0.150, 0.050), wrist + Vector3(0.050 * side, 0.240, 0.150)], [0.044, 0.032, 0.004])
+
+
+func get_strikes() -> Dictionary:
+	return {
+		"size": size,
+		"bends_between": Vector2(0.80, 1.06),
+		"joints": {"arms": Vector3(0.311, 1.235, 0.078), "forearms": Vector3(0.398, 0.955, 0.058), "wings": Vector3(0.17, 1.32, -0.11)},
+		"blow": {
+			"wind_up": {"left_arm": Vector3(-112.0, 0.0, 14.0), "left_forearm": Vector3(4.0, 0.0, 0.0), "right_arm": Vector3(-30.0, 0.0, 48.0), "wings": Vector3(0.0, 0.0, 22.0), "body": Vector4(-14.0, 12.0, 0.03, -0.06)},
+			"strike": {"left_arm": Vector3(-52.0, 0.0, -10.0), "left_forearm": Vector3(74.0, 0.0, 0.0), "right_arm": Vector3(30.0, 0.0, 20.0), "wings": Vector3(0.0, 0.0, -24.0), "body": Vector4(30.0, -14.0, -0.08, 0.12)},
+		},
+		"charge": {
+			"wind_up": {"arms": Vector3(36.0, 0.0, 24.0), "wings": Vector3(0.0, 26.0, 14.0), "body": Vector4(-18.0, 0.0, -0.05, -0.14)},
+			"strike": {"left_arm": Vector3(-46.0, 0.0, 0.0), "left_forearm": Vector3(46.0, 0.0, 0.0), "right_arm": Vector3(40.0, 0.0, 16.0), "wings": Vector3(0.0, 44.0, -10.0), "body": Vector4(30.0, 0.0, -0.08, 0.18)},
+		},
+		"cast": {
+			"wind_up": {"left_arm": Vector3(-84.0, 0.0, 34.0), "right_arm": Vector3(-20.0, 0.0, 96.0), "wings": Vector3(0.0, 0.0, 28.0), "body": Vector4(-13.0, 0.0, 0.04, -0.02)},
+			"strike": {"arms": Vector3(-62.0, 0.0, 6.0), "wings": Vector3(0.0, -20.0, -20.0), "body": Vector4(16.0, 0.0, -0.04, 0.08)},
+		},
+	}

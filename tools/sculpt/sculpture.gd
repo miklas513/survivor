@@ -2,6 +2,7 @@ extends RefCounted
 
 enum Shape { EGG, LIMB, BLOCK, HOOP, BLADE, SKIRT, SPAR }
 enum Surface { SKIN, METAL, CLOTH, LEATHER, FUR, BONE, BARK, GLOW, STONE, MAIL, MOSS, VOID, SCALES, CRYSTAL, FLAME, WING, CRAG, MINERAL, MEMBRANE, SNOW, FROSTED, FIRE }
+enum Part { LEFT_FOREARM, RIGHT_FOREARM, LEFT_ARM, RIGHT_ARM, LEFT_WING, RIGHT_WING, JAW, UPPER }
 
 const TEXELS_PER_PIECE := 7
 const SIDES: Array[float] = [-1.0, 1.0]
@@ -33,6 +34,7 @@ class Piece:
 	var detail: float
 	var relief: float
 	var group := 0
+	var parts: Array[Part] = []
 
 	func get_reach() -> float:
 		return size.length() * maxf(1.0, form if shape == Shape.BLOCK else 1.0)
@@ -55,6 +57,7 @@ var _drape := 0.0
 var _pivot_depth := 0.0
 var _bob := 0.0
 var _flap := Vector2.ZERO
+var _parts: Array[Part] = []
 var _detail := 1.0
 var _relief := 1.0
 var _frame := Transform3D.IDENTITY
@@ -97,7 +100,25 @@ func flap_from(pivot_height: float, amplitude: float) -> void:
 	_flap = Vector2(amplitude, pivot_height)
 
 
+func strike_with(parts: Array[Part]) -> void:
+	_parts = parts
+
+
+func strike_with_arm(side: float) -> void:
+	strike_with([Part.LEFT_ARM if side > 0.0 else Part.RIGHT_ARM])
+
+
+func strike_with_forearm(side: float) -> void:
+	strike_with_arm(side)
+	_parts.append(Part.LEFT_FOREARM if side > 0.0 else Part.RIGHT_FOREARM)
+
+
+func strike_with_wing(side: float) -> void:
+	strike_with([Part.LEFT_WING if side > 0.0 else Part.RIGHT_WING])
+
+
 func stop_moving() -> void:
+	_parts = []
 	_swing = Vector2.ZERO
 	_knee = Vector2.ZERO
 	_flap = Vector2.ZERO
@@ -301,6 +322,7 @@ func _add(shape: Shape, center: Vector3, turn: Quaternion, size: Vector3, form: 
 	piece.detail = _detail
 	piece.relief = _relief
 	piece.group = group
+	piece.parts = _parts.duplicate()
 	pieces.append(piece)
 	return piece
 

@@ -38,7 +38,7 @@ Technical contract: `docs/CONTRACTS.md`, "Sculpted models". Finished examples: C
 
 - Hazard shots: `traps` (second and third nearest spike trap in warning and out; put `at` near three traps), `storm` (full sandstorm over a boss attack).
 - Shots: `calm`, `crowd` (64 enemies), `miniboss`, `boss`, `strike` (blow lands), `rage` (rune ring after the rage), `effects` (weapons, flash, bars), `hero`, `scenery` (low camera), `preview`;
-  `rubble` (breaks what stands within 9 m of `at`), `rift` (put `at` on a rift). For all maps: `goals` (portal, shrine, chest, crystals, loot; `open=1`, `shrine=power`), `strokes` (weapon effects), `marks` (pets, blasts, ultra shots), `lunge` (boss poses).
+  `rubble` (breaks what stands within 9 m of `at`), `rift` (put `at` on a rift). For all maps: `goals` (portal, shrine, chest, crystals, loot; `open=1`, `shrine=power`), `strokes` (weapon effects), `marks` (pets, blasts, ultra shots), `lunge` (boss poses: rest, then wind-up, strike and settling of each kind), `blow` (14 frames of a real `attack=<kind>`).
 - Each `run` prints `STAT`: triangles, draw calls and texture memory. Write them down each round.
 - Bake at most about ten subjects per call, the sandbox stops after 90 s. Anything over two minutes belongs in the background.
 - `godot --headless --path . --check-only --script <file>` finds typing errors before a slow render does.
@@ -195,4 +195,4 @@ or perfectly even area, does anything repeat in rows, does anything look like pl
 
 ## Still old
 
-Nothing in a run. The turning stand in `scenes/ui/hero_preview.tscn` (menu) is still a plain cylinder; only the Hydra has an attack motion.
+Nothing in a run. The turning stand in `scenes/ui/hero_preview.tscn` (menu) is still a plain cylinder. Boss motion: name the parts in the recipe (`strike_with_arm`, `strike_with_wing`), pose them in `get_strikes()`, then only `dress`. Hands that touch another part in the rest pose fuse with it and tear when raised: keep a gap. Feet that move with a part need an angle against the drop of the body. A body lean over 34° hides the face from the game camera; a sword raised beyond -115° vanishes behind the body.

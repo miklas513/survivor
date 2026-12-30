@@ -151,16 +151,20 @@ func _add_antler(s: Sculpture, side: float) -> void:
 
 func _add_arm(s: Sculpture, side: float) -> void:
 	s.swing_from(SHOULDER_HEIGHT, -ARM_SWING * side)
+	s.strike_with_arm(side)
 	var elbow := Vector3(0.96 * side, 1.72, -0.06)
 	var wrist := Vector3(0.98 * side, 1.12, 0.26)
 	s.paint(Surface.BARK, BARK, 1.7)
 	s.melt(0.09)
 	s.limb(Vector3(0.68 * side, 2.34, 0.0), elbow, 0.21, 0.145)
 	s.egg(elbow, Vector3(0.18, 0.18, 0.18))
+	s.strike_with_forearm(side)
 	s.limb(elbow, wrist, 0.15, 0.19)
+	s.strike_with_arm(side)
 	s.paint(Surface.BARK, DARK_BARK, 1.5)
 	s.melt(0.04)
 	s.limb(Vector3(0.80 * side, 2.2, 0.14), wrist + Vector3(-0.06 * side, 0.1, 0.12), 0.06, 0.055)
+	s.strike_with_forearm(side)
 	s.limb(elbow, elbow + Vector3(0.16 * side, 0.22, -0.18), 0.08, 0.02)
 	for claw in 4:
 		var spread := (claw - 1.5) * 0.105
@@ -169,3 +173,22 @@ func _add_arm(s: Sculpture, side: float) -> void:
 		s.path([knuckle, bend, bend + Vector3(-spread * 0.3, -0.2, -0.02)], [0.075, 0.056, 0.02])
 	s.melt(0.0)
 	s.stop_moving()
+
+
+func get_strikes() -> Dictionary:
+	return {
+		"bends_between": Vector2(1.25, 1.85),
+		"joints": {"arms": Vector3(0.62, 2.36, 0.0), "forearms": Vector3(0.96, 1.72, -0.06)},
+		"blow": {
+			"wind_up": {"arms": Vector3(-150.0, 0.0, 14.0), "forearms": Vector3(-20.0, 0.0, 0.0), "body": Vector4(-14.0, 0.0, 0.08, -0.10)},
+			"strike": {"arms": Vector3(-42.0, 0.0, -8.0), "forearms": Vector3(16.0, 0.0, 0.0), "body": Vector4(32.0, 0.0, -0.20, 0.28)},
+		},
+		"charge": {
+			"wind_up": {"arms": Vector3(38.0, 0.0, 30.0), "forearms": Vector3(-30.0, 0.0, 0.0), "body": Vector4(-18.0, 0.0, -0.10, -0.32)},
+			"strike": {"arms": Vector3(55.0, 0.0, 20.0), "body": Vector4(34.0, 0.0, -0.18, 0.34)},
+		},
+		"cast": {
+			"wind_up": {"arms": Vector3(-30.0, 0.0, 105.0), "forearms": Vector3(-25.0, 0.0, 20.0), "body": Vector4(-12.0, 0.0, 0.06, -0.06)},
+			"strike": {"arms": Vector3(-80.0, 0.0, 12.0), "body": Vector4(18.0, 0.0, -0.10, 0.16)},
+		},
+	}

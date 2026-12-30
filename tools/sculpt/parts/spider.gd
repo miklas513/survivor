@@ -41,6 +41,8 @@ func _add_leg(s: Sculpture, pair: int, side: float) -> void:
 	var out := Vector3(cos(ahead) * side, 0.0, sin(ahead))
 	var root := Vector3(0.0, HIP_HEIGHT, 0.10) + out * 0.17
 	s.swing_from(HIP_HEIGHT, LEG_SWING * side * turn)
+	if pair == 0:
+		s.strike_with_wing(side)
 	var knee := root + out * 0.33 + Vector3.UP * 0.36
 	var shin := root + out * 0.66 + Vector3.UP * 0.06
 	var foot := root + out * 0.80 - Vector3.UP * (HIP_HEIGHT - 0.01)

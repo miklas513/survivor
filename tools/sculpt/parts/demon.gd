@@ -146,6 +146,7 @@ func _add_horns(s: Sculpture) -> void:
 
 func _add_arm(s: Sculpture, side: float) -> void:
 	s.swing_from(SHOULDER_HEIGHT, -arm_swing * side, _get_shoulder_depth())
+	s.strike_with_arm(side)
 	var shoulder := Vector3(0.255 * bulk * side, 1.24, 0.0)
 	var elbow := Vector3((0.215 + 0.15 * bulk) * side, 0.96, -0.02)
 	var wrist := Vector3((0.205 + 0.15 * bulk) * side, 0.72, 0.17)
@@ -153,6 +154,7 @@ func _add_arm(s: Sculpture, side: float) -> void:
 	s.melt(0.03)
 	s.egg(shoulder, Vector3(0.092, 0.090, 0.095) * bulk)
 	s.limb(shoulder, elbow, 0.074 * bulk, 0.052 * bulk)
+	s.strike_with_forearm(side)
 	s.paint(surface, limbs, relief)
 	s.limb(elbow, wrist, 0.056 * bulk, 0.044 * bulk)
 	s.egg(wrist + Vector3(0.0, -0.035, 0.025), Vector3(0.052, 0.055, 0.050))

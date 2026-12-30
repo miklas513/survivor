@@ -27,6 +27,10 @@ const RUBBLE_REACH := 9.0
 const RIFT_FRAMES := 5
 const TRAP_FRAMES := 14
 const MARK_PROGRESS := 0.65
+const LUNGE_POSES := {"wind_up": -1.0, "strike": 1.0, "settle": 0.45}
+const LUNGE_PLACE := Vector3(3.0, 0.0, -0.4)
+const BLOW_PLACE := Vector3(3.6, 0.0, -1.8)
+const BLOW_PICTURES := 14
 const CHARGED_SECONDS := 1.6
 
 var _options := {"map": DEFAULT_MAP, "at": "-3,-2", "attack": "spikes"}
@@ -404,13 +408,27 @@ func _wear_effect(id: String) -> Node3D:
 
 func _shoot_lunge(hero_id: String) -> void:
 	_start(hero_id, true)
-	var boss := _place("res://scenes/bosses/%s.tscn" % _map.boss_id, Vector3(2.4, 0.0, -2.6))
+	var boss := _place("res://scenes/bosses/%s.tscn" % _map.boss_id, LUNGE_PLACE)
 	await _advance(2)
 	var body := boss.get_node("Body") as MeshInstance3D
-	for pose: float in [-1.0, 0.0, 1.0]:
-		boss.process_mode = Node.PROCESS_MODE_DISABLED
-		body.set_instance_shader_parameter(&"strike", pose)
-		await _snap("lunge_%d" % int(pose))
+	boss.process_mode = Node.PROCESS_MODE_DISABLED
+	await _snap("lunge_rest")
+	for kind: String in AttackMotion.Kind:
+		body.set_instance_shader_parameter(AttackMotion.KIND_PARAMETER, AttackMotion.Kind[kind])
+		for pose: String in LUNGE_POSES:
+			body.set_instance_shader_parameter(AttackMotion.STRIKE_PARAMETER, LUNGE_POSES[pose])
+			await _snap("lunge_%s_%s" % [kind.to_lower(), pose])
+	await _stop()
+
+
+func _shoot_blow(hero_id: String) -> void:
+	_start(hero_id, true)
+	var boss := _place("res://scenes/bosses/%s.tscn" % _map.boss_id, BLOW_PLACE)
+	await _advance(2)
+	boss.process_mode = Node.PROCESS_MODE_PAUSABLE
+	boss.force_attack(StringName(_options.attack))
+	for step in BLOW_PICTURES:
+		await _snap("blow_%02d" % step)
 	await _stop()
 
 
