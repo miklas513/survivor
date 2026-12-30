@@ -9,13 +9,15 @@ uniform float sheet_size = 5.0;
 uniform vec3 deep_color : source_color = vec3(0.15, 0.10, 0.06);
 uniform vec3 pale_color : source_color = vec3(0.46, 0.33, 0.20);
 uniform vec3 crust_color : source_color = vec3(0.42, 0.34, 0.23);
+uniform vec3 glow_color : source_color = vec3(0.60, 0.85, 0.14);
 uniform float glow = 0.0;
 uniform float hero_glow = 1.2;
 uniform vec3 sky_color : source_color = vec3(0.60, 0.64, 0.42);
 
 const float POOL_RADIUS = 2.0;
-const float SHORE = 0.955;
-const float RIM_END = 1.045;
+const float SAFE_SHORE = 1.0;
+const float MAX_BULGE = 0.10;
+const float RIM_WIDTH = 0.075;
 const float BUBBLE_CELLS = 1.9;
 
 varying vec3 place;
@@ -47,9 +49,9 @@ void vertex() {
 void fragment() {
 	float away = length(inside);
 	float around = atan(inside.y, inside.x) / TAU;
-	float ragged = (texture(noise, vec2(around * 2.0, 0.31)).r - 0.5) * 0.20 + (texture(noise, place.xz / 4.5).r - 0.5) * 0.07;
-	float shore = SHORE + ragged;
-	float outer = RIM_END + ragged * 1.4;
+	float bulge = (texture(noise, vec2(around * 2.0, 0.31)).r - 0.30) * 0.20 + (texture(noise, place.xz / 4.5).r - 0.35) * 0.08;
+	float shore = SAFE_SHORE + clamp(bulge, 0.0, MAX_BULGE);
+	float outer = shore + RIM_WIDTH;
 	float crumbs = texture(sheet, place.xz / (sheet_size * 0.3)).g;
 	if (away > outer - (1.0 - crumbs) * 0.035) {
 		discard;
@@ -71,11 +73,18 @@ void fragment() {
 		vec4 second = texture(sheet, place.xz / (sheet_size * 1.7) - creep * 1.6 + 0.3);
 		float scum = clamp(max(look.b, second.b * 0.75), 0.0, 1.0);
 		float swirl = smoothstep(0.30, 0.75, look.a * 0.6 + second.a * 0.5);
-		color = mix(deep_color, pale_color, clamp(swirl * 0.42 + scum * scum * 0.62 - 0.10 + bubble.z * 0.8, 0.0, 1.0));
-		color = mix(color, pale_color * 1.15, smoothstep(shore - 0.10, shore - 0.02, away) * 0.7 * (1.0 - bank));
-		slope = slope * 0.10 + bubble.xy * 0.8;
-		wet = 0.75;
-		light = glow * (1.0 - bank);
+		float depth = smoothstep(shore, shore * 0.35, away);
+		float clumps = look.a * 0.6 + second.a * 0.6 + scum * 0.14 + (1.0 - depth) * 0.10;
+		float crusted = smoothstep(0.64, 0.88, clumps) * mix(0.55, 1.0, look.r);
+		color = deep_color * mix(1.35, 0.35, depth) * (0.65 + swirl * 0.9);
+		color = mix(color, pale_color * (0.45 + look.r * 0.8), crusted * 0.65);
+		float rim = smoothstep(shore - 0.075, shore - 0.015, away) * (1.0 - bank);
+		rim *= 0.35 + 0.65 * smoothstep(0.42, 0.62, texture(noise, vec2(around * 3.0, 0.77)).r);
+		float boiling = smoothstep(0.58, 0.75, second.a) * swirl * (1.0 - crusted);
+		light = glow * clamp(rim + bubble.z * 0.8 + boiling * 0.10, 0.0, 1.0) * (1.0 - bank);
+		color = mix(color, glow_color, clamp(light, 0.0, 1.0) * 0.75);
+		slope = slope * mix(0.15, 0.9, crusted) + bubble.xy * 0.8;
+		wet = mix(0.90, 0.35, crusted);
 	} else {
 		float rings = 0.5 + 0.5 * sin((away * 9.0 + look.a * 3.0 - TIME * 0.10) * TAU * 0.5);
 		color = mix(deep_color, pale_color, clamp(look.r * 0.95 + rings * 0.14 - 0.05 + bubble.z * 0.25, 0.0, 1.0));

@@ -71,7 +71,7 @@ Technical contract: `docs/CONTRACTS.md`, "Sculpted models". Finished examples: C
 **Shaders:** `map_floor` (two sheets, wet and blood spots, moonlight patches, mist, hero light), `stonework` (walls and cover: picture with opacity,
 relief, glow, metal, damp foot), `creature_spirit` (ghosts, torn, moving hem: `fade_top`, `fade_bottom`, `strands`), `scenery_sculpted` (sculpted obstacles that open up for the hero),
 `aura` (rune ring: `aura_elite`, `aura_miniboss`, `aura_rage`), `candle_glow` (also `soul_glow`), `light_shaft`, `danger`, `rift` (swirling hole), `blast` (torn smoke ball for every explosion).
-`map_floor` can glow in its deepest cracks: `vein_color`, `vein_strength`. It can hold black ponds: `water_line`, `water_spread`, `water_sky`. `swamp_pool` is one plane for a round zone with ragged shore, rim and bubbles (mud or venom). `tools/sculpt/sheets/sheet_cells.gdshaderinc` holds ready picture cells (cracks, bones, skulls, iron, wax) for a new cover sheet.
+`map_floor` can glow in its deepest cracks: `vein_color`, `vein_strength`. It can hold black ponds: `water_size`, `water_reach`, `water_sky`, `weed_color`; the shape is in `pond_shape.gdshaderinc`, and `StoneBuilder.grows_at_shore` lets cover grow only at the shore. `swamp_pool` is one plane for a round zone with ragged shore, rim and bubbles (mud or venom). `tools/sculpt/sheets/sheet_cells.gdshaderinc` holds ready picture cells (cracks, bones, skulls, iron, wax) for a new cover sheet.
 **Danger zones behind obstacles:** obstacle shaders write stencil 1, creatures write 0, `danger_behind` draws the zone dimmed over stencil 1. A new obstacle shader needs `stencil_mode write, compare_always, 1;`, a new creature shader the same with 0.
 **Obstacles that can hide the hero** must include `clear_view.gdshaderinc` and discard on `is_hiding_hero(...)`.
 
@@ -133,7 +133,7 @@ In walls use a picture cell (`get_ore` in `mine_rock.gdshader`): a ragged pocket
 - `STONE` grows moss on top with relief above 0.35. Use 0.35 for creatures, about 0.6 for columns.
 - Godot wants front faces clockwise. Walls that look hollow have the wrong winding.
 - Dark, even, straight joints look like a comic outline. Thin joints, bent lines, joint colour close to the stone.
-- Thin rings and chains (below about 1.5 cells) break apart. Make them thicker or leave them out.
+- Thin rings and chains (below about 1.5 cells) break apart. Make them thicker or leave them out. Pieces with a thin offset from the chest sink in once `bulk` grows.
 - `get_look()` applies to the body only, not to gear. A brighter body picture must not burn out the steel.
 - A full hit flash on a 10 m wall blinds the player. `stonework` uses 40 %.
 - Additive light turns pink on violet ground. Give candle light a yellow tone.
@@ -141,12 +141,9 @@ In walls use a picture cell (`get_ore` in `mine_rock.gdshader`): a ragged pocket
 - Bent bodies need the joint depth in `swing_from`, or arms leave the shoulder.
 - A dithered fade shows a dot pattern close up. Tear the edge with noise instead.
 - Bright flat cards on the ground (cracks, magic circles) look like stickers. Put them into the ground shader or keep them darker than the ground light.
-- Pink skin on violet light looks like rubber. Mix red skin towards brown and lower the saturation.
-- Pieces with a thin offset from the chest (straps, chains) sink in and leave black stubs once `bulk` grows. Leave them out or test the back and front.
 - `limb` has round ends: a barrel or drum becomes an egg. Make the limb longer and cut it flat with `carve`; the cut takes the current paint.
 - Things are seen from above. Put the sign that matters (skull, lamp, eyes) on top, not only on the sides.
-- Crystals in one bright colour with even glow look like plastic, rock with `melt` and rounded blocks looks like rubber muscles. Use the two recipes above.
-- Fine speckles in rock turn into salt and pepper at 256². Use wide layers and a few long cracks.
+- Crystals in one bright colour with even glow look like plastic, rock with `melt` and rounded blocks looks like rubber muscles. Use the two recipes above. Fine speckles turn into salt and pepper at 256²; pink skin on violet light looks like rubber too, mix it towards brown.
 - Low `shade` with high `shine` in `map_floor` gives camouflage spots on brown ground. Keep them within about 0.7 to 1.1.
 - Snow painted as white burns out. Keep it at 0.19 to 0.25 linear, with drifts, mud and grass showing through.
 - Skin thinner than one `cell` breaks into crumbs, eats the triangle budget and ruins the rest of the body.
@@ -190,8 +187,8 @@ or perfectly even area, does anything repeat in rows, does anything look like pl
 
 **Poison Swamp**
 - Helped: colours fixed first and no enemy green (rust, crimson, ivory, slate, bleached wood); every hydra head has its own height, direction and red crest; pools told apart by three signals: brightness, colour, surface; bodies of 1300 to 1700 triangles and wrecks without shadow kept the crowd under 130k.
-- Cost time: water (four tries), mud like sand, spore pods like candy (dark skin and thin cracks fixed it), a neck stump that looked wrong and was dropped.
-- Next time: judge liquids from the game camera in round one, keep a hazard at least two steps brighter than anything harmless, give the boss its own spike early.
+- Cost time: water. Many mid-size blobs of one size with hard two-tone edges are camouflage fabric, whatever they show. Cure: one wide noise (`water_size` 165 m) for few connected channels, four soft steps (land, wet mud, shallow, black), a cool sky tone in the water only, duckweed as faint specks, no outline. Also mud like sand and spore pods like candy.
+- Next time: look at the empty ground at half size first and ask "which fabric is this?"; let the liquid of a zone start at the zone radius and bulge only outwards; keep a hazard at least two steps brighter than anything harmless, give the boss its own spike early.
 
 ## Still old
 

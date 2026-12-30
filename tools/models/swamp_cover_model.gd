@@ -5,9 +5,13 @@ const Cell := StoneBuilder.Cell
 const HALF_SIZE := 4.6
 const HEAPS := 2
 const STONES := 4
-const REED_GROUPS := 4
+const REED_GROUPS := 2
+const SHORE_GROUPS := 18
 const REEDS := 4
 const REED_HEIGHT := Vector2(0.46, 0.72)
+const REED_SPREAD := 0.42
+const SHORE_SPREAD := 0.24
+const SHORE_COLOR := Color(1.25, 1.16, 0.86)
 const REED_COLOR := Color(0.86, 0.84, 0.72)
 const GRAVE_VARIANTS: Array[int] = [1, 3]
 const CROSS_VARIANTS: Array[int] = [2, 3]
@@ -29,7 +33,11 @@ func build(builder: StoneBuilder) -> void:
 	for heap in HEAPS:
 		_add_heap(builder, _spot())
 	for group in REED_GROUPS:
-		_add_reeds(builder, _spot())
+		_add_reeds(builder, _spot(), REED_SPREAD, REED_COLOR)
+	builder.grows_at_shore = true
+	for group in SHORE_GROUPS:
+		_add_reeds(builder, _spot(), SHORE_SPREAD, SHORE_COLOR)
+	builder.grows_at_shore = false
 	if _variant in GRAVE_VARIANTS:
 		_add_graves(builder, _spot() * 0.6)
 	if _variant in CROSS_VARIANTS:
@@ -54,12 +62,12 @@ func _add_heap(builder: StoneBuilder, middle: Vector3) -> void:
 		builder.add_block(place, Vector3(tall * 1.6, tall, tall * 1.1), turn, _random.randf_range(0.45, 0.85), 0.03, 0.68)
 
 
-func _add_reeds(builder: StoneBuilder, middle: Vector3) -> void:
+func _add_reeds(builder: StoneBuilder, middle: Vector3, spread: float, color: Color) -> void:
 	for reed in REEDS:
-		var foot := middle + Vector3(_random.randfn(0.0, 0.42), -0.03, _random.randfn(0.0, 0.34))
+		var foot := middle + Vector3(_random.randfn(0.0, spread), -0.03, _random.randfn(0.0, spread * 0.8))
 		var tall := _random.randf_range(REED_HEIGHT.x, REED_HEIGHT.y)
 		var angle := _random.randf_range(0.0, PI)
-		var shade := REED_COLOR * _random.randf_range(0.7, 1.05)
+		var shade := color * _random.randf_range(0.7, 1.05)
 		for turn: float in [angle, angle + PI * 0.5]:
 			var across := Vector3(cos(turn), 0.0, sin(turn)) * tall * 0.46
 			builder.add_tuft(Cell.CRACK, foot, across, Vector3(tall * 0.12, tall, -tall * 0.08), Color(shade, 1.0))

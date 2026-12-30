@@ -7,8 +7,6 @@ render_mode blend_disabled, unshaded;
 uniform int layer;
 
 const float METERS = 7.0;
-const float WATER_LINE = 0.027;
-const vec3 WATER = vec3(0.0050, 0.0075, 0.0060);
 const vec3 PEAT_DARK = vec3(0.020, 0.0165, 0.011);
 const vec3 PEAT_PALE = vec3(0.070, 0.058, 0.040);
 const vec3 LEAF_DARK = vec3(0.045, 0.032, 0.017);
@@ -18,24 +16,14 @@ const vec3 MOSS_DARK = vec3(0.017, 0.017, 0.009);
 const vec3 MOSS_PALE = vec3(0.060, 0.054, 0.025);
 const vec3 SEDGE_DARK = vec3(0.034, 0.029, 0.014);
 const vec3 SEDGE_PALE = vec3(0.112, 0.094, 0.050);
-const vec3 WEED = vec3(0.058, 0.070, 0.024);
 
 struct Soil {
 	vec3 color;
 	float height;
 };
 
-void flood(inout Soil soil, vec2 uv, float grit) {
-	float drowned = smoothstep(WATER_LINE + 0.012, WATER_LINE, soil.height);
-	float shore = smoothstep(WATER_LINE + 0.030, WATER_LINE + 0.008, soil.height) * (1.0 - drowned);
-	soil.color *= 1.0 - shore * 0.45;
-	vec3 deep = mix(WATER, soil.color * 0.22, smoothstep(WATER_LINE - 0.020, WATER_LINE + 0.006, soil.height));
-	vec2 id;
-	vec2 away = get_edges(uv, 88.0, 150.0, id);
-	float floating = step(hash21(id), 0.62 * smoothstep(0.50, 0.62, wrapped_cloud(uv, 9.0, 171.0))) * smoothstep(0.38, 0.28, away.x);
-	deep = mix(deep, WEED * mix(0.55, 1.15, hash21(id + 4.0)), floating);
-	soil.color = mix(soil.color, deep, drowned);
-	soil.height = mix(soil.height, floating * 0.004, drowned);
+void soak(inout Soil soil) {
+	soil.color *= mix(0.55, 1.0, smoothstep(0.0, 0.035, soil.height));
 }
 
 void lay_leaves(inout Soil soil, vec2 uv, float cells, float seed, float share) {
@@ -84,7 +72,7 @@ Soil get_peat(vec2 uv) {
 	lay_leaves(soil, uv, 34.0, 40.0, 0.75);
 	lay_leaves(soil, uv, 41.0, 71.0, 0.55);
 	lay_roots(soil, uv);
-	flood(soil, uv, grit);
+	soak(soil);
 	return soil;
 }
 
@@ -125,7 +113,7 @@ Soil get_moss(vec2 uv) {
 	soil.color = mix(MOSS_DARK, MOSS_PALE, clamp(cushion * 0.65 + wide * 0.6 - 0.35, 0.0, 1.0)) * mix(0.55, 1.35, grit);
 	soil.color = mix(soil.color, soil.color * vec3(1.35, 0.95, 0.70), step(0.70, hash21(id)));
 	lay_sedge(soil, uv);
-	flood(soil, uv, grit);
+	soak(soil);
 	return soil;
 }
 
