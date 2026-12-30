@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/creature_sculpted.gdshader" id="1_tihcd"]
+[ext_resource type="Texture2D" path="res://assets/models/sculpted/mosquito_color.webp" id="2_54b82"]
+[ext_resource type="Texture2D" path="res://assets/models/sculpted/mosquito_form.webp" id="3_bqsfu"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_tihcd")
+shader_parameter/bob_height = null
+shader_parameter/flaps_per_stride = null
+shader_parameter/color_map = ExtResource("2_54b82")
+shader_parameter/form_map = ExtResource("3_bqsfu")
+shader_parameter/brightness = 1.75
+shader_parameter/flash_glow = null
+shader_parameter/eye_glow = 1.6
+shader_parameter/rim_color = Color(0.74, 0.76, 0.56, 1)
+shader_parameter/rim_strength = 0.9
+shader_parameter/hero_glow = null
+shader_parameter/sky_color = null

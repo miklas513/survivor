@@ -1,0 +1,36 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/map_floor.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/materials/swamp/swamp_peat.webp" id="2_peat"]
+[ext_resource type="Texture2D" path="res://assets/materials/swamp/swamp_moss.webp" id="3_moss"]
+[ext_resource type="Texture2D" path="res://assets/materials/swamp/swamp_form.webp" id="4_form"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_ground"]
+seed = 37
+frequency = 0.02
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_ground"]
+width = 256
+height = 256
+generate_mipmaps = true
+seamless = true
+noise = SubResource("FastNoiseLite_ground")
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/litter = ExtResource("2_peat")
+shader_parameter/moss = ExtResource("3_moss")
+shader_parameter/form = ExtResource("4_form")
+shader_parameter/noise = SubResource("NoiseTexture2D_ground")
+shader_parameter/brightness = 1.05
+shader_parameter/saturation = 0.80
+shader_parameter/growth_from = 0.49
+shader_parameter/growth_to = 0.60
+shader_parameter/shade = 0.70
+shader_parameter/shine = 1.12
+shader_parameter/water_line = 0.19
+shader_parameter/water_spread = 1.6
+shader_parameter/water_sky = Color(0.62, 0.63, 0.46, 1)
+shader_parameter/mist_color = Color(0.35, 0.36, 0.28, 1)
+shader_parameter/mist_strength = 0.24

@@ -495,12 +495,14 @@ How to give a whole map this look: `docs/MAP_LOOK_GUIDE.md`. `tools/capture/look
 - **Recipe extras:** `get_look()` returns material values of the body, `get_shader()` another shader (`creature_spirit`, `scenery_sculpted`).
 - **Auras** of elites, minibosses and an enraged boss are rune rings (`aura_elite.tres`, `aura_miniboss.tres`, `aura_rage.tres`). They only mark, they never hurt.
 - **View on the hero:** foliage, `stonework` and `scenery_sculpted` include `clear_view.gdshaderinc` and turn see-through between camera and hero. Collision stays.
-- **Stonework:** `tools/build_stonework.gd` builds walls, `castle_floor_*`, `shadow_floor_*`, `mine_floor_*` and `ice_floor_*` with `stone_builder.gd`, one repeating sheet per map (`castle_stone.tres`, `shadow_debris.tres`, `mine_rock.tres`, `ice_debris.tres`).
-- **Floors:** `map_floor.gdshader` mixes two baked sheets per map (`forest_floor.tres`, `castle_floor.tres`, `shadow_floor.tres`, `mine_floor.tres`, `ice_floor.tres`). Sheets come from `tools/sculpt/bake_sheets.tscn`.
+- **Stonework:** `tools/build_stonework.gd` builds walls, `castle_floor_*`, `shadow_floor_*`, `mine_floor_*`, `ice_floor_*` and `swamp_floor_*` with `stone_builder.gd`, one repeating sheet per map (`castle_stone.tres`, `shadow_debris.tres`, `mine_rock.tres`, `ice_debris.tres`, `swamp_debris.tres`).
+- **Floors:** `map_floor.gdshader` mixes two baked sheets per map (`forest_floor.tres`, `castle_floor.tres`, `shadow_floor.tres`, `mine_floor.tres`, `ice_floor.tres`, `swamp_floor.tres`). Sheets come from `tools/sculpt/bake_sheets.tscn`.
 - **Ice lakes** are one plane with `ice_lake.tres` and a snow rim (`ice_rim.tres`) just below it, so overlapping lakes merge. The visible rim marks the sliding area.
-- **Driving snow:** `WindSnow` (`scripts/visuals/wind_snow.gd`) draws all streaks around the hero in one draw call.
+- **Swamp pools:** `mud_pool` and `toxic_pool` are one plane each with `swamp_pool.gdshader` (`swamp_mud.tres` matte brown = slows, `swamp_venom.tres` glowing = hurts). The shore follows the zone radius within about 10 %.
+  Black ponds are painted by `map_floor` (`water_line`, `water_spread`) and never have an effect.
+- **Driving snow:** `WindSnow` (`scripts/visuals/wind_snow.gd`) draws all streaks around the hero in one draw call. The motes of the swamp use the same script with `swamp_motes.tres`.
 - **Summoning circle:** `BossTelegraphs.add_summon_circle(center, radius, seconds)` draws the rune circle of all bosses (`summon.tres`). It announces helpers and never hurts.
-  `BossTelegraphs.spike_mesh` replaces the thorn spike of a boss (Frost Dragon: `ice_spike.res`).
+  `BossTelegraphs.spike_mesh` replaces the thorn spike of a boss (Frost Dragon: `ice_spike.res`, Hydra: `hydra_fang.res`).
 - **Forest plants:** `tools/build_plants.gd` builds trees (also `snow_pine`), thickets and `ground_cover_*` from `forest_plants.webp`. Ground cover never blocks and stays below 0.75 m.
   `GroundCover.accent` places a scene (light shafts in the forest) on some chunks.
 

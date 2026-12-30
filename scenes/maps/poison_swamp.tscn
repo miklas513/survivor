@@ -5,8 +5,11 @@
 [ext_resource type="PackedScene" path="res://scenes/hazards/spore_pod.tscn" id="spore_pod"]
 [ext_resource type="PackedScene" path="res://scenes/game/mangrove.tscn" id="mangrove"]
 [ext_resource type="PackedScene" path="res://scenes/game/mossy_rock.tscn" id="mossy_rock"]
-[ext_resource type="Material" path="res://assets/materials/swamp_ground.tres" id="ground"]
-[ext_resource type="Material" path="res://assets/materials/scenery.tres" id="scenery"]
+[ext_resource type="PackedScene" path="res://scenes/game/sunken_boat.tscn" id="boat"]
+[ext_resource type="Material" path="res://assets/materials/swamp_floor.tres" id="ground"]
+[ext_resource type="Material" path="res://assets/materials/swamp_debris.tres" id="scenery"]
+[ext_resource type="Material" path="res://assets/materials/swamp_motes.tres" id="motes"]
+[ext_resource type="Script" path="res://scripts/visuals/wind_snow.gd" id="motes_script"]
 [ext_resource type="Script" path="res://scripts/game/ground_cover.gd" id="cover"]
 [ext_resource type="Script" path="res://scripts/game/endless_map.gd" id="map"]
 [ext_resource type="ArrayMesh" path="res://assets/models/swamp_floor_1.res" id="floor_1"]
@@ -16,11 +19,18 @@
 
 [sub_resource type="Environment" id="Environment_poison_swamp"]
 background_mode = 1
-background_color = Color(0.05, 0.08, 0.06, 1)
+background_color = Color(0.105, 0.118, 0.080, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.6, 0.75, 0.55, 1)
-ambient_light_energy = 0.6
+ambient_light_color = Color(0.56, 0.63, 0.55, 1)
+ambient_light_energy = 0.56
 tonemap_mode = 2
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.150, 0.170, 0.115, 1)
+fog_density = 0.68
+fog_sky_affect = 0.0
+fog_depth_begin = 15.0
+fog_depth_end = 42.0
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
 material = ExtResource("ground")
@@ -37,12 +47,18 @@ script = ExtResource("map")
 environment = SubResource("Environment_poison_swamp")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-60, 30, 0)
-light_color = Color(0.9, 0.95, 0.72, 1)
-light_energy = 0.85
+rotation_degrees = Vector3(-48, -32, 0)
+light_color = Color(0.91, 0.94, 0.75, 1)
+light_energy = 1.55
 shadow_enabled = true
-shadow_opacity = 0.85
-directional_shadow_max_distance = 60.0
+shadow_opacity = 0.9
+directional_shadow_mode = 0
+directional_shadow_max_distance = 42.0
+
+[node name="Motes" type="MultiMeshInstance3D" parent="."]
+script = ExtResource("motes_script")
+flakes = 80
+material = ExtResource("motes")
 
 [node name="Ground" type="StaticBody3D" parent="."]
 collision_layer = 1
@@ -59,6 +75,8 @@ shape = SubResource("BoxShape3D_ground")
 script = ExtResource("cover")
 chunk_meshes = Array[Mesh]([ExtResource("floor_1"), ExtResource("floor_2"), ExtResource("floor_3"), ExtResource("floor_4")])
 material = ExtResource("scenery")
+accent = ExtResource("boat")
+accent_chance = 0.2
 
 [node name="SporePod01" parent="Props" instance=ExtResource("spore_pod")]
 position = Vector3(8.0, 0.0, -8.0)

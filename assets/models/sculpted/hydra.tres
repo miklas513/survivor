@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/creature_sculpted.gdshader" id="1_gm7gr"]
+[ext_resource type="Texture2D" path="res://assets/models/sculpted/hydra_color.webp" id="2_pcqli"]
+[ext_resource type="Texture2D" path="res://assets/models/sculpted/hydra_form.webp" id="3_fka4v"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_gm7gr")
+shader_parameter/bob_height = null
+shader_parameter/flaps_per_stride = null
+shader_parameter/color_map = ExtResource("2_pcqli")
+shader_parameter/form_map = ExtResource("3_fka4v")
+shader_parameter/brightness = 1.75
+shader_parameter/flash_glow = null
+shader_parameter/eye_glow = 2.0
+shader_parameter/rim_color = Color(0.72, 0.78, 0.56, 1)
+shader_parameter/rim_strength = 1.0
+shader_parameter/hero_glow = null
+shader_parameter/sky_color = null

@@ -1,8 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/hazards/ground_zone.gd" id="1_script"]
-[ext_resource type="ArrayMesh" path="res://assets/models/mud_pool.res" id="2_model"]
-[ext_resource type="Material" path="res://assets/materials/scenery.tres" id="3_material"]
+[ext_resource type="Material" path="res://assets/materials/swamp_mud.tres" id="2_material"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_surface"]
+material = ExtResource("2_material")
+size = Vector2(4.8, 4.8)
 
 [node name="MudPool" type="Node3D"]
 script = ExtResource("1_script")
@@ -10,6 +13,6 @@ hero_speed_factor = 0.8
 enemy_speed_factor = 0.6
 
 [node name="Surface" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.02, 0)
 cast_shadow = 0
-mesh = ExtResource("2_model")
-material_override = ExtResource("3_material")
+mesh = SubResource("PlaneMesh_surface")

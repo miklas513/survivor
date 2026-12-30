@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="ArrayMesh" path="res://assets/models/spore_pod.res" id="model"]
-[ext_resource type="Material" path="res://assets/materials/creature.tres" id="material"]
 [ext_resource type="Script" path="res://scripts/hazards/bursting_obstacle.gd" id="script"]
 [ext_resource type="Script" path="res://scripts/hazards/blast.gd" id="blast"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/danger_circle.tscn" id="circle"]
@@ -16,11 +15,10 @@ radius = 1.1
 
 [node name="SporePod" type="MeshInstance3D"]
 mesh = ExtResource("model")
-material_override = ExtResource("material")
 script = ExtResource("script")
 hits = 2
 reach = 0.8
-rubble_color = Color(0.62, 0.28, 0.72, 1)
+rubble_color = Color(0.34, 0.17, 0.22, 1)
 fuse_seconds = 0.35
 
 [node name="Solid" type="StaticBody3D" parent="."]
