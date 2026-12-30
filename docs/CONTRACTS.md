@@ -460,7 +460,7 @@ draw call plus its shadow.
   `stride_radians_per_meter` sets the step length; larger creatures use smaller values.
 - `assets/materials/creature.tres` is only for built models. Godot primitives lack the swing data and would be drawn
   distorted. Headless tests cannot detect this, so check a new model in the real renderer.
-- Scenery of maps without the new look uses `scenery.tres`, which shows the vertex colours of built models.
+- `scenery.tres` shows the vertex colours of built models; only shrine and treasure chest still use it, `creature.tres` only the portal.
 
 ### Sculpted models (heroes, gear, pets, projectiles, creatures of the finished maps)
 
@@ -495,18 +495,20 @@ How to give a whole map this look: `docs/MAP_LOOK_GUIDE.md`. `tools/capture/look
 - **Recipe extras:** `get_look()` returns material values of the body, `get_shader()` another shader (`creature_spirit`, `scenery_sculpted`).
 - **Auras** of elites, minibosses and an enraged boss are rune rings (`aura_elite.tres`, `aura_miniboss.tres`, `aura_rage.tres`). They only mark, they never hurt.
 - **View on the hero:** foliage, `stonework` and `scenery_sculpted` include `clear_view.gdshaderinc` and turn see-through between camera and hero. Collision stays.
-- **Stonework:** `tools/build_stonework.gd` builds walls, the obelisk, the spike trap, `castle_floor_*`, `shadow_floor_*`, `mine_floor_*`, `ice_floor_*`, `swamp_floor_*` and `desert_floor_*` with `stone_builder.gd`, one repeating sheet per map (`castle_stone.tres`, `shadow_debris.tres`, `mine_rock.tres`, `ice_debris.tres`, `swamp_debris.tres`, `desert_stone.tres`).
-- **Floors:** `map_floor.gdshader` mixes two baked sheets per map (`forest_floor.tres`, `castle_floor.tres`, `shadow_floor.tres`, `mine_floor.tres`, `ice_floor.tres`, `swamp_floor.tres`, `desert_floor.tres`). Sheets come from `tools/sculpt/bake_sheets.tscn`.
+- **Stonework:** `tools/build_stonework.gd` builds walls, the obelisk, the spike trap, `castle_floor_*`, `shadow_floor_*`, `mine_floor_*`, `ice_floor_*`, `swamp_floor_*`, `desert_floor_*`, `inferno_floor_*`, the stone bridge and the lava bank with `stone_builder.gd`, one repeating sheet per map (`castle_stone.tres`, `shadow_debris.tres`, `mine_rock.tres`, `ice_debris.tres`, `swamp_debris.tres`, `desert_stone.tres`, `inferno_debris.tres`; `inferno_bridge.tres` is the same sheet, much paler).
+- **Floors:** `map_floor.gdshader` mixes two baked sheets per map (`forest_floor.tres`, `castle_floor.tres`, `shadow_floor.tres`, `mine_floor.tres`, `ice_floor.tres`, `swamp_floor.tres`, `desert_floor.tres`, `inferno_floor.tres`). Sheets come from `tools/sculpt/bake_sheets.tscn`.
 - **Ice lakes** are one plane with `ice_lake.tres` and a snow rim (`ice_rim.tres`) just below it, so overlapping lakes merge. The visible rim marks the sliding area.
 - **Swamp pools:** `mud_pool` and `toxic_pool` are one plane each with `swamp_pool.gdshader` (`swamp_mud.tres` matte brown = slows, `swamp_venom.tres` glowing = hurts). The liquid always reaches at least the zone radius and bulges up to 10 % outwards, so nobody is hurt outside the visible pool.
   Black ponds are painted by `map_floor` (`pond_shape.gdshaderinc`, shared with the shore reeds in `stonework`) and never have an effect.
+- **Lava river:** one plane with `lava_flow.gdshader`. The liquid is always at least 1.24 m wide on each side (burn zone 1.1 m, solid 1.2 m) and bulges only outwards; `test_sculpted_models` reads `LAVA_HALF_WIDTH`.
+  Colour code of the map: yellow-orange with black plates = lava, hurts; pale stone = bridge, safe; red with rings or edges = danger zone. `lava_light.gdshader` paints the glow beside the river, `lava_bank.res` the stones. Neither has an effect.
 - **Spike trap:** the stone frame is wider than the blast radius (1.8 m), so nobody is hurt outside it. Ready = dark holes, warning = filling circle, out = bright steel tips.
 - **Sandstorm:** `sandstorm.gdshader` covers at most 52 % of the picture, less in the middle, so danger zones stay visible.
-- **Driving snow:** `WindSnow` (`scripts/visuals/wind_snow.gd`) draws all streaks around the hero in one draw call. The motes of the swamp (`swamp_motes.tres`) and the low dust of the desert (`desert_dust.tres`) use the same script.
+- **Driving snow:** `WindSnow` (`scripts/visuals/wind_snow.gd`) draws all streaks around the hero in one draw call. The motes of the swamp (`swamp_motes.tres`) and the low dust of the desert (`desert_dust.tres`) and the embers and ash of the Inferno (`inferno_embers.tres`, `inferno_ash.tres`) use the same script.
 - **Summoning circle:** `BossTelegraphs.add_summon_circle(center, radius, seconds)` draws the rune circle of all bosses (`summon.tres`). It announces helpers and never hurts.
-  `BossTelegraphs.spike_mesh` replaces the thorn spike of a boss (Frost Dragon: `ice_spike.res`, Hydra: `hydra_fang.res`, Pharaoh: `tomb_stake.res`).
+  `BossTelegraphs.spike_mesh` replaces the thorn spike of a boss (Frost Dragon: `ice_spike.res`, Hydra: `hydra_fang.res`, Pharaoh: `tomb_stake.res`, Hell Lord: `hell_stake.res`).
 - **Forest plants:** `tools/build_plants.gd` builds trees (also `snow_pine`), thickets and `ground_cover_*` from `forest_plants.webp`. Ground cover never blocks and stays below 0.75 m.
-  `GroundCover.accent` places a scene (light shafts in the forest, buried statues in the desert) on some chunks.
+  `GroundCover.accent` places a scene (light shafts in the forest, buried statues in the desert, broken battering rams in the Inferno) on some chunks.
 
 ## Weapons (Agent C)
 
@@ -928,7 +930,7 @@ therefore repeats every 80 m in all directions and the player never reaches an e
 - New scenery goes under `Props`, `Hazards` or `Decor` with x and z between -40 and 40.
 - `Props` runs `scripts/game/ground_cover.gd`: it fills the tile with 10 m plant chunks (group `ground_cover`), one draw
   call each. The layout is fixed by `layout_seed`. Trees are in group `trees`.
-- `forest_ground.gdshader` colours the ground by world position, so moving `Ground` never shows a seam.
+- `map_floor.gdshader` colours the ground by world position, so moving `Ground` never shows a seam.
   Keep it dark and low in contrast, or green enemies become hard to see.
 - Test: `tests/test_endless_map.tscn`.
 

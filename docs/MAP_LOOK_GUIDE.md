@@ -1,7 +1,7 @@
 # How to give a map the dark medieval look
 
 For whoever does the next map. Goal: grim, detailed, medieval dark fantasy that reads on a phone. Never cute, never empty, never a flat colour.
-Technical contract: `docs/CONTRACTS.md`, "Sculpted models". Finished examples: Cursed Forest, Haunted Castle, Shadow Realm, Forgotten Mine, Frozen Lands, Poison Swamp, Desert Tombs.
+Technical contract: `docs/CONTRACTS.md`, "Sculpted models". Finished examples: Cursed Forest, Haunted Castle, Shadow Realm, Forgotten Mine, Frozen Lands, Poison Swamp, Desert Tombs, Inferno.
 
 ## Rules that never bend
 
@@ -49,16 +49,16 @@ Technical contract: `docs/CONTRACTS.md`, "Sculpted models". Finished examples: C
 
 | Part | Variables | Used by | Meant for |
 |---|---|---|---|
-| `armored_knight.gd` | steel, trim, cloth, glow, blade, size; `add_head`, `add_horns`, `add_weapons` | haunted armor, executioner, shadow and frost knight, tomb guard | hell knight |
-| `demon.gd` | skin, limbs, horn, glow, surface, bulk, stoop, wing_span, has_horns; `add_clothes`, `add_chest` | ghoul, gargoyle, void brute, soul eater | fire imp, demon brute, trolls |
+| `armored_knight.gd` | steel, trim, cloth, glow, blade, size; `add_head`, `add_horns`, `add_weapons` | haunted armor, executioner, shadow, frost and hell knight, tomb guard | other knights |
+| `demon.gd` | skin, limbs, horn, glow, surface, bulk, stoop, wing_span, has_horns; `add_clothes`, `add_chest` | ghoul, gargoyle, void brute, soul eater, fire imp, demon brute, hell lord (own wings, armour, sword) | trolls |
 | `wraith.gd` | cloth, shroud, bone, glow, size; `add_face` | ghost, shade, shadow lord, frost wisp | other ghosts |
 | `spider.gd` | shell, joint, marking, fang, glow, shell_surface, size; `add_back` | void, crystal and bog spider, crystal queen (with a torso on top) | other crawlers |
-| `golem.gd` | rock, shade, pale, core, crystal, glow, growth (moss), size, crystal_length, arm_reach, triangles; `add_chest`, `add_head`, `add_back`, `add_forearm`, `add_rubble` | stone golem, crystal golem, mine warden, sphinx golem | infernal smith |
+| `golem.gd` | rock, shade, pale, core, crystal, glow, growth (moss), size, crystal_length, arm_reach, triangles; `add_chest`, `add_head`, `add_back`, `add_forearm`, `add_rubble` | stone golem, crystal golem, mine warden, sphinx golem, infernal smith | other stone giants |
 | `yeti.gd` | fur, under_fur, back_fur, skin, claw, horn, glow, size, triangles, horn_length; `add_clothes`, `add_forearm` | yeti, yeti chief, bog troll (thin wet hair, moss back, club) | other shaggy brutes |
 | `rotten_tree.gd` | bark, dark_bark, moss, glow, size, triangles; `add_extras`, `add_hand_extras` | treant, elder treant | charred tree walker |
 | `subjects/frost_dragon.gd`, `subjects/hydra.gd` | constants (neck, back, tail, wing points; `NECKS` table) | dragon, hydra | other scaled beasts |
 | `mineral.gd` (static) | `add_shard`, `add_growth` (shard, side shards, rock around the root) | crystal cluster, golems, spider, queen | other growths |
-| `canine_recipe.gd` | fur, eye, size, bushiness, ruff; `add_extras` | fox, wolf, shadow hound, frost wolf, jackal | hellhound |
+| `canine_recipe.gd` | fur, eye, size, bushiness, ruff; `add_extras` | fox, wolf, shadow hound, frost wolf, jackal, hellhound | other dogs |
 | `subjects/skeleton.gd` | bone, rag, rust, eye, size; `_add_equipment` | skeleton, champion, warlord | other undead |
 | `rift_rim.gd` | glow | both rifts | other ground openings |
 | `broken_column.gd` | stone, dark | castle column | other columns |
@@ -73,7 +73,7 @@ Technical contract: `docs/CONTRACTS.md`, "Sculpted models". Finished examples: C
 **Shaders:** `map_floor` (two sheets, wet and blood spots, moonlight patches, mist, hero light), `stonework` (walls and cover: picture with opacity,
 relief, glow, metal, damp foot), `creature_spirit` (ghosts, torn, moving hem: `fade_top`, `fade_bottom`, `strands`), `scenery_sculpted` (sculpted obstacles that open up for the hero),
 `aura` (rune ring: `aura_elite`, `aura_miniboss`, `aura_rage`), `candle_glow` (also `soul_glow`), `light_shaft`, `danger`, `rift` (swirling hole), `blast` (torn smoke ball for every explosion).
-`map_floor` can glow in its deepest cracks: `vein_color`, `vein_strength`. It can hold black ponds: `water_size`, `water_reach`, `water_sky`, `weed_color`; the shape is in `pond_shape.gdshaderinc`, and `StoneBuilder.grows_at_shore` lets cover grow only at the shore. `swamp_pool` is one plane for a round zone with ragged shore, rim and bubbles (mud or venom). `tools/sculpt/sheets/sheet_cells.gdshaderinc` holds ready picture cells (cracks, bones, skulls, iron, wax) for a new cover sheet.
+`map_floor` can glow in its deepest cracks: `vein_color`, `vein_strength`. It can hold black ponds: `water_size`, `water_reach`, `water_sky`, `weed_color`; the shape is in `pond_shape.gdshaderinc`, and `StoneBuilder.grows_at_shore` lets cover grow only at the shore. `swamp_pool` is one plane for a round zone with ragged shore, rim and bubbles (mud or venom). `lava_flow` is the same for a long river, `lava_light` its glow on the ground. `tools/sculpt/sheets/sheet_cells.gdshaderinc` holds ready picture cells (cracks, bones, skulls, iron, wax) for a new cover sheet.
 **Danger zones behind obstacles:** obstacle shaders write stencil 1, creatures write 0, `danger_behind` draws the zone dimmed over stencil 1. A new obstacle shader needs `stencil_mode write, compare_always, 1;`, a new creature shader the same with 0.
 **Obstacles that can hide the hero** must include `clear_view.gdshaderinc` and discard on `is_hiding_hero(...)`.
 
@@ -93,19 +93,19 @@ In walls use a picture cell (`get_ore` in `mine_rock.gdshader`): a ragged pocket
 
 ## Budgets
 
-- Common enemy 1000 to 1500 triangles, winged or elite up to 1700, champion and miniboss 2000 to 2400, boss 3300, column 900, wall 1100, cover chunk 600 (stone) to 1550 (plants).
+- Common enemy 1000 to 1500 triangles, winged or elite up to 1700, champion and miniboss 2000 to 2400, boss 3300 (final boss 4600), column 900, wall 1100, cover chunk 600 (stone) to 1550 (plants).
 - Pictures 256² for enemies, 512² for bosses, minibosses and champions, 1024² for ground and wall sheets (at most five per map).
 - A crowd picture should stay near 130k + 130k shadow triangles, 140 + 105 draw calls. Texture memory grows about 9 MB per finished map.
 
 ## Palette and light
 
-| | Cursed Forest | Haunted Castle | Shadow Realm | Forgotten Mine | Frozen Lands | Poison Swamp | Desert Tombs |
-|---|---|---|---|---|---|---|---|
-| Ground | dark brown, moss | cold grey flagstone, rubble | black cracked crust, grey ash drifts | brown packed earth, gravel, coal | grey wind-blown snow, dead grass, mud | black-brown peat, dull moss, black ponds | grey-brown sand, half-buried carved paving |
-| Accent | moonlight shafts | candles, dried blood, red cloth | violet veins in the cracks, cold teal soul lanterns | amber lanterns and timber, cold cyan crystal | dark teal ice with a pale rim, torn red banners | glowing venom pools, warm brown mud, pale bone | pale limestone with faded blue script, gold tips, lapis blue |
-| Sun | (0.78, 0.87, 1) × 1.85, angle −55/−35 | (0.84, 0.88, 1) × 1.85, angle −52/30 | (0.90, 0.88, 1) × 1.8, angle −50/28 | (1, 0.89, 0.74) × 1.45, angle −52/32 | (0.86, 0.91, 1) × 1.6, angle −46/34 | (0.91, 0.94, 0.75) × 1.55, angle −48/−32 | (1, 0.76, 0.52) × 2.3, angle −34/42 |
-| Ambient | (0.50, 0.60, 0.80) × 0.62 | (0.52, 0.58, 0.76) × 0.62 | (0.60, 0.57, 0.70) × 0.62 | (0.52, 0.56, 0.70) × 0.55 | (0.56, 0.64, 0.78) × 0.58 | (0.56, 0.63, 0.55) × 0.56 | (0.42, 0.50, 0.74) × 0.60 |
-| Fog, 15 to 42 m, 0.6 | (0.15, 0.20, 0.235) | (0.135, 0.15, 0.20) | (0.10, 0.09, 0.14) | (0.085, 0.066, 0.055) | (0.225, 0.255, 0.295), density 0.68 | (0.150, 0.170, 0.115), density 0.68 | (0.165, 0.118, 0.098), density 0.64 |
+| | Cursed Forest | Haunted Castle | Shadow Realm | Forgotten Mine | Frozen Lands | Poison Swamp | Desert Tombs | Inferno |
+|---|---|---|---|---|---|---|---|---|
+| Ground | dark brown, moss | cold grey flagstone, rubble | black cracked crust, grey ash drifts | brown packed earth, gravel, coal | grey wind-blown snow, dead grass, mud | black-brown peat, dull moss, black ponds | grey-brown sand, half-buried carved paving | black cracked lava crust, grey ash with coal |
+| Accent | moonlight shafts | candles, dried blood, red cloth | violet veins in the cracks, cold teal soul lanterns | amber lanterns and timber, cold cyan crystal | dark teal ice with a pale rim, torn red banners | glowing venom pools, warm brown mud, pale bone | pale limestone with faded blue script, gold tips, lapis blue | yellow-orange lava, pale stone bridges |
+| Sun | (0.78, 0.87, 1) × 1.85, angle −55/−35 | (0.84, 0.88, 1) × 1.85, angle −52/30 | (0.90, 0.88, 1) × 1.8, angle −50/28 | (1, 0.89, 0.74) × 1.45, angle −52/32 | (0.86, 0.91, 1) × 1.6, angle −46/34 | (0.91, 0.94, 0.75) × 1.55, angle −48/−32 | (1, 0.76, 0.52) × 2.3, angle −34/42 | (0.90, 0.88, 0.96) × 1.7, angle −50/−32 |
+| Ambient | (0.50, 0.60, 0.80) × 0.62 | (0.52, 0.58, 0.76) × 0.62 | (0.60, 0.57, 0.70) × 0.62 | (0.52, 0.56, 0.70) × 0.55 | (0.56, 0.64, 0.78) × 0.58 | (0.56, 0.63, 0.55) × 0.56 | (0.42, 0.50, 0.74) × 0.60 | (0.60, 0.54, 0.62) × 0.62 |
+| Fog, 15 to 42 m, 0.6 | (0.15, 0.20, 0.235) | (0.135, 0.15, 0.20) | (0.10, 0.09, 0.14) | (0.085, 0.066, 0.055) | (0.225, 0.255, 0.295), density 0.68 | (0.150, 0.170, 0.115), density 0.68 | (0.165, 0.118, 0.098), density 0.64 | (0.145, 0.075, 0.056), density 0.62 |
 
 - Shared: filmic tonemap, shadow opacity 0.9, one shadow split, 42 m shadow distance.
 - Recipe: dark, slightly desaturated ground; enemies one step lighter; the hero lightest and in warm light. One warm accent against cold light.
@@ -172,14 +172,10 @@ or perfectly even area, does anything repeat in rows, does anything look like pl
 - Helped: all bodies came from shared parts, one new part (spider); bone against dark fur, brown skin and grey steel kept the crowd apart without violet; darkness lights up danger zones by itself. Cost time: ash ground first too pale and patchy, glow discs under the lanterns far too large and green, everything violet again through veil and rim light, crack cards like sticks. Next time: start accents at a third of the strength you think, use the accent colour in one or two places only, look at `rage`, `rubble` and the effects of the map in the first round.
 
 **Forgotten Mine**
-- Helped: one golem part gave three enemies; each golem got its own rock (pale limestone, coal, iron red) that exists nowhere in the scenery; wall frames, rails and lamps from `add_rod` in one material.
-- Cost time: the explosive barrel (four tries: egg shape, hollow top, lost skulls), crystals and golems built twice (first plastic and rubber), camouflage spots on the ground, `add_rod` was inside out.
-- Next time: judge gameplay objects from the real camera first, pick enemy colours after the wall and ground colour are fixed, use the rock and crystal recipe from the first draft on, and look at the back in the line-up (`turns=20,200`).
+- Helped: one golem part gave three enemies; each golem got its own rock (pale limestone, coal, iron red) that exists nowhere in the scenery; wall frames, rails and lamps from `add_rod` in one material. Cost time: the explosive barrel (four tries: egg shape, hollow top, lost skulls), crystals and golems built twice (first plastic and rubber), camouflage spots on the ground, `add_rod` was inside out. Next time: judge gameplay objects from the real camera first, pick enemy colours after the wall and ground colour are fixed, use the rock and crystal recipe from the first draft on, and look at the back in the line-up (`turns=20,200`).
 
 **Frozen Lands**
-- Helped: dark dirty snow first, then every creature got a dark belly side against it; own yeti part; wings raised into a V, so the dragon fills the screen from above; lakes darker than everything else with a pale rim.
-- Cost time: a hanging bake (see mistakes), thin wing skin, lakes like a swimming pool, snow blocks like sugar cubes, grass cards like fallen leaves, danger marks frozen at zero in the capture tool (fixed).
-- Next time: look at big wings and necks from the game camera first, use few thick blades per grass card, keep snow or moss off most stones so that they stay stones.
+- Helped: dark dirty snow first, then every creature got a dark belly side against it; own yeti part; wings raised into a V, so the dragon fills the screen from above; lakes darker than everything else with a pale rim. Cost time: a hanging bake (see mistakes), thin wing skin, lakes like a swimming pool, snow blocks like sugar cubes, grass cards like fallen leaves, danger marks frozen at zero in the capture tool (fixed). Next time: look at big wings and necks from the game camera first, use few thick blades per grass card, keep snow or moss off most stones so that they stay stones.
 
 **Poison Swamp**
 - Helped: colours fixed first and no enemy green (rust, crimson, ivory, slate, bleached wood); every hydra head has its own height, direction and red crest; pools told apart by three signals: brightness, colour, surface; bodies of 1300 to 1700 triangles and wrecks without shadow kept the crowd under 130k.
@@ -191,9 +187,13 @@ or perfectly even area, does anything repeat in rows, does anything look like pl
 - Cost time: brown on brown. Warm light tints everything, so paint sand and stone almost grey (saturation 0.5) and blue twice as strong as you think. Low stones turned into wooden crates through a joint across the middle and a brown `damp_color`.
 - Next time: put joints of the wall sheet at 1/4 and 3/4 of its height, one block = one stone; judge a hazard in all its states with `traps`; blow sand in thin straight streaks (bent noise looks like wood grain); a killed bake leaves `render.lock` behind, remove it only if no render runs.
 
+**Inferno**
+- Helped: cool light on black ground, so lava is the only warm surface; three signal colours fixed first (yellow-orange lava, pale bridge, red danger zone) and checked in `strike` over the river; crowd in sulphur, ash flesh, rust, bone with blue fire and steel; an additive glow strip beside the river instead of lights.
+- Cost time: a cell pattern with a tone per cell is garden paving, and cells below the vein limit glow as whole red tiles: cracks only, one tone. Lava with even cells looked like the danger zone: stretch the plates along the flow, black plates, yellow heat. Fire in one flat `GLOW` colour is plastic: use `FLAME` on a few thick tongues, or two dark tones for small flames.
+- Next time: big cover pieces belong to the chunk corners; try many `layout_seed`s with a throwaway script so that ladders and beams do not lie across a river like a bridge. `BARK` below relief 0.35 has no moss.
+
 ## Still old
 
 Delete an entry when it is done. Old recipes live in `tools/models/`, old materials are `creature.tres`, `scenery.tres` and `*_ground.tres`.
 
-- **Inferno:** fire imp, flame skull, hellhound, demon brute, hell knight, infernal smith, boss hell lord; lava river, lava pool, stone bridge, basalt pillar, charred tree, `inferno_floor`, `inferno_ground`.
 - **Shared by all maps:** portal, shrine, treasure chest and lid, cursed crystals, goal ring and beam, loot beam, weapon effects in `weapon_effects.gd` (sector, lightning), danger circle colour of breakables.

@@ -1,17 +1,37 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://assets/models/lava_river.res" id="model"]
-[ext_resource type="Material" path="res://assets/materials/creature.tres" id="material"]
+[ext_resource type="Material" path="res://assets/materials/lava_flow.tres" id="material"]
+[ext_resource type="Material" path="res://assets/materials/lava_light.tres" id="light"]
+[ext_resource type="ArrayMesh" path="res://assets/models/lava_bank.res" id="bank"]
+[ext_resource type="Material" path="res://assets/materials/inferno_debris.tres" id="stone"]
 [ext_resource type="Script" path="res://scripts/hazards/hero_passage.gd" id="passage"]
 [ext_resource type="Script" path="res://scripts/hazards/ground_zone.gd" id="zone"]
+
+[sub_resource type="PlaneMesh" id="flow"]
+material = ExtResource("material")
+size = Vector2(20.4, 4.0)
+center_offset = Vector3(0, 0.03, 0)
+
+[sub_resource type="PlaneMesh" id="light_plane"]
+material = ExtResource("light")
+size = Vector2(22, 10.4)
+center_offset = Vector3(0, 0.02, 0)
 
 [sub_resource type="BoxShape3D" id="solid"]
 size = Vector3(16, 0.7, 2.4)
 
 [node name="LavaRiver" type="MeshInstance3D"]
 cast_shadow = 0
-mesh = ExtResource("model")
-material_override = ExtResource("material")
+mesh = SubResource("flow")
+
+[node name="Light" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("light_plane")
+
+[node name="Bank" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = ExtResource("bank")
+material_override = ExtResource("stone")
 
 [node name="Solid" type="StaticBody3D" parent="."]
 collision_mask = 0

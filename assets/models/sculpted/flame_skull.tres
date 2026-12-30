@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/creature_sculpted.gdshader" id="1_uqqu0"]
+[ext_resource type="Texture2D" path="res://assets/models/sculpted/flame_skull_color.webp" id="2_kxeof"]
+[ext_resource type="Texture2D" path="res://assets/models/sculpted/flame_skull_form.webp" id="3_autfp"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_uqqu0")
+shader_parameter/bob_height = null
+shader_parameter/flaps_per_stride = null
+shader_parameter/color_map = ExtResource("2_kxeof")
+shader_parameter/form_map = ExtResource("3_autfp")
+shader_parameter/brightness = 1.65
+shader_parameter/flash_glow = null
+shader_parameter/eye_glow = 1.05
+shader_parameter/rim_color = Color(0.46, 0.68, 1, 1)
+shader_parameter/rim_strength = 1.0
+shader_parameter/hero_glow = null
+shader_parameter/sky_color = null

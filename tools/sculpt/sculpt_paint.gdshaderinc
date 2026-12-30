@@ -150,7 +150,7 @@ Look paint(vec3 p, vec3 n, Piece piece, float edge) {
 	if (piece.surface == BARK) {
 		float groove = abs(grain(vec3(q.x * 34.0, q.y * 6.0, q.z * 34.0) + seed + cloud(s * 2.0) * 2.0) - 0.5) * 2.0;
 		vec3 tone = color * mix(0.35, 1.35, groove) * mix(0.7, 1.15, stain);
-		float moss = smoothstep(0.50, 0.62, cloud(s * 2.4 + 5.0)) * smoothstep(-0.1, 0.7, n.y);
+		float moss = smoothstep(0.50, 0.62, cloud(s * 2.4 + 5.0)) * smoothstep(-0.1, 0.7, n.y) * smoothstep(0.35, 0.5, piece.relief);
 		return matte(mix(tone, vec3(0.055, 0.085, 0.024), moss * 0.85) + color * edge * 0.3, 0.95);
 	}
 	if (piece.surface == GLOW) {
@@ -228,7 +228,7 @@ Look paint(vec3 p, vec3 n, Piece piece, float edge) {
 		float branch = smoothstep(0.025, 0.0, abs(cloud(s * 6.5 + seed + 31.0) - 0.5));
 		vec3 tone = color * mix(0.50, 1.30, stain) * mix(0.80, 1.15, cloud(s * 9.0));
 		tone = mix(tone, color * vec3(0.42, 0.24, 0.26), max(vein * 0.9, branch * 0.5));
-		tone = mix(tone, vec3(0.20, 0.165, 0.150), smoothstep(0.62, 0.74, cloud(s * 1.9 + 71.0)) * 0.45);
+		tone = mix(tone, vec3(0.20, 0.165, 0.150), smoothstep(0.62, 0.74, cloud(s * 1.9 + 71.0)) * 0.45 * min(piece.relief, 1.0));
 		return matte(tone + color * edge * 0.3, 0.7);
 	}
 	if (piece.surface == SNOW) {
