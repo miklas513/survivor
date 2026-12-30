@@ -126,6 +126,11 @@ unlocked.
 - A damaged save is moved to `save.cfg.damaged` and the backup is loaded. `load_game()` returns `false` if both are unusable.
 - Test: `tests/test_save_safety.tscn`.
 
+Rules for the content of a save (test: `tests/test_save_contents.tscn`):
+- A save from a newer game keeps its version number and everything this version does not know: `[meta]` fields, items, and the gear of unknown heroes. This only works if a newer game stores new data in **new** `[meta]` fields and never changes the meaning of an old one.
+- A field with a wrong value type falls back to its default. All other fields stay.
+- `stage_spending(amount)` takes gold in memory only. The caller stores the purchase with a call that saves, so price and purchase land in the same save.
+
 ```gdscript
 signal save_loaded
 signal game_saved
@@ -148,7 +153,7 @@ func load_game() -> bool
 func save_game() -> bool
 func get_gold() -> int
 func add_gold(amount: int) -> void
-func spend_gold(amount: int) -> bool
+func stage_spending(amount: int) -> bool
 func get_permanent_upgrade(id: StringName) -> int
 func get_permanent_upgrades() -> Dictionary
 func set_permanent_upgrade(id: StringName, level: int) -> void
@@ -411,8 +416,8 @@ Stats: `move_speed = 6.0`, `max_health = 100.0`, `dash_speed = 18.0`, `dash_dura
 
 `scripts/progression/permanent_upgrade_catalog.gd` (`class_name PermanentUpgradeCatalog`) loads and sorts
 the definitions. Cost is `base_cost + cost_step * current_level`. `buy(id)` spends gold
-through `SaveManager.spend_gold()` and stores the new level via `SaveManager.set_permanent_upgrade()`;
-both auto-save. `apply_to_player(player)` applies every purchased level with `apply_stat_bonus()`.
+through `SaveManager.stage_spending()` and stores the new level via `SaveManager.set_permanent_upgrade()`,
+which saves both together. `apply_to_player(player)` applies every purchased level with `apply_stat_bonus()`.
 `apply_to_run()` does the same for `applies_to_run` upgrades on `RunManager.apply_stat_bonus()`; `start_run()` clears those
 bonuses. A `single_use` upgrade goes back to level 0 there, so bought start levels count for one run, also an aborted one.
 `RunManager.grant_start_levels()` then opens one upgrade choice per level. `use_reroll()` feeds the „Neue Karten“ button.
@@ -795,7 +800,7 @@ Each map has one identity made of three kinds of building blocks:
   or worn by exactly one hero, so selling and the full-bag sale can never take worn gear. Taking gear off may exceed the 60.
 - `EquipmentMigration.upgrade()` runs in `SaveManager` on every load. It hands the global `equipped` list of old saves to the hero
   selected in that save and does nothing to newer saves. Damaged entries are skipped. References to missing items are ignored; if an
-  item is listed twice, the first hero keeps it. Gear of locked or unknown heroes goes back to the bag.
+  item is listed twice, the first hero keeps it. Gear of locked or unknown heroes goes back to the bag. Unknown items stay hidden; they and the loadouts of unknown heroes are written back unchanged, except for gear that was sold or put on another hero.
 - API of `EquipmentInventory` (create one when needed, it reads the current save; do not keep it while others write):
 
 ```gdscript
@@ -824,8 +829,8 @@ func apply_to(player, hero_id) -> void               # called by game.gd for the
   `accent_color`, fixed `stats`, `effect_text`, `effect_scene`, `flavour`). The shared rarity look is `data/equipment/unique_rarity.tres`
   (`EquipmentCatalog.UNIQUE_RARITY`). It is not in `catalog.rarities`, so random loot never rolls it. Uniques belong to no set.
 - `EquipmentItem.unique_id` (`is_unique()`) marks one. The save holds it as `"unique"`; slot, rarity and stats are always restored from the
-  definition, so a balance change reaches owned items and damaged values do not matter. Older builds skip the entry, because its rarity
-  is unknown to them, and drop it when they save.
+  definition, so a balance change reaches owned items and damaged values do not matter. A build that does not know a
+  treasure hides it and keeps it in the save. Builds up to number 70 drop it instead.
 - For every item use `catalog.get_item_name(item)`, `get_item_icon(item)` and `get_rarity(item.rarity)`; `catalog.get_unique(item.unique_id)`
   gives the definition. A new treasure needs data, a picture (see "Pictures of heroes, pets and items") and an effect scene.
 - Drop: `BossTreasure.roll(inventory, boss_id, difficulty)`, called by `BossLoot` after the normal loot. Certain while the player has never

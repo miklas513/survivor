@@ -13,6 +13,8 @@ static var _hero_ids: Array[StringName] = []
 var catalog := EquipmentCatalog.new()
 var items: Array[EquipmentItem] = []
 var _loadouts: Dictionary[StringName, Dictionary] = {}
+var _unknown_items: Array[Dictionary] = []
+var _unknown_loadouts: Dictionary[String, Array] = {}
 
 
 func _init() -> void:
@@ -196,8 +198,11 @@ func _read_items(raw_items: Variant) -> void:
 		return
 	var used_ids := {}
 	for raw: Variant in raw_items:
+		if raw is not Dictionary:
+			continue
 		var item := _read_item(raw)
 		if item == null:
+			_unknown_items.append(raw)
 			continue
 		if item.id <= NO_ID or used_ids.has(item.id):
 			item.id = NO_ID
@@ -211,9 +216,7 @@ func _assign_missing_ids() -> void:
 			item.id = _next_id()
 
 
-func _read_item(raw: Variant) -> EquipmentItem:
-	if raw is not Dictionary:
-		return null
+func _read_item(raw: Dictionary) -> EquipmentItem:
 	var item := EquipmentItem.from_dictionary(raw)
 	if not catalog.is_known(item):
 		return null
@@ -226,9 +229,15 @@ func _read_loadouts(raw_loadouts: Variant) -> void:
 	if raw_loadouts is not Dictionary:
 		return
 	for raw_hero: Variant in raw_loadouts:
+		if raw_loadouts[raw_hero] is not Array:
+			continue
 		var hero_id := StringName(str(raw_hero))
-		if can_wear(hero_id) and raw_loadouts[raw_hero] is Array:
-			_read_loadout(hero_id, raw_loadouts[raw_hero])
+		var ids: Array = raw_loadouts[raw_hero]
+		if can_wear(hero_id):
+			_read_loadout(hero_id, ids)
+			_unknown_loadouts[String(hero_id)] = ids.filter(_is_unknown_item)
+		elif hero_id not in _get_hero_ids():
+			_unknown_loadouts[String(hero_id)] = ids
 
 
 func _read_loadout(hero_id: StringName, raw_ids: Array) -> void:
@@ -251,6 +260,8 @@ func _next_id() -> int:
 	var highest := 0
 	for item in _get_all_items():
 		highest = maxi(highest, item.id)
+	for id: int in _get_unknown_ids():
+		highest = maxi(highest, id)
 	return highest + 1
 
 
@@ -259,15 +270,36 @@ func _get_all_items() -> Array[EquipmentItem]:
 
 
 func _save() -> void:
-	var raw_loadouts := {}
-	for hero_id in _loadouts:
-		var ids := get_worn(hero_id).values().map(_get_id)
-		if not ids.is_empty():
-			raw_loadouts[String(hero_id)] = ids
 	SaveManager.data[SAVE_KEY] = {
-		ITEMS: _get_all_items().map(_to_dictionary), LOADOUTS: raw_loadouts
+		ITEMS: _get_all_items().map(_to_dictionary) + _unknown_items,
+		LOADOUTS: _get_raw_loadouts(),
 	}
 	SaveManager.save_game()
+
+
+func _get_raw_loadouts() -> Dictionary:
+	var raw_loadouts := {}
+	for hero_id in _loadouts:
+		_append_ids(raw_loadouts, String(hero_id), get_worn(hero_id).values().map(_get_id))
+	var free_ids := items.map(_get_id) + _get_unknown_ids()
+	for hero in _unknown_loadouts:
+		var ids := _unknown_loadouts[hero].filter(func(id: Variant) -> bool: return id in free_ids)
+		_append_ids(raw_loadouts, hero, ids)
+	return raw_loadouts
+
+
+func _append_ids(raw_loadouts: Dictionary, hero: String, ids: Array) -> void:
+	if not ids.is_empty():
+		raw_loadouts[hero] = raw_loadouts.get(hero, []) + ids
+
+
+func _get_unknown_ids() -> Array:
+	var ids := _unknown_items.map(func(raw: Dictionary) -> Variant: return raw.get("id"))
+	return ids.filter(func(id: Variant) -> bool: return id is int)
+
+
+func _is_unknown_item(id: Variant) -> bool:
+	return id in _get_unknown_ids()
 
 
 func _get_id(item: EquipmentItem) -> int:

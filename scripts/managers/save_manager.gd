@@ -40,21 +40,14 @@ func load_game() -> bool:
 		push_warning("SaveManager: %s and its backup are damaged" % save_path)
 		return false
 
-	var raw: Dictionary = {
-		"version": int(config.get_value(META_SECTION, "version", 0)),
-	}
-	for key: String in data:
-		if key != "version" and config.has_section_key(META_SECTION, key):
-			raw[key] = config.get_value(META_SECTION, key)
-
-	raw = _migrate(raw, int(raw.get("version", 0)))
+	var raw := _fields_of(config)
 	data = _sanitize(raw)
+	data.merge(_unknown_fields(raw))
 	save_loaded.emit()
 	return true
 
 
 func save_game() -> bool:
-	data["version"] = SAVE_VERSION
 	var config := ConfigFile.new()
 	for key in data.keys():
 		config.set_value(META_SECTION, key, data[key])
@@ -77,11 +70,10 @@ func add_gold(amount: int) -> void:
 	save_game()
 
 
-func spend_gold(amount: int) -> bool:
+func stage_spending(amount: int) -> bool:
 	if amount < 0 or get_gold() < amount:
 		return false
 	data["gold"] = get_gold() - amount
-	save_game()
 	return true
 
 
@@ -301,11 +293,11 @@ func complete_run(stats: Dictionary) -> int:
 
 func _run_from_stats(stats: Dictionary) -> Dictionary:
 	return {
-		"time": maxf(0.0, float(stats.get("time", 0.0))),
-		"kills": maxi(0, int(stats.get("kills", 0))),
-		"level": maxi(1, int(stats.get("level", 1))),
-		"gold": maxi(0, int(stats.get("gold", 0))),
-		"victory": bool(stats.get("victory", false)),
+		"time": maxf(0.0, _number_from(stats, "time", 0.0)),
+		"kills": maxi(0, _int_from(stats, "kills", 0)),
+		"level": maxi(1, _int_from(stats, "level", 1)),
+		"gold": maxi(0, _int_from(stats, "gold", 0)),
+		"victory": _bool_from(stats, "victory"),
 	}
 
 
@@ -355,10 +347,19 @@ func _is_better_run(candidate: Dictionary, current: Dictionary) -> bool:
 	return int(candidate.get("level", 1)) > int(current.get("level", 1))
 
 
-func _migrate(raw: Dictionary, from_version: int) -> Dictionary:
-	if from_version < SAVE_VERSION:
-		raw["version"] = SAVE_VERSION
-	return raw
+func _fields_of(config: ConfigFile) -> Dictionary:
+	var fields: Dictionary = {}
+	if config.has_section(META_SECTION):
+		for key in config.get_section_keys(META_SECTION):
+			fields[key] = config.get_value(META_SECTION, key)
+	return fields
+
+
+func _unknown_fields(raw: Dictionary) -> Dictionary:
+	var unknown := raw.duplicate(true)
+	for key: String in _default_data():
+		unknown.erase(key)
+	return unknown
 
 
 func _sanitize(raw: Dictionary) -> Dictionary:
@@ -370,14 +371,14 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 		selected_character = DEFAULT_CHARACTER
 
 	return {
-		"version": SAVE_VERSION,
-		"gold": maxi(0, int(raw.get("gold", 0))),
+		"version": maxi(SAVE_VERSION, _int_from(raw, "version", 0)),
+		"gold": maxi(0, _int_from(raw, "gold", 0)),
 		"permanent_upgrades": _positive_counts(_dictionary_from(raw, "permanent_upgrades")),
 		"unlocked_characters": characters,
 		"selected_character": selected_character,
-		"total_kills": maxi(0, int(raw.get("total_kills", best_run["kills"]))),
-		"highest_level": maxi(1, int(raw.get("highest_level", best_run["level"]))),
-		"boss_victories": maxi(0, int(raw.get("boss_victories", best_run_victories))),
+		"total_kills": maxi(0, _int_from(raw, "total_kills", best_run["kills"])),
+		"highest_level": maxi(1, _int_from(raw, "highest_level", best_run["level"])),
+		"boss_victories": maxi(0, _int_from(raw, "boss_victories", best_run_victories)),
 		"unlocked_achievements": _merge_unique([], raw.get("unlocked_achievements")),
 		"discovered": _merge_unique([], raw.get("discovered")),
 		"pets": _positive_counts(_dictionary_from(raw, "pets")),
@@ -385,8 +386,8 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 		"master_volume": _volume_from(raw, "master_volume", DEFAULT_MASTER_VOLUME),
 		"sfx_volume": _volume_from(raw, "sfx_volume", DEFAULT_SFX_VOLUME),
 		"music_volume": _volume_from(raw, "music_volume", DEFAULT_MUSIC_VOLUME),
-		"audio_muted": bool(raw.get("audio_muted", false)),
-		"touch_controls_on_desktop": bool(raw.get("touch_controls_on_desktop", false)),
+		"audio_muted": _bool_from(raw, "audio_muted"),
+		"touch_controls_on_desktop": _bool_from(raw, "touch_controls_on_desktop"),
 		"best_run": best_run,
 		"beaten_difficulties": _positive_counts(_dictionary_from(raw, "beaten_difficulties")),
 		"endless_records": _positive_counts(_dictionary_from(raw, "endless_records")),
@@ -394,6 +395,20 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 		EquipmentMigration.upgrade(_dictionary_from(raw, "equipment"), selected_character),
 		"quests": _positive_counts(_dictionary_from(raw, "quests")),
 	}
+
+
+func _int_from(source: Dictionary, key: Variant, default_value: int) -> int:
+	return int(_number_from(source, key, default_value))
+
+
+func _number_from(source: Dictionary, key: Variant, default_value: float) -> float:
+	var value: Variant = source.get(key)
+	return value if value is int or value is float else default_value
+
+
+func _bool_from(source: Dictionary, key: String) -> bool:
+	var value: Variant = source.get(key)
+	return value if value is bool else false
 
 
 func _dictionary_from(source: Dictionary, key: String) -> Dictionary:
@@ -404,7 +419,7 @@ func _dictionary_from(source: Dictionary, key: String) -> Dictionary:
 func _positive_counts(raw_counts: Dictionary) -> Dictionary:
 	var counts: Dictionary = {}
 	for key in raw_counts:
-		var count := int(raw_counts[key])
+		var count := _int_from(raw_counts, key, 0)
 		if count > 0:
 			counts[str(key)] = count
 	return counts
@@ -422,4 +437,4 @@ func _merge_unique(existing: Array[String], additions: Variant) -> Array[String]
 
 
 func _volume_from(source: Dictionary, key: String, default_volume: float) -> float:
-	return clampf(float(source.get(key, default_volume)), 0.0, 1.0)
+	return clampf(_number_from(source, key, default_volume), 0.0, 1.0)
