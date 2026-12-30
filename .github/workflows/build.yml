@@ -40,6 +40,10 @@ jobs:
       - uses: ./.github/actions/setup-godot
         with:
           export-templates: "true"
+      - name: Turn on crash reports
+        env:
+          SENTRY_DSN: ${{ vars.SENTRY_DSN }}
+        run: tools/enable_crash_reports.sh "$SENTRY_DSN" "$GITHUB_RUN_NUMBER"
       - name: Prepare Android signing
         if: matrix.preset == 'Android'
         env:

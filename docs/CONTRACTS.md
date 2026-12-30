@@ -264,7 +264,7 @@ crystals in a 4–5.5 m ring around group `player`. Test helpers:
 ## Autoload: `ErrorReporter` (`res://scripts/managers/error_reporter.gd`)
 
 Sends script errors and crashes to Sentry, tagged with map, hero and difficulty. It only starts when `sentry/options/dsn` is set
-in `project.godot` and never in headless runs, so tests send nothing. No personal data, log files or screenshots are sent.
+and never in headless runs, so tests send nothing. `tools/enable_crash_reports.sh` sets it in the GitHub builds from the variable `SENTRY_DSN`. No personal data, log files or screenshots are sent.
 The add-on in `addons/sentry` is Sentry for Godot 2.6.1 (MIT, github.com/getsentry/sentry-godot), cut down to Windows
 and Linux x86_64 and Android arm; `sentry.gdextension` lists only these. Android needs the Gradle build for it.
 
