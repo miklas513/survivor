@@ -65,7 +65,7 @@ func buy(definition: PetDefinition) -> bool:
 	if not can_buy(definition):
 		return false
 	var next_level := get_level(definition) + 1
-	if not SaveManager.spend_gold(get_next_cost(definition)):
+	if not SaveManager.stage_spending(get_next_cost(definition)):
 		return false
 	_save_level(definition.id, next_level)
 	return true

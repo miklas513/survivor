@@ -34,9 +34,9 @@ func _ready() -> void:
 
 	SaveManager.add_gold(120)
 	_check(SaveManager.get_gold() == 120, "add_gold")
-	_check(SaveManager.spend_gold(20), "spend_gold succeeds")
-	_check(SaveManager.get_gold() == 100, "spend_gold subtracts")
-	_check(not SaveManager.spend_gold(500), "spend_gold rejects too little gold")
+	_check(SaveManager.stage_spending(20), "stage_spending succeeds")
+	_check(SaveManager.get_gold() == 100, "stage_spending subtracts")
+	_check(not SaveManager.stage_spending(500), "stage_spending rejects too little gold")
 	_check(SaveManager.get_gold() == 100, "failed spend leaves gold unchanged")
 
 	SaveManager.set_permanent_upgrade(&"strength", 2)

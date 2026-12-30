@@ -63,7 +63,7 @@ func can_buy(definition: CharacterDefinition) -> bool:
 
 
 func buy(definition: CharacterDefinition) -> bool:
-	if not can_buy(definition) or not SaveManager.spend_gold(definition.price):
+	if not can_buy(definition) or not SaveManager.stage_spending(definition.price):
 		return false
 	SaveManager.unlock_character(definition.id)
 	return true
