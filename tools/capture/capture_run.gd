@@ -22,6 +22,7 @@ const RAGE_FRAMES := 60
 const RUBBLE_FRAMES := 12
 const RUBBLE_REACH := 9.0
 const RIFT_FRAMES := 5
+const TRAP_FRAMES := 14
 const MARK_PROGRESS := 0.65
 
 var _options := {"map": DEFAULT_MAP, "at": "-3,-2", "attack": "spikes"}
@@ -256,6 +257,37 @@ func _shoot_rift(hero_id: String) -> void:
 	_start(hero_id, true)
 	await _advance(RIFT_FRAMES)
 	await _snap("rift_" + hero_id)
+	await _stop()
+
+
+func _shoot_traps(hero_id: String) -> void:
+	_start(hero_id, true)
+	await _advance(2)
+	var traps := _game.find_children("SpikeTrap*", "Node3D", true, false)
+	var here := _hero.global_position
+	traps.sort_custom(
+		func(a: Node3D, b: Node3D) -> bool:
+			return a.global_position.distance_to(here) < b.global_position.distance_to(here)
+	)
+	traps[1].call("_begin", 1)
+	traps[2].call("_begin", 2)
+	await _advance(TRAP_FRAMES)
+	traps[1].get_node("DangerCircle").show_progress(MARK_PROGRESS)
+	await _snap("traps_" + hero_id)
+	await _stop()
+
+
+func _shoot_storm(hero_id: String) -> void:
+	_start(hero_id, true)
+	var boss := _place("res://scenes/bosses/%s.tscn" % _map.boss_id, Vector3(4.6, 0.0, -3.0))
+	_place_crowd(20, 4.0, 1.2)
+	await _advance(6)
+	boss.force_attack(StringName(_options.attack))
+	var storm := _game.find_children("Sandstorm", "", true, false)[0]
+	storm.get_node("Sand").material.set("shader_parameter/strength", 1.0)
+	await _advance(16)
+	_fill_marks(boss)
+	await _snap("storm_" + hero_id)
 	await _stop()
 
 

@@ -6,8 +6,11 @@
 [ext_resource type="PackedScene" path="res://scenes/game/obelisk.tscn" id="obelisk"]
 [ext_resource type="PackedScene" path="res://scenes/game/sand_column.tscn" id="sand_column"]
 [ext_resource type="PackedScene" path="res://scenes/game/cactus.tscn" id="cactus"]
-[ext_resource type="Material" path="res://assets/materials/desert_ground.tres" id="ground"]
-[ext_resource type="Material" path="res://assets/materials/scenery.tres" id="scenery"]
+[ext_resource type="Material" path="res://assets/materials/desert_floor.tres" id="ground"]
+[ext_resource type="Material" path="res://assets/materials/desert_stone.tres" id="scenery"]
+[ext_resource type="PackedScene" path="res://scenes/game/buried_statue.tscn" id="statue"]
+[ext_resource type="Material" path="res://assets/materials/desert_dust.tres" id="dust"]
+[ext_resource type="Script" path="res://scripts/visuals/wind_snow.gd" id="dust_script"]
 [ext_resource type="Script" path="res://scripts/game/ground_cover.gd" id="cover"]
 [ext_resource type="Script" path="res://scripts/game/endless_map.gd" id="map"]
 [ext_resource type="ArrayMesh" path="res://assets/models/desert_floor_1.res" id="floor_1"]
@@ -17,11 +20,18 @@
 
 [sub_resource type="Environment" id="Environment_desert_tombs"]
 background_mode = 1
-background_color = Color(0.5, 0.36, 0.22, 1)
+background_color = Color(0.13, 0.092, 0.078, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.95, 0.8, 0.62, 1)
-ambient_light_energy = 0.55
+ambient_light_color = Color(0.42, 0.50, 0.74, 1)
+ambient_light_energy = 0.6
 tonemap_mode = 2
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.165, 0.118, 0.098, 1)
+fog_density = 0.64
+fog_sky_affect = 0.0
+fog_depth_begin = 15.0
+fog_depth_end = 42.0
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
 material = ExtResource("ground")
@@ -38,12 +48,18 @@ script = ExtResource("map")
 environment = SubResource("Environment_desert_tombs")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-60, 30, 0)
-light_color = Color(1, 0.9, 0.7, 1)
-light_energy = 1.05
+rotation_degrees = Vector3(-34, 42, 0)
+light_color = Color(1, 0.76, 0.52, 1)
+light_energy = 2.3
 shadow_enabled = true
-shadow_opacity = 0.85
-directional_shadow_max_distance = 60.0
+shadow_opacity = 0.9
+directional_shadow_mode = 0
+directional_shadow_max_distance = 42.0
+
+[node name="Dust" type="MultiMeshInstance3D" parent="."]
+script = ExtResource("dust_script")
+flakes = 90
+material = ExtResource("dust")
 
 [node name="Ground" type="StaticBody3D" parent="."]
 collision_layer = 1
@@ -60,6 +76,8 @@ shape = SubResource("BoxShape3D_ground")
 script = ExtResource("cover")
 chunk_meshes = Array[Mesh]([ExtResource("floor_1"), ExtResource("floor_2"), ExtResource("floor_3"), ExtResource("floor_4")])
 material = ExtResource("scenery")
+accent = ExtResource("statue")
+accent_chance = 0.14
 
 [node name="RuinWall01" parent="Props" instance=ExtResource("ruin_wall")]
 position = Vector3(-16.6, 0.0, -10.0)

@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="ArrayMesh" path="res://assets/models/sand_column.res" id="1_model"]
-[ext_resource type="Material" path="res://assets/materials/scenery.tres" id="2_material"]
 
 [sub_resource type="CylinderShape3D" id="solid"]
 height = 2.2
@@ -9,7 +8,6 @@ radius = 0.95
 
 [node name="SandColumn" type="MeshInstance3D"]
 mesh = ExtResource("1_model")
-material_override = ExtResource("2_material")
 
 [node name="Solid" type="StaticBody3D" parent="."]
 collision_mask = 0
