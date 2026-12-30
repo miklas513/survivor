@@ -3,8 +3,8 @@ extends RefCounted
 const Sculpture := preload("res://tools/sculpt/sculpture.gd")
 const Surface := Sculpture.Surface
 const SIDES := Sculpture.SIDES
-const SKIN := Color(0.56, 0.64, 0.24)
-const DARK_SKIN := Color(0.44, 0.50, 0.20)
+const SKIN := Color(0.60, 0.53, 0.24)
+const DARK_SKIN := Color(0.44, 0.38, 0.18)
 const LEATHER := Color(0.36, 0.22, 0.12)
 const FUR := Color(0.38, 0.30, 0.22)
 const RAG := Color(0.42, 0.26, 0.13)

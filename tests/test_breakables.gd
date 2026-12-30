@@ -93,11 +93,25 @@ func _check_barrel_warns_then_hurts_everyone() -> void:
 	await _wait(10)
 	var life: float = _hero.get("health")
 	_expect(barrel.get_node("DangerCircle").visible, "a burning barrel shows its blast")
+	_check_circle_spares_its_object("explosive_barrel")
+	_check_circle_spares_its_object("spore_pod")
+	_check_circle_spares_its_object("cracked_wall")
 	_expect(is_equal_approx(life, _hero.get("max_health")), "the fuse gives time to leave")
 	await _wait(14)
 	_expect(float(_hero.get("health")) < life, "the blast hurts the hero")
 	_expect(_lost_share(skeleton) > 0.5, "the blast hurts enemies")
 	_expect(neighbour.is_broken(), "the blast breaks what stands next to it")
+
+
+func _check_circle_spares_its_object(hazard: String) -> void:
+	var source := _place(_hazard(hazard), AHEAD * 6.0)
+	var circle: DangerCircle = source.get_node("DangerCircle")
+	var box := circle.object_size
+	var body: AABB = (source as MeshInstance3D).get_aabb()
+	var radius: float = source.get_node("Blast").get("radius")
+	_expect(box.y >= body.end.y * 0.8, "the blast circle of %s keeps its object clear" % hazard)
+	_expect(is_equal_approx(circle.scale.x, radius), "the circle of %s shows its reach" % hazard)
+	source.free()
 
 
 func _check_collapsing_wall_spares_the_hero() -> void:

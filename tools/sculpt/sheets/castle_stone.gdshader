@@ -16,6 +16,8 @@ const vec3 STONE_WARM = vec3(0.150, 0.122, 0.104);
 const vec3 MORTAR = vec3(0.048, 0.045, 0.047);
 const vec3 BLOOD_CLOTH = vec3(0.150, 0.012, 0.016);
 const vec3 GOLD = vec3(0.300, 0.180, 0.055);
+const vec3 EMBER = vec3(0.420, 0.095, 0.022);
+const int JOINTS = 7;
 
 Look get_masonry(vec2 uv) {
 	float grit = wrapped_cloud(uv, 48.0, 3.0);
@@ -82,6 +84,39 @@ Look get_carpet(vec2 p) {
 	return cloth;
 }
 
+float get_joint(int row) {
+	return 0.5 + (hash21(vec2(float(row), 5.0)) - 0.5) * 0.44;
+}
+
+Look get_breach(vec2 p) {
+	vec2 q = p + (vec2(wrapped_cloud(p, 14.0, 91.0), wrapped_cloud(p, 14.0, 97.0)) - 0.5) * 0.060;
+	float gap = 9.0;
+	float hole = 9.0;
+	for (int row = 0; row < JOINTS; row++) {
+		float top = 0.04 + 0.92 * float(row) / float(JOINTS);
+		float bottom = 0.04 + 0.92 * float(row + 1) / float(JOINTS);
+		vec2 from = vec2(get_joint(row), top);
+		vec2 to = vec2(get_joint(row + 1), bottom);
+		vec2 bend = vec2(from.x + (hash21(vec2(float(row), 6.0)) - 0.5) * 0.05, bottom);
+		float width = mix(0.014, 0.040, hash21(vec2(float(row), 7.0))) * smoothstep(0.0, 0.25, bottom);
+		gap = min(gap, min(stroke(q, from, bend, width * 0.7, width), stroke(q, bend, to, width, width * 0.6)));
+		float reach = (hash21(vec2(float(row), 8.0)) - 0.5) * 0.62;
+		gap = min(gap, stroke(q, bend, bend + vec2(reach, 0.0), width * 0.6, 0.001));
+		vec2 stone = abs(q - vec2(from.x + sign(reach) * 0.06, (top + bottom) * 0.5)) - vec2(0.120, 0.062);
+		if (row == 1 || row == 4) {
+			hole = min(hole, max(stone.x, stone.y));
+		}
+	}
+	float grit = wrapped_cloud(p, 40.0, 95.0);
+	float away = min(gap, hole) + (grit - 0.5) * 0.022;
+	float inside = smoothstep(0.000, -0.006, away);
+	float embers = smoothstep(0.40, 0.62, wrapped_cloud(p, 9.0, 99.0));
+	float ember = max(smoothstep(-0.010, -0.055, hole + (grit - 0.5) * 0.06), smoothstep(-0.010, -0.034, gap)) * embers;
+	vec3 chipped = STONE_PALE * mix(0.5, 1.5, grit);
+	vec3 depth = mix(vec3(0.008, 0.006, 0.006), EMBER, ember);
+	return Look(mix(chipped, depth, inside), (1.0 - inside) * 0.03, ember, 0.0, step(away, 0.014));
+}
+
 Look get_look(vec2 uv) {
 	if (uv.y < WALL_SHARE) {
 		return get_masonry(vec2(uv.x, uv.y / WALL_SHARE));
@@ -97,7 +132,7 @@ Look get_look(vec2 uv) {
 		return get_wax(p * vec2(4.0, 2.0));
 	}
 	if (p.x < 2.0) {
-		return get_crack(p - vec2(1.0, 0.0), vec3(1.0, 0.34, 0.07));
+		return get_breach(p - vec2(1.0, 0.0));
 	}
 	if (p.x < 3.0) {
 		return get_bones(p - vec2(2.0, 0.0));
