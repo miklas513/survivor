@@ -45,4 +45,5 @@ strong_enemy_damage_share = 0.025
 hero_damage = 14.0
 
 [node name="DangerCircle" parent="." instance=ExtResource("circle")]
+object_size = Vector3(1.4, 1.9, 1.4)
 scale = Vector3(3.4, 1, 3.4)

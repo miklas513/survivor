@@ -6,7 +6,7 @@ const SIDES: Array[float] = [-1.0, 1.0]
 const LENGTH := 9.7
 const THICKNESS := 0.76
 const HEIGHTS: Array[float] = [1.74, 1.50, 1.12, 1.56, 1.78, 1.20, 0.92, 1.48]
-const CRACK_PLACES: Array[Vector2] = [Vector2(-3.0, 1.25), Vector2(-0.35, 1.45), Vector2(2.05, 1.05)]
+const CRACK_PLACES: Array[Vector2] = [Vector2(-3.0, 1.25), Vector2(-0.35, 1.45), Vector2(2.05, 1.05), Vector2(4.0, 1.20)]
 const EMBER := Color(1.0, 0.92, 0.85)
 const FALLEN_STONES := 12
 
@@ -36,7 +36,7 @@ func _shade() -> float:
 
 func _add_crack(builder: StoneBuilder, x: float, height: float, side: float) -> void:
 	var z := (THICKNESS * 0.5 + 0.075) * side
-	var across := Vector3(height * 0.36 * side, 0.0, 0.0)
+	var across := Vector3(height * 0.50 * side, 0.0, 0.0)
 	var low := Vector3(x, 0.20, z)
 	var high := Vector3(x, 0.20 + height, z)
 	builder.add_card(Cell.CRACK, [low - across, low + across, high + across, high - across], EMBER)

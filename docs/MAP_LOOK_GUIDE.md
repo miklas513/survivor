@@ -107,7 +107,7 @@ In walls use a picture cell (`get_ore` in `mine_rock.gdshader`): a ragged pocket
 | Ambient | (0.50, 0.60, 0.80) × 0.62 | (0.52, 0.58, 0.76) × 0.62 | (0.60, 0.57, 0.70) × 0.62 | (0.52, 0.56, 0.70) × 0.55 | (0.56, 0.64, 0.78) × 0.58 | (0.56, 0.63, 0.55) × 0.56 | (0.42, 0.50, 0.74) × 0.60 | (0.60, 0.54, 0.62) × 0.62 |
 | Fog, 15 to 42 m, 0.6 | (0.15, 0.20, 0.235) | (0.135, 0.15, 0.20) | (0.10, 0.09, 0.14) | (0.085, 0.066, 0.055) | (0.225, 0.255, 0.295), density 0.68 | (0.150, 0.170, 0.115), density 0.68 | (0.165, 0.118, 0.098), density 0.64 | (0.145, 0.075, 0.056), density 0.62 |
 
-- Shared: filmic tonemap, shadow opacity 0.9, one shadow split, 42 m shadow distance.
+- Shared: filmic tonemap, shadow opacity 0.9, one shadow split, shadow distance 42 m, but 34 m with `directional_shadow_fade_start` 0.9 on Frozen Lands, Shadow Realm and Forgotten Mine: the camera sees 30 m of ground, so only casters outside the picture drop out (10 to 15k triangles).
 - Recipe: dark, slightly desaturated ground; enemies one step lighter; the hero lightest and in warm light. One warm accent against cold light.
 - Paint ground sheets in linear colour between 0.03 and 0.13. Judge them in the game, not in the picture viewer: light and ambient add a lot.
 
@@ -164,9 +164,10 @@ or perfectly even area, does anything repeat in rows, does anything look like pl
 
 **Cursed Forest and heroes**
 - Helped: one recipe language for all bodies, two ground sheets mixed by noise, light around the hero, brighter material for heroes than for enemies. Cost time: bald spots behind hair, gloves flickering inside sleeves, too many pale stumps, danger zones hidden by plants. Next time: bake drafts first, check backs and heads from above, decide colours for the whole crowd at once.
+- Second pass on the ground: leaves of 5 cm are 3 pixels and turn into blur. Readable detail is 15 to 30 cm (oak leaves, stones, roots 10 cm thick), each with a dark contact edge. `shade` 0.42 and mist made the dark blobs: 0.78 and thin mist cured them, a narrow `growth_from` to `growth_to` with `growth_edge` 0.24 gives torn moss edges. Cost time: moss from cells looks like cobbles or lizard skin (use layered noise and blades), pale roots everywhere look like bones. Goblin skin is sallow ochre: green skin turns mint in moonlight.
 
 **Haunted Castle**
-- Helped: shared bodies with variables (ten creatures from four parts and the skeleton), all bodies in one draft bake, the wall sheet with a strip of extras (cloth, crack, bones, carpet) for a whole map in one material. Cost time: ground first far too bright and violet, wrong winding of the blocks, gargoyles invisible on stone, a woolly ghoul. Next time: set light and fog before you paint the ground, start with the crowd colours, write the test entry together with the recipe.
+- Helped: shared bodies with variables (ten creatures from four parts and the skeleton), all bodies in one draft bake, the wall sheet with a strip of extras (cloth, crack, bones, carpet) for a whole map in one material. Cost time: ground first far too bright and violet, wrong winding of the blocks, gargoyles invisible on stone, a woolly ghoul. Next time: set light and fog before you paint the ground, start with the crowd colours, write the test entry together with the recipe. Breakable wall: a glowing line is cartoon lightning. A crack follows the joints in steps, is almost black, has pale chipped edges and missing stones, and only the deepest holes glow dimly. Below 6 cm width it vanishes at game distance.
 
 **Shadow Realm**
 - Helped: all bodies came from shared parts, one new part (spider); bone against dark fur, brown skin and grey steel kept the crowd apart without violet; darkness lights up danger zones by itself. Cost time: ash ground first too pale and patchy, glow discs under the lanterns far too large and green, everything violet again through veil and rim light, crack cards like sticks. Next time: start accents at a third of the strength you think, use the accent colour in one or two places only, look at `rage`, `rubble` and the effects of the map in the first round.
@@ -190,7 +191,7 @@ or perfectly even area, does anything repeat in rows, does anything look like pl
 - Helped: one noise picture and few shaders with one colour each; thin rune lines on a dark band stand out on snow, moss, ash and lava alike, a wide glow only on black. Beams stay faint below 5 m, so they do not hide their object.
 - Colour language: red with filled cracks hurts the hero, pale grey hurts only enemies, runes with an empty middle are a goal. A red shrine colour broke it and is bone white now.
 - Cost time: effects mixed towards white turned salmon (use colour × 1.15), gold with `METAL` turned skin-coloured (use `BONE` and dark gaps), `flap_from` on a part across x = 0 tears it into a sheet (give the middle `swing_from`).
-- Next time: put an effect's outer edge exactly on the real radius and let noise eat only inwards.
+- Next time: put an effect's outer edge exactly on the real radius and let noise eat only inwards. A filled zone hid the barrel in it. Clear only the box of the object (`object_size`): clearing all of stencil 1 cut holes for carpets and planks as well.
 
 ## Still old
 

@@ -16,6 +16,7 @@ uniform float mist_strength = 0.16;
 uniform float hero_glow = 2.1;
 uniform float growth_from = 0.40;
 uniform float growth_to = 0.60;
+uniform float growth_edge = 0.10;
 uniform float shade = 0.42;
 uniform float shine = 1.30;
 uniform vec3 stain_color : source_color = vec3(0.11, 0.006, 0.008);
@@ -51,7 +52,7 @@ void fragment() {
 	float patches = texture(noise, place.xz / patch_size).r;
 	float detail = texture(noise, place.zx / detail_size + 0.21).r;
 
-	float growth = smoothstep(growth_from, growth_to, patches * 0.55 + detail * 0.45 + (green.a - ground.a) * 0.10);
+	float growth = smoothstep(growth_from, growth_to, patches * 0.55 + detail * 0.45 + (green.a - ground.a) * growth_edge);
 	float wet = smoothstep(0.62, 0.72, detail) * (1.0 - growth) * smoothstep(0.75, 0.35, ground.a);
 	float surface = mix(ground.a, green.a, growth);
 	float depth = get_pond_depth(place.xz) + (0.45 - surface) * 0.35;

@@ -52,7 +52,8 @@ light_energy = 1.8
 shadow_enabled = true
 shadow_opacity = 0.9
 directional_shadow_mode = 0
-directional_shadow_max_distance = 42.0
+directional_shadow_max_distance = 34.0
+directional_shadow_fade_start = 0.9
 
 [node name="Ground" type="StaticBody3D" parent="."]
 collision_layer = 1

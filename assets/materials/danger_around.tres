@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/danger_around.gdshader" id="1_shader"]
+
+[ext_resource type="Shader" path="res://assets/materials/danger_object.gdshader" id="2_object"]
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_cracks"]
+noise_type = 2
+seed = 5
+frequency = 0.05
+fractal_type = 0
+cellular_return_type = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_cracks"]
+width = 128
+height = 128
+generate_mipmaps = true
+seamless = true
+noise = SubResource("FastNoiseLite_cracks")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_object"]
+shader = ExtResource("2_object")
+shader_parameter/cracks = SubResource("NoiseTexture2D_cracks")
+
+[resource]
+next_pass = SubResource("ShaderMaterial_object")
+shader = ExtResource("1_shader")
+shader_parameter/cracks = SubResource("NoiseTexture2D_cracks")

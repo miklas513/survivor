@@ -485,6 +485,7 @@ How to give a whole map this look: `docs/MAP_LOOK_GUIDE.md`. `tools/capture/look
 - **Hit flash:** all creature shaders share `hit_flash.gdshaderinc`: a red-orange tint that fades within 0.08 s.
 - **Projectiles, XP crystals, health orbs** share one picture. A material differs only in `tint`, `light` and `edge_glow`.
 - **Danger zones** use `danger.tres` (instance parameters `color`, `half_size`, `progress`, `is_round`): the fill reaches the edge when the blow lands. The size on screen is the size of the hit.
+  `danger_around.tres` is the same zone for the blast of a standing object: inside `DangerCircle.object_size` (metres, zero = none) it stays almost clear.
   Behind obstacles `danger_behind.gdshader` keeps them visible: obstacle shaders write stencil 1, creature shaders 0. Markers of bosses join the group
   `danger_zones` with the meta value `light_radius`, so the darkness of the Shadow Realm never hides them.
 - **Health bars** of enemies appear with the first damage (`health_bar.tres`, instance parameter `share`).
