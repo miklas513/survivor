@@ -116,7 +116,7 @@ custom_minimum_size = Vector2(260, 48)
 theme_override_font_sizes/font_size = 22
 text = "Nächster Run"
 
-[node name="HomeButton" type="Button" parent="Center/Panel/VBox"]
+[node name="HomeButton" type="Button" parent="Center/Panel/VBox" groups=["back_buttons"]]
 custom_minimum_size = Vector2(260, 48)
 theme_override_font_sizes/font_size = 20
 tooltip_text = "Permanente Verbesserungen in der Heimatbasis kaufen."

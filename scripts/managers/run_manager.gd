@@ -127,9 +127,9 @@ func end_run(won: bool = false) -> void:
 	get_tree().paused = true
 
 	if victory:
-		run_won.emit(_run_stats())
+		run_won.emit(get_run_stats())
 	else:
-		run_ended.emit(_run_stats())
+		run_ended.emit(get_run_stats())
 
 
 func start_endless() -> void:
@@ -159,7 +159,7 @@ func get_damage_factor() -> float:
 	return difficulty.damage_mult * (1.0 + ENDLESS_DAMAGE_GROWTH * get_endless_minutes())
 
 
-func _run_stats() -> Dictionary:
+func get_run_stats() -> Dictionary:
 	return {
 		"time": elapsed,
 		"kills": kills - _counted_kills,

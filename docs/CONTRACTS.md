@@ -275,6 +275,13 @@ and Linux x86_64 and Android arm; `sentry.gdextension` lists only these. Android
 weapons are logged. Godot also writes these lines and every error to `user://logs/godot.log` (last 10 starts, also on phones).
 Log what happened, never personal data. Call it for rare events only, not every frame.
 
+## Autoload: `BackNavigation` (`res://scripts/managers/back_navigation.gd`)
+
+Handles the Android back button (`quit_on_go_back` is off). It presses the last visible button of group `back_buttons`:
+„Zurück“ in menus, „Schließen“ in overlays, pause or resume in a run, „Zur Heimatbasis“ on the result screen. A level-up stays open.
+If no such button is visible, as in the main menu, the game closes. New screens add their back button to the group.
+Test: `tests/test_back_button.tscn`.
+
 ## Autoload: `AudioManager` (`res://scripts/managers/audio_manager.gd`)
 
 Registered after `QuestManager`. Loads 11 placeholder SFX WAVs from `assets/audio/sfx/*.wav` into a
@@ -890,6 +897,7 @@ level for `power`, `interval` and `reach`; `effect_text` fills them in as `{powe
 - The victory screen offers endless mode: `RunManager.start_endless()` continues the won run without a final boss. Enemies gain
   25 % health (compounding) and 10 % damage per minute, a mini-boss comes every 120 s. Gold and kills already paid out are not
   paid twice. `SaveManager.get_endless_record(map_id)` holds the best total time in seconds.
+- Leaving endless mode through the pause menu („Neustart“, „Hauptmenü“) pays its gold, kills and record like a defeat. Leaving a normal run pays nothing.
 - Enemies and bosses use `RunManager.get_health_factor()`, the hero's `take_damage()` uses `get_damage_factor()`.
 - Test: `tests/test_difficulty.tscn`.
 
