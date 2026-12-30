@@ -42,8 +42,16 @@ jobs:
           export-templates: "true"
       - name: Prepare Android signing
         if: matrix.preset == 'Android'
-        run: tools/configure_android_export.sh
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          tools/configure_android_export.sh
+          tools/set_android_version.sh "$GITHUB_RUN_NUMBER" "$GITHUB_REF"
       - run: tools/export_game.sh "${{ matrix.preset }}" "build/${{ matrix.preset }}/${{ matrix.file }}"
+      - name: Check version and signature
+        if: matrix.preset == 'Android'
+        run: tools/check_android_build.sh build/Android/survivor.apk "$GITHUB_RUN_NUMBER"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: survivor-${{ matrix.preset }}

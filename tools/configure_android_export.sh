@@ -1,15 +1,28 @@
 #!/usr/bin/env bash
 set -euo pipefail
+cd "$(dirname "$0")/.."
 
 SETTINGS_DIR="$HOME/.config/godot"
-KEYSTORE="$HOME/survivor-test.keystore"
-KEY_ALIAS=survivortest
-KEY_PASSWORD=$(openssl rand -hex 16)
-echo "::add-mask::$KEY_PASSWORD"
+KEY_FOLDER="$HOME/survivor-key"
+KEYSTORE="$KEY_FOLDER/survivor.keystore"
+KEY_ALIAS=survivor
 
-"$JAVA_HOME/bin/keytool" -genkeypair -keyalg RSA -keysize 2048 -validity 10000 \
-	-alias "$KEY_ALIAS" -dname "CN=Project Survivor Test" \
-	-keystore "$KEYSTORE" -storepass "$KEY_PASSWORD" -keypass "$KEY_PASSWORD"
+if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ]; then
+	umask 077
+	mkdir -p "$KEY_FOLDER"
+	base64 --decode <<<"$ANDROID_KEYSTORE_BASE64" >"$KEYSTORE"
+	KEY_PASSWORD=$ANDROID_KEYSTORE_PASSWORD
+elif [[ "$GITHUB_REF" == refs/tags/* ]]; then
+	echo "::error::A release needs the permanent signing key. Run tools/setup_android_signing.sh once."
+	exit 1
+else
+	echo "::warning::No permanent signing key, this build cannot update an installed game. Run tools/setup_android_signing.sh once."
+	tools/create_android_keystore.sh "$KEY_FOLDER" "Project Survivor Test"
+	KEY_PASSWORD=$(cat "$KEY_FOLDER/password.txt")
+fi
+echo "::add-mask::$KEY_PASSWORD"
+KEY_PASSWORD="$KEY_PASSWORD" "$JAVA_HOME/bin/keytool" -list -keystore "$KEYSTORE" \
+	-alias "$KEY_ALIAS" -storepass:env KEY_PASSWORD
 
 mkdir -p "$SETTINGS_DIR"
 cat >"$SETTINGS_DIR/editor_settings-4.7.tres" <<SETTINGS
