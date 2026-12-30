@@ -5,7 +5,7 @@ signal game_saved
 signal audio_settings_changed
 signal equipment_item_added(item: EquipmentItem)
 
-const SAVE_VERSION: int = 1
+const SAVE_VERSION: int = 2
 const DEFAULT_SAVE_PATH := "user://save.cfg"
 const META_SECTION := "meta"
 const DEFAULT_CHARACTER := "mage"
@@ -27,7 +27,7 @@ func reset_progress() -> void:
 
 
 func has_save_file() -> bool:
-	return FileAccess.file_exists(save_path)
+	return SaveFile.new(save_path).exists()
 
 
 func load_game() -> bool:
@@ -35,10 +35,9 @@ func load_game() -> bool:
 	if not has_save_file():
 		return false
 
-	var config := ConfigFile.new()
-	var err := config.load(save_path)
-	if err != OK:
-		push_warning("SaveManager: could not load %s (%s)" % [save_path, error_string(err)])
+	var config := SaveFile.new(save_path).read()
+	if config == null:
+		push_warning("SaveManager: %s and its backup are damaged" % save_path)
 		return false
 
 	var raw: Dictionary = {
@@ -59,7 +58,7 @@ func save_game() -> bool:
 	var config := ConfigFile.new()
 	for key in data.keys():
 		config.set_value(META_SECTION, key, data[key])
-	var err := config.save(save_path)
+	var err := SaveFile.new(save_path).write(config)
 	if err != OK:
 		push_warning("SaveManager: could not save %s (%s)" % [save_path, error_string(err)])
 		return false
