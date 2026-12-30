@@ -141,7 +141,7 @@ und Sieg inklusive aller Labels, Buttons und persistierter Erfolge.
 - [x] Speichert: Gold, permanente Upgrades, Charakter-Unlocks, Best-Run, Quest-Fortschritt.
 - [x] Versioniertes Schema + Migration/Defaults; Test für Speichern/Laden.
 
-`SaveManager` ist der zweite Autoload und kapselt `user://save.cfg` (Schema-Version 1). API für Gold
+`SaveManager` ist der zweite Autoload und kapselt `user://save.cfg` (Schema-Version 2, mit Sicherungskopie). API für Gold
 (`get_gold`, `add_gold`, `spend_gold`), permanente Upgrades, Charakter-Unlocks, Quest-Fortschritt und
 Best-Run; alle Änderungen werden sofort gespeichert. Fehlende oder ältere Felder werden beim Laden mit
 Defaults ergänzt (Mage ist immer freigeschaltet). Der Run-Ende-Screen meldet das Ergebnis an

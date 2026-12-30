@@ -116,9 +116,15 @@ scene tree (`get_tree().paused = true`). The level-up screen (Agent D) unpauses 
 
 ## Autoload: `SaveManager` (`res://scripts/managers/save_manager.gd`, owned by Agent D)
 
-Persists meta progression in `user://save.cfg` (ConfigFile, schema version 1). `project.godot` registers
+Persists meta progression in `user://save.cfg` (ConfigFile, schema version 2). `project.godot` registers
 it after `RunManager`. Missing or older fields are migrated/filled with defaults on load; `mage` is always
 unlocked.
+
+`SaveFile` (`scripts/managers/save_file.gd`) does the reading and writing, so that a crash never costs more than the last save:
+- Every save is written to `save.cfg.tmp` and checked. Then the old save becomes `save.cfg.bak` and the new one takes its place.
+- The last line `complete=true` marks a finished file. Only versions 0 and 1 load without it.
+- A damaged save is moved to `save.cfg.damaged` and the backup is loaded. `load_game()` returns `false` if both are unusable.
+- Test: `tests/test_save_safety.tscn`.
 
 ```gdscript
 signal save_loaded
@@ -126,7 +132,7 @@ signal game_saved
 signal audio_settings_changed
 signal equipment_item_added(item: EquipmentItem)
 
-const SAVE_VERSION: int = 1
+const SAVE_VERSION: int = 2
 const DEFAULT_SAVE_PATH := "user://save.cfg"
 const META_SECTION := "meta"
 
