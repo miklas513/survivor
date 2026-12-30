@@ -34,12 +34,19 @@ const CREATURE_BUDGETS: Dictionary[String, int] = {
 	"res://scenes/enemies/bog_troll.tscn": 1500,
 	"res://scenes/enemies/treant.tscn": 1700,
 	"res://scenes/enemies/elder_treant.tscn": 2400,
+	"res://scenes/enemies/scarab.tscn": 1200,
+	"res://scenes/enemies/locust.tscn": 1350,
+	"res://scenes/enemies/mummy.tscn": 1500,
+	"res://scenes/enemies/jackal.tscn": 1350,
+	"res://scenes/enemies/tomb_guard.tscn": 1800,
+	"res://scenes/enemies/sphinx_golem.tscn": 2400,
 	"res://scenes/bosses/forest_king.tscn": 3300,
 	"res://scenes/bosses/vampire_count.tscn": 3300,
 	"res://scenes/bosses/shadow_lord.tscn": 3300,
 	"res://scenes/bosses/crystal_queen.tscn": 3300,
 	"res://scenes/bosses/frost_dragon.tscn": 3300,
 	"res://scenes/bosses/hydra.tscn": 3300,
+	"res://scenes/bosses/pharaoh.tscn": 3300,
 }
 const PETS: Array[String] = ["fox", "wolf", "owl", "fairy"]
 const PET_PATTERN := "res://scenes/pets/%s.tscn"
@@ -92,6 +99,12 @@ const SCENERY_BUDGETS: Dictionary[String, int] = {
 	"res://scenes/game/mossy_rock.tscn": 1250,
 	"res://scenes/game/sunken_boat.tscn": 1100,
 	"res://scenes/hazards/spore_pod.tscn": 1400,
+	"res://scenes/game/ruin_wall.tscn": 600,
+	"res://scenes/game/obelisk.tscn": 250,
+	"res://scenes/game/sand_column.tscn": 1000,
+	"res://scenes/game/cactus.tscn": 1150,
+	"res://scenes/game/buried_statue.tscn": 950,
+	"res://scenes/hazards/spike_trap.tscn": 450,
 }
 const COVER_PATTERNS: Array[String] = [
 	"res://assets/models/ground_cover_%d.res",
@@ -99,7 +112,8 @@ const COVER_PATTERNS: Array[String] = [
 	"res://assets/models/shadow_floor_%d.res",
 	"res://assets/models/mine_floor_%d.res",
 	"res://assets/models/ice_floor_%d.res",
-	"res://assets/models/swamp_floor_%d.res"
+	"res://assets/models/swamp_floor_%d.res",
+	"res://assets/models/desert_floor_%d.res"
 ]
 const COVER_VARIANTS := 4
 const COVER_BUDGET := 1550
@@ -113,9 +127,13 @@ const LOW_BEASTS: Array[String] = [
 	"res://scenes/enemies/shadow_hound.tscn",
 	"res://scenes/enemies/frost_wolf.tscn",
 	"res://scenes/enemies/toad.tscn",
-	"res://scenes/enemies/bog_spider.tscn"
+	"res://scenes/enemies/bog_spider.tscn",
+	"res://scenes/enemies/scarab.tscn",
+	"res://scenes/enemies/jackal.tscn"
 ]
 const LOW_BEAST_SHARE := 0.6
+const TRAP_SCENE := "res://scenes/hazards/spike_trap.tscn"
+const TRAP_BLAST := 1.8
 
 var _failures: Array[String] = []
 
@@ -136,6 +154,7 @@ func _ready() -> void:
 	for pattern in COVER_PATTERNS:
 		for variant in range(1, COVER_VARIANTS + 1):
 			_check_ground_cover(pattern % variant)
+	_check_spike_trap()
 	_finish()
 
 
@@ -319,6 +338,17 @@ func _check_ground_cover(path: String) -> void:
 	var mesh := load(path) as Mesh
 	_expect(_count_triangles(mesh) <= COVER_BUDGET, "%s keeps its budget" % path)
 	_expect(mesh.get_aabb().end.y < COVER_HEIGHT, "%s hides no enemy" % path)
+
+
+func _check_spike_trap() -> void:
+	var trap := (load(TRAP_SCENE) as PackedScene).instantiate()
+	var plate := trap.get_node("Plate") as MeshInstance3D
+	var room := plate.transform * plate.mesh.get_aabb()
+	_expect(
+		room.size.x >= TRAP_BLAST * 2.0 and room.size.z >= TRAP_BLAST * 2.0,
+		"the plate of a spike trap covers the ground it hurts on"
+	)
+	trap.free()
 
 
 func _count_triangles(mesh: Mesh) -> int:

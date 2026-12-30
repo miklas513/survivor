@@ -1,21 +1,26 @@
 extends RefCounted
 
-const SIZE := 3.1
-const HOLES := 4
-const STONE := Color(0.5, 0.38, 0.28)
-const FRAME := Color(0.34, 0.25, 0.2)
-const HOLE := Color(0.1, 0.07, 0.07)
-const RUNE := Color(0.8, 0.16, 0.12)
+const StoneBuilder := preload("res://tools/models/stone_builder.gd")
+const Cell := StoneBuilder.Cell
+const GRATE := 3.1
+const FRAME := 0.33
+const STONES := 4
+const STONE_HEIGHT := 0.13
+const GRATE_COLOR := Color(1.15, 1.10, 1.05)
+
+var _random := RandomNumberGenerator.new()
 
 
-func build(builder: RefCounted) -> void:
-	builder.add_box(Vector3(0.0, 0.03, 0.0), Vector3(SIZE + 0.4, 0.08, SIZE + 0.4), FRAME)
-	builder.add_box(Vector3(0.0, 0.06, 0.0), Vector3(SIZE, 0.08, SIZE), STONE)
-	for column in HOLES:
-		for row in HOLES:
-			var place := Vector3(column - 1.5, 0.0, row - 1.5) * SIZE / HOLES + Vector3.UP * 0.1
-			builder.add_blob(place, Vector3(0.2, 0.02, 0.2), HOLE, 6)
+func build(builder: StoneBuilder) -> void:
+	_random.seed = 77
+	builder.add_flat_card(Cell.CARPET, Vector3(0.0, 0.055, 0.0), Vector2.ONE * (GRATE + 0.06), 0.0, GRATE_COLOR)
+	var reach := GRATE * 0.5 + FRAME * 0.5
+	var length := (GRATE + FRAME) / STONES
 	for side in 4:
 		var turn := Basis(Vector3.UP, TAU * side / 4.0)
-		var place := turn * Vector3(0.0, 0.09, SIZE * 0.5 + 0.08)
-		builder.add_box(place, Vector3(1.9, 0.05, 0.14), RUNE, Vector3(0.0, 90.0 * side, 0.0))
+		for stone in STONES:
+			var along := (stone + 0.5) * length - (GRATE + FRAME) * 0.5 - FRAME * 0.5 + FRAME * 0.5
+			var place := turn * Vector3(along, STONE_HEIGHT * 0.45, reach)
+			var tilt := Vector3(_random.randf_range(-2.0, 2.0), 90.0 * side + _random.randf_range(-1.5, 1.5), _random.randf_range(-2.0, 2.0))
+			builder.add_block(place, Vector3(length - 0.03, STONE_HEIGHT, FRAME + 0.04), tilt, _random.randf_range(1.05, 1.35), 0.03, 0.97)
+		builder.add_block(turn * Vector3(reach, STONE_HEIGHT * 0.6, reach), Vector3(0.40, STONE_HEIGHT * 1.5, 0.40), Vector3(0.0, 90.0 * side, 0.0), 1.25, 0.04, 0.92)

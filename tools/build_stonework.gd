@@ -3,14 +3,14 @@ extends SceneTree
 const StoneBuilder := preload("res://tools/models/stone_builder.gd")
 const RECIPE_PATTERN := "res://tools/models/%s_model.gd"
 const OUTPUT_PATTERN := "res://assets/models/%s.res"
-const WALLS: Array[String] = ["castle_wall", "cracked_wall", "mine_wall"]
-const COVERS := {"castle_cover": "castle_floor", "shadow_cover": "shadow_floor", "mine_cover": "mine_floor", "ice_cover": "ice_floor", "swamp_cover": "swamp_floor"}
+const PIECES: Array[String] = ["castle_wall", "cracked_wall", "mine_wall", "ruin_wall", "obelisk", "spike_plate", "spikes"]
+const COVERS := {"castle_cover": "castle_floor", "shadow_cover": "shadow_floor", "mine_cover": "mine_floor", "ice_cover": "ice_floor", "swamp_cover": "swamp_floor", "desert_cover": "desert_floor"}
 const COVER_VARIANTS := 4
 
 
 func _init() -> void:
-	for wall in WALLS:
-		_save(wall, load(RECIPE_PATTERN % wall).new())
+	for piece in PIECES:
+		_save(piece, load(RECIPE_PATTERN % piece).new())
 	for recipe: String in COVERS:
 		for variant in range(1, COVER_VARIANTS + 1):
 			_save("%s_%d" % [COVERS[recipe], variant], load(RECIPE_PATTERN % recipe).new(variant))
