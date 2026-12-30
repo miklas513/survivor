@@ -3,28 +3,21 @@ extends SceneTree
 const LowPolyBuilder := preload("res://tools/models/low_poly_builder.gd")
 const CrystalModel := preload("res://tools/models/crystal_model.gd")
 const GolemModel := preload("res://tools/models/golem_model.gd")
-const SpiderModel := preload("res://tools/models/spider_model.gd")
 const RubbleFloorModel := preload("res://tools/models/rubble_floor_model.gd")
 const DeadTreeModel := preload("res://tools/models/dead_tree_model.gd")
 const RockPillarModel := preload("res://tools/models/rock_pillar_model.gd")
 const WolfModel := preload("res://tools/models/wolf_model.gd")
-const YetiModel := preload("res://tools/models/yeti_model.gd")
 const ArmoredKnightModel := preload("res://tools/models/armored_knight_model.gd")
 const DemonModel := preload("res://tools/models/demon_model.gd")
 const InsectModel := preload("res://tools/models/insect_model.gd")
-const TreantModel := preload("res://tools/models/treant_model.gd")
 const MummyModel := preload("res://tools/models/mummy_model.gd")
-const PoolModel := preload("res://tools/models/pool_model.gd")
 const ObeliskModel := preload("res://tools/models/obelisk_model.gd")
 const BrokenColumnModel := preload("res://tools/models/broken_column_model.gd")
 const RECIPE_PATTERN := "res://tools/models/%s_model.gd"
 const OUTPUT_PATTERN := "res://assets/models/%s.res"
 const FLOOR_VARIANTS := 4
 const OBSIDIAN := Color(0.24, 0.2, 0.3)
-const AMBER := Color(1.0, 0.62, 0.2)
 const SNOW := Color(0.9, 0.95, 1.0)
-const SNOW_SHADE := Color(0.66, 0.77, 0.9)
-const FROZEN_ROCK := Color(0.4, 0.48, 0.62)
 const BASALT := Color(0.27, 0.22, 0.25)
 const DARK_BASALT := Color(0.18, 0.14, 0.17)
 const LIGHT_BASALT := Color(0.37, 0.29, 0.3)
@@ -34,14 +27,6 @@ const RED_SKIN := Color(0.78, 0.2, 0.14)
 const DARK_RED_SKIN := Color(0.46, 0.1, 0.12)
 const BRUTE_SKIN := Color(0.5, 0.2, 0.3)
 const DARK_BRUTE_SKIN := Color(0.3, 0.12, 0.2)
-const MOSS := Color(0.34, 0.46, 0.2)
-const DARK_MOSS := Color(0.2, 0.3, 0.16)
-const SWAMP_BARK := Color(0.34, 0.29, 0.22)
-const DARK_SWAMP_BARK := Color(0.22, 0.19, 0.16)
-const VENOM := Color(0.68, 1.0, 0.2)
-const MUD := Color(0.27, 0.17, 0.1)
-const LIGHT_MUD := Color(0.37, 0.25, 0.15)
-const DARK_MUD := Color(0.17, 0.11, 0.07)
 const SANDSTONE := Color(0.82, 0.66, 0.42)
 const DARK_SANDSTONE := Color(0.6, 0.46, 0.3)
 const SUN_GOLD := Color(1.0, 0.76, 0.26)
@@ -50,12 +35,6 @@ const TOMB_GLOW := Color(0.3, 1.0, 0.86)
 const JACKAL_FUR := Color(0.2, 0.18, 0.24)
 const BLOOD := Color(1.0, 0.2, 0.22)
 const FLOOR_PALETTES := {
-	"swamp_floor":
-	{
-		"stones": [Color(0.3, 0.42, 0.2), Color(0.22, 0.33, 0.18), Color(0.36, 0.33, 0.24)],
-		"shards": [Color(0.5, 0.68, 0.24), Color(0.36, 0.55, 0.2)],
-		"debris": Color(0.36, 0.28, 0.2),
-	},
 	"desert_floor":
 	{
 		"stones": [Color(0.78, 0.62, 0.4), Color(0.64, 0.49, 0.32), Color(0.88, 0.74, 0.5)],
@@ -77,8 +56,6 @@ const MODEL_NAMES: Array[String] = [
 	"portal",
 	"treasure_chest",
 	"treasure_lid",
-	"toad",
-	"hydra",
 	"scarab",
 	"pharaoh",
 	"cactus",
@@ -87,7 +64,6 @@ const MODEL_NAMES: Array[String] = [
 	"ruin_wall",
 	"spike_plate",
 	"spikes",
-	"spore_pod",
 ]
 
 
@@ -99,7 +75,6 @@ func _init() -> void:
 			_save_floor(floor_name, variant)
 	_save_model("cursed_crystal", CrystalModel.new(0.25, 1.15))
 	_save_inferno_models()
-	_save_swamp_models()
 	_save_desert_models()
 	quit()
 
@@ -123,18 +98,6 @@ func _save_inferno_models() -> void:
 	_save_model("demon_brute", DemonModel.new(BRUTE_SKIN, DARK_BRUTE_SKIN, LAVA, 1.05, 1.45, 0.0))
 	_save_model("hell_knight", ArmoredKnightModel.new(LIGHT_BASALT, DARK_BASALT, LAVA, 1.2))
 	_save_model("infernal_smith", GolemModel.new(DARK_BASALT, OBSIDIAN, LAVA, 1.8, 0.7))
-
-
-func _save_swamp_models() -> void:
-	_save_model("mangrove", DeadTreeModel.new(SWAMP_BARK, DARK_SWAMP_BARK))
-	_save_model("mossy_rock", RockPillarModel.new(FROZEN_ROCK, DARK_MOSS, MOSS, MOSS))
-	_save_model("mud_pool", PoolModel.new(MUD, LIGHT_MUD, DARK_MUD))
-	_save_model("toxic_pool", PoolModel.new(Color(0.36, 0.6, 0.12), Color(0.55, 0.85, 0.2), DARK_MOSS))
-	_save_model("bog_spider", SpiderModel.new(MOSS, DARK_MOSS, VENOM, 1.0))
-	_save_model("mosquito", InsectModel.new(MOSS, SWAMP_BARK, SNOW_SHADE, BLOOD))
-	_save_model("bog_troll", YetiModel.new(MOSS, DARK_MOSS, 1.0, 0.3))
-	_save_model("treant", TreantModel.new(SWAMP_BARK, DARK_SWAMP_BARK, MOSS, VENOM, 1.05))
-	_save_model("elder_treant", TreantModel.new(DARK_SWAMP_BARK, SWAMP_BARK, DARK_MOSS, AMBER, 1.6))
 
 
 func _save_desert_models() -> void:

@@ -1,0 +1,26 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/map_floor.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/materials/swamp/swamp_peat.webp" id="2_peat"]
+[ext_resource type="Texture2D" path="res://assets/materials/swamp/swamp_moss.webp" id="3_moss"]
+[ext_resource type="Texture2D" path="res://assets/materials/swamp/swamp_form.webp" id="4_form"]
+[ext_resource type="Texture2D" path="res://assets/materials/swamp_noise.tres" id="5_noise"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/litter = ExtResource("2_peat")
+shader_parameter/moss = ExtResource("3_moss")
+shader_parameter/form = ExtResource("4_form")
+shader_parameter/noise = ExtResource("5_noise")
+shader_parameter/brightness = 1.15
+shader_parameter/saturation = 0.80
+shader_parameter/growth_from = 0.50
+shader_parameter/growth_to = 0.76
+shader_parameter/shade = 0.82
+shader_parameter/shine = 1.06
+shader_parameter/water_size = 165.0
+shader_parameter/water_reach = 0.06
+shader_parameter/water_sky = Color(0.56, 0.63, 0.64, 1)
+shader_parameter/weed_color = Color(0.17, 0.19, 0.09, 1)
+shader_parameter/mist_color = Color(0.35, 0.36, 0.28, 1)
+shader_parameter/mist_strength = 0.18

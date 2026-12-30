@@ -21,6 +21,7 @@ const RUBBLE_SCENE: PackedScene = preload("res://scenes/hazards/rubble.tscn")
 @export var gold: int = 0
 @export var health_orb_chance: float = 0.0
 @export var rubble_color: Color = Color(0.5, 0.5, 0.5)
+@export var rubble_mesh: Mesh
 
 var _hits_left: int = 0
 var _is_broken: bool = false
@@ -109,6 +110,10 @@ func _flash() -> void:
 func _scatter_rubble() -> void:
 	var rubble := RUBBLE_SCENE.instantiate() as CPUParticles3D
 	rubble.color = rubble_color
+	if rubble_mesh != null:
+		rubble.mesh = rubble_mesh
+		rubble.particle_flag_rotate_y = true
+		rubble.angle_max = 360.0
 	rubble.emission_box_extents = Vector3(half_length + reach, reach, reach) * 0.6
 	rubble.finished.connect(rubble.queue_free)
 	get_parent().add_child(rubble)

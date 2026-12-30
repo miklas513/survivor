@@ -1,0 +1,28 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/swamp_pool.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/materials/swamp/swamp_pool.webp" id="2_sheet"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_pool"]
+seed = 57
+frequency = 0.02
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_pool"]
+width = 256
+height = 256
+generate_mipmaps = true
+seamless = true
+noise = SubResource("FastNoiseLite_pool")
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/sheet = ExtResource("2_sheet")
+shader_parameter/noise = SubResource("NoiseTexture2D_pool")
+shader_parameter/is_toxic = true
+shader_parameter/sheet_size = 3.6
+shader_parameter/deep_color = Color(0.105, 0.185, 0.035, 1)
+shader_parameter/pale_color = Color(0.34, 0.41, 0.12, 1)
+shader_parameter/crust_color = Color(0.36, 0.35, 0.22, 1)
+shader_parameter/glow_color = Color(0.62, 0.86, 0.14, 1)
+shader_parameter/glow = 0.9

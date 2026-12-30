@@ -4,6 +4,7 @@ stencil_mode write, compare_always, 1;
 #include "hero_light.gdshaderinc"
 #include "hit_flash.gdshaderinc"
 #include "clear_view.gdshaderinc"
+#include "pond_shape.gdshaderinc"
 
 uniform sampler2D color_map : source_color, repeat_enable, filter_linear_mipmap;
 uniform sampler2D form_map : repeat_enable, filter_linear_mipmap;
@@ -19,9 +20,16 @@ instance uniform float flash = 0.0;
 varying vec3 place;
 
 const float STONE_FLASH = 0.4;
+const float SHORE_PAGE = 8.0;
+const float HIDDEN_DEPTH = 1.2;
 
 void vertex() {
 	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	if (UV.x > SHORE_PAGE - 1.0) {
+		float depth = get_pond_depth(place.xz);
+		float grown = smoothstep(-1.6, -0.9, depth) * smoothstep(0.95, 0.55, depth);
+		VERTEX.y -= HIDDEN_DEPTH * (1.0 - grown);
+	}
 }
 
 void fragment() {

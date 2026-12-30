@@ -15,6 +15,9 @@ const WALL_METERS := Vector2(3.2, 2.4)
 const WALL_SHARE := 0.75
 const QUAD: Array[int] = [0, 2, 1, 0, 3, 2]
 const CORNERS: Array[Vector2] = [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]
+const SHORE_PAGE := 8.0
+
+var grows_at_shore := false
 
 var _tool := SurfaceTool.new()
 
@@ -118,7 +121,7 @@ func _add_masonry(
 
 
 func _add_vertex(place: Vector3, uv: Vector2, normal: Vector3, color: Color) -> void:
-	_tool.set_uv(uv)
+	_tool.set_uv(uv + Vector2.RIGHT * SHORE_PAGE if grows_at_shore else uv)
 	_tool.set_normal(normal)
 	_tool.set_color(color)
 	_tool.add_vertex(place)
