@@ -8,6 +8,6 @@
 shader = ExtResource("1_shader")
 shader_parameter/color_map = ExtResource("2_color")
 shader_parameter/form_map = ExtResource("3_form")
-shader_parameter/damp_color = Color(0.70, 0.62, 0.55, 1)
+shader_parameter/damp_color = Color(0.88, 0.86, 0.85, 1)
 shader_parameter/damp_height = 0.35
 shader_parameter/rim_color = Color(0.80, 0.52, 0.34, 1)

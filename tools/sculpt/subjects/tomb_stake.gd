@@ -3,7 +3,7 @@ extends RefCounted
 const Sculpture := preload("res://tools/sculpt/sculpture.gd")
 const Surface := Sculpture.Surface
 const SIDES := Sculpture.SIDES
-const STONE := Color(0.150, 0.140, 0.165)
+const STONE := Color(0.185, 0.175, 0.205)
 const DUST := Color(0.36, 0.29, 0.21)
 const GOLD := Color(0.62, 0.42, 0.14)
 const SOUL := Color(0.36, 1.0, 0.82)
@@ -15,13 +15,13 @@ func build(s: Sculpture) -> void:
 	s.triangles = 260
 	s.texture_size = 128
 	s.paint(Surface.CRAG, STONE)
-	s.block(Vector3(0.0, 0.45, 0.0), Vector3(0.250, 1.10, 0.250), Vector3(4.0, 20.0, -3.0), 0.62, 0.006)
+	s.block(Vector3(0.0, 0.42, 0.0), Vector3(0.290, 1.04, 0.290), Vector3(4.0, 20.0, -3.0), 0.62, 0.006)
 	s.paint(Surface.METAL, GOLD)
-	s.block(Vector3(0.018, 1.090, 0.030), Vector3(0.156, 0.26, 0.156), Vector3(4.0, 20.0, -3.0), 0.04, 0.003)
+	s.block(Vector3(0.022, 1.150, 0.040), Vector3(0.190, 0.44, 0.190), Vector3(4.0, 20.0, -3.0), 0.04, 0.003)
 	for stake in SIDE_STAKES:
 		var angle := TAU * stake / SIDE_STAKES + 0.4
 		var out := Vector3(cos(angle), 0.0, sin(angle))
-		var tall := 0.42 + 0.14 * (stake % 2)
+		var tall := 0.62 + 0.20 * (stake % 2)
 		s.paint(Surface.CRAG, STONE.lightened(0.05))
 		s.block(out * 0.215 + Vector3.UP * tall * 0.40, Vector3(0.115, tall, 0.115), Vector3(out.z * 16.0, 30.0 * stake, -out.x * 16.0), 0.12, 0.003)
 		s.paint(Surface.CRAG, DUST)

@@ -1,7 +1,7 @@
 # How to give a map the dark medieval look
 
 For whoever does the next map. Goal: grim, detailed, medieval dark fantasy that reads on a phone. Never cute, never empty, never a flat colour.
-Technical contract: `docs/CONTRACTS.md`, "Sculpted models". Finished examples: Cursed Forest, Haunted Castle, Shadow Realm, Forgotten Mine, Frozen Lands, Poison Swamp.
+Technical contract: `docs/CONTRACTS.md`, "Sculpted models". Finished examples: Cursed Forest, Haunted Castle, Shadow Realm, Forgotten Mine, Frozen Lands, Poison Swamp, Desert Tombs.
 
 ## Rules that never bend
 
@@ -36,6 +36,7 @@ Technical contract: `docs/CONTRACTS.md`, "Sculpted models". Finished examples: C
 | `look.sh run <folder> map=<id> at=<x,z> attack=<kind> <shots>` | game pictures; shot `name` or `name:hero` |
 | `look.sh line file=<name> floor=<material> gap=2.6 size=1.3 turns=20,200 <subjects>` | line-up of enemies, bosses, scenery; heroes as `knight:dragon_slayer:epic` |
 
+- Hazard shots: `traps` (second and third nearest spike trap in warning and out; put `at` near three traps), `storm` (full sandstorm over a boss attack).
 - Shots: `calm`, `crowd` (64 enemies), `miniboss`, `boss`, `strike` (blow lands), `rage` (rune ring after the rage), `effects` (weapons, flash, bars), `hero`, `scenery` (low camera), `preview`;
   `rubble` (breaks what stands within 9 m of `at`), `rift` (put `at` on a rift).
 - Each `run` prints `STAT`: triangles, draw calls and texture memory. Write them down each round.
@@ -48,19 +49,20 @@ Technical contract: `docs/CONTRACTS.md`, "Sculpted models". Finished examples: C
 
 | Part | Variables | Used by | Meant for |
 |---|---|---|---|
-| `armored_knight.gd` | steel, trim, cloth, glow, blade, size; `add_head`, `add_horns`, `add_weapons` | haunted armor, executioner, shadow and frost knight | hell knight, tomb guard |
+| `armored_knight.gd` | steel, trim, cloth, glow, blade, size; `add_head`, `add_horns`, `add_weapons` | haunted armor, executioner, shadow and frost knight, tomb guard | hell knight |
 | `demon.gd` | skin, limbs, horn, glow, surface, bulk, stoop, wing_span, has_horns; `add_clothes`, `add_chest` | ghoul, gargoyle, void brute, soul eater | fire imp, demon brute, trolls |
-| `wraith.gd` | cloth, shroud, bone, glow, size; `add_face` | ghost, shade, shadow lord, frost wisp | pharaoh |
-| `spider.gd` | shell, joint, marking, fang, glow, shell_surface, size; `add_back` | void, crystal and bog spider, crystal queen (with a torso on top) | scarab as a start |
-| `golem.gd` | rock, shade, pale, core, crystal, glow, growth (moss), size, crystal_length, arm_reach, triangles; `add_chest`, `add_head`, `add_back`, `add_forearm`, `add_rubble` | stone golem, crystal golem, mine warden | infernal smith, sphinx golem |
+| `wraith.gd` | cloth, shroud, bone, glow, size; `add_face` | ghost, shade, shadow lord, frost wisp | other ghosts |
+| `spider.gd` | shell, joint, marking, fang, glow, shell_surface, size; `add_back` | void, crystal and bog spider, crystal queen (with a torso on top) | other crawlers |
+| `golem.gd` | rock, shade, pale, core, crystal, glow, growth (moss), size, crystal_length, arm_reach, triangles; `add_chest`, `add_head`, `add_back`, `add_forearm`, `add_rubble` | stone golem, crystal golem, mine warden, sphinx golem | infernal smith |
 | `yeti.gd` | fur, under_fur, back_fur, skin, claw, horn, glow, size, triangles, horn_length; `add_clothes`, `add_forearm` | yeti, yeti chief, bog troll (thin wet hair, moss back, club) | other shaggy brutes |
 | `rotten_tree.gd` | bark, dark_bark, moss, glow, size, triangles; `add_extras`, `add_hand_extras` | treant, elder treant | charred tree walker |
 | `subjects/frost_dragon.gd`, `subjects/hydra.gd` | constants (neck, back, tail, wing points; `NECKS` table) | dragon, hydra | other scaled beasts |
 | `mineral.gd` (static) | `add_shard`, `add_growth` (shard, side shards, rock around the root) | crystal cluster, golems, spider, queen | other growths |
-| `canine_recipe.gd` | fur, eye, size, bushiness, ruff; `add_extras` | fox, wolf, shadow hound, frost wolf | hellhound, jackal |
-| `subjects/skeleton.gd` | bone, rag, rust, eye, size; `_add_equipment` | skeleton, champion, warlord | mummy as a start |
+| `canine_recipe.gd` | fur, eye, size, bushiness, ruff; `add_extras` | fox, wolf, shadow hound, frost wolf, jackal | hellhound |
+| `subjects/skeleton.gd` | bone, rag, rust, eye, size; `_add_equipment` | skeleton, champion, warlord | other undead |
 | `rift_rim.gd` | glow | both rifts | other ground openings |
-| `broken_column.gd` | stone, dark | castle column | sand column |
+| `broken_column.gd` | stone, dark | castle column | other columns |
+| `subjects/scarab.gd`, `locust.gd`, `mummy.gd`, `pharaoh.gd` | constants | scarab, locust, mummy, pharaoh | armoured or winged insects, wrapped or crowned undead |
 | `subjects/shadow_bat.gd`, `rat.gd`, `toad.gd`, `mosquito.gd` | constants | bat (also cave bat), rat, toad, mosquito | other small beasts |
 | `hero_recipe.gd` | see file | heroes | humans |
 
@@ -97,13 +99,13 @@ In walls use a picture cell (`get_ore` in `mine_rock.gdshader`): a ragged pocket
 
 ## Palette and light
 
-| | Cursed Forest | Haunted Castle | Shadow Realm | Forgotten Mine | Frozen Lands | Poison Swamp |
-|---|---|---|---|---|---|---|
-| Ground | dark brown, moss | cold grey flagstone, rubble | black cracked crust, grey ash drifts | brown packed earth, gravel, coal | grey wind-blown snow, dead grass, mud | black-brown peat, dull moss, black ponds |
-| Accent | moonlight shafts | candles, dried blood, red cloth | violet veins in the cracks, cold teal soul lanterns | amber lanterns and timber, cold cyan crystal | dark teal ice with a pale rim, torn red banners | glowing venom pools, warm brown mud, pale bone |
-| Sun | (0.78, 0.87, 1) × 1.85, angle −55/−35 | (0.84, 0.88, 1) × 1.85, angle −52/30 | (0.90, 0.88, 1) × 1.8, angle −50/28 | (1, 0.89, 0.74) × 1.45, angle −52/32 | (0.86, 0.91, 1) × 1.6, angle −46/34 | (0.91, 0.94, 0.75) × 1.55, angle −48/−32 |
-| Ambient | (0.50, 0.60, 0.80) × 0.62 | (0.52, 0.58, 0.76) × 0.62 | (0.60, 0.57, 0.70) × 0.62 | (0.52, 0.56, 0.70) × 0.55 | (0.56, 0.64, 0.78) × 0.58 | (0.56, 0.63, 0.55) × 0.56 |
-| Fog, 15 to 42 m, 0.6 | (0.15, 0.20, 0.235) | (0.135, 0.15, 0.20) | (0.10, 0.09, 0.14) | (0.085, 0.066, 0.055) | (0.225, 0.255, 0.295), density 0.68 | (0.150, 0.170, 0.115), density 0.68 |
+| | Cursed Forest | Haunted Castle | Shadow Realm | Forgotten Mine | Frozen Lands | Poison Swamp | Desert Tombs |
+|---|---|---|---|---|---|---|---|
+| Ground | dark brown, moss | cold grey flagstone, rubble | black cracked crust, grey ash drifts | brown packed earth, gravel, coal | grey wind-blown snow, dead grass, mud | black-brown peat, dull moss, black ponds | grey-brown sand, half-buried carved paving |
+| Accent | moonlight shafts | candles, dried blood, red cloth | violet veins in the cracks, cold teal soul lanterns | amber lanterns and timber, cold cyan crystal | dark teal ice with a pale rim, torn red banners | glowing venom pools, warm brown mud, pale bone | pale limestone with faded blue script, gold tips, lapis blue |
+| Sun | (0.78, 0.87, 1) × 1.85, angle −55/−35 | (0.84, 0.88, 1) × 1.85, angle −52/30 | (0.90, 0.88, 1) × 1.8, angle −50/28 | (1, 0.89, 0.74) × 1.45, angle −52/32 | (0.86, 0.91, 1) × 1.6, angle −46/34 | (0.91, 0.94, 0.75) × 1.55, angle −48/−32 | (1, 0.76, 0.52) × 2.3, angle −34/42 |
+| Ambient | (0.50, 0.60, 0.80) × 0.62 | (0.52, 0.58, 0.76) × 0.62 | (0.60, 0.57, 0.70) × 0.62 | (0.52, 0.56, 0.70) × 0.55 | (0.56, 0.64, 0.78) × 0.58 | (0.56, 0.63, 0.55) × 0.56 | (0.42, 0.50, 0.74) × 0.60 |
+| Fog, 15 to 42 m, 0.6 | (0.15, 0.20, 0.235) | (0.135, 0.15, 0.20) | (0.10, 0.09, 0.14) | (0.085, 0.066, 0.055) | (0.225, 0.255, 0.295), density 0.68 | (0.150, 0.170, 0.115), density 0.68 | (0.165, 0.118, 0.098), density 0.64 |
 
 - Shared: filmic tonemap, shadow opacity 0.9, one shadow split, 42 m shadow distance.
 - Recipe: dark, slightly desaturated ground; enemies one step lighter; the hero lightest and in warm light. One warm accent against cold light.
@@ -161,19 +163,13 @@ or perfectly even area, does anything repeat in rows, does anything look like pl
 ## Lessons per map
 
 **Cursed Forest and heroes**
-- Helped: one recipe language for all bodies, two ground sheets mixed by noise, light around the hero, brighter material for heroes than for enemies.
-- Cost time: bald spots behind hair, gloves flickering inside sleeves, too many pale stumps, danger zones hidden by plants.
-- Next time: bake drafts first, check backs and heads from above, decide colours for the whole crowd at once.
+- Helped: one recipe language for all bodies, two ground sheets mixed by noise, light around the hero, brighter material for heroes than for enemies. Cost time: bald spots behind hair, gloves flickering inside sleeves, too many pale stumps, danger zones hidden by plants. Next time: bake drafts first, check backs and heads from above, decide colours for the whole crowd at once.
 
 **Haunted Castle**
-- Helped: shared bodies with variables (ten creatures from four parts and the skeleton), all bodies in one draft bake, the wall sheet with a strip of extras (cloth, crack, bones, carpet) for a whole map in one material.
-- Cost time: ground first far too bright and violet, wrong winding of the blocks, gargoyles invisible on stone, a woolly ghoul.
-- Next time: set light and fog before you paint the ground, start with the crowd colours, write the test entry together with the recipe.
+- Helped: shared bodies with variables (ten creatures from four parts and the skeleton), all bodies in one draft bake, the wall sheet with a strip of extras (cloth, crack, bones, carpet) for a whole map in one material. Cost time: ground first far too bright and violet, wrong winding of the blocks, gargoyles invisible on stone, a woolly ghoul. Next time: set light and fog before you paint the ground, start with the crowd colours, write the test entry together with the recipe.
 
 **Shadow Realm**
-- Helped: all bodies came from shared parts, one new part (spider); bone against dark fur, brown skin and grey steel kept the crowd apart without violet; darkness lights up danger zones by itself.
-- Cost time: ash ground first too pale and patchy, glow discs under the lanterns far too large and green, everything violet again through veil and rim light, crack cards like sticks.
-- Next time: start accents at a third of the strength you think, use the accent colour in one or two places only, look at `rage`, `rubble` and the effects of the map in the first round.
+- Helped: all bodies came from shared parts, one new part (spider); bone against dark fur, brown skin and grey steel kept the crowd apart without violet; darkness lights up danger zones by itself. Cost time: ash ground first too pale and patchy, glow discs under the lanterns far too large and green, everything violet again through veil and rim light, crack cards like sticks. Next time: start accents at a third of the strength you think, use the accent colour in one or two places only, look at `rage`, `rubble` and the effects of the map in the first round.
 
 **Forgotten Mine**
 - Helped: one golem part gave three enemies; each golem got its own rock (pale limestone, coal, iron red) that exists nowhere in the scenery; wall frames, rails and lamps from `add_rod` in one material.
@@ -190,10 +186,14 @@ or perfectly even area, does anything repeat in rows, does anything look like pl
 - Cost time: water. Many mid-size blobs of one size with hard two-tone edges are camouflage fabric, whatever they show. Cure: one wide noise (`water_size` 165 m) for few connected channels, four soft steps (land, wet mud, shallow, black), a cool sky tone in the water only, duckweed as faint specks, no outline. Also mud like sand and spore pods like candy.
 - Next time: look at the empty ground at half size first and ask "which fabric is this?"; let the liquid of a zone start at the zone radius and bulge only outwards; keep a hazard at least two steps brighter than anything harmless, give the boss its own spike early.
 
+**Desert Tombs**
+- Helped: a low red-gold sun with strong blue ambient gives long cold shadows, so the ground needs no pattern; colours nobody else on sand has (lapis, teal-black, ox blood, black, linen); walls, obelisk, trap and cover from one limestone sheet with a script cell.
+- Cost time: brown on brown. Warm light tints everything, so paint sand and stone almost grey (saturation 0.5) and blue twice as strong as you think. Low stones turned into wooden crates through a joint across the middle and a brown `damp_color`.
+- Next time: put joints of the wall sheet at 1/4 and 3/4 of its height, one block = one stone; judge a hazard in all its states with `traps`; blow sand in thin straight streaks (bent noise looks like wood grain); a killed bake leaves `render.lock` behind, remove it only if no render runs.
+
 ## Still old
 
 Delete an entry when it is done. Old recipes live in `tools/models/`, old materials are `creature.tres`, `scenery.tres` and `*_ground.tres`.
 
-- **Desert Tombs:** scarab, locust, mummy, jackal, tomb guard, sphinx golem, boss pharaoh; ruin wall, spike trap, sandstorm, obelisk, sand column, cactus, `desert_floor`, `desert_ground`.
 - **Inferno:** fire imp, flame skull, hellhound, demon brute, hell knight, infernal smith, boss hell lord; lava river, lava pool, stone bridge, basalt pillar, charred tree, `inferno_floor`, `inferno_ground`.
 - **Shared by all maps:** portal, shrine, treasure chest and lid, cursed crystals, goal ring and beam, loot beam, weapon effects in `weapon_effects.gd` (sector, lightning), danger circle colour of breakables.

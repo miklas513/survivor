@@ -78,9 +78,10 @@ Look get_masonry(vec2 uv) {
 	float worn = wrapped_cloud(uv, 6.0, 5.0);
 	float layers = wrapped_cloud(uv, 5.0, 11.0);
 	vec2 bent = uv + (vec2(wrapped_cloud(uv, 12.0, 31.0), wrapped_cloud(uv, 12.0, 37.0)) - 0.5) * 0.012;
-	float row = floor(bent.y * COURSES);
+	float course = bent.y * COURSES + 0.5;
+	float row = floor(course);
 	float shifted = bent.x * BLOCKS + mod(row, 2.0) * 0.5;
-	vec2 inside = vec2(fract(shifted), fract(bent.y * COURSES));
+	vec2 inside = vec2(fract(shifted), fract(course));
 	vec2 id = vec2(mod(floor(shifted), BLOCKS), mod(row, COURSES)) + 21.0;
 	vec2 rim = min(inside, 1.0 - inside) * METERS / vec2(BLOCKS, COURSES);
 	float corner = (rim.x + rim.y - mix(0.01, 0.16, pow(hash21(id + 5.0), 3.0))) * 0.7;

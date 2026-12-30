@@ -3,7 +3,7 @@ extends RefCounted
 const Sculpture := preload("res://tools/sculpt/sculpture.gd")
 const Surface := Sculpture.Surface
 const SIDES := Sculpture.SIDES
-const GRANITE := Color(0.40, 0.365, 0.320)
+const GRANITE := Color(0.50, 0.460, 0.400)
 const DARK := Color(0.22, 0.20, 0.185)
 const SAND := Color(0.135, 0.110, 0.085)
 const HOLLOW := Color(0.05, 0.035, 0.03)
@@ -13,7 +13,7 @@ func build(s: Sculpture) -> void:
 	s.cell = 0.026
 	s.triangles = 900
 	s.texture_size = 512
-	s.place(Transform3D(Basis.from_euler(Vector3(-0.88, 0.30, 0.34)), Vector3(0.0, 0.17, 0.0)))
+	s.place(Transform3D(Basis.from_euler(Vector3(-0.72, 0.16, 0.26)), Vector3(0.0, 0.17, 0.0)))
 	_add_face(s)
 	_add_nemes(s)
 	s.reset_place()
@@ -43,7 +43,9 @@ func _add_face(s: Sculpture) -> void:
 	s.melt(0.010)
 	s.paint(Surface.VOID, HOLLOW)
 	s.carve(func() -> void:
-		s.block(Vector3(0.34, -0.12, 0.34), Vector3(0.30, 0.34, 0.24), Vector3(18.0, 34.0, 22.0))
+		s.block(Vector3(0.40, -0.30, 0.30), Vector3(0.22, 0.24, 0.20), Vector3(18.0, 34.0, 22.0))
+		for side in SIDES:
+			s.egg(Vector3(0.160 * side, 0.085, 0.400), Vector3(0.085, 0.032, 0.060), Vector3(0.0, 0.0, 8.0 * side))
 		s.block(Vector3(0.0, -0.258, 0.400), Vector3(0.20, 0.012, 0.06))
 	)
 	s.melt(0.0)
