@@ -5,19 +5,16 @@
 [ext_resource type="PackedScene" path="res://scenes/events/goal_beacon.tscn" id="3_beacon"]
 [ext_resource type="ArrayMesh" path="res://assets/models/treasure_chest.res" id="4_model"]
 [ext_resource type="ArrayMesh" path="res://assets/models/treasure_lid.res" id="5_lid"]
-[ext_resource type="Material" path="res://assets/materials/scenery.tres" id="6_material"]
 
 [node name="TreasureChest" type="Node3D" groups=["treasure_chests"]]
 script = ExtResource("1_script")
 
 [node name="Model" type="MeshInstance3D" parent="."]
 mesh = ExtResource("4_model")
-material_override = ExtResource("6_material")
 
 [node name="Lid" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.8, -0.5)
 mesh = ExtResource("5_lid")
-material_override = ExtResource("6_material")
 
 [node name="ChargeCircle" parent="." instance=ExtResource("2_circle")]
 charge_seconds = 0.8

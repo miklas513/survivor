@@ -15,6 +15,9 @@ const WEAPONS: Array[StringName] = [
 	&"fireball", &"poison_nova", &"chain_lightning", &"orbit_blades", &"meteor_strike"
 ]
 const WEAPON_LEVELS := 4
+const ULTRAS: Array[StringName] = [
+	&"doom_meteor", &"world_orb", &"inferno_fireball", &"arcane_comet", &"legion_skull", &"glacier_shard"
+]
 const HERO_HEALTH := 9000.0
 const GOLDEN_ANGLE := 2.399963
 const SEED := 4
@@ -24,6 +27,7 @@ const RUBBLE_REACH := 9.0
 const RIFT_FRAMES := 5
 const TRAP_FRAMES := 14
 const MARK_PROGRESS := 0.65
+const CHARGED_SECONDS := 1.6
 
 var _options := {"map": DEFAULT_MAP, "at": "-3,-2", "attack": "spikes"}
 var _game: Node = null
@@ -325,3 +329,107 @@ func _shoot_preview(hero_id: String) -> void:
 	add_child(menu)
 	await _snap("preview_" + hero_id)
 	menu.free()
+
+
+func _shoot_goals(hero_id: String) -> void:
+	_start(hero_id, true)
+	_place_crowd(8, 6.5, 0.8)
+	_add_goal("portal", Vector3(-4.6, 0.0, -1.6))
+	var shrine := (load("res://scenes/events/shrine.tscn") as PackedScene).instantiate()
+	shrine.definition = load("res://data/shrines/%s.tres" % _options.get("shrine", "wisdom"))
+	_put(shrine, Vector3(0.6, 0.0, -4.4))
+	shrine.get_node("ChargeCircle").charge = CHARGED_SECONDS
+	var chest := (load("res://scenes/events/treasure_chest.tscn") as PackedScene).instantiate()
+	chest.definition = load("res://data/treasure/treasure_chest.tres")
+	_put(chest, Vector3(5.2, 0.0, -0.6))
+	for place: Vector3 in [Vector3(-1.9, 0.6, 1.4), Vector3(-2.9, 0.6, 2.6)]:
+		var crystal := (load("res://scenes/quests/cursed_crystal.tscn") as PackedScene).instantiate()
+		_put(crystal, place)
+		crystal.set_physics_process(false)
+	var loot := (load("res://scenes/equipment/loot_drop.tscn") as PackedScene).instantiate()
+	loot.icon = load("res://assets/icons/goals/goal_chest.webp")
+	loot.color = Color(0.72, 0.38, 1.0)
+	_put(loot, Vector3(2.3, 0.0, 2.6))
+	loot._item.position = Vector3.UP * loot.REST_HEIGHT
+	loot._show_light(1.0)
+	await _advance(20)
+	if _options.has("open"):
+		chest._open()
+		await _advance(18)
+	await _snap("goals_" + hero_id)
+	await _stop()
+
+
+func _add_goal(scene: String, offset: Vector3) -> Node3D:
+	var goal := (load("res://scenes/events/%s.tscn" % scene) as PackedScene).instantiate() as Node3D
+	_put(goal, offset)
+	return goal
+
+
+func _put(object: Node3D, offset: Vector3) -> void:
+	_game.add_child(object)
+	object.global_position = _hero.global_position + offset
+
+
+func _shoot_strokes(hero_id: String) -> void:
+	_start(hero_id, true)
+	_place_crowd(14, 4.0, 1.1)
+	await _advance(12)
+	var here := _hero.global_position
+	var thorns := _wear_effect("forest_crown")
+	thorns._burst()
+	var treads := _wear_effect("hell_treads")
+	for step in 4:
+		_hero.global_position = here + Vector3(1.6 + step, 0.0, 2.4)
+		treads._last_place = Vector3.INF
+		treads._lay_fire()
+	_hero.global_position = here
+	_hero.get_node("PoisonNova")._show_cloud()
+	await _advance(3)
+	var path: PackedVector3Array = [here + Vector3.UP]
+	for spot: Vector3 in [Vector3(-2.6, 0.9, -2.2), Vector3(-5.0, 0.9, -1.0), Vector3(-6.6, 0.9, 1.4)]:
+		path.append(here + spot)
+	_game.add_child(WeaponEffects.lightning(path, Color(0.62, 0.86, 1.0)))
+	_hero.get_node("SwordSlash")._show_slash(Vector3(0.9, 0.0, -0.5).normalized())
+	await _advance(2)
+	await _snap("strokes_" + hero_id)
+	await _stop()
+
+
+func _wear_effect(id: String) -> Node3D:
+	var effect := (load("res://scenes/equipment/effects/%s.tscn" % id) as PackedScene).instantiate()
+	_hero.add_child(effect)
+	return effect
+
+
+func _shoot_lunge(hero_id: String) -> void:
+	_start(hero_id, true)
+	var boss := _place("res://scenes/bosses/%s.tscn" % _map.boss_id, Vector3(2.4, 0.0, -2.6))
+	await _advance(2)
+	var body := boss.get_node("Body") as MeshInstance3D
+	for pose: float in [-1.0, 0.0, 1.0]:
+		boss.process_mode = Node.PROCESS_MODE_DISABLED
+		body.set_instance_shader_parameter(&"strike", pose)
+		await _snap("lunge_%d" % int(pose))
+	await _stop()
+
+
+func _shoot_marks(hero_id: String) -> void:
+	_start(hero_id, true)
+	_place_crowd(10, 5.0, 0.8)
+	for pet: String in ["owl", "fox", "wolf", "fairy"]:
+		var companion := (load("res://scenes/pets/%s.tscn" % pet) as PackedScene).instantiate()
+		_game.add_child(companion)
+		companion.accompany(_hero, load("res://data/pets/%s.tres" % pet), 3)
+	for hazard: Array in [["explosive_barrel", -5.4, 1.6], ["spore_pod", 5.6, 1.6]]:
+		var scene := load("res://scenes/hazards/%s.tscn" % hazard[0]) as PackedScene
+		var breakable := scene.instantiate()
+		_put(breakable, Vector3(hazard[1], 0.0, hazard[2]))
+		breakable.get_node("DangerCircle").show_progress(MARK_PROGRESS)
+	for index in ULTRAS.size():
+		var shot := (load("res://scenes/weapons/ultra/%s.tscn" % ULTRAS[index]) as PackedScene).instantiate()
+		_put(shot, Vector3(index * 1.9 - 4.7, 1.2, -4.6))
+		shot.process_mode = Node.PROCESS_MODE_DISABLED
+	await _advance(30)
+	await _snap("marks_" + hero_id)
+	await _stop()

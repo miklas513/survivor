@@ -1,42 +1,16 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/events/charge_circle.gd" id="1_script"]
+[ext_resource type="Material" path="res://assets/materials/charge_ring.tres" id="2_ring"]
 
-[sub_resource type="CylinderMesh" id="disc"]
-top_radius = 2.6
-bottom_radius = 2.6
-height = 0.02
-radial_segments = 40
-rings = 1
-
-[sub_resource type="TorusMesh" id="ring"]
-inner_radius = 2.48
-outer_radius = 2.62
-rings = 40
-ring_segments = 4
-
-[sub_resource type="StandardMaterial3D" id="fill"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(0.5, 0.8, 1, 0.4)
-
-[sub_resource type="StandardMaterial3D" id="border"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(0.5, 0.8, 1, 0.9)
+[sub_resource type="PlaneMesh" id="ground"]
+size = Vector2(5.2, 5.2)
 
 [node name="ChargeCircle" type="Node3D"]
 script = ExtResource("1_script")
 
-[node name="Fill" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.06, 0)
-scale = Vector3(0.001, 1, 0.001)
-cast_shadow = 0
-mesh = SubResource("disc")
-material_override = SubResource("fill")
-
-[node name="Border" type="MeshInstance3D" parent="."]
+[node name="Ring" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.05, 0)
 cast_shadow = 0
-mesh = SubResource("ring")
-material_override = SubResource("border")
+mesh = SubResource("ground")
+material_override = ExtResource("2_ring")

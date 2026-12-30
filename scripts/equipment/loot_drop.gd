@@ -4,7 +4,8 @@ class_name LootDrop
 signal landed
 signal collected
 
-const COLOR_PARAMETER := &"beam_color"
+const BEAM_COLOR_PARAMETER := &"beam_color"
+const RING_COLOR_PARAMETER := &"ring_color"
 const STRENGTH_PARAMETER := &"strength"
 const FALL_SECONDS := 0.7
 const REST_SECONDS := 1.2
@@ -22,15 +23,14 @@ const ICON_WIDTH := 1.5
 var _hero: Node3D = null
 
 @onready var _beam: MeshInstance3D = $Beam
-@onready var _ground_glow: Sprite3D = $GroundGlow
+@onready var _ground_ring: MeshInstance3D = $GroundRing
 @onready var _item: Node3D = $Item
 @onready var _halo: Sprite3D = $Item/Halo
 @onready var _icon: Sprite3D = $Item/Icon
 
 
 func _ready() -> void:
-	_beam.set_instance_shader_parameter(COLOR_PARAMETER, color)
-	_ground_glow.modulate = color
+	_beam.set_instance_shader_parameter(BEAM_COLOR_PARAMETER, color)
 	_halo.modulate = color
 	_icon.texture = icon
 	_icon.pixel_size = ICON_WIDTH / icon.get_width()
@@ -67,7 +67,7 @@ func _land() -> void:
 
 func _show_light(strength: float) -> void:
 	_beam.set_instance_shader_parameter(STRENGTH_PARAMETER, strength)
-	_ground_glow.modulate.a = strength
+	_ground_ring.set_instance_shader_parameter(RING_COLOR_PARAMETER, Color(color, strength))
 
 
 func _fly_to_hero() -> void:

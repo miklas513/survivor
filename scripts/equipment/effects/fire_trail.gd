@@ -1,11 +1,13 @@
 extends UniqueEffect
 
-const FLAME_COUNT := 6
+const FLAME_COUNT := 8
 const FLAME_HEIGHT := 1.7
-const FLAME_WIDTH := 0.22
+const FLAME_WIDTH := 0.17
 const FLAME_LEAN := -0.45
 const FLAME_RING_RATIO := 0.6
 const PULSE_INTERVAL := 0.25
+const FLAME_MATERIAL: ShaderMaterial = preload("res://assets/materials/flame_spikes.tres")
+const EMBER_MATERIAL: ShaderMaterial = preload("res://assets/materials/embers.tres")
 
 @export var radius: float = 1.1
 @export var spacing: float = 0.8
@@ -13,7 +15,7 @@ const PULSE_INTERVAL := 0.25
 @export var burn_damage_per_second: float = 2.5
 @export var burn_duration: float = 1.5
 @export var flame_color: Color = Color(1.0, 0.5, 0.12, 0.9)
-@export var glow_color: Color = Color(1.0, 0.25, 0.05, 0.4)
+@export var glow_color: Color = Color(1.0, 0.42, 0.06, 0.5)
 
 var _places: Dictionary[Vector3, float] = {}
 var _is_dashing: bool = false
@@ -53,9 +55,12 @@ func _lay_fire() -> void:
 	var flames := FadingEffect.new()
 	flames.mesh = _flames
 	flames.color = flame_color
+	flames.look = FLAME_MATERIAL
 	flames.rotation.y = randf() * TAU
 	_show(flames, _area(radius) * FLAME_RING_RATIO)
-	_show(WeaponEffects.sector(0.0, FULL_CIRCLE, glow_color), _area(radius))
+	var embers := WeaponEffects.sector(0.0, FULL_CIRCLE, glow_color)
+	embers.look = EMBER_MATERIAL
+	_show(embers, _area(radius))
 
 
 func _show(effect: FadingEffect, size: float) -> void:

@@ -16,6 +16,9 @@ uniform vec3 sky_color : source_color = vec3(0.62, 0.72, 0.92);
 instance uniform vec4 tint : source_color = vec4(1.0);
 instance uniform float flash = 0.0;
 instance uniform float bare_head = 0.0;
+instance uniform float strike = 0.0;
+uniform float strike_angle = 0.0;
+uniform vec2 strike_height = vec2(1.0, 3.2);
 
 varying vec2 atlas;
 varying mat3 pose;
@@ -63,10 +66,13 @@ void vertex() {
 	VERTEX = bend * (VERTEX - knee) + knee;
 	VERTEX = swing * (VERTEX - hip) + hip;
 	VERTEX.y += step_data.x * bob_height * abs(cos(walk_phase));
+	float reach = smoothstep(strike_height.x, strike_height.y, VERTEX.y);
+	mat3 lunge = around_side_axis(strike * strike_angle * reach * (1.0 + 0.25 * sin(VERTEX.x * 4.0 + 1.0)));
+	VERTEX = lunge * (VERTEX - vec3(0.0, strike_height.x, 0.0)) + vec3(0.0, strike_height.x, 0.0);
 	if (bare_head > 0.5 && CUSTOM0.w < -0.5) {
 		VERTEX = vec3(0.0);
 	}
-	mat3 turn = swing * bend;
+	mat3 turn = lunge * swing * bend;
 	NORMAL = turn * NORMAL;
 	pose = mat3(VIEW_MATRIX) * MODEL_NORMAL_MATRIX * turn;
 	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;

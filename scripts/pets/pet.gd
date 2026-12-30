@@ -14,6 +14,7 @@ const BREATHS_PER_SECOND := 0.7
 const BREATH_DEPTH := 0.035
 const LOOK_AROUND_SPEED := 0.6
 const LOOK_AROUND_ANGLE := 0.35
+const RING_COLOR_PARAMETER := &"ring_color"
 
 @export var run_speed: float = 8.0
 @export var follow_distance: float = 2.0
@@ -32,9 +33,7 @@ var _idle_time: float = 0.0
 
 
 func _ready() -> void:
-	var ring_material := _ring.material_override.duplicate() as StandardMaterial3D
-	ring_material.albedo_color = ring_color
-	_ring.material_override = ring_material
+	_ring.set_instance_shader_parameter(RING_COLOR_PARAMETER, ring_color)
 
 
 func accompany(new_hero: Node3D, pet_definition: PetDefinition, pet_level: int) -> void:

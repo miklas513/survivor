@@ -6,6 +6,7 @@ const RAY_WIDTH := 0.07
 const RAY_LEAN := 0.35
 const GROW_FROM := 0.5
 const SHOW_SECONDS := 0.9
+const FLAME_MATERIAL: ShaderMaterial = preload("res://assets/materials/flame_spikes.tres")
 
 @export var revival_health: float = 35.0
 @export var radius: float = 5.0
@@ -27,6 +28,7 @@ func _shine() -> void:
 	var rays := FadingEffect.new()
 	rays.mesh = _rays
 	rays.color = ray_color
+	rays.look = FLAME_MATERIAL
 	_show(rays)
 	_show(WeaponEffects.sector(0.0, FULL_CIRCLE, glow_color))
 

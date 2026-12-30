@@ -8,6 +8,11 @@ const HOLLOW := Color(0.02, 0.02, 0.03)
 const HAIR := Color(0.10, 0.12, 0.16)
 const SHOULDER := 1.12
 const CROWN := 7
+const SLABS: Array[Vector3] = [
+	Vector3(0.21, 0.74, -0.34), Vector3(-0.22, 0.73, -0.44), Vector3(0.25, 0.62, -0.52), Vector3(-0.26, 0.60, -0.28),
+	Vector3(0.17, 0.72, -0.60), Vector3(-0.17, 0.68, -0.66), Vector3(0.26, 0.55, -0.30), Vector3(-0.24, 0.52, -0.54),
+	Vector3(0.13, 0.62, 0.08), Vector3(-0.13, 0.62, 0.10),
+]
 
 
 func _init() -> void:
@@ -23,6 +28,7 @@ func _init() -> void:
 func build(s: Sculpture) -> void:
 	super(s)
 	s.texture_size = 512
+	_add_broken_shell(s)
 	_add_body_of_queen(s)
 	_add_head(s)
 	for side in SIDES:
@@ -38,6 +44,33 @@ func add_back(s: Sculpture) -> void:
 		[Vector3(0.12, 0.72, -0.58), Vector3(0.20, 0.42, -0.30), 0.115, false],
 	]:
 		Mineral.add_growth(s, shard[0], shard[1], shard[2], SHARD, joint, 2, shard[3])
+
+
+func _add_leg(s: Sculpture, pair: int, side: float) -> void:
+	super(s, pair, side)
+	var turn := 1.0 if pair % 2 == 0 else -1.0
+	var ahead: float = [0.95, 0.35, -0.35, -0.95][pair]
+	var out := Vector3(cos(ahead) * side, 0.0, sin(ahead))
+	var knee := Vector3(0.0, HIP_HEIGHT + 0.36, 0.10) + out * 0.50
+	s.swing_from(HIP_HEIGHT, LEG_SWING * side * turn)
+	s.paint(Surface.CRAG, shell.lightened(0.10))
+	s.boulder(knee - out * 0.10 - Vector3.UP * 0.02, Vector3(0.115, 0.075, 0.130), Vector3(20.0 * pair, 60.0 * ahead, 30.0 * side))
+	s.paint(Surface.MINERAL, SHARD.darkened(0.12 * pair))
+	s.spar(knee - Vector3.UP * 0.03, knee + Vector3.UP * (0.20 + 0.05 * (pair % 2)) + out * 0.09, 0.070, 0.056, 0.4, pair == 1)
+	s.spar(knee + out * 0.10 - Vector3.UP * 0.14, knee + out * 0.24 - Vector3.UP * 0.02, 0.050, 0.040, 0.4, pair == 2)
+	s.stop_moving()
+
+
+func _add_broken_shell(s: Sculpture) -> void:
+	for slab in SLABS.size():
+		var place: Vector3 = SLABS[slab]
+		var out := (place - Vector3(0.0, 0.58, -0.40)).normalized()
+		s.paint(Surface.CRAG, shell.lightened(0.16) if slab % 3 == 0 else shell)
+		s.boulder(place, Vector3(0.200, 0.075, 0.175) * (1.0 - 0.06 * (slab % 4)), Vector3(rad_to_deg(atan2(out.z, out.y)) * 0.8, 37.0 * slab, -rad_to_deg(asin(out.x)) * 0.8))
+		if slab % 2 == 1:
+			s.paint(Surface.MINERAL, SHARD.darkened(0.08 * (slab % 3)))
+			var root := place + out * 0.02 + Vector3(0.05, 0.0, 0.06 * (1.0 if slab % 4 == 1 else -1.0))
+			s.spar(root - out * 0.05, root + out * (0.12 + 0.03 * (slab % 3)), 0.075, 0.060, 0.4, slab % 4 == 3)
 
 
 func _add_body_of_queen(s: Sculpture) -> void:

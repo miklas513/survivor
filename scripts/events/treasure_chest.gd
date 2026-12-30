@@ -6,7 +6,7 @@ signal opened
 const LID_OPEN_ANGLE := deg_to_rad(-110.0)
 const OPENING_SECONDS := 0.5
 const REMAIN_SECONDS := 1.5
-const GUARDED_COLOR := Color(1.0, 0.3, 0.2)
+const GUARDED_COLOR := Color(0.60, 0.58, 0.55)
 
 var definition: TreasureDefinition
 

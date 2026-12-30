@@ -448,19 +448,15 @@ its stats and start weapon. A hero whose goal is open shows only „???“ and t
 
 ## Creature models
 
-Creatures that are not sculpted yet are self-made low-poly models with one mesh, one surface and one shared material, so each costs one
-draw call plus its shadow.
+Every creature is one mesh with one surface and one material, so it costs one draw call plus its shadow. How they are built: "Sculpted models".
 
-- Recipes live in `tools/models/<name>_model.gd` and use `tools/models/low_poly_builder.gd`. After changing one,
-  run `godot --headless --path . -s res://tools/build_models.gd`; it writes `assets/models/<name>.res`. Commit both.
 - Models stand on `y = 0` and look along `+Z`. Vertex alpha 0 makes a part glow. `UV2` holds the swing amplitude and
   pivot height of a limb, `UV.x` marks parts that bob with each step, `UV.y` is the flap amplitude of a wing.
 - `Body` of the player, every enemy and the Forest King is a `CreatureBody` (`scripts/visuals/creature_body.gd`): `start_flash()`, `stop_flash()`,
   `is_flashing()`, `walk(distance)` and `stand_still(delta)`. It sets the shader's instance parameters, so the material is never duplicated.
   `stride_radians_per_meter` sets the step length; larger creatures use smaller values.
-- `assets/materials/creature.tres` is only for built models. Godot primitives lack the swing data and would be drawn
-  distorted. Headless tests cannot detect this, so check a new model in the real renderer.
-- `scenery.tres` shows the vertex colours of built models; only shrine and treasure chest still use it, `creature.tres` only the portal.
+- `AttackMotion` (`scripts/visuals/attack_motion.gd`, a child of the boss) rears `body` back during a telegraph and thrusts it forward when the attack lands.
+  It only sets the instance parameter `strike`; damage and timing stay in `boss.gd`. A recipe allows it with `strike_angle` in `get_look()`. Only the Hydra uses it.
 
 ### Sculpted models (heroes, gear, pets, projectiles, creatures of the finished maps)
 
@@ -516,7 +512,8 @@ All weapons extend `AutoWeapon` (`definition`, `unlock()`, `is_unlocked()`, `upg
 damage, critical hits, attack interval). Weapons that fire on a timer extend `CooldownWeapon` and implement
 `_attack() -> bool` (false = no target, try again soon). A critical hit deals double damage. Every enemy in group
 `enemies` needs `take_damage`, `apply_burn`, `apply_poison` and `apply_chill`; burn and poison use `DamageOverTime` and add up.
-Short visuals come from `WeaponEffects` (`blast`, `sector`, `lightning`) as self-freeing `FadingEffect` nodes.
+Short visuals come from `WeaponEffects` (`blast`, `sector`, `lightning`) as self-freeing `FadingEffect` nodes. Every `FadingEffect` needs a `look`:
+a material whose shader has `color` and `age` (0 to 1). `sector` ends exactly at its radius, so give it the radius that is really hit.
 An effect with a `look` (a `ShaderMaterial` with `color` and `age`, such as `blast.tres`) burns out through `age` instead of fading its alpha.
 
 | Weapon | Script | Behaviour (level 1) |

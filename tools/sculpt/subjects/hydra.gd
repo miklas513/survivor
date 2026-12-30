@@ -47,7 +47,7 @@ func build(s: Sculpture) -> void:
 
 
 func get_look() -> Dictionary:
-	return {"brightness": 1.75, "rim_strength": 1.0, "rim_color": Color(0.72, 0.78, 0.56), "eye_glow": 2.0}
+	return {"brightness": 1.75, "rim_strength": 1.0, "rim_color": Color(0.72, 0.78, 0.56), "eye_glow": 2.0, "strike_angle": 0.45}
 
 
 func _add_body(s: Sculpture) -> void:

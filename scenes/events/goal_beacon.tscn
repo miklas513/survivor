@@ -1,15 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/events/goal_beacon.gd" id="1_script"]
-[ext_resource type="Shader" path="res://assets/materials/goal_beam.gdshader" id="2_beam"]
-[ext_resource type="Shader" path="res://assets/materials/goal_ring.gdshader" id="3_ring"]
+[ext_resource type="Material" path="res://assets/materials/goal_beam.tres" id="2_beam"]
+[ext_resource type="Material" path="res://assets/materials/goal_ring.tres" id="3_ring"]
 [ext_resource type="Texture2D" path="res://assets/icons/goals/goal_badge.webp" id="4_badge"]
-
-[sub_resource type="ShaderMaterial" id="beam_material"]
-shader = ExtResource("2_beam")
-
-[sub_resource type="ShaderMaterial" id="ring_material"]
-shader = ExtResource("3_ring")
 
 [sub_resource type="CylinderMesh" id="beam"]
 top_radius = 0.7
@@ -30,13 +24,13 @@ script = ExtResource("1_script")
 position = Vector3(0, 8, 0)
 cast_shadow = 0
 mesh = SubResource("beam")
-material_override = SubResource("beam_material")
+material_override = ExtResource("2_beam")
 
 [node name="Ring" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.04, 0)
 cast_shadow = 0
 mesh = SubResource("ring")
-material_override = SubResource("ring_material")
+material_override = ExtResource("3_ring")
 
 [node name="Badge" type="Sprite3D" parent="."]
 position = Vector3(0, 4.2, 0)

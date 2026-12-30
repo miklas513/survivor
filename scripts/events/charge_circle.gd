@@ -4,7 +4,8 @@ class_name ChargeCircle
 signal charged
 
 const DECAY_FACTOR := 0.5
-const MIN_FILL := 0.001
+const COLOR_PARAMETER := &"ring_color"
+const PROGRESS_PARAMETER := &"progress"
 
 @export var radius: float = 2.6
 @export var charge_seconds: float = 3.0
@@ -12,7 +13,7 @@ const MIN_FILL := 0.001
 var charge: float = 0.0
 var _finished: bool = false
 
-@onready var _fill: Node3D = $Fill
+@onready var _ring: MeshInstance3D = $Ring
 
 
 func _physics_process(delta: float) -> void:
@@ -22,19 +23,15 @@ func _physics_process(delta: float) -> void:
 		charge += delta
 	else:
 		charge = maxf(0.0, charge - delta * DECAY_FACTOR)
-	var share := clampf(charge / charge_seconds, MIN_FILL, 1.0)
-	_fill.scale = Vector3(share, 1.0, share)
+	var share := clampf(charge / charge_seconds, 0.0, 1.0)
+	_ring.set_instance_shader_parameter(PROGRESS_PARAMETER, share)
 	if charge >= charge_seconds:
 		_finished = true
 		charged.emit()
 
 
 func set_color(color: Color) -> void:
-	for ring: MeshInstance3D in [$Fill, $Border]:
-		var material := ring.material_override.duplicate() as StandardMaterial3D
-		material.albedo_color = Color(color, material.albedo_color.a)
-		material.emission = color
-		ring.material_override = material
+	_ring.set_instance_shader_parameter(COLOR_PARAMETER, color)
 
 
 func _is_hero_inside() -> bool:

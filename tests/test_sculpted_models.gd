@@ -117,6 +117,10 @@ const SCENERY_BUDGETS: Dictionary[String, int] = {
 	"res://scenes/game/lava_pool.tscn": 1250,
 	"res://scenes/game/stone_bridge.tscn": 700,
 	"res://scenes/game/siege_remains.tscn": 1050,
+	"res://scenes/events/portal.tscn": 1900,
+	"res://scenes/events/shrine.tscn": 1900,
+	"res://scenes/events/treasure_chest.tscn": 1500,
+	"res://scenes/quests/cursed_crystal.tscn": 420,
 }
 const COVER_PATTERNS: Array[String] = [
 	"res://assets/models/ground_cover_%d.res",
@@ -151,6 +155,10 @@ const TRAP_BLAST := 1.8
 const RIVER_SCENE := "res://scenes/hazards/lava_river.tscn"
 const LAVA_HALF_WIDTH := "const float LAVA_HALF_WIDTH = "
 const HIGHEST_BANK := 0.6
+const CHARGE_SCENE := "res://scenes/events/charge_circle.tscn"
+const HYDRA_SCENE := "res://scenes/bosses/hydra.tscn"
+const WIND_UP_SECONDS := 0.2
+const CLEAR_POSE := 0.5
 
 var _failures: Array[String] = []
 
@@ -173,6 +181,9 @@ func _ready() -> void:
 			_check_ground_cover(pattern % variant)
 	_check_spike_trap()
 	_check_lava_river()
+	_check_charge_circle()
+	_check_sector_reach()
+	await _check_hydra_strikes()
 	_finish()
 
 
@@ -386,6 +397,39 @@ func _check_lava_river() -> void:
 	var bank := river.get_node("Bank") as MeshInstance3D
 	_expect(bank.mesh.get_aabb().end.y < HIGHEST_BANK, "the bank stones hide nobody")
 	river.free()
+
+
+func _check_charge_circle() -> void:
+	var circle := (load(CHARGE_SCENE) as PackedScene).instantiate() as ChargeCircle
+	var plane := (circle.get_node("Ring") as MeshInstance3D).mesh as PlaneMesh
+	_expect(
+		is_equal_approx(plane.size.x, circle.radius * 2.0), "the drawn circle ends where it charges"
+	)
+	circle.free()
+
+
+func _check_sector_reach() -> void:
+	for arc: float in [90.0, WeaponEffects.FULL_CIRCLE]:
+		var effect := WeaponEffects.sector(0.5, arc, Color.WHITE)
+		var room := effect.mesh.get_aabb()
+		_expect(is_equal_approx(room.position.z, -1.0), "a sector of %d reaches its radius" % arc)
+		effect.free()
+
+
+func _check_hydra_strikes() -> void:
+	var hydra := (load(HYDRA_SCENE) as PackedScene).instantiate()
+	add_child(hydra)
+	hydra.set_physics_process(false)
+	var body := hydra.get_node("Body") as MeshInstance3D
+	hydra.emit_signal("attack_telegraphed", &"rain", WIND_UP_SECONDS)
+	await get_tree().create_timer(WIND_UP_SECONDS).timeout
+	var wound_up: float = body.get_instance_shader_parameter(AttackMotion.STRIKE_PARAMETER)
+	_expect(wound_up < -CLEAR_POSE, "the hydra rears back before an attack")
+	hydra.emit_signal("attack_started", &"rain")
+	await get_tree().create_timer(AttackMotion.THRUST_SECONDS).timeout
+	var thrust: float = body.get_instance_shader_parameter(AttackMotion.STRIKE_PARAMETER)
+	_expect(thrust > CLEAR_POSE, "the hydra thrusts its heads when the attack lands")
+	hydra.free()
 
 
 func _count_triangles(mesh: Mesh) -> int:
