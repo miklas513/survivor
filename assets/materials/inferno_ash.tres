@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/wind_snow.gdshader" id="1_shader"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/color = Color(0.42, 0.40, 0.40, 1)
+shader_parameter/wind = Vector3(1.6, -0.45, -0.5)
+shader_parameter/room = Vector3(34, 4.5, 28)
+shader_parameter/streak = 0.04
+shader_parameter/strength = 0.42

@@ -39,6 +39,12 @@ const SHEETS := {
 	"castle_form": ["castle_ground", 2, Vector2i(1024, 1024)],
 	"castle_stone": ["castle_stone", 0, Vector2i(1024, 1024)],
 	"castle_stone_form": ["castle_stone", 1, Vector2i(1024, 1024)],
+	"inferno_basalt": ["inferno_ground", 0, Vector2i(1024, 1024)],
+	"inferno_ash": ["inferno_ground", 1, Vector2i(1024, 1024)],
+	"inferno_form": ["inferno_ground", 2, Vector2i(1024, 1024)],
+	"inferno_lava": ["inferno_lava", 0, Vector2i(1024, 1024)],
+	"inferno_debris": ["inferno_debris", 0, Vector2i(1024, 1024)],
+	"inferno_debris_form": ["inferno_debris", 1, Vector2i(1024, 1024)],
 	"forest_plants": ["forest_plants", 0, Vector2i(1024, 512)],
 }
 

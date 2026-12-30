@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/creature_sculpted.gdshader" id="1_j46bq"]
+[ext_resource type="Texture2D" path="res://assets/models/sculpted/hell_stake_color.webp" id="2_wlncq"]
+[ext_resource type="Texture2D" path="res://assets/models/sculpted/hell_stake_form.webp" id="3_3wcow"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_j46bq")
+shader_parameter/bob_height = null
+shader_parameter/flaps_per_stride = null
+shader_parameter/color_map = ExtResource("2_wlncq")
+shader_parameter/form_map = ExtResource("3_3wcow")
+shader_parameter/brightness = 1.8
+shader_parameter/flash_glow = null
+shader_parameter/eye_glow = 1.5
+shader_parameter/rim_color = Color(1, 0.66, 0.4, 1)
+shader_parameter/rim_strength = 0.9
+shader_parameter/hero_glow = null
+shader_parameter/sky_color = null

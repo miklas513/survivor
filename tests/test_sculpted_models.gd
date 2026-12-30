@@ -40,6 +40,12 @@ const CREATURE_BUDGETS: Dictionary[String, int] = {
 	"res://scenes/enemies/jackal.tscn": 1350,
 	"res://scenes/enemies/tomb_guard.tscn": 1800,
 	"res://scenes/enemies/sphinx_golem.tscn": 2400,
+	"res://scenes/enemies/fire_imp.tscn": 1300,
+	"res://scenes/enemies/flame_skull.tscn": 1350,
+	"res://scenes/enemies/hellhound.tscn": 1450,
+	"res://scenes/enemies/demon_brute.tscn": 1550,
+	"res://scenes/enemies/hell_knight.tscn": 1900,
+	"res://scenes/enemies/infernal_smith.tscn": 2400,
 	"res://scenes/bosses/forest_king.tscn": 3300,
 	"res://scenes/bosses/vampire_count.tscn": 3300,
 	"res://scenes/bosses/shadow_lord.tscn": 3300,
@@ -47,6 +53,7 @@ const CREATURE_BUDGETS: Dictionary[String, int] = {
 	"res://scenes/bosses/frost_dragon.tscn": 3300,
 	"res://scenes/bosses/hydra.tscn": 3300,
 	"res://scenes/bosses/pharaoh.tscn": 3300,
+	"res://scenes/bosses/hell_lord.tscn": 4600,
 }
 const PETS: Array[String] = ["fox", "wolf", "owl", "fairy"]
 const PET_PATTERN := "res://scenes/pets/%s.tscn"
@@ -105,6 +112,11 @@ const SCENERY_BUDGETS: Dictionary[String, int] = {
 	"res://scenes/game/cactus.tscn": 1150,
 	"res://scenes/game/buried_statue.tscn": 950,
 	"res://scenes/hazards/spike_trap.tscn": 450,
+	"res://scenes/game/basalt_pillar.tscn": 1300,
+	"res://scenes/game/charred_tree.tscn": 950,
+	"res://scenes/game/lava_pool.tscn": 1250,
+	"res://scenes/game/stone_bridge.tscn": 700,
+	"res://scenes/game/siege_remains.tscn": 1050,
 }
 const COVER_PATTERNS: Array[String] = [
 	"res://assets/models/ground_cover_%d.res",
@@ -113,7 +125,8 @@ const COVER_PATTERNS: Array[String] = [
 	"res://assets/models/mine_floor_%d.res",
 	"res://assets/models/ice_floor_%d.res",
 	"res://assets/models/swamp_floor_%d.res",
-	"res://assets/models/desert_floor_%d.res"
+	"res://assets/models/desert_floor_%d.res",
+	"res://assets/models/inferno_floor_%d.res"
 ]
 const COVER_VARIANTS := 4
 const COVER_BUDGET := 1550
@@ -129,11 +142,15 @@ const LOW_BEASTS: Array[String] = [
 	"res://scenes/enemies/toad.tscn",
 	"res://scenes/enemies/bog_spider.tscn",
 	"res://scenes/enemies/scarab.tscn",
-	"res://scenes/enemies/jackal.tscn"
+	"res://scenes/enemies/jackal.tscn",
+	"res://scenes/enemies/hellhound.tscn"
 ]
 const LOW_BEAST_SHARE := 0.6
 const TRAP_SCENE := "res://scenes/hazards/spike_trap.tscn"
 const TRAP_BLAST := 1.8
+const RIVER_SCENE := "res://scenes/hazards/lava_river.tscn"
+const LAVA_HALF_WIDTH := "const float LAVA_HALF_WIDTH = "
+const HIGHEST_BANK := 0.6
 
 var _failures: Array[String] = []
 
@@ -155,6 +172,7 @@ func _ready() -> void:
 		for variant in range(1, COVER_VARIANTS + 1):
 			_check_ground_cover(pattern % variant)
 	_check_spike_trap()
+	_check_lava_river()
 	_finish()
 
 
@@ -349,6 +367,25 @@ func _check_spike_trap() -> void:
 		"the plate of a spike trap covers the ground it hurts on"
 	)
 	trap.free()
+
+
+func _check_lava_river() -> void:
+	var river := (load(RIVER_SCENE) as PackedScene).instantiate() as MeshInstance3D
+	var plane := river.mesh as PlaneMesh
+	var shader := (plane.material as ShaderMaterial).shader.code
+	var half_width := shader.get_slice(LAVA_HALF_WIDTH, 1).get_slice(";", 0).to_float()
+	var burn := river.get_node("Burn")
+	var solid := river.get_node("Solid/CollisionShape3D") as CollisionShape3D
+	var block := (solid.shape as BoxShape3D).size
+	_expect(half_width >= burn.radius, "the lava is never narrower than the ground it burns on")
+	_expect(half_width * 2.0 >= block.z, "ground enemies stop at the lava, not before it")
+	_expect(
+		plane.size.x >= (burn.half_length + burn.radius) * 2.0,
+		"the lava is never shorter than the ground it burns on"
+	)
+	var bank := river.get_node("Bank") as MeshInstance3D
+	_expect(bank.mesh.get_aabb().end.y < HIGHEST_BANK, "the bank stones hide nobody")
+	river.free()
 
 
 func _count_triangles(mesh: Mesh) -> int:

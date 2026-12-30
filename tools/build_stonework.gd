@@ -3,8 +3,8 @@ extends SceneTree
 const StoneBuilder := preload("res://tools/models/stone_builder.gd")
 const RECIPE_PATTERN := "res://tools/models/%s_model.gd"
 const OUTPUT_PATTERN := "res://assets/models/%s.res"
-const PIECES: Array[String] = ["castle_wall", "cracked_wall", "mine_wall", "ruin_wall", "obelisk", "spike_plate", "spikes"]
-const COVERS := {"castle_cover": "castle_floor", "shadow_cover": "shadow_floor", "mine_cover": "mine_floor", "ice_cover": "ice_floor", "swamp_cover": "swamp_floor", "desert_cover": "desert_floor"}
+const PIECES: Array[String] = ["castle_wall", "cracked_wall", "mine_wall", "ruin_wall", "stone_bridge", "lava_bank", "obelisk", "spike_plate", "spikes"]
+const COVERS := {"castle_cover": "castle_floor", "shadow_cover": "shadow_floor", "mine_cover": "mine_floor", "ice_cover": "ice_floor", "swamp_cover": "swamp_floor", "desert_cover": "desert_floor", "inferno_cover": "inferno_floor"}
 const COVER_VARIANTS := 4
 
 
