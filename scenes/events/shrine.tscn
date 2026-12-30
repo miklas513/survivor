@@ -3,30 +3,18 @@
 [ext_resource type="Script" path="res://scripts/events/shrine.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/events/charge_circle.tscn" id="2_circle"]
 [ext_resource type="ArrayMesh" path="res://assets/models/shrine.res" id="3_model"]
-[ext_resource type="Material" path="res://assets/materials/scenery.tres" id="4_material"]
+[ext_resource type="ArrayMesh" path="res://assets/models/shrine_gem.res" id="4_gem"]
 [ext_resource type="PackedScene" path="res://scenes/events/goal_beacon.tscn" id="5_beacon"]
-
-[sub_resource type="SphereMesh" id="gem"]
-radius = 0.3
-height = 0.9
-radial_segments = 6
-rings = 1
-
-[sub_resource type="StandardMaterial3D" id="gem_material"]
-emission_enabled = true
-emission_energy_multiplier = 0.8
 
 [node name="Shrine" type="Node3D" groups=["shrines"]]
 script = ExtResource("1_script")
 
 [node name="Model" type="MeshInstance3D" parent="."]
 mesh = ExtResource("3_model")
-material_override = ExtResource("4_material")
 
 [node name="Gem" type="MeshInstance3D" parent="."]
 position = Vector3(0, 1.9, 0)
-mesh = SubResource("gem")
-material_override = SubResource("gem_material")
+mesh = ExtResource("4_gem")
 
 [node name="ChargeCircle" parent="." instance=ExtResource("2_circle")]
 

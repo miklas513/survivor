@@ -31,6 +31,7 @@ const int MINERAL = 17;
 const int MEMBRANE = 18;
 const int SNOW = 19;
 const int FROSTED = 20;
+const int FIRE = 21;
 
 struct Piece {
 	vec3 center;

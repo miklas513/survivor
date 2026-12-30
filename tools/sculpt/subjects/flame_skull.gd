@@ -7,18 +7,20 @@ const BONE := Color(0.70, 0.63, 0.48)
 const OLD_BONE := Color(0.42, 0.35, 0.26)
 const HORN := Color(0.17, 0.14, 0.13)
 const HOLLOW := Color(0.015, 0.018, 0.030)
-const SULPHUR := Color(0.025, 0.080, 0.30)
+const FIRE := Color(0.36, 0.46, 0.57)
 const PALE_FIRE := Color(0.075, 0.23, 0.52)
 const MIDDLE := Vector3(0.0, 1.20, 0.05)
 const FLIGHT_HEIGHT := 1.2
 const FLAP := 0.34
-const TONGUES := 6
+const SWAY := 0.12
+const STILL_SHARE := 0.2
+const TONGUES := 9
 const VERTEBRAE := 5
 
 
 func build(s: Sculpture) -> void:
 	s.cell = 0.0125
-	s.triangles = 1300
+	s.triangles = 1340
 	s.bob_with_steps()
 	_add_skull(s)
 	_add_jaw(s)
@@ -92,13 +94,28 @@ func _add_spine(s: Sculpture) -> void:
 
 
 func _add_flames(s: Sculpture) -> void:
-	s.flap_from(FLIGHT_HEIGHT, FLAP)
-	s.melt(0.008)
 	for tongue in TONGUES:
 		var share := tongue / float(TONGUES - 1) - 0.5
-		var root := MIDDLE + Vector3(share * 0.40, 0.190 - absf(share) * 0.26, -0.110 - 0.060 * (tongue % 3))
-		var tall := 0.44 - absf(share) * 0.34 + 0.13 * (tongue % 2)
-		s.paint(Surface.GLOW, PALE_FIRE if tongue % 2 == 1 else SULPHUR)
-		s.path([root, root + Vector3(share * 0.24, tall * 0.36, -0.080), root + Vector3(share * 0.22, tall * 0.74, -0.190), root + Vector3(share * 0.10, tall * 1.12, -0.300)], [0.090, 0.080, 0.044, 0.010])
+		var is_tall := tongue % 2 == 0
+		s.stop_moving()
+		if absf(share) < STILL_SHARE:
+			s.swing_from(FLIGHT_HEIGHT, SWAY)
+		else:
+			s.flap_from(FLIGHT_HEIGHT, FLAP)
+		var root := MIDDLE + Vector3(share * 0.42, 0.170 - absf(share) * 0.30, -0.080 - 0.055 * (tongue % 3))
+		var tall := (0.50 if is_tall else 0.30) - absf(share) * 0.30 + 0.06 * sin(tongue * 2.7)
+		var sway := 0.055 * sin(tongue * 2.1 + 0.6)
+		var line: Array[Vector3] = [
+			root,
+			root + Vector3(share * 0.26 + sway, tall * 0.34, -0.060),
+			root + Vector3(share * 0.44 - sway, tall * 0.70, -0.170),
+			root + Vector3(share * 0.52 + sway * 1.8, tall * 1.15, -0.360),
+		]
+		var girth := 1.0 if is_tall else 0.72
+		var wide: Array[float] = [0.066 * girth, 0.054 * girth, 0.027 * girth, 0.003]
+		s.melt(0.006)
+		for step in line.size() - 1:
+			s.paint(Surface.FIRE, FIRE, 1.0 - 0.36 * step)
+			s.limb(line[step], line[step + 1], wide[step], wide[step + 1], 0.75)
 	s.melt(0.0)
 	s.stop_moving()

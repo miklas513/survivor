@@ -4,43 +4,13 @@
 [ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="2_body"]
 [ext_resource type="ArrayMesh" path="res://assets/models/pet_owl.res" id="4_model"]
 [ext_resource type="Material" path="res://assets/materials/pet_ring.tres" id="5_ring"]
+[ext_resource type="Material" path="res://assets/materials/hunter_mark.tres" id="6_mark"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ring"]
 size = Vector2(1.4, 1.4)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_mark"]
 size = Vector2(2.3, 2.3)
-
-[sub_resource type="Gradient" id="Gradient_mark"]
-interpolation_mode = 2
-offsets = PackedFloat32Array(0, 0.72, 0.8, 0.88, 1)
-colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.1, 1, 1, 1, 1, 1, 1, 1, 0.9, 1, 1, 1, 0)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture_mark"]
-gradient = SubResource("Gradient_mark")
-width = 128
-height = 128
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 0.5)
-
-[sub_resource type="StandardMaterial3D" id="Material_mark"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(1, 0.55, 0.1, 0.95)
-albedo_texture = SubResource("GradientTexture_mark")
-
-[sub_resource type="StandardMaterial3D" id="Material_arrow"]
-shading_mode = 0
-albedo_color = Color(1, 0.6, 0.12, 1)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_arrow"]
-material = SubResource("Material_arrow")
-top_radius = 0.0
-bottom_radius = 0.16
-height = 0.42
-radial_segments = 4
-rings = 1
 
 [node name="Owl" type="Node3D"]
 script = ExtResource("1_script")
@@ -68,22 +38,5 @@ visible = false
 [node name="Ring" type="MeshInstance3D" parent="Mark"]
 cast_shadow = 0
 mesh = SubResource("PlaneMesh_mark")
-material_override = SubResource("Material_mark")
-
-[node name="ArrowA" type="MeshInstance3D" parent="Mark"]
-position = Vector3(1.25, 0.1, 0)
-rotation_degrees = Vector3(0, 0, 90)
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_arrow")
-
-[node name="ArrowB" type="MeshInstance3D" parent="Mark"]
-position = Vector3(-0.625, 0.1, 1.0825)
-rotation_degrees = Vector3(0, -120, 90)
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_arrow")
-
-[node name="ArrowC" type="MeshInstance3D" parent="Mark"]
-position = Vector3(-0.625, 0.1, -1.0825)
-rotation_degrees = Vector3(0, 120, 90)
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_arrow")
+material_override = ExtResource("6_mark")
+instance_shader_parameters/ring_color = Color(0.72, 0.9, 1, 1)

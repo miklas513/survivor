@@ -7,6 +7,7 @@ const THORN_LEAN := 0.18
 const RING_INNER_RATIO := 0.35
 const GROW_FROM := 0.75
 const SHOW_SECONDS := 0.55
+const THORN_MATERIAL: ShaderMaterial = preload("res://assets/materials/thorn_spikes.tres")
 
 @export var radius: float = 3.2
 @export var damage: float = 3.5
@@ -34,6 +35,7 @@ func _burst() -> void:
 	var thorns := FadingEffect.new()
 	thorns.mesh = _thorns
 	thorns.color = thorn_color
+	thorns.look = THORN_MATERIAL
 	_show(thorns)
 	_show(WeaponEffects.sector(RING_INNER_RATIO, FULL_CIRCLE, ground_color))
 

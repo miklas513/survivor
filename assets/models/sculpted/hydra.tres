@@ -18,3 +18,5 @@ shader_parameter/rim_color = Color(0.72, 0.78, 0.56, 1)
 shader_parameter/rim_strength = 1.0
 shader_parameter/hero_glow = null
 shader_parameter/sky_color = null
+shader_parameter/strike_angle = 0.45
+shader_parameter/strike_height = null

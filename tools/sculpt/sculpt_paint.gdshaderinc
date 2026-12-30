@@ -1,6 +1,7 @@
 uniform float grain_scale = 2.6;
 
 const float SCALE_WIDTH = 0.150;
+const float FIRE_COOLING = 0.34;
 const vec3 SNOW_COLOR = vec3(0.190, 0.212, 0.240);
 
 float get_strand_noise(vec3 q, float fineness, float seed) {
@@ -94,6 +95,8 @@ float relief(vec3 p, Piece piece) {
 		height = cloud(s * 11.0) * 0.028 + grain(s * 40.0) * 0.006;
 	} else if (piece.surface == FLAME) {
 		height = cloud(s * vec3(9.0, 9.0, 5.0)) * 0.02;
+	} else if (piece.surface == FIRE) {
+		return cloud(s * vec3(9.0, 3.0, 9.0) + seed) * 0.016;
 	} else if (piece.surface == WING) {
 		height = get_wing_veins(q) * 0.003;
 	} else if (piece.surface == SCALES) {
@@ -213,6 +216,17 @@ Look paint(vec3 p, vec3 n, Piece piece, float edge) {
 		vec3 crust = color * vec3(0.22, 0.10, 0.08);
 		Look look = matte(mix(crust, color * 1.25 + vec3(0.12, 0.08, 0.0) * heat, heat), 0.9);
 		look.glow = vec3(heat);
+		return look;
+	}
+	if (piece.surface == FIRE) {
+		float along = clamp(q.y / piece.size.y * 0.5 + 0.5, 0.0, 1.0);
+		float licks = cloud(s * vec3(8.0, 2.6, 8.0) + seed) - 0.5;
+		float heat = clamp(piece.relief - along * FIRE_COOLING + licks * 1.1, 0.0, 1.0);
+		vec3 ash = vec3(dot(color, vec3(0.3333)));
+		vec3 tone = mix(mix(ash, color, 0.5) * 0.10, color, smoothstep(0.12, 0.55, heat));
+		tone = mix(tone, mix(color, vec3(0.80, 0.84, 0.86), 0.80), smoothstep(0.52, 0.95, heat));
+		Look look = matte(tone, 0.9);
+		look.glow = vec3(smoothstep(0.05, 0.60, heat));
 		return look;
 	}
 	if (piece.surface == WING) {

@@ -301,9 +301,7 @@ Mehr Abwechslung im Run:
 
 Aussehen:
 
-- **Neues Aussehen im Run (L):** fertig sind alle sieben Helden mit Ausrüstung, die vier Haustiere, Geschosse, Gefahrenzonen, der Verfluchte Wald,
-  das Geisterschloss, das Schattenreich, die Vergessene Mine, die Eislande, der Giftsumpf, die Wüstengräber und das Inferno mit Gegnern und Bossen. Offen: Portal, Schrein, Schatztruhe und einzelne Effekte
-  (Anleitung: `docs/MAP_LOOK_GUIDE.md`).
+- **Angriffsbewegungen für die übrigen Bosse (S):** bisher holt nur die Hydra sichtbar aus; der Baustein `AttackMotion` ist fertig (Anleitung: `docs/MAP_LOOK_GUIDE.md`).
 - **Fee als Licht im Schattenreich (S):** sie vergrößert dort die Sicht, damit die Wahl des Haustiers von der Karte abhängt.
 - **Held mit Ausrüstung im Heldenmenü (S):** dort ist er bisher nur ohne seine Items zu sehen.
 - **Farben für Haustiere (S):** freischaltbar durch gemeinsame Siege.
