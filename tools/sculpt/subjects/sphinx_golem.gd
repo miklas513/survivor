@@ -14,7 +14,7 @@ func _init() -> void:
 	glow = Color(0.34, 0.98, 0.80)
 	growth = 0.0
 	size = 1.78
-	arm_reach = 0.94
+	arm_reach = 0.87
 	triangles = 2400
 
 

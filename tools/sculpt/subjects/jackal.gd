@@ -21,7 +21,7 @@ func add_extras() -> void:
 	_s.paint(Surface.FUR, fur)
 	_s.melt(0.012)
 	for side in SIDES:
-		_s.limb(Vector3(0.066 * side, 0.850, 0.410), Vector3(0.120 * side, 1.160, 0.370), 0.062, 0.006, 0.42, Vector3(0.3 * side, 0.0, 1.0))
+		_s.limb(Vector3(0.066 * side, 0.850, 0.410), Vector3(0.165 * side, 1.150, 0.370), 0.062, 0.006, 0.42, Vector3(0.3 * side, 0.0, 1.0))
 	_s.melt(0.006)
 	_s.paint(Surface.SKIN, RIB, 0.5)
 	for side in SIDES:
@@ -35,7 +35,8 @@ func add_extras() -> void:
 	for side in SIDES:
 		_s.hoop(Vector3(0.098 * side, 0.955, 0.392), Vector2(0.044, 0.030), 0.012, Vector3(0.0, 0.0, -14.0 * side))
 	_s.paint(Surface.CLOTH, LINEN, 1.4)
-	_s.path([Vector3(0.050, 0.655, -0.05), Vector3(0.150, 0.560, -0.10), Vector3(0.155, 0.360, -0.16)], [0.040, 0.038, 0.010], 0.42, Vector3(1.0, 0.0, 0.0))
+	_s.path([Vector3(0.050, 0.655, -0.05), Vector3(0.165, 0.560, -0.12), Vector3(0.250, 0.380, -0.22)], [0.040, 0.038, 0.010], 0.42, Vector3(1.0, 0.0, 0.0))
+	_s.path([Vector3(-0.050, 0.665, 0.04), Vector3(-0.165, 0.570, 0.00), Vector3(-0.250, 0.420, -0.10)], [0.038, 0.034, 0.010], 0.42, Vector3(-1.0, 0.0, 0.0))
 	_s.hoop(Vector3(0.0, 0.530, -0.09), Vector2(0.122, 0.128), 0.020, Vector3(80.0, 0.0, 0.0))
 
 

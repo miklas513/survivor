@@ -125,9 +125,9 @@ func _add_head(s: Sculpture) -> void:
 func _add_arm(s: Sculpture, side: float) -> void:
 	s.swing_from(SHOULDER_HEIGHT, -ARM_SWING * side)
 	var is_raised := side > 0.0
-	var shoulder := Vector3(0.225 * side, 1.35, 0.0)
-	var elbow := Vector3(0.310 * side, 1.15, 0.10) if is_raised else Vector3(0.300 * side, 1.08, 0.02)
-	var wrist := Vector3(0.265 * side, 1.27, 0.38) if is_raised else Vector3(0.300 * side, 0.92, 0.22)
+	var shoulder := Vector3(0.240 * side, 1.35, 0.0)
+	var elbow := Vector3(0.405 * side, 1.17, 0.09) if is_raised else Vector3(0.390 * side, 1.09, 0.02)
+	var wrist := Vector3(0.330 * side, 1.28, 0.37) if is_raised else Vector3(0.420 * side, 0.92, 0.20)
 	s.melt(0.014)
 	s.paint(Surface.CLOTH, LINEN, 1.4)
 	s.egg(shoulder, Vector3(0.078, 0.072, 0.080))
