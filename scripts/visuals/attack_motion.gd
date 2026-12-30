@@ -51,7 +51,9 @@ func _rear_back(kind: StringName, delay: float) -> void:
 	var rise := maxf(spare * READY_SHARE, 0.0)
 	_motion.tween_property(body, STRIKE_PATH, REARED_BACK, rise).set_ease(Tween.EASE_IN_OUT)
 	_motion.tween_interval(maxf(spare - rise, 0.0))
-	_motion.tween_property(body, STRIKE_PATH, THRUST_FORWARD, THRUST_SECONDS).set_ease(Tween.EASE_IN)
+	_motion.tween_property(body, STRIKE_PATH, THRUST_FORWARD, THRUST_SECONDS).set_ease(
+		Tween.EASE_IN
+	)
 	_settle_after(HOLD_SECONDS)
 
 
