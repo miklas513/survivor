@@ -4,6 +4,7 @@ const Sculpture := preload("res://tools/sculpt/sculpture.gd")
 const SculptMesher := preload("res://tools/sculpt/sculpt_mesher.gd")
 const SculptFiles := preload("res://tools/sculpt/sculpt_files.gd")
 const DRESS_ONLY := "dress"
+const StrikeWeights := preload("res://tools/sculpt/strike_weights.gd")
 
 
 func _init() -> void:
@@ -49,6 +50,9 @@ func _dress(subject: String) -> void:
 	if SculptFiles.is_sheet(subject):
 		return
 	var mesh: ArrayMesh = load(SculptFiles.get_mesh_path(subject))
+	var recipe := SculptFiles.get_recipe(subject)
+	if recipe.has_method(SculptFiles.STRIKES_METHOD):
+		mesh = StrikeWeights.apply(mesh, recipe)
 	for surface in mesh.get_surface_count():
 		mesh.surface_set_material(surface, SculptFiles.get_material(subject))
 	_save(mesh, SculptFiles.get_mesh_path(subject))

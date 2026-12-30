@@ -1,6 +1,6 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=4]
 
-[ext_resource type="Shader" path="res://assets/materials/creature_sculpted.gdshader" id="1_gm7gr"]
+[ext_resource type="Shader" path="res://assets/materials/creature_boss.gdshader" id="1_gm7gr"]
 [ext_resource type="Texture2D" path="res://assets/models/sculpted/hydra_color.webp" id="2_pcqli"]
 [ext_resource type="Texture2D" path="res://assets/models/sculpted/hydra_form.webp" id="3_fka4v"]
 
@@ -18,5 +18,10 @@ shader_parameter/rim_color = Color(0.72, 0.78, 0.56, 1)
 shader_parameter/rim_strength = 1.0
 shader_parameter/hero_glow = null
 shader_parameter/sky_color = null
-shader_parameter/strike_angle = 0.45
-shader_parameter/strike_height = null
+shader_parameter/strike_height = Vector2(1, 3.2)
+shader_parameter/strike_sway = 0.25
+shader_parameter/part_joints = PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/part_wind_ups = PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/part_blows = PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/body_wind_ups = PackedVector4Array(-0.4537856, 0, 0, 0, -0.4537856, 0, 0, 0, -0.4537856, 0, 0, 0)
+shader_parameter/body_blows = PackedVector4Array(0.4537856, 0, 0, 0, 0.4537856, 0, 0, 0, 0.4537856, 0, 0, 0)

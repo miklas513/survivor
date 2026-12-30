@@ -455,8 +455,10 @@ Every creature is one mesh with one surface and one material, so it costs one dr
 - `Body` of the player, every enemy and the Forest King is a `CreatureBody` (`scripts/visuals/creature_body.gd`): `start_flash()`, `stop_flash()`,
   `is_flashing()`, `walk(distance)` and `stand_still(delta)`. It sets the shader's instance parameters, so the material is never duplicated.
   `stride_radians_per_meter` sets the step length; larger creatures use smaller values.
-- `AttackMotion` (`scripts/visuals/attack_motion.gd`, a child of the boss) rears `body` back during a telegraph and thrusts it forward when the attack lands.
-  It only sets the instance parameter `strike`; damage and timing stay in `boss.gd`. A recipe allows it with `strike_angle` in `get_look()`. Only the Hydra uses it.
+- `AttackMotion` (`scripts/visuals/attack_motion.gd`, a child of every boss) winds `body` up during `attack_telegraphed`, starts the blow 0.12 s before the end so
+  that it lands on `attack_started`, holds it (a charge for `charge_duration`) and returns to rest. It only sets the instance parameters `strike` (-1 wound up, 0 rest,
+  1 struck) and `strike_kind` (`BLOW` spikes, shards, nova; `CHARGE`; `CAST` summon, rain, rage) and `extra_cull_margin`. Damage and timing stay in `boss.gd`.
+  A recipe allows it with `get_strikes()`: poses in degrees per part, mirrored to the right side, see `tools/sculpt/strike_recipe.gd`.
 
 ### Sculpted models (heroes, gear, pets, projectiles, creatures of the finished maps)
 
@@ -476,6 +478,8 @@ How to give a whole map this look: `docs/MAP_LOOK_GUIDE.md`. `tools/capture/look
   and the shared projectile sheet, less for enemies and pets. Every creature stays one draw call plus its shadow. `tests/test_sculpted_models.tscn` checks this.
 - **Vertex data:** `UV.x` = step bob + 8 × packed depth of the joint, `UV.y` = flap, `UV2` = swing and joint height, `CUSTOM0` = picture
   coordinates, knee bend, knee height. `CUSTOM0.w = -1` marks headwear.
+  Bosses only: `CUSTOM1` and `CUSTOM2` = share of the eight `Sculpture.Part`s (forearms, arms, wings, jaw, upper body), written by `dress`, read by the shaders
+  `creature_boss` and `creature_boss_spirit` (`strike_pose.gdshaderinc`). Ordinary creatures keep `creature_sculpted` without these channels.
 - **Headwear:** pieces in the group `Sculpture.HEADWEAR` vanish while a helmet item is worn (`bare_head`, set by `CreatureBody.wear()`), so the
   helmet of the gear replaces the own one. Only build something there that every gear helmet really replaces.
 - **New creature:** write the recipe with feet on `y = 0` and the face to `+Z`, build it, leave `material_override` of `Body` empty and add it to the test.

@@ -150,12 +150,14 @@ func _add_head(s: Sculpture) -> void:
 
 func _add_arm(s: Sculpture, side: float) -> void:
 	s.swing_from(SHOULDER_HEIGHT, -ARM_SWING * side)
+	s.strike_with_arm(side)
 	var elbow := Vector3(0.330 * side, 1.16, 0.02)
 	var wrist := Vector3(0.345 * side, 1.15, 0.27)
 	s.paint(Surface.CLOTH, COAT.lightened(0.03))
 	s.melt(0.015)
 	s.egg(Vector3(0.215 * side, 1.425, 0.0), Vector3(0.092, 0.080, 0.090))
 	s.limb(Vector3(0.225 * side, 1.41, 0.0), elbow, 0.074, 0.060)
+	s.strike_with_forearm(side)
 	s.limb(elbow, wrist, 0.060, 0.062)
 	s.melt(0.0)
 	s.paint(Surface.LEATHER, LINING)
@@ -176,3 +178,23 @@ func _add_arm(s: Sculpture, side: float) -> void:
 		s.limb(bend, bend + Vector3(spread * 0.3, -0.050, 0.075), 0.012, 0.003)
 	s.melt(0.0)
 	s.stop_moving()
+
+
+func get_strikes() -> Dictionary:
+	return {
+		"size": SIZE,
+		"bends_between": Vector2(0.96, 1.28),
+		"joints": {"arms": Vector3(0.215, 1.42, 0.0), "forearms": Vector3(0.330, 1.16, 0.02)},
+		"blow": {
+			"wind_up": {"arms": Vector3(-125.0, 0.0, 18.0), "forearms": Vector3(-30.0, 0.0, 0.0), "body": Vector4(-14.0, 0.0, 0.03, -0.06)},
+			"strike": {"arms": Vector3(-28.0, 0.0, -8.0), "forearms": Vector3(42.0, 0.0, 0.0), "body": Vector4(32.0, 0.0, -0.09, 0.14)},
+		},
+		"charge": {
+			"wind_up": {"arms": Vector3(48.0, 0.0, 34.0), "forearms": Vector3(-20.0, 0.0, 0.0), "body": Vector4(-20.0, 0.0, -0.05, -0.14)},
+			"strike": {"arms": Vector3(-62.0, 0.0, 10.0), "forearms": Vector3(40.0, 0.0, 0.0), "body": Vector4(33.0, 0.0, -0.08, 0.18)},
+		},
+		"cast": {
+			"wind_up": {"arms": Vector3(-10.0, 0.0, 92.0), "forearms": Vector3(-60.0, 0.0, 0.0), "body": Vector4(-13.0, 0.0, 0.03, -0.04)},
+			"strike": {"arms": Vector3(-80.0, -10.0, 4.0), "forearms": Vector3(60.0, 0.0, 0.0), "body": Vector4(16.0, 0.0, -0.04, 0.08)},
+		},
+	}

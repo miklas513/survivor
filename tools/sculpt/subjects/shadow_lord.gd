@@ -79,6 +79,7 @@ func _add_pauldron(s: Sculpture, side: float) -> void:
 
 func _add_blades(s: Sculpture, side: float) -> void:
 	s.flap_from(BLADE_HEIGHT, 0.10)
+	s.strike_with_wing(side)
 	for index in BLADES:
 		var angle := deg_to_rad(28.0 + 25.0 * index)
 		var way := Vector3(sin(angle) * side, cos(angle), 0.0)
@@ -95,4 +96,24 @@ func get_look() -> Dictionary:
 	return {
 		"brightness": 1.7, "rim_strength": 1.0, "rim_color": Color(0.62, 0.58, 0.74), "eye_glow": 1.1,
 		"fade_top": 1.75, "fade_bottom": 0.15, "strands": 8.0, "veil_color": Color(0.36, 0.26, 0.44), "veil_strength": 0.28,
+	}
+
+
+func get_strikes() -> Dictionary:
+	return {
+		"size": size,
+		"bends_between": Vector2(0.80, 1.20),
+		"joints": {"arms": Vector3(0.20, 1.38, 0.0), "forearms": Vector3(0.315, 1.16, 0.12), "wings": Vector3(0.10, BLADE_HEIGHT, -0.30)},
+		"blow": {
+			"wind_up": {"arms": Vector3(-105.0, 0.0, 25.0), "forearms": Vector3(-20.0, 0.0, 0.0), "wings": Vector3(-28.0, 0.0, 26.0), "body": Vector4(-14.0, 0.0, 0.10, -0.06)},
+			"strike": {"arms": Vector3(-15.0, 0.0, -6.0), "forearms": Vector3(28.0, 0.0, 0.0), "wings": Vector3(38.0, -22.0, -22.0), "body": Vector4(22.0, 0.0, -0.10, 0.12)},
+		},
+		"charge": {
+			"wind_up": {"arms": Vector3(50.0, 0.0, 30.0), "wings": Vector3(0.0, 40.0, 10.0), "body": Vector4(-22.0, 0.0, 0.04, -0.16)},
+			"strike": {"arms": Vector3(-35.0, 0.0, 0.0), "wings": Vector3(30.0, -22.0, 0.0), "body": Vector4(27.0, 0.0, -0.06, 0.20)},
+		},
+		"cast": {
+			"wind_up": {"arms": Vector3(-25.0, 0.0, 82.0), "forearms": Vector3(-8.0, 0.0, 0.0), "wings": Vector3(-14.0, 14.0, 12.0), "body": Vector4(-12.0, 0.0, 0.14, 0.0)},
+			"strike": {"arms": Vector3(-55.0, 0.0, 0.0), "forearms": Vector3(35.0, 0.0, 0.0), "wings": Vector3(20.0, -20.0, -8.0), "body": Vector4(16.0, 0.0, -0.06, 0.08)},
+		},
 	}
