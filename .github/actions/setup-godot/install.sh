@@ -26,7 +26,8 @@ if [ "$WITH_TEMPLATES" = true ]; then
 	if [ ! -d "$INSTALL_DIR/templates" ]; then
 		download_verified "$TEMPLATES_NAME"
 		unzip -q "$TEMPLATES_NAME" 'templates/version.txt' 'templates/linux_release.x86_64' \
-			'templates/windows_release_x86_64*' 'templates/android_*.apk' 'templates/android_source.zip'
+			'templates/windows_release_x86_64*' 'templates/android_*.apk' 'templates/android_source.zip' \
+			'templates/macos.zip'
 		mv templates "$INSTALL_DIR/templates"
 	fi
 	mkdir -p "$(dirname "$TEMPLATES_DIR")"

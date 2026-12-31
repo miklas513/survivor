@@ -5,7 +5,7 @@ inputs:
     description: Godot version
     default: "4.7.2"
   export-templates:
-    description: Also install the Linux, Windows and Android export templates
+    description: Also install the Linux, Windows, Android and macOS export templates
     default: "false"
 runs:
   using: composite
@@ -14,7 +14,7 @@ runs:
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
       with:
         path: ~/godot
-        key: godot-${{ inputs.version }}-templates-${{ inputs.export-templates }}-v2
+        key: godot-${{ inputs.version }}-templates-${{ inputs.export-templates }}-v3
 
     - name: Install Godot
       shell: bash
