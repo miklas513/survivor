@@ -120,6 +120,7 @@ When rules compete: tests pass, then no duplication, then clear intent, then few
 - **Crash reports:** `build.yml` puts the repository variable `SENTRY_DSN` into every build, with the run number as release. Without it the builds send nothing and the run shows a warning. Never put the address into `project.godot`.
 - **Android signing:** `tools/setup_android_signing.sh` creates the permanent key once, keeps it in `~/survivor-android-key` and stores it as GitHub secrets. Never replace it: phones only accept updates signed with the same key. Without it, builds get a throwaway test key and `v*` tags fail.
 - **Android version:** the version code is the run number of `build.yml`, so it always rises; never rename that workflow, as the count would restart. On a `v1.2.3` tag the version name comes from the tag.
+- **macOS version:** Sentry needs macOS 12 or newer, so the preset sets that minimum.
 - **macOS signing:** the app is signed ad hoc, not notarized by Apple, so a Mac asks once under System Settings > Privacy & Security > Open Anyway.
 - The Android build is an APK. The Play Store needs an app bundle (AAB), which is not set up.
 - Tool versions are pinned in `tools/requirements.txt` and the workflows; Dependabot proposes updates monthly.
