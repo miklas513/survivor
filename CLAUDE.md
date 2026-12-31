@@ -122,6 +122,7 @@ When rules compete: tests pass, then no duplication, then clear intent, then few
 - **Android version:** the version code is the run number of `build.yml`, so it always rises; never rename that workflow, as the count would restart. On a `v1.2.3` tag the version name comes from the tag.
 - **macOS version:** Sentry needs macOS 12 or newer, so the preset sets that minimum.
 - **macOS signing:** the app is signed ad hoc, not notarized by Apple, so a Mac asks once under System Settings > Privacy & Security > Open Anyway.
+- **Android size:** the APK holds only the 64-bit engine, compressed. Phones with a 32-bit system cannot install it.
 - The Android build is an APK. The Play Store needs an app bundle (AAB), which is not set up.
 - Tool versions are pinned in `tools/requirements.txt` and the workflows; Dependabot proposes updates monthly.
 
