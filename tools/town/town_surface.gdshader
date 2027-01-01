@@ -103,11 +103,11 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	if (bake_pass > 0) {
 		int place = int(info.x * 8.0 + 0.5);
-		vec3 place_bits = vec3(float(place & 1), float((place >> 1) & 1), float((place >> 2) & 1));
+		vec3 place_code = vec3(float(place % 3), float((place / 3) % 3), float(place / 9)) * 0.5;
 		ALBEDO = vec3(0.0);
 		SPECULAR = 0.0;
 		ROUGHNESS = 1.0;
 		METALLIC = 0.0;
-		EMISSION = place_bits;
+		EMISSION = place_code;
 	}
 }

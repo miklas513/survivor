@@ -13,3 +13,4 @@ color = Color(0.82, 0.79, 0.72, 1)
 pickup_mesh = ExtResource("3")
 pickup_scale = 0.17
 sort_order = 2
+trade_value = 2

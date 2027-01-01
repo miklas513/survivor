@@ -10,6 +10,7 @@ const MENU_SCENES: Array[String] = [
 	"res://scenes/equipment/equipment.tscn",
 	SMITHY_SCENE,
 	CITY_SCENE,
+	MARKET_SCENE,
 	"res://scenes/pets/pets.tscn",
 	"res://scenes/haven/haven.tscn",
 	"res://scenes/quests/quests.tscn",
@@ -17,10 +18,12 @@ const MENU_SCENES: Array[String] = [
 ]
 const SMITHY_SCENE := "res://scenes/smithy/smithy.tscn"
 const CITY_SCENE := "res://scenes/city/city.tscn"
+const MARKET_SCENE := "res://scenes/market/market.tscn"
 const OWN_ROOM_PATTERN := "res://assets/menu/room_%s.webp"
 const SHARED_ROOMS := {
 	SMITHY_SCENE: "res://assets/menu/room_equipment.webp",
 	CITY_SCENE: "res://assets/town/town.webp",
+	MARKET_SCENE: "res://assets/town/town.webp",
 }
 const EQUIPMENT_SCENE := "res://scenes/equipment/equipment.tscn"
 const MENU_THEME := "res://assets/menu/menu_theme.tres"
@@ -29,6 +32,7 @@ const DIRECTIONS: Array[Side] = [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]
 const READABLE_CONTRAST := 4.5
 const CLEAR_HUE_DISTANCE := deg_to_rad(40.0)
 const TEST_SAVE := "user://test_menu_look.cfg"
+const FRAMES_TO_SETTLE := 2
 
 var _failures: Array[String] = []
 
@@ -173,7 +177,7 @@ func _open(scene_path: String, view_size: Vector2i) -> SubViewport:
 
 
 func _settle() -> void:
-	for frame in 3:
+	for frame in FRAMES_TO_SETTLE:
 		await get_tree().process_frame
 
 

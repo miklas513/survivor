@@ -12,6 +12,10 @@ const CANDLE := TownMasonry.CANDLE
 const ARCANE := Color(0.32, 0.72, 0.78)
 const OXBLOOD := Color(0.36, 0.07, 0.06)
 const BRASS := Color(0.5, 0.38, 0.17)
+const MARKET_RED := Color(0.25, 0.06, 0.05)
+const MARKET_GREEN := Color(0.08, 0.14, 0.1)
+const LINEN := Color(0.33, 0.29, 0.22)
+const GOODS: Array[Color] = [Color(0.3, 0.1, 0.06), Color(0.17, 0.21, 0.08), Color(0.33, 0.22, 0.08)]
 
 var kit: TownKit
 var masonry: TownMasonry
@@ -460,6 +464,40 @@ func build_notice_board() -> void:
 	kit.light(Vector3(-0.8, 2.6, 2.2), CANDLE, 2.2, 5.0)
 	props.crate(Vector3(-2.8, 0, 0.3), 0.7, 25.0)
 	props.sack(Vector3(-2.5, 0, 0.9), 0.55)
+
+
+func build_stall(cloth: Color) -> void:
+	for x: float in [-1.5, 1.5]:
+		kit.beam(Vector3(x, 0, 0.95), Vector3(x, 1.95, 0.95), Vector2(0.13, 0.13), TIMBER)
+		kit.beam(Vector3(x, 0, -0.85), Vector3(x, 2.75, -0.85), Vector2(0.13, 0.13), TIMBER)
+	for board in 4:
+		kit.box("wood", Vector3(0, 0.85, 0.6 + board * 0.24), Vector3(3.1, 0.08, 0.23), OLD_TIMBER)
+	kit.box("wood", Vector3(0, 0.45, 1.28), Vector3(3.0, 0.75, 0.06), TIMBER)
+	_awning(cloth)
+	_stall_goods()
+	props.lantern(Vector3(1.55, 1.6, 1.35), 2.0, 7.0)
+
+
+func _awning(cloth: Color) -> void:
+	var stripes := 8
+	var width := 3.5 / stripes
+	for stripe in stripes:
+		var left := stripe * width - 1.75
+		var color := kit.vary(cloth if stripe % 2 == 0 else LINEN)
+		var edge := kit.random.randf_range(-0.05, 0.05)
+		kit.sheet([Vector3(left, 1.95 + edge, 1.15), Vector3(left + width, 1.95 + edge, 1.15), Vector3(left + width, 2.8, -0.95), Vector3(left, 2.8, -0.95)], "cloth", color)
+		kit.sheet([Vector3(left, 1.62 + edge, 1.2), Vector3(left + width, 1.62 + edge, 1.2), Vector3(left + width, 1.95 + edge, 1.15), Vector3(left, 1.95 + edge, 1.15)], "cloth", color.darkened(0.12))
+
+
+func _stall_goods() -> void:
+	for heap in 5:
+		var color := GOODS[heap % GOODS.size()]
+		for piece in 9:
+			var at := Vector3((heap - 2) * 0.58 + kit.random.randf_range(-0.2, 0.2), 0.96, 1.02 + kit.random.randf_range(-0.2, 0.25))
+			kit.lump("leaf", at, Vector3.ONE * kit.random.randf_range(0.15, 0.24), color)
+	props.crate(Vector3(-1.0, 0, 1.85), 0.75, 12.0)
+	props.sack(Vector3(0.0, 0, 1.8), 0.8)
+	props.sack(Vector3(0.6, 0, 1.95), 0.65)
 
 
 func pin_notice(at: Vector3, lean: Basis) -> void:

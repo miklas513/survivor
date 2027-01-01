@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="TownPlaceDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/town/town_place_definition.gd" id="1_place"]
+[ext_resource type="Texture2D" path="res://assets/town/place_market.png" id="2_highlight"]
+
+[resource]
+script = ExtResource("1_place")
+id = &"market"
+display_name = "Markt"
+purpose = "Handel"
+target_scene = "res://scenes/market/market.tscn"
+notice = &""
+sort_order = 7
+tap_area = Rect2(594, 262, 162, 270)
+sign_area = Rect2(600, 470, 150, 60)
+purpose_font_size = 23
+highlight = ExtResource("2_highlight")
+highlight_area = Rect2(574.0, 254.0, 162.0, 258.0)

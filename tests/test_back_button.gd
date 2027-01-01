@@ -6,6 +6,7 @@ const PLACEHOLDER_SCENE := "res://scenes/main_menu/main_menu.tscn"
 const MENU_SCREENS: Array[String] = [
 	"res://scenes/haven/haven.tscn",
 	"res://scenes/city/city.tscn",
+	"res://scenes/market/market.tscn",
 	"res://scenes/smithy/smithy.tscn",
 	"res://scenes/heroes/heroes.tscn",
 	"res://scenes/map_select/map_select.tscn",

@@ -1165,6 +1165,7 @@ Offers: 3 random, no duplicates, skip maxed-out.
   their straight ways (`TownWalker`) on open streets.
 - **Layout:** `town_scene.gd` holds the buildings, houses and walls, `town_land.gd` the ground, streets, trails and river. Keep the
   buildings apart, none may hide another; 1 m is about 17.5 px across and 14 px in depth.
+  `MARKED_HOUSES` turns an ordinary house into a place; ids go up to 26 in the mask bake. The market stalls are built last, so that nothing else moves.
 - **Bake again** after changing `tools/town/`: run `tools/town/bake_town.tscn` with `--rendering-method forward_plus -- final`
   (without `final`: quick preview, `picture`: colour layer only) and `tools/town/bake_props.tscn`. Both write to `res://out/`; copy
   the files to `assets/town/` and the printed `PLACE` rectangles to `highlight_area`. Both webp files are imported as lossy.
@@ -1292,7 +1293,27 @@ gameplay events without its own start call, and applies saved audio settings thr
   of 10 and died or lost the gate after about 4 minutes; with six turrets of level 2 it won 8. With a few upgrades and common gear and three
   turrets of level 2 it won 4, with medium gear 3 without turrets and 9 with three turrets of level 2, with strong gear 9 without turrets.
 - On hard, medium gear and six turrets of level 3 won 4 of 4. On nightmare, strong gear and six turrets of level 5 won 4 of 4. A victory takes 7 to 8 minutes.
-- Real players usually fight better than the bot. Turning `difficulty` and `spawn_interval` of `data/waves/siege/` changes the strength most.
+- Nobody has played the map by hand yet, so real results may differ. Turning `difficulty` and `spawn_interval` of `data/waves/siege/` changes the strength most.
+
+## Market: `scripts/market/`, `data/market/`
+
+- **Data:** `data/market/market.tres` (`MarketDefinition`: number of offers, weights and gold prices per rarity and rune tier, `exchange_loss`) and
+  `data/market/bundles/*.tres` (`MaterialBundleDefinition`). A new bundle needs only a `.tres` file, a new rarity or rune tier a weight and a price.
+- **`Market`** shows the offers of the day: two pieces of gear for different slots, two different runes and two bundles of different materials.
+  They are drawn once per day (UTC), saved at once under `market` (`SavedMarket`: `day`, `offers`) and never drawn again that day.
+  `buy(offer)` pays, hands over and marks the offer with exactly one save. A full bag blocks gear instead of selling it.
+- **Changed clock:** only a day later than the saved one brings new offers. After a clock far in the future the saved day is pulled back to
+  tomorrow. The offers stay the same, but nobody waits for longer than two days. Tests hand their own clock to `Market.new(inventory, clock)`.
+- **`MarketShelf`** draws the offers and turns a saved offer (`item`, `rune` or `bundle`) into a `MarketOffer`. Prices always come from the data, not from
+  the save. Offers with unknown content are hidden and stay in the save.
+- **`MaterialExchange`** swaps materials by `CraftingMaterialDefinition.trade_value` (wood and stone 2, ore 3, leather and herbs 12, crystal 20).
+  The trader gives half of the value back, so every way round through several materials loses at least half.
+- **No way to earn gold:** materials and runes cannot be sold for gold. Gear costs 6 to 15 times its sell price, and crafting costs more gold than the
+  piece brings, even with the finished smithy of the city. `tests/test_market.tscn` checks this; keep it that way when prices change.
+- **Prices:** runes cost three times the gold of crafting them, but no stone or crystal. Buying everything costs about 7000 gold a day on average
+  (calculated); a run on nightmare brings about 3400 in the simulation.
+- The screen `scenes/market/market.tscn` opens from the market in the town. Swapping everything asks first (`ConfirmButton`).
+- Test: `tests/test_market.tscn`.
 
 ## City: `scripts/city/city.gd`, `data/city/`
 

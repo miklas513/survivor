@@ -236,6 +236,7 @@ Test: `tests/test_quests.tscn`.
 - [x] Runen: beim Schmied aus Stein, Gold und Kristall herstellen, in Ausrüstung einsetzen und jederzeit kostenlos wieder herausnehmen (P2)
 - [x] „Verteidigung der Stadt“: 8 Wellen gegen das Stadttor, mit Pausen, Mini-Boss, Endboss und sechs Bauplätzen für dauerhafte Türme (P2)
 - [ ] Balance der Verteidigung nach echtem Spielen anpassen (P2)
+- [x] Markt: Material tauschen und täglich wechselnde Ausrüstung, Runen und Materialbündel für Gold kaufen (P2)
 
 ## Später (nach 0.1)
 
