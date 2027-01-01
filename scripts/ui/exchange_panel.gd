@@ -85,9 +85,7 @@ func _describe(times: int) -> String:
 	var given := _materials[_given]
 	var wanted := _materials[_wanted]
 	var amounts := _exchange.get_rate(given, wanted) * times
-	return (
-		"%d %s gegen %d %s" % [amounts.x, given.display_name, amounts.y, wanted.display_name]
-	)
+	return "%d %s gegen %d %s" % [amounts.x, given.display_name, amounts.y, wanted.display_name]
 
 
 func _count_possible() -> int:

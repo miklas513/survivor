@@ -4,16 +4,12 @@ class_name MaterialExchange
 var _loss: int = Market.DEFINITION.exchange_loss
 
 
-func get_rate(
-	given: CraftingMaterialDefinition, wanted: CraftingMaterialDefinition
-) -> Vector2i:
+func get_rate(given: CraftingMaterialDefinition, wanted: CraftingMaterialDefinition) -> Vector2i:
 	var rate := Vector2i(wanted.trade_value * _loss, given.trade_value)
 	return rate / _find_common_divisor(rate.x, rate.y)
 
 
-func count_possible(
-	given: CraftingMaterialDefinition, wanted: CraftingMaterialDefinition
-) -> int:
+func count_possible(given: CraftingMaterialDefinition, wanted: CraftingMaterialDefinition) -> int:
 	return floori(float(SavedMaterials.get_amount(given.id)) / get_rate(given, wanted).x)
 
 
