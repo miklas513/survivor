@@ -16,7 +16,7 @@ var is_new: bool = false
 
 
 static func from_dictionary(raw: Dictionary) -> EquipmentItem:
-	var item := EquipmentItem.new()
+	var item := new()
 	item.id = raw["id"] if raw.get("id") is int else 0
 	item.slot = StringName(str(raw.get("slot", "")))
 	item.rarity = StringName(str(raw.get("rarity", "")))

@@ -53,6 +53,8 @@ data/runes/       RuneDefinition resources (.tres), one per kind and tier
 data/market/      MarketDefinition and MaterialBundleDefinition resources (.tres): daily offers and prices
 data/haven/       PermanentUpgradeDefinition resources (.tres)
 data/town/        TownPlaceDefinition resources (.tres), one per building of the start scene
+data/city/        CityBuildingDefinition resources (.tres), one per building of the city, with its looks
+data/loot/        MaterialLootDefinition (.tres): how much material enemies drop
 assets/           meshes, materials, effects, audio
 ```
 
