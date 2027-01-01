@@ -51,6 +51,8 @@ func _drop(rolls: int, giver: Node3D) -> void:
 
 func _drop_treasure(giver: Node3D) -> void:
 	var inventory := EquipmentInventory.new()
+	if inventory.catalog.get_unique_of_boss(RunManager.map.boss_id) == null:
+		return
 	var treasure := BossTreasure.roll(inventory, RunManager.map.boss_id, RunManager.difficulty)
 	if treasure == null:
 		return

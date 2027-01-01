@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="MapDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/maps/map_definition.gd" id="1_map"]
+[ext_resource type="Texture2D" path="res://assets/icons/maps/map_city_gate.webp" id="2_icon"]
+[ext_resource type="PackedScene" path="res://scenes/defence/defence_hud.tscn" id="3_overlay"]
+
+[resource]
+script = ExtResource("1_map")
+id = &"city_gate"
+display_name = "Verteidigung der Stadt"
+description = "Halte das Stadttor 8 Wellen lang. In den Pausen baust du an den Bauplätzen Türme. Sie bleiben für immer stehen."
+icon = ExtResource("2_icon")
+sort_order = 17
+scene_path = "res://scenes/maps/city_gate.tscn"
+wave_directory = "res://data/waves/siege"
+enemy_directory = "res://data/enemies/siege"
+miniboss_id = &"executioner"
+boss_id = &"siege_lord"
+victory_text = "Das Tor hält. Die Stadt ist gerettet."
+victory_achievement = "Stadt verteidigt"
+victory_gold = 200
+is_defence = true
+overlay = ExtResource("3_overlay")
+victory_materials = Dictionary[StringName, int]({
+&"wood": 30,
+&"stone": 40,
+&"ore": 20,
+&"crystal": 3
+})

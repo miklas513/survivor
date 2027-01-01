@@ -1,5 +1,9 @@
 extends Node3D
 
+const OPEN_FIELD_HELPERS: Array[NodePath] = [
+	^"StragglerReturn", ^"ShrineKeeper", ^"MissionBoard", ^"TreasureKeeper"
+]
+
 
 func _enter_tree() -> void:
 	var map := RunManager.map
@@ -8,6 +12,10 @@ func _enter_tree() -> void:
 	$EnemySpawner.miniboss_id = map.miniboss_id
 	$EnemySpawner.boss_id = map.boss_id
 	_add_terrain(load(map.scene_path))
+	if map.overlay != null:
+		add_child(map.overlay.instantiate())
+	if map.is_defence:
+		_remove_open_field_helpers()
 
 
 func _ready() -> void:
@@ -25,6 +33,11 @@ func _ready() -> void:
 	player.call("remember_start_speed")
 	_add_pet(player)
 	RunManager.grant_start_levels()
+
+
+func _remove_open_field_helpers() -> void:
+	for helper in OPEN_FIELD_HELPERS:
+		get_node(helper).free()
 
 
 func _add_pet(player: Node3D) -> void:

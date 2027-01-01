@@ -38,7 +38,7 @@ func _ready() -> void:
 func _check_definitions() -> void:
 	var catalog := EquipmentCatalog.new()
 	var boss_maps := MapCatalog.new().definitions.filter(
-		func(map: MapDefinition) -> bool: return not map.is_expedition()
+		func(map: MapDefinition) -> bool: return map.has_endless()
 	)
 	_expect(catalog.uniques.size() == boss_maps.size(), "one treasure per boss map")
 	var slots := {}

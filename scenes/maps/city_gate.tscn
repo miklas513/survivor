@@ -1,0 +1,473 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/game/ground_cover.gd" id="cover"]
+[ext_resource type="Material" path="res://assets/materials/forest_floor.tres" id="ground"]
+[ext_resource type="Material" path="res://assets/materials/forest_plants.tres" id="plants"]
+[ext_resource type="ArrayMesh" path="res://assets/models/ground_cover_1.res" id="cover_1"]
+[ext_resource type="ArrayMesh" path="res://assets/models/ground_cover_2.res" id="cover_2"]
+[ext_resource type="ArrayMesh" path="res://assets/models/ground_cover_3.res" id="cover_3"]
+[ext_resource type="ArrayMesh" path="res://assets/models/ground_cover_4.res" id="cover_4"]
+[ext_resource type="PackedScene" path="res://scenes/game/siege_remains.tscn" id="siege_remains"]
+[ext_resource type="PackedScene" path="res://scenes/game/boulder.tscn" id="boulder"]
+[ext_resource type="PackedScene" path="res://scenes/game/fallen_log.tscn" id="fallen_log"]
+[ext_resource type="PackedScene" path="res://scenes/game/pine.tscn" id="pine"]
+[ext_resource type="PackedScene" path="res://scenes/game/dead_tree.tscn" id="dead_tree"]
+[ext_resource type="PackedScene" path="res://scenes/defence/city_gate.tscn" id="city_gate"]
+[ext_resource type="PackedScene" path="res://scenes/defence/turret_site.tscn" id="turret_site"]
+[ext_resource type="ArrayMesh" path="res://assets/models/rampart.res" id="rampart"]
+[ext_resource type="ArrayMesh" path="res://assets/models/town_house.res" id="house"]
+[ext_resource type="Material" path="res://assets/materials/castle_stone.tres" id="stone"]
+[ext_resource type="Material" path="res://assets/materials/mine_rock.tres" id="timber"]
+
+[sub_resource type="Environment" id="evening"]
+background_mode = 1
+background_color = Color(0.15, 0.115, 0.1, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.56, 0.58, 0.72, 1)
+ambient_light_energy = 0.68
+tonemap_mode = 2
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.25, 0.185, 0.15, 1)
+fog_density = 0.5
+fog_sky_affect = 0.0
+fog_depth_begin = 18.0
+fog_depth_end = 46.0
+
+[sub_resource type="PlaneMesh" id="ground_plane"]
+material = ExtResource("ground")
+size = Vector2(240, 240)
+
+[sub_resource type="BoxShape3D" id="ground_shape"]
+size = Vector3(240, 1, 240)
+
+[sub_resource type="WorldBoundaryShape3D" id="north"]
+plane = Plane(0, 0, 1, -9.4)
+
+[sub_resource type="WorldBoundaryShape3D" id="south"]
+plane = Plane(0, 0, -1, -30)
+
+[sub_resource type="WorldBoundaryShape3D" id="west"]
+plane = Plane(1, 0, 0, -23)
+
+[sub_resource type="WorldBoundaryShape3D" id="east"]
+plane = Plane(-1, 0, 0, -23)
+
+[node name="BattleField" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("evening")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-42, 38, 0)
+light_color = Color(1, 0.82, 0.62, 1)
+light_energy = 2.1
+shadow_enabled = true
+shadow_opacity = 0.9
+directional_shadow_mode = 0
+directional_shadow_max_distance = 42.0
+
+[node name="Ground" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("ground_plane")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+position = Vector3(0, -0.5, 0)
+shape = SubResource("ground_shape")
+
+[node name="Border" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="North" type="CollisionShape3D" parent="Border"]
+shape = SubResource("north")
+
+[node name="South" type="CollisionShape3D" parent="Border"]
+shape = SubResource("south")
+
+[node name="West" type="CollisionShape3D" parent="Border"]
+shape = SubResource("west")
+
+[node name="East" type="CollisionShape3D" parent="Border"]
+shape = SubResource("east")
+
+[node name="Props" type="Node3D" parent="."]
+script = ExtResource("cover")
+chunk_meshes = Array[Mesh]([ExtResource("cover_1"), ExtResource("cover_2"), ExtResource("cover_3"), ExtResource("cover_4")])
+material = ExtResource("plants")
+accent = ExtResource("siege_remains")
+accent_chance = 0.12
+
+[node name="Boulder01" parent="Props" instance=ExtResource("boulder")]
+position = Vector3(-19.5, 0, 13)
+rotation_degrees = Vector3(0, 40, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Boulder02" parent="Props" instance=ExtResource("boulder")]
+position = Vector3(19, 0, 10.5)
+rotation_degrees = Vector3(0, 120, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Boulder03" parent="Props" instance=ExtResource("boulder")]
+position = Vector3(-10.5, 0, 16.5)
+rotation_degrees = Vector3(0, 200, 0)
+scale = Vector3(1.2, 1.2, 1.2)
+
+[node name="Boulder04" parent="Props" instance=ExtResource("boulder")]
+position = Vector3(11, 0, 17)
+rotation_degrees = Vector3(0, 300, 0)
+scale = Vector3(1.3, 1.3, 1.3)
+
+[node name="FallenLog01" parent="Props" instance=ExtResource("fallen_log")]
+position = Vector3(-17, 0, 23)
+rotation_degrees = Vector3(0, 25, 0)
+
+[node name="FallenLog02" parent="Props" instance=ExtResource("fallen_log")]
+position = Vector3(19, 0, 21)
+rotation_degrees = Vector3(0, -35, 0)
+
+[node name="Decor" type="Node3D" parent="."]
+
+[node name="Pine01" parent="Decor" instance=ExtResource("pine")]
+position = Vector3(-27.0, 0, -2.4)
+rotation_degrees = Vector3(0, 71, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Pine02" parent="Decor" instance=ExtResource("pine")]
+position = Vector3(26.8, 0, -3.0)
+rotation_degrees = Vector3(0, 92, 0)
+scale = Vector3(1.30, 1.30, 1.30)
+
+[node name="Pine03" parent="Decor" instance=ExtResource("pine")]
+position = Vector3(-31.9, 0, 2.1)
+rotation_degrees = Vector3(0, 100, 0)
+scale = Vector3(1.06, 1.06, 1.06)
+
+[node name="Pine04" parent="Decor" instance=ExtResource("pine")]
+position = Vector3(32.1, 0, 2.2)
+rotation_degrees = Vector3(0, 61, 0)
+scale = Vector3(1.13, 1.13, 1.13)
+
+[node name="Pine05" parent="Decor" instance=ExtResource("pine")]
+position = Vector3(-27.7, 0, 6.9)
+rotation_degrees = Vector3(0, 109, 0)
+scale = Vector3(1.14, 1.14, 1.14)
+
+[node name="Pine06" parent="Decor" instance=ExtResource("pine")]
+position = Vector3(28.5, 0, 5.8)
+rotation_degrees = Vector3(0, 310, 0)
+scale = Vector3(1.16, 1.16, 1.16)
+
+[node name="Pine07" parent="Decor" instance=ExtResource("pine")]
+position = Vector3(-31.8, 0, 11.1)
+rotation_degrees = Vector3(0, 197, 0)
+scale = Vector3(1.08, 1.08, 1.08)
+
+[node name="Pine08" parent="Decor" instance=ExtResource("pine")]
+position = Vector3(32.0, 0, 10.1)
+rotation_degrees = Vector3(0, 344, 0)
+scale = Vector3(1.22, 1.22, 1.22)
+
+[node name="DeadTree01" parent="Decor" instance=ExtResource("dead_tree")]
+position = Vector3(-28.5, 0, 16.1)
+rotation_degrees = Vector3(0, 46, 0)
+scale = Vector3(1.02, 1.02, 1.02)
+
+[node name="Pine09" parent="Decor" instance=ExtResource("pine")]
+position = Vector3(27.4, 0, 16.4)
+rotation_degrees = Vector3(0, 280, 0)
+scale = Vector3(1.01, 1.01, 1.01)
+
+[node name="Pine10" parent="Decor" instance=ExtResource("pine")]
+position = Vector3(-31.2, 0, 20.6)
+rotation_degrees = Vector3(0, 275, 0)
+scale = Vector3(1.31, 1.31, 1.31)
+
+[node name="DeadTree02" parent="Decor" instance=ExtResource("dead_tree")]
+position = Vector3(32.3, 0, 20.9)
+rotation_degrees = Vector3(0, 140, 0)
+scale = Vector3(1.27, 1.27, 1.27)
+
+[node name="Pine11" parent="Decor" instance=ExtResource("pine")]
+position = Vector3(-27.9, 0, 24.2)
+rotation_degrees = Vector3(0, 253, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Pine12" parent="Decor" instance=ExtResource("pine")]
+position = Vector3(26.7, 0, 25.0)
+rotation_degrees = Vector3(0, 132, 0)
+scale = Vector3(1.27, 1.27, 1.27)
+
+[node name="Pine13" parent="Decor" instance=ExtResource("pine")]
+position = Vector3(-31.1, 0, 29.4)
+rotation_degrees = Vector3(0, 164, 0)
+scale = Vector3(1.29, 1.29, 1.29)
+
+[node name="DeadTree03" parent="Decor" instance=ExtResource("dead_tree")]
+position = Vector3(31.7, 0, 28.9)
+rotation_degrees = Vector3(0, 55, 0)
+scale = Vector3(1.01, 1.01, 1.01)
+
+[node name="Pine14" parent="Decor" instance=ExtResource("pine")]
+position = Vector3(-27.7, 0, 34.7)
+rotation_degrees = Vector3(0, 260, 0)
+scale = Vector3(1.20, 1.20, 1.20)
+
+[node name="DeadTree04" parent="Decor" instance=ExtResource("dead_tree")]
+position = Vector3(27.3, 0, 33.7)
+rotation_degrees = Vector3(0, 5, 0)
+scale = Vector3(1.05, 1.05, 1.05)
+
+[node name="DeadTree05" parent="Decor" instance=ExtResource("dead_tree")]
+position = Vector3(-21.3, 0, 37.4)
+rotation_degrees = Vector3(0, 101, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Pine15" parent="Decor" instance=ExtResource("pine")]
+position = Vector3(-14.3, 0, 37.5)
+rotation_degrees = Vector3(0, 259, 0)
+scale = Vector3(1.30, 1.30, 1.30)
+
+[node name="DeadTree06" parent="Decor" instance=ExtResource("dead_tree")]
+position = Vector3(-8.9, 0, 37.0)
+rotation_degrees = Vector3(0, 343, 0)
+scale = Vector3(1.03, 1.03, 1.03)
+
+[node name="Pine16" parent="Decor" instance=ExtResource("pine")]
+position = Vector3(-1.4, 0, 35.1)
+rotation_degrees = Vector3(0, 226, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Pine17" parent="Decor" instance=ExtResource("pine")]
+position = Vector3(3.6, 0, 37.2)
+rotation_degrees = Vector3(0, 335, 0)
+scale = Vector3(1.29, 1.29, 1.29)
+
+[node name="DeadTree07" parent="Decor" instance=ExtResource("dead_tree")]
+position = Vector3(10.3, 0, 34.7)
+rotation_degrees = Vector3(0, 353, 0)
+scale = Vector3(1.12, 1.12, 1.12)
+
+[node name="Pine18" parent="Decor" instance=ExtResource("pine")]
+position = Vector3(16.8, 0, 35.2)
+rotation_degrees = Vector3(0, 335, 0)
+scale = Vector3(1.25, 1.25, 1.25)
+
+[node name="Pine19" parent="Decor" instance=ExtResource("pine")]
+position = Vector3(22.3, 0, 35.1)
+rotation_degrees = Vector3(0, 1, 0)
+scale = Vector3(1.35, 1.35, 1.35)
+
+[node name="City" type="Node3D" parent="."]
+
+[node name="Rampart1" type="MeshInstance3D" parent="City"]
+position = Vector3(-30.9, 0, -11.2)
+mesh = ExtResource("rampart")
+material_override = ExtResource("stone")
+
+[node name="Rampart2" type="MeshInstance3D" parent="City"]
+position = Vector3(-20.9, 0, -11.2)
+mesh = ExtResource("rampart")
+material_override = ExtResource("stone")
+
+[node name="Rampart3" type="MeshInstance3D" parent="City"]
+position = Vector3(-10.9, 0, -11.2)
+mesh = ExtResource("rampart")
+material_override = ExtResource("stone")
+
+[node name="Rampart4" type="MeshInstance3D" parent="City"]
+position = Vector3(10.9, 0, -11.2)
+mesh = ExtResource("rampart")
+material_override = ExtResource("stone")
+
+[node name="Rampart5" type="MeshInstance3D" parent="City"]
+position = Vector3(20.9, 0, -11.2)
+mesh = ExtResource("rampart")
+material_override = ExtResource("stone")
+
+[node name="Rampart6" type="MeshInstance3D" parent="City"]
+position = Vector3(30.9, 0, -11.2)
+mesh = ExtResource("rampart")
+material_override = ExtResource("stone")
+
+[node name="Rampart7" type="MeshInstance3D" parent="City"]
+position = Vector3(-40.9, 0, -11.2)
+mesh = ExtResource("rampart")
+material_override = ExtResource("stone")
+
+[node name="Rampart8" type="MeshInstance3D" parent="City"]
+position = Vector3(40.9, 0, -11.2)
+mesh = ExtResource("rampart")
+material_override = ExtResource("stone")
+
+[node name="House1" type="MeshInstance3D" parent="City"]
+position = Vector3(-8.5, 0, -17)
+rotation_degrees = Vector3(0, 8, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+cast_shadow = 0
+mesh = ExtResource("house")
+material_override = ExtResource("timber")
+
+[node name="House2" type="MeshInstance3D" parent="City"]
+position = Vector3(1.5, 0, -20)
+rotation_degrees = Vector3(0, -12, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+cast_shadow = 0
+mesh = ExtResource("house")
+material_override = ExtResource("timber")
+
+[node name="House3" type="MeshInstance3D" parent="City"]
+position = Vector3(9.5, 0, -17.5)
+rotation_degrees = Vector3(0, 172, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+cast_shadow = 0
+mesh = ExtResource("house")
+material_override = ExtResource("timber")
+
+[node name="House4" type="MeshInstance3D" parent="City"]
+position = Vector3(17.5, 0, -19.5)
+rotation_degrees = Vector3(0, 20, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+cast_shadow = 0
+mesh = ExtResource("house")
+material_override = ExtResource("timber")
+
+[node name="House5" type="MeshInstance3D" parent="City"]
+position = Vector3(-17, 0, -19)
+rotation_degrees = Vector3(0, -15, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+cast_shadow = 0
+mesh = ExtResource("house")
+material_override = ExtResource("timber")
+
+[node name="House6" type="MeshInstance3D" parent="City"]
+position = Vector3(-26, 0, -17.5)
+rotation_degrees = Vector3(0, 10, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+cast_shadow = 0
+mesh = ExtResource("house")
+material_override = ExtResource("timber")
+
+[node name="House7" type="MeshInstance3D" parent="City"]
+position = Vector3(26, 0, -18)
+rotation_degrees = Vector3(0, -8, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+cast_shadow = 0
+mesh = ExtResource("house")
+material_override = ExtResource("timber")
+
+[node name="House8" type="MeshInstance3D" parent="City"]
+position = Vector3(-4, 0, -26)
+rotation_degrees = Vector3(0, 100, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+cast_shadow = 0
+mesh = ExtResource("house")
+material_override = ExtResource("timber")
+
+[node name="House9" type="MeshInstance3D" parent="City"]
+position = Vector3(6.5, 0, -27)
+rotation_degrees = Vector3(0, 15, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+cast_shadow = 0
+mesh = ExtResource("house")
+material_override = ExtResource("timber")
+
+[node name="House10" type="MeshInstance3D" parent="City"]
+position = Vector3(-13, 0, -26)
+rotation_degrees = Vector3(0, -20, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+cast_shadow = 0
+mesh = ExtResource("house")
+material_override = ExtResource("timber")
+
+[node name="House11" type="MeshInstance3D" parent="City"]
+position = Vector3(15, 0, -27)
+rotation_degrees = Vector3(0, 80, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+cast_shadow = 0
+mesh = ExtResource("house")
+material_override = ExtResource("timber")
+
+[node name="House12" type="MeshInstance3D" parent="City"]
+position = Vector3(35, 0, -19)
+rotation_degrees = Vector3(0, 12, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+cast_shadow = 0
+mesh = ExtResource("house")
+material_override = ExtResource("timber")
+
+[node name="House13" type="MeshInstance3D" parent="City"]
+position = Vector3(-35, 0, -19)
+rotation_degrees = Vector3(0, -12, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+cast_shadow = 0
+mesh = ExtResource("house")
+material_override = ExtResource("timber")
+
+[node name="CityGate" parent="." instance=ExtResource("city_gate")]
+position = Vector3(0, 0, -9)
+
+[node name="Sites" type="Node3D" parent="."]
+
+[node name="Site1" parent="Sites" instance=ExtResource("turret_site")]
+position = Vector3(-8, 0, -4.5)
+id = &"gate_left"
+
+[node name="Site2" parent="Sites" instance=ExtResource("turret_site")]
+position = Vector3(8, 0, -4.5)
+id = &"gate_right"
+
+[node name="Site3" parent="Sites" instance=ExtResource("turret_site")]
+position = Vector3(-5.5, 0, 6.5)
+id = &"middle_left"
+
+[node name="Site4" parent="Sites" instance=ExtResource("turret_site")]
+position = Vector3(5.5, 0, 6.5)
+id = &"middle_right"
+
+[node name="Site5" parent="Sites" instance=ExtResource("turret_site")]
+position = Vector3(-14.5, 0, 3)
+id = &"outer_left"
+
+[node name="Site6" parent="Sites" instance=ExtResource("turret_site")]
+position = Vector3(14.5, 0, 3)
+id = &"outer_right"
+
+[node name="Entries" type="Node3D" parent="."]
+
+[node name="Lane1" type="Marker3D" parent="Entries" groups=["enemy_entries"]]
+position = Vector3(-14, 0, 27)
+
+[node name="Lane2" type="Marker3D" parent="Entries" groups=["enemy_entries"]]
+position = Vector3(0, 0, 27)
+
+[node name="Lane3" type="Marker3D" parent="Entries" groups=["enemy_entries"]]
+position = Vector3(14, 0, 27)
+
+[node name="Muster" type="Node3D" parent="."]
+
+[node name="Place1" type="Marker3D" parent="Muster" groups=["muster_places"]]
+position = Vector3(-1.5, 0, -4)
+
+[node name="Place2" type="Marker3D" parent="Muster" groups=["muster_places"]]
+position = Vector3(1.5, 0, -4)
+
+[node name="Place3" type="Marker3D" parent="Muster" groups=["muster_places"]]
+position = Vector3(-4.5, 0, -4)
+
+[node name="Place4" type="Marker3D" parent="Muster" groups=["muster_places"]]
+position = Vector3(4.5, 0, -4)
+
+[node name="Place5" type="Marker3D" parent="Muster" groups=["muster_places"]]
+position = Vector3(-1.5, 0, -6.2)
+
+[node name="Place6" type="Marker3D" parent="Muster" groups=["muster_places"]]
+position = Vector3(1.5, 0, -6.2)
+
+[node name="Place7" type="Marker3D" parent="Muster" groups=["muster_places"]]
+position = Vector3(-4.5, 0, -6.2)
+
+[node name="Place8" type="Marker3D" parent="Muster" groups=["muster_places"]]
+position = Vector3(4.5, 0, -6.2)

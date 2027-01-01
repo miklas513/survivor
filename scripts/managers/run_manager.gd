@@ -30,6 +30,7 @@ const GOLD_PER_MINUTE: int = 5
 const ENDLESS_HEALTH_GROWTH := 1.25
 const ENDLESS_DAMAGE_GROWTH := 0.1
 const DEFAULT_BONUSES := {&"gold_mult": 1.0, &"xp_mult": 1.0, &"rerolls": 0.0, &"start_levels": 0.0}
+const HERO_FELL := "Du bist gefallen"
 
 var map: MapDefinition = load("res://data/maps/cursed_forest.tres")
 var difficulty: DifficultyDefinition = load("res://data/difficulties/normal.tres")
@@ -42,6 +43,7 @@ var kills: int = 0
 var gold: int = 0
 var run_active: bool = false
 var victory: bool = false
+var defeat_title: String = HERO_FELL
 var achievements: Array[String] = []
 
 var pending_level_ups: int = 0
@@ -79,6 +81,7 @@ func start_run() -> void:
 	kills = 0
 	gold = 0
 	victory = false
+	defeat_title = HERO_FELL
 	achievements.clear()
 	_bonus_gold = 0
 	_paid_gold = 0
@@ -134,7 +137,7 @@ func end_run(won: bool = false) -> void:
 
 
 func start_endless() -> void:
-	if not victory or run_active or map.is_expedition():
+	if not victory or run_active or not map.has_endless():
 		push_error("RunManager: endless mode needs a won run")
 		return
 	endless = true

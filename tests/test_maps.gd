@@ -6,6 +6,7 @@ const MAP_SELECT_SCENE := preload("res://scenes/map_select/map_select.tscn")
 const FOREST := &"cursed_forest"
 const MINE := &"forgotten_mine"
 const VALLEY := &"resource_valley"
+const CITY := &"city_gate"
 const UNLOCKED_BY := {
 	&"forest_boss": [MINE],
 	&"mine_boss": [&"frozen_lands", &"poison_swamp"],
@@ -15,8 +16,6 @@ const UNLOCKED_BY := {
 	&"castle_boss": [&"shadow_realm"],
 }
 const SKELETON_SCENE := preload("res://scenes/enemies/skeleton.tscn")
-const MINIBOSS_TIME := 480.0
-const BOSS_TIME := 600.0
 const LARGEST_BOSS_WIDTH := 2.2
 const TILE_SIZE := 80.0
 const FOOTPRINT_STEPS := 10
@@ -54,8 +53,9 @@ func _ready() -> void:
 
 func _check_unlocking() -> void:
 	var locked := _locked_maps()
-	_expect(locked.size() == _catalog.definitions.size() - 2, "two maps are open")
-	_expect(FOREST not in locked and VALLEY not in locked, "the forest and the valley are open")
+	_expect(locked.size() == _catalog.definitions.size() - 3, "three maps are open")
+	for id: StringName in [FOREST, VALLEY, CITY]:
+		_expect(id not in locked, "%s is open" % id)
 	for quest: StringName in UNLOCKED_BY:
 		SaveManager.stage_quest_progress(quest, 1)
 		for id: StringName in UNLOCKED_BY[quest]:
@@ -83,8 +83,7 @@ func _check_run_on(definition: MapDefinition) -> void:
 	add_child(game)
 	await get_tree().process_frame
 
-	var terrain := game.get_node("EndlessMap")
-	_expect(terrain.scene_file_path == definition.scene_path, "%s has its terrain" % definition.id)
+	_expect(_has_terrain(game, definition), "%s has its terrain" % definition.id)
 	var spawner := game.get_node("EnemySpawner")
 	var enemies: Array[EnemyDefinition] = spawner.get_definitions()
 	var expected := _resource_count(definition.enemy_directory)
@@ -93,10 +92,10 @@ func _check_run_on(definition: MapDefinition) -> void:
 		_expect(ResourceLoader.exists(enemy.scene_path), "%s has a scene" % enemy.id)
 	_expect(not spawner.get_available_definitions(0.0).is_empty(), "enemies come at the start")
 
-	await _advance_to(MINIBOSS_TIME)
+	await _advance_to(_find_start(definition, WaveDefinition.KIND_MINIBOSS))
 	var miniboss: Node3D = spawner.get_miniboss()
 	_expect(miniboss.definition.id == definition.miniboss_id, "%s mini-boss" % definition.id)
-	await _advance_to(BOSS_TIME)
+	await _advance_to(_find_start(definition, WaveDefinition.KIND_BOSS))
 	var boss: Node3D = spawner.get_boss()
 	_expect(boss.scene_file_path.get_file().get_basename() == definition.boss_id, "final boss")
 	boss.take_damage(INF)
@@ -105,6 +104,20 @@ func _check_run_on(definition: MapDefinition) -> void:
 	_expect(_shown_result(game) == definition.victory_text, "own victory text")
 	get_tree().paused = false
 	game.free()
+
+
+func _has_terrain(game: Node, definition: MapDefinition) -> bool:
+	return game.get_children().any(
+		func(child: Node) -> bool: return child.scene_file_path == definition.scene_path
+	)
+
+
+func _find_start(definition: MapDefinition, kind: StringName) -> float:
+	for wave in ResourceDirectory.load_of_type(definition.wave_directory, WaveDefinition):
+		if wave.wave_kind == kind:
+			return wave.start_time
+	_failures.append("%s has no %s wave" % [definition.id, kind])
+	return 0.0
 
 
 func _shown_result(game: Node) -> String:

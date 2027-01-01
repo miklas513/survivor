@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WaveDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/waves/wave_definition.gd" id="1_wave"]
+
+[resource]
+script = ExtResource("1_wave")
+id = &"siege_armor"
+display_name = "Geharnischte"
+start_time = 290.0
+rest_seconds = 20.0
+spawn_interval = 0.5
+max_alive = 90
+difficulty = 2.6
+wave_kind = &"elite"
