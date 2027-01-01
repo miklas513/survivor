@@ -96,7 +96,7 @@ unique_name_in_owner = true
 theme_type_variation = &"HintLabel"
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Leder, Kräuter und Kristalle findest du nur im Tal der Rohstoffe."
+text = "Leder, Kräuter und Kristalle findest du im Tal der Rohstoffe oder beim Händler am Markt."
 autowrap_mode = 3
 
 [node name="CollectButton" type="Button" parent="Margin/Root/Footer"]
