@@ -1232,6 +1232,30 @@ gameplay events without its own start call, and applies saved audio settings thr
 - The mini-boss gets the `EnemyDefinition` of its map, so one scene can have another strength per map.
 - Tests: `tests/test_gathering.tscn`, `tests/test_smithy.tscn`.
 
+## Runes: `scripts/runes/`, `data/runes/`
+
+- **Data:** `data/runes/<kind>_<tier>.tres` (`RuneDefinition`: `id`, `stat`, `value`, `tier`, `gold`, `materials`, `icon`). Six kinds in three
+  tiers; the kind is the `stat`. Tiers of a kind share one picture. `RuneCatalog` lists them: `definitions`, `get_definition(id)` (null for
+  unknown ids), `get_tiers()`, `get_of_tier(tier)`. `EquipmentCatalog.describe_rune(rune)` gives the bonus as text.
+- **`RunePouch`** (static, saved as `runes`) holds the runes that are not in an item. `add(rune_id, amount)`, `get_amount(rune_id)` and
+  `take(rune_id) -> bool` (one rune, false if there is none). **`add` and `take` only change the memory; the caller saves.** To sell a rune for
+  gold, check `price.is_affordable()`, call `RunePouch.add()` and then `price.pay()`, which saves both together.
+- **Sockets:** `EquipmentRarityDefinition.rune_sockets`. `EquipmentItem.runes` lists the rune ids, saved as `runes` with the item. They follow
+  the item to other heroes. Only runes that are known, have a socket and are the first of their kind count (`get_active_runes(item)`).
+  Unknown or surplus runes have no effect, but stay and can be taken out. Game versions from before the runes drop them from the items.
+- **Bonus:** `EquipmentCatalog.get_values(item)` is `item.stats` plus runes. Totals, comparison, „Beste anlegen“ and the hero in a run use it.
+  `item.stats` never contains runes, so levels do not raise them.
+- **`RuneSmith`** crafts, inserts and removes, each with exactly one save. It uses the discount of the city smithy. A replaced rune, the runes of
+  a sold item and those of an item that no longer fits into the bag return to the pouch. Nothing destroys a rune.
+- **Screen:** tab „Runen“ of the smithy (`scenes/smithy/rune_workshop.tscn`). Values are shown with one decimal place everywhere,
+  because runes are smaller than one percent.
+- **Pictures:** the signs are invented. Do not replace them with historical runes, as several of them are used as extremist symbols.
+- **Strength** (calculated, 200 random sets of six legendary items at +10 per case): twelve runes of tier III give 20 to 24 % more damage
+  or 23 to 27 % more toughness when all go into one of them, and 9 to 14 % overall (geometric mean of both) in every mix. Tier I gives
+  3 to 6 % overall.
+- **Price:** twelve runes of tier III cost 18000 gold, 5400 stone and 300 crystal, 30 % less with the finished smithy of the city.
+- Test: `tests/test_runes.tscn`.
+
 ## City: `scripts/city/city.gd`, `data/city/`
 
 - **Buildings are data:** `CityBuildingDefinition` (price, `produced` material with `hourly_amount_per_level`, `storage_hours_per_level`,
@@ -1251,4 +1275,4 @@ gameplay events without its own start call, and applies saved audio settings thr
 - A calculated projection (not played) with three valley runs a day: first building on day 1, city finished after about 12 days,
   six legendary items at +10 after about 21. With one run a day: about 23 and 39 days.
 - The city delivers a little more than half of the wood and ore and about three quarters of the stone.
-- Stone is used only for buildings, so it piles up once the city is finished. Gold piles up late as well.
+- Once the city is finished, stone and gold pile up. Runes are the use for both.

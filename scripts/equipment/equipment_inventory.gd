@@ -26,6 +26,7 @@ func _init() -> void:
 
 func add(item: EquipmentItem) -> bool:
 	if is_full() and not item.is_unique():
+		_return_runes(item)
 		SaveManager.add_gold(get_price(item))
 		return false
 	item.id = _next_id()
@@ -67,6 +68,7 @@ func sell(item: EquipmentItem) -> void:
 		push_error("EquipmentInventory: only stored items can be sold")
 		return
 	items.erase(item)
+	_return_runes(item)
 	_save()
 	SaveManager.add_gold(get_price(item))
 
@@ -77,6 +79,11 @@ func is_full() -> bool:
 
 func raise_level(item: EquipmentItem) -> void:
 	item.raise_level()
+	_save()
+
+
+func set_runes(item: EquipmentItem, runes: Array[StringName]) -> void:
+	item.runes = runes
 	_save()
 
 
@@ -107,6 +114,12 @@ func get_items_of_others(hero_id: StringName) -> Array[EquipmentItem]:
 
 func get_all_items() -> Array[EquipmentItem]:
 	return items + get_items_of_others(&"")
+
+
+func get_sorted_items() -> Array[EquipmentItem]:
+	var sorted := get_all_items()
+	sorted.sort_custom(_is_listed_first)
+	return sorted
 
 
 func owns_unique(unique_id: StringName) -> bool:
@@ -154,8 +167,9 @@ func sum_up(worn: Dictionary[StringName, EquipmentItem]) -> Dictionary[StringNam
 	var pieces: Dictionary[StringName, int] = {}
 	for item: EquipmentItem in worn.values():
 		pieces[item.set_id] = pieces.get(item.set_id, 0) + 1
-		for stat in item.stats:
-			totals[stat] = totals.get(stat, 0.0) + item.stats[stat]
+		var values := catalog.get_values(item)
+		for stat in values:
+			totals[stat] = totals.get(stat, 0.0) + values[stat]
 	for definition in catalog.sets:
 		for bonus in definition.bonuses:
 			if pieces.get(definition.id, 0) >= bonus.pieces:
@@ -185,6 +199,21 @@ func _add_unique_effects(player: Node, hero_id: StringName) -> void:
 	for item: EquipmentItem in get_worn(hero_id).values():
 		if item.is_unique():
 			player.add_child(catalog.get_unique(item.unique_id).effect_scene.instantiate())
+
+
+func _is_listed_first(first: EquipmentItem, second: EquipmentItem) -> bool:
+	var is_first_worn := get_wearer(first) != &""
+	if is_first_worn != (get_wearer(second) != &""):
+		return is_first_worn
+	var first_rank := catalog.get_rarity(first.rarity).rank
+	var second_rank := catalog.get_rarity(second.rarity).rank
+	return first.id < second.id if first_rank == second_rank else first_rank > second_rank
+
+
+func _return_runes(item: EquipmentItem) -> void:
+	for rune_id in item.runes:
+		RunePouch.add(rune_id, 1)
+	item.runes = []
 
 
 static func _get_hero_ids() -> Array[StringName]:
