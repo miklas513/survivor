@@ -5,6 +5,7 @@ const BUILDING_DIR := "res://data/city"
 const BASE_STORAGE_HOURS := 8.0
 const SECONDS_PER_HOUR := 3600.0
 const WORTH_COLLECTING := 0.25
+const CASTLE := &"castle"
 
 var buildings: Array[CityBuildingDefinition] = []
 
@@ -22,7 +23,7 @@ func _init(clock: Callable = Time.get_unix_time_from_system) -> void:
 
 
 func get_level(building: CityBuildingDefinition) -> int:
-	return mini(SavedCity.get_level(building.id), building.max_level)
+	return clampi(SavedCity.get_level(building.id), building.start_level, building.max_level)
 
 
 func is_complete(building: CityBuildingDefinition) -> bool:
@@ -33,8 +34,25 @@ func get_price(building: CityBuildingDefinition) -> MaterialPrice:
 	return building.price.get_price(get_level(building) + 1, 0)
 
 
+func get_castle_level() -> int:
+	for building in buildings:
+		if building.id == CASTLE:
+			return get_level(building)
+	return 0
+
+
+func is_unlocked(building: CityBuildingDefinition) -> bool:
+	return get_level(building) > 0 or get_castle_level() >= building.needed_castle_level
+
+
 func can_build(building: CityBuildingDefinition) -> bool:
-	return not is_complete(building) and get_price(building).is_affordable()
+	if is_complete(building) or not is_unlocked(building):
+		return false
+	return get_price(building).is_affordable()
+
+
+func is_worth_building() -> bool:
+	return buildings.any(can_build)
 
 
 func build(building: CityBuildingDefinition) -> bool:
@@ -51,8 +69,12 @@ func build(building: CityBuildingDefinition) -> bool:
 	return true
 
 
-func get_hourly_amount(building: CityBuildingDefinition) -> int:
-	return building.hourly_amount_per_level * get_level(building)
+func get_hourly_amount(building: CityBuildingDefinition) -> float:
+	return get_hourly_amount_at(building, get_level(building))
+
+
+func get_hourly_amount_at(building: CityBuildingDefinition, level: int) -> float:
+	return building.hourly_amount_per_level * level * (1.0 + _sum_up(&"speed_per_level"))
 
 
 func get_storage_hours() -> float:
@@ -105,7 +127,7 @@ func _get_next_start(building: CityBuildingDefinition, waiting: int) -> int:
 func _sum_up(property: StringName) -> float:
 	var total := 0.0
 	for building in buildings:
-		total += float(building.get(property)) * get_level(building)
+		total += float(building.get(property)) * (get_level(building) - building.start_level)
 	return total
 
 

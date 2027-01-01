@@ -1,12 +1,33 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/city_screen.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://scenes/ui/menu_room.tscn" id="room"]
-[ext_resource type="Texture2D" path="res://assets/town/town.webp" id="room_picture"]
+[ext_resource type="Texture2D" path="res://assets/town/city.webp" id="city_picture"]
+[ext_resource type="Texture2D" path="res://assets/town/mist.png" id="mist"]
+[ext_resource type="Shader" path="res://assets/town/city_mist.gdshader" id="mist_shader"]
+[ext_resource type="Shader" path="res://assets/town/town_smoke.gdshader" id="smoke_shader"]
+[ext_resource type="Script" path="res://scripts/town/town_smoke.gd" id="smoke"]
+[ext_resource type="Script" path="res://scripts/city/city_view.gd" id="view"]
+[ext_resource type="PackedScene" path="res://scenes/city/building_panel.tscn" id="panel"]
 [ext_resource type="Theme" path="res://assets/menu/menu_theme.tres" id="theme"]
 [ext_resource type="Script" path="res://scripts/ui/menu_frame.gd" id="frame"]
-[ext_resource type="Script" path="res://scripts/ui/fading_scroll.gd" id="scroll"]
 [ext_resource type="Script" path="res://scripts/ui/material_stock.gd" id="stock"]
+
+[sub_resource type="ShaderMaterial" id="Material_mist"]
+shader = ExtResource("mist_shader")
+shader_parameter/noise = ExtResource("mist")
+
+[sub_resource type="ShaderMaterial" id="Material_smoke"]
+shader = ExtResource("smoke_shader")
+
+[sub_resource type="Gradient" id="Gradient_bar"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(0.012, 0.014, 0.02, 0.9, 0.012, 0.014, 0.02, 0.68, 0.012, 0.014, 0.02, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_bar"]
+gradient = SubResource("Gradient_bar")
+width = 4
+height = 64
+fill_to = Vector2(0, 1)
 
 [node name="City" type="Control"]
 process_mode = 3
@@ -17,11 +38,62 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("theme")
+clip_contents = true
 script = ExtResource("1_script")
 
-[node name="Background" parent="." instance=ExtResource("room")]
+[node name="Town" type="Control" parent="."]
+layout_mode = 0
+offset_right = 1760.0
+offset_bottom = 960.0
+mouse_filter = 2
+script = ExtResource("view")
+
+[node name="Picture" type="TextureRect" parent="Town"]
 layout_mode = 1
-texture = ExtResource("room_picture")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("city_picture")
+expand_mode = 1
+
+[node name="Pictures" type="Control" parent="Town"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Smoke" type="Node2D" parent="Town"]
+texture_repeat = 2
+material = SubResource("Material_smoke")
+script = ExtResource("smoke")
+noise = ExtResource("mist")
+
+[node name="Mist" type="ColorRect" parent="Town"]
+material = SubResource("Material_mist")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Places" type="Control" parent="Town"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="TopShade" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 110.0
+grow_horizontal = 2
+mouse_filter = 2
+texture = SubResource("Texture_bar")
+expand_mode = 1
 
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -30,11 +102,13 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("frame")
 margins = Vector4(48, 26, 48, 26)
 
 [node name="Root" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 8
 
 [node name="Header" type="HBoxContainer" parent="Margin/Root"]
@@ -44,7 +118,7 @@ theme_override_constants/separation = 24
 [node name="Title" type="Label" parent="Margin/Root/Header"]
 theme_type_variation = &"TitleLabel"
 layout_mode = 2
-text = "Stadt"
+text = "Deine Stadt"
 
 [node name="Stock" type="HBoxContainer" parent="Margin/Root/Header"]
 unique_name_in_owner = true
@@ -67,37 +141,27 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Zurück"
 
-[node name="Subtitle" type="Label" parent="Margin/Root"]
-theme_type_variation = &"SubtitleLabel"
-layout_mode = 2
-size_flags_horizontal = 0
-text = "Deine Betriebe arbeiten weiter, auch wenn das Spiel aus ist."
-
-[node name="Scroll" type="ScrollContainer" parent="Margin/Root"]
+[node name="Gap" type="Control" parent="Margin/Root"]
 layout_mode = 2
 size_flags_vertical = 3
-horizontal_scroll_mode = 0
-script = ExtResource("scroll")
-
-[node name="Buildings" type="GridContainer" parent="Margin/Root/Scroll"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/h_separation = 12
-theme_override_constants/v_separation = 10
-columns = 2
+mouse_filter = 2
 
 [node name="Footer" type="HBoxContainer" parent="Margin/Root"]
 layout_mode = 2
-theme_override_constants/separation = 18
+mouse_filter = 2
+alignment = 2
 
 [node name="MessageLabel" type="Label" parent="Margin/Root/Footer"]
 unique_name_in_owner = true
-theme_type_variation = &"HintLabel"
+theme_type_variation = &"SubtitleLabel"
+layout_mode = 2
+size_flags_vertical = 4
+text = "Tippe auf ein Gebäude, um es auszubauen."
+
+[node name="Space" type="Control" parent="Margin/Root/Footer"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Gegner lassen auf allen Karten Material für deine Stadt fallen."
-autowrap_mode = 3
+mouse_filter = 2
 
 [node name="CollectButton" type="Button" parent="Margin/Root/Footer"]
 unique_name_in_owner = true
@@ -106,6 +170,9 @@ custom_minimum_size = Vector2(260, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Alles einsammeln"
+
+[node name="BuildingPanel" parent="." instance=ExtResource("panel")]
+layout_mode = 1
 
 [node name="WorkTimer" type="Timer" parent="."]
 autostart = true

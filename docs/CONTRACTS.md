@@ -1278,7 +1278,17 @@ gameplay events without its own start call, and applies saved audio settings thr
 ## City: `scripts/city/city.gd`, `data/city/`
 
 - **Buildings are data:** `CityBuildingDefinition` (price, `produced` material with `hourly_amount_per_level`, `storage_hours_per_level`,
-  `smithy_discount_per_level`). A new building needs only a `.tres` file and a picture.
+  `smithy_discount_per_level`, `speed_per_level`, `start_level`, `needed_castle_level`, `tap_area`, `sign_area`, `looks`). No building may repeat a
+  place of the main menu. `smithy` is the id of the Köhlerei, kept for old saves.
+- **Castle:** starts at level 1, unlocks the other buildings and makes all of them faster. A building that already has a level stays usable.
+- **Looks:** `CityLookDefinition` holds the picture from `first_level` on, its place in the town picture, the highlight mask and the chimneys.
+- **Town picture:** `CityView` draws `assets/town/city.webp`, one `CityPlot` per building and the signs (`TownPlace`) in `TownFrame` coordinates.
+  A tap opens `BuildingPanel` (`scenes/city/building_panel.tscn`), which is the only place to build.
+- **Bake again** after changing `tools/town/city_*.gd`: run `tools/town/bake_city.tscn` with `--rendering-method forward_plus -- final <plot>_<look> …`
+  (about four looks per minute in software), `overview <look>` for a quick preview of the whole town. Copy `res://out/city.webp` to
+  `assets/town/`, the rest to `assets/town/city/`, and take over the printed `PATCH`, `MASK` and `SMOKE` values into `data/city/*.tres`.
+  Plot `kiln` belongs to building `smithy`.
+- **New building:** a plot in `city_scene.gd`, `build_<plot>(look)` in `city_buildings.gd`, the baked pictures and a `.tres` file.
 - **`City`** reads and writes the save file through `SavedCity` (`city_levels`, `city_collections` = unix time when the current store was started).
   Nothing runs in the background: `get_waiting()` calculates the goods from the time that has passed, up to `get_storage()`.
 - `collect_all()` keeps started work, `build()` collects first, so nothing is lost. Setting the clock back restarts the work at the new time.
@@ -1288,11 +1298,11 @@ gameplay events without its own start call, and applies saved audio settings thr
 - The screen `scenes/city/city.tscn` opens from the town hall. Its badge appears when a store is a quarter full.
 - Tests: `tests/test_city.tscn`, `tests/test_gathering.tscn`.
 
-### Balance of valley, city and smithy (simulated on 2027-01-01)
+### Balance of loot, city and smithy (simulated on 2027-01-01)
 
-- A simple bot played the valley on the final waves: without upgrades it survives about 4 of 10 runs, with a few upgrades and common gear
-  6 of 8, with medium gear on normal and hard and with strong gear on nightmare all of 3 each. Collected material is kept after a death.
-- A calculated projection (not played) with three valley runs a day: first building on day 1, city finished after about 12 days,
-  six legendary items at +10 after about 21. With one run a day: about 23 and 39 days.
-- The city delivers a little more than half of the wood and ore and about three quarters of the stone.
-- Once the city is finished, stone and gold pile up. Runes are the use for both.
+- A simple bot on the cursed forest collects 20 to 60 materials in a weak run of two to three minutes, about 120 in four and a half minutes
+  and about 690 in a won run on normal. Collected material is kept after a death.
+- A calculated projection (not played) with two runs a day: first building on day 1, city finished after about 18 days,
+  six legendary items at +10 after about 32. With one run a day: about 24 and 51 days.
+- The city delivers about 60 % of the wood and 70 % of the stone and ore.
+- Once the city is finished, wood, stone and gold pile up. Runes and swapping for crystal at the market are the use for them.

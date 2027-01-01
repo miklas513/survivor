@@ -40,6 +40,7 @@ scenes/enemies/   enemy scenes
 scenes/weapons/   projectile / weapon scenes
 scenes/heroes/    character select / unlock screen
 scenes/haven/     permanent upgrade screen
+scenes/city/      town picture with buildings to tap and upgrade
 scenes/market/    material exchange and daily offers
 scenes/quests/    quest screen + cursed crystal scene
 scenes/settings/  audio settings screen

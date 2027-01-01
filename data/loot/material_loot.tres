@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1")
-chance = 0.15
+chance = 0.22
 amount = 2
 elite_amount = 6
 miniboss_amount = 20

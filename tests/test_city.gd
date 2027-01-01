@@ -18,13 +18,17 @@ func _ready() -> void:
 	_check_work_while_away()
 	_check_nothing_is_lost()
 	_check_full_storage()
+	_check_castle_unlocks()
+	_check_castle_speeds_up()
 	_check_storehouse()
 	_check_rebuilding_keeps_goods()
 	_check_changed_clock()
 	_check_smithy_discount()
 	_check_last_level()
 	_check_broken_save()
+	_check_looks()
 	_check_screen()
+	await _check_panel_fits()
 	_finish()
 
 
@@ -34,6 +38,7 @@ func _start(amount: int) -> City:
 	for id in MATERIALS:
 		SavedMaterials.stage(id, amount)
 	_now = START
+	SavedCity.stage_level(City.CASTLE, 1)
 	return _open_city()
 
 
@@ -50,7 +55,7 @@ func _find(city: City, id: StringName) -> CityBuildingDefinition:
 
 func _check_empty_city() -> void:
 	var city := _start(0)
-	_expect(city.buildings.size() == 5, "the city has five buildings")
+	_expect(city.buildings.size() == 6, "the city has six buildings")
 	_now += 100 * HOUR
 	_expect(city.collect_all().is_empty(), "nothing is made without buildings")
 	_expect(not city.is_worth_collecting(), "an empty city does not call")
@@ -121,15 +126,51 @@ func _check_full_storage() -> void:
 	_expect(city.get_waiting(sawmill) == rate, "work goes on after collecting")
 
 
+func _check_castle_unlocks() -> void:
+	var city := _start(PLENTY)
+	var castle := _find(city, City.CASTLE)
+	var storehouse := _find(city, &"storehouse")
+	_expect(city.get_level(castle) == 1, "the town starts with a small castle")
+	_expect(not city.is_unlocked(storehouse), "the storehouse needs a better castle")
+	_expect(not city.build(storehouse), "a locked building cannot be built")
+	city.build(castle)
+	_expect(city.build(storehouse), "the castle unlocks the storehouse")
+	SavedCity.stage_level(City.CASTLE, 1)
+	_expect(city.build(storehouse), "what was built before stays and grows")
+
+
+func _check_castle_speeds_up() -> void:
+	var city := _start(PLENTY)
+	var sawmill := _find(city, &"sawmill")
+	city.build(sawmill)
+	var slow := city.get_hourly_amount(sawmill)
+	city.build(_find(city, City.CASTLE))
+	_expect(city.get_hourly_amount(sawmill) > slow, "a better castle speeds up the work")
+
+
+func _check_looks() -> void:
+	for building in _open_city().buildings:
+		var pictures := {}
+		for level in range(building.start_level, building.max_level + 1):
+			var look := building.get_look(level)
+			_expect(look != null and look.picture != null, "%s %d has a look" % [building.id, level])
+			pictures[look.picture] = true
+		_expect(pictures.size() == building.looks.size(), "%s changes its look" % building.id)
+		_expect(pictures.size() >= 3, "%s has three sizes" % building.id)
+		for area: Rect2 in [building.tap_area, building.sign_area]:
+			_expect(TownFrame.SAFE_AREA.encloses(area), "%s is always visible" % building.id)
+
+
 func _check_storehouse() -> void:
 	var city := _start(1000)
 	var mine := _find(city, &"mine")
+	SavedCity.stage_level(City.CASTLE, 5)
 	city.build(mine)
 	var storehouse := _find(city, &"storehouse")
 	city.build(storehouse)
 	var hours := City.BASE_STORAGE_HOURS + storehouse.storage_hours_per_level
 	_now += 100 * HOUR
-	var room := roundi(mine.hourly_amount_per_level * hours)
+	var room := floori(city.get_hourly_amount(mine) * hours)
 	_expect(city.get_waiting(mine) == room, "the storehouse makes more room")
 
 
@@ -161,6 +202,7 @@ func _check_changed_clock() -> void:
 
 func _check_smithy_discount() -> void:
 	var city := _start(PLENTY)
+	SavedCity.stage_level(City.CASTLE, 4)
 	var building := _find(city, &"smithy")
 	for level in building.max_level:
 		city.build(building)
@@ -177,9 +219,10 @@ func _check_smithy_discount() -> void:
 
 func _check_last_level() -> void:
 	var city := _start(PLENTY)
+	while city.is_worth_building():
+		for building in city.buildings:
+			city.build(building)
 	for building in city.buildings:
-		while city.build(building):
-			pass
 		_expect(city.is_complete(building), "%s can be completed" % building.id)
 	var gold := SaveManager.get_gold()
 	_expect(not city.build(city.buildings[0]), "a complete building stays as it is")
@@ -206,7 +249,12 @@ func _check_screen() -> void:
 	add_child(screen)
 	var collect := screen.get_node("%CollectButton") as Button
 	_expect(collect.disabled, "there is nothing to collect at first")
-	screen.get_build_button(&"sawmill").pressed.emit()
+	screen.choose(&"sawmill")
+	var panel := screen.get_node("BuildingPanel") as BuildingPanel
+	_expect(panel.visible, "a tap opens the building")
+	var empty_plot := _get_picture(screen, &"sawmill")
+	(panel.get_node("%BuildButton") as Button).pressed.emit()
+	_expect(_get_picture(screen, &"sawmill") != empty_plot, "the new building can be seen")
 	_expect(SavedCity.get_level(&"sawmill") == 1, "the button builds")
 	_expect(screen.get_node("%GoldLabel").text == "Gold: %d" % gold, "the gold is updated")
 	screen.free()
@@ -220,8 +268,32 @@ func _check_screen() -> void:
 	_expect(SavedMaterials.get_amount(&"wood") == wood + made, "the button collects")
 	var message := "Eingesammelt: %d Holz" % made
 	_expect(screen.get_node("%MessageLabel").text == message, "and says so")
-	_expect(screen.get_build_button(&"smithy").disabled == false, "the forge is affordable")
+	screen.choose(&"smithy")
+	_expect((screen.get_node("BuildingPanel/%BuildButton") as Button).disabled, "the kiln waits for the castle")
+	BackNavigation.go_back()
+	_expect(not screen.get_node("BuildingPanel").visible, "back closes the panel first")
 	screen.free()
+
+
+func _get_picture(screen: Node, id: StringName) -> Texture2D:
+	return (screen.get_node("Town") as CityView).get_plot(id).get_look().picture
+
+
+func _check_panel_fits() -> void:
+	var city := _start(PLENTY)
+	for view_size in LayoutCheck.VIEW_SIZES:
+		var view := SubViewport.new()
+		view.size = view_size
+		add_child(view)
+		var screen := CITY_SCENE.instantiate()
+		view.add_child(screen)
+		for building in city.buildings:
+			screen.choose(building.id)
+			await get_tree().process_frame
+			var card := (screen.get_node("BuildingPanel/Margin/Card") as Control).get_global_rect()
+			var is_inside := Rect2(Vector2.ZERO, view_size).encloses(card)
+			_expect(is_inside, "%s fits on %s" % [building.id, view_size])
+		view.free()
 
 
 func _expect(condition: bool, message: String) -> void:

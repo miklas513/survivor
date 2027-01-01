@@ -46,7 +46,6 @@ var _shared: Array[Dictionary] = [
 	{"directory": "res://data/shrines", "type": ShrineDefinition, "count": 5},
 	{"directory": "res://data/goals", "type": GoalDefinition, "count": 6},
 	{"directory": "res://data/materials", "type": CraftingMaterialDefinition, "count": 6},
-	{"directory": "res://data/city", "type": CityBuildingDefinition, "count": 5},
 	{"directory": "res://data/runes", "type": RuneDefinition, "count": 18},
 ]
 var _single: Array[String] = ["unknown", "heart", "skull", "dash", "coin", "goals/goal_badge"]

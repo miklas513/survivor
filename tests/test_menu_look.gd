@@ -22,9 +22,10 @@ const MARKET_SCENE := "res://scenes/market/market.tscn"
 const OWN_ROOM_PATTERN := "res://assets/menu/room_%s.webp"
 const SHARED_ROOMS := {
 	SMITHY_SCENE: "res://assets/menu/room_equipment.webp",
-	CITY_SCENE: "res://assets/town/town.webp",
+	CITY_SCENE: "res://assets/town/city.webp",
 	MARKET_SCENE: "res://assets/town/town.webp",
 }
+const PICTURES := {CITY_SCENE: "Town/Picture"}
 const EQUIPMENT_SCENE := "res://scenes/equipment/equipment.tscn"
 const MENU_THEME := "res://assets/menu/menu_theme.tres"
 const TREASURE_ROOM := "res://assets/menu/room_boss_treasures.webp"
@@ -76,7 +77,7 @@ func _check_icons(definitions: Array[Resource]) -> void:
 func _check_menu_backgrounds() -> void:
 	for scene_path in MENU_SCENES:
 		var menu := (load(scene_path) as PackedScene).instantiate()
-		var background := menu.get_node("Background") as TextureRect
+		var background := menu.get_node(PICTURES.get(scene_path, "Background")) as TextureRect
 		_expect(background != null and background.texture != null, "%s has a scene" % scene_path)
 		menu.free()
 
@@ -147,7 +148,9 @@ func _fill_save() -> void:
 	SaveManager.add_gold(9000)
 	for material: StringName in [&"wood", &"stone", &"ore", &"leather", &"herbs", &"crystal"]:
 		SavedMaterials.stage(material, 9950)
-	for building: StringName in [&"sawmill", &"quarry", &"mine", &"storehouse", &"smithy"]:
+	for building: StringName in [
+		City.CASTLE, &"sawmill", &"quarry", &"mine", &"storehouse", &"smithy"
+	]:
 		SavedCity.stage_level(building, 8)
 	for hero: StringName in [&"knight", &"rogue"]:
 		SaveManager.unlock_character(hero)

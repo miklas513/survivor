@@ -66,6 +66,8 @@ func _gather_in_the_forest() -> void:
 
 func _build_the_city() -> void:
 	var city := City.new()
+	for level in 3:
+		_expect(city.build(city.buildings[0]), "the castle grows")
 	for building in city.buildings:
 		_expect(city.build(building) and city.build(building), "%s is built" % building.id)
 
