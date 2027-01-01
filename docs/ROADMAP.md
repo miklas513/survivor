@@ -246,6 +246,17 @@ Gespielt mit voll ausgebautem Helden auf der höchsten wählbaren Schwierigkeit,
 - [ ] **Grafik noch einmal überarbeiten (P1):** Sie sieht immer noch schlecht aus. Vorher mit Miklas klären, was am meisten stört
   (Run, Figuren, Menüs oder Stadt).
 
+Weitere Wünsche vom selben Tag:
+
+- [ ] **Nur gefundene Items herstellen (P1):** Der Schmied bietet nur an, was man schon einmal gefunden hat. Festlegen, was als gefunden zählt
+  (Platz, Set und Seltenheit) und ob Gekauftes mitzählt. Was in alten Spielständen schon im Inventar liegt, gilt als gefunden.
+- [ ] **Nur gefundene Runen herstellen (P1):** Dasselbe für Runen. Bisher gibt es sie nur beim Schmied und am Markt, also müssen sie zuerst
+  auch im Run zu finden sein. Runen, die man schon besitzt, gelten als gefunden.
+- [ ] **Ausrüstung zerlegen (P1):** Items beim Schmied zerlegen und dafür Runen passend zur Seltenheit bekommen: je seltener, desto besser.
+  Eingesetzte Runen gehen dabei nicht verloren. Mit Miklas klären, ob es auch Rohstoffe zurückgibt.
+- [ ] **Bauen dauert etwas (P1):** Ein Ausbau in der Stadt braucht Zeit, am Anfang etwa eine Minute und mit jeder Stufe länger, aber nie ewig.
+  Die Zeit läuft auch weiter, wenn das Spiel zu ist. Mit Miklas klären, wie lange die höchste Stufe dauert.
+
 ### Farmen, Schmied und Stadt (Wunsch von Miklas, 01.01.2027)
 
 - [x] Rohstoffe fallen auf allen normalen Karten; das „Tal der Rohstoffe“ und die Stadtverteidigung sind auf Wunsch wieder entfernt (P1)
