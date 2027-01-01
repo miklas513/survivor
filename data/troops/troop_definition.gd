@@ -27,9 +27,3 @@ func get_health(level: int) -> float:
 
 func get_damage(level: int) -> float:
 	return damage + damage_per_level * (level - 1)
-
-
-func create_soldier(level: int, post: Vector3) -> Soldier:
-	var soldier := scene.instantiate() as Soldier
-	soldier.enlist(self, level, post)
-	return soldier

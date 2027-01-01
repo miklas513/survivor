@@ -19,9 +19,15 @@ func _station(army: Army) -> void:
 			if post == null:
 				push_error("Garrison: no post is left for %s %d" % [troop.id, number + 1])
 				return
-			var soldier := troop.create_soldier(army.get_level(), post.global_position)
+			var soldier := create_soldier(troop, army.get_level(), post.global_position)
 			add_child(soldier)
 			_soldiers.append(soldier)
+
+
+static func create_soldier(troop: TroopDefinition, level: int, post: Vector3) -> Soldier:
+	var soldier := troop.scene.instantiate() as Soldier
+	soldier.enlist(troop, level, post)
+	return soldier
 
 
 func _take_post(posts: Array[Node], first: int) -> Node3D:

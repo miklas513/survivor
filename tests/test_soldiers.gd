@@ -39,7 +39,7 @@ func _ready() -> void:
 
 
 func _station(troop: TroopDefinition, level: int, post: Vector3) -> Soldier:
-	var soldier := troop.create_soldier(level, post)
+	var soldier := Garrison.create_soldier(troop, level, post)
 	add_child(soldier)
 	return soldier
 

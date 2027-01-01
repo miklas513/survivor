@@ -30,6 +30,8 @@ Engine: Godot 4.7.2, GDScript, mobile renderer. Project root: `res://`.
 ## Engine notes
 
 - Definitions are listed with `ResourceLoader.list_directory()`, because exported builds remap `.tres` files and a plain directory listing misses them.
+- A definition script must not name a scene script that names the definition (`TroopDefinition` and `Soldier`): the export then reports leaked
+  resources and fails, while all tests pass. Create the scene elsewhere (`Garrison.create_soldier`).
 - Flyers drop world layer 1 from their collision mask, so they pass over trees and only collide with the player.
 - `DisplayServer.is_touchscreen_available()` is always true here, because the project emulates touch from the mouse. Mobile detection uses `OS.has_feature()` instead.
 - The Forest King ignores the difficulty passed to `setup()` and uses fixed balance values.
