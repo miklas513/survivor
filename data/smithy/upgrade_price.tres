@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="UpgradePriceDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/smithy/upgrade_price_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+gold_per_level = 40
+materials_per_level = Dictionary[StringName, int]({
+&"wood": 12,
+&"ore": 9,
+&"leather": 3,
+&"herbs": 3,
+&"crystal": 3
+})
+first_levels = Dictionary[StringName, int]({
+&"leather": 3,
+&"herbs": 5,
+&"crystal": 4
+})
+extra_share_per_rank = 0.25

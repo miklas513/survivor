@@ -1,0 +1,137 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/smithy_screen.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_room.tscn" id="room"]
+[ext_resource type="Texture2D" path="res://assets/menu/room_equipment.webp" id="room_picture"]
+[ext_resource type="Theme" path="res://assets/menu/menu_theme.tres" id="theme"]
+[ext_resource type="Script" path="res://scripts/ui/menu_frame.gd" id="frame"]
+[ext_resource type="Script" path="res://scripts/ui/fading_scroll.gd" id="scroll"]
+[ext_resource type="Script" path="res://scripts/ui/material_stock.gd" id="stock"]
+
+[node name="Smithy" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+script = ExtResource("1_script")
+
+[node name="Background" parent="." instance=ExtResource("room")]
+layout_mode = 1
+texture = ExtResource("room_picture")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("frame")
+margins = Vector4(48, 26, 48, 26)
+
+[node name="Root" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="Margin/Root"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Title" type="Label" parent="Margin/Root/Header"]
+theme_type_variation = &"TitleLabel"
+layout_mode = 2
+text = "Schmied"
+
+[node name="Stock" type="HBoxContainer" parent="Margin/Root/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 18
+alignment = 1
+script = ExtResource("stock")
+
+[node name="GoldLabel" type="Label" parent="Margin/Root/Header"]
+unique_name_in_owner = true
+theme_type_variation = &"GoldLabel"
+layout_mode = 2
+text = "Gold: 0"
+
+[node name="BackButton" type="Button" parent="Margin/Root/Header" groups=["back_buttons"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Zurück"
+
+[node name="Columns" type="HBoxContainer" parent="Margin/Root"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 18
+
+[node name="Crafting" type="VBoxContainer" parent="Margin/Root/Columns"]
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CraftingTitle" type="Label" parent="Margin/Root/Columns/Crafting"]
+theme_type_variation = &"SectionLabel"
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Herstellen"
+
+[node name="Slots" type="HBoxContainer" parent="Margin/Root/Columns/Crafting"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Sets" type="HBoxContainer" parent="Margin/Root/Columns/Crafting"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="RecipeScroll" type="ScrollContainer" parent="Margin/Root/Columns/Crafting"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+script = ExtResource("scroll")
+
+[node name="Recipes" type="VBoxContainer" parent="Margin/Root/Columns/Crafting/RecipeScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Upgrading" type="VBoxContainer" parent="Margin/Root/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="UpgradingTitle" type="Label" parent="Margin/Root/Columns/Upgrading"]
+theme_type_variation = &"SectionLabel"
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Verbessern"
+
+[node name="ItemScroll" type="ScrollContainer" parent="Margin/Root/Columns/Upgrading"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+script = ExtResource("scroll")
+
+[node name="Items" type="VBoxContainer" parent="Margin/Root/Columns/Upgrading/ItemScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="MessageLabel" type="Label" parent="Margin/Root"]
+unique_name_in_owner = true
+theme_type_variation = &"HintLabel"
+layout_mode = 2
+text = "Material sammelst du im Tal der Rohstoffe und in der Stadt. Jede Stufe macht alle Werte 10 % stärker."
+horizontal_alignment = 1
+autowrap_mode = 3

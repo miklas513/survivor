@@ -139,7 +139,12 @@ func _spawn_miniboss() -> void:
 	if EnemyTargeting.is_alive(_miniboss):
 		return
 
-	var miniboss := _spawn_near_player(_scene_for_id(miniboss_id), MINIBOSS_SPAWN_OFFSET)
+	var definition := _find_definition(miniboss_id)
+	if definition == null:
+		push_error("EnemySpawner: %s has no mini-boss '%s'" % [enemy_directory, miniboss_id])
+		return
+	var scene := _scene_for_definition(definition)
+	var miniboss := _spawn_near_player(scene, MINIBOSS_SPAWN_OFFSET, definition)
 	if miniboss == null:
 		return
 	miniboss.connect("died", _on_miniboss_died)
@@ -187,10 +192,10 @@ func _clear_miniboss() -> void:
 	_miniboss = null
 
 
-func _scene_for_id(id: StringName) -> PackedScene:
+func _find_definition(id: StringName) -> EnemyDefinition:
 	for definition in _definitions:
 		if definition.id == id:
-			return _scene_for_definition(definition)
+			return definition
 	return null
 
 

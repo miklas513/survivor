@@ -28,4 +28,4 @@ func restore(item: EquipmentItem) -> void:
 	item.slot = slot
 	item.rarity = RARITY
 	item.set_id = &""
-	item.stats = stats.duplicate()
+	item.set_base_stats(stats)

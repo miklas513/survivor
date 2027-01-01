@@ -14,6 +14,7 @@ var _base_offsets: Dictionary = {}
 @onready var _gold_label: Label = $GoldLabel
 @onready var _pause_button: Button = $PauseButton
 @onready var _minimap: Minimap = $Minimap
+@onready var _material_counter: MaterialCounter = $MaterialCounter
 @onready var _xp_bar: ProgressBar = $XPBar
 @onready var _level_label: Label = $LevelLabel
 @onready var _boss_box: Control = $BossBox
@@ -153,6 +154,10 @@ func _update_wave_label() -> void:
 		_current_wave_label.text = "Endlosmodus"
 		_wave_label.text = "Gegner: %d %% Leben" % roundi(RunManager.get_health_factor() * 100.0)
 		return
+	if RunManager.map.is_expedition():
+		var left := ceili(RunManager.get_expedition_time_left())
+		_wave_label.text = "Heimkehr in %s" % TimeFormat.minutes_and_seconds(left)
+		return
 	var wave_manager := get_tree().get_first_node_in_group("wave_manager")
 	if wave_manager == null:
 		_wave_label.text = ""
@@ -220,6 +225,7 @@ func _apply_insets(insets: Vector4) -> void:
 	_shift_offsets(_gold_label, -insets.z, insets.y)
 	_shift_offsets(_pause_button, -insets.z, insets.y)
 	_shift_offsets(_minimap, -insets.z, insets.y)
+	_shift_offsets(_material_counter, -insets.z, insets.y)
 	_shift_offsets(_xp_bar, 0.0, -insets.w)
 	_shift_offsets(_level_label, 0.0, -insets.w)
 	_shift_offsets(_dash_indicator, -insets.z, -insets.w)
@@ -239,6 +245,7 @@ func _capture_base_offsets() -> void:
 		_gold_label,
 		_pause_button,
 		_minimap,
+		_material_counter,
 		_xp_bar,
 		_level_label,
 		_dash_indicator,

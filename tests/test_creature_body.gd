@@ -24,7 +24,8 @@ func _ready() -> void:
 
 	var scene_paths: Array[String] = []
 	for map in MapCatalog.new().definitions:
-		scene_paths.append(BOSS_SCENE_PATTERN % map.boss_id)
+		if not map.is_expedition():
+			scene_paths.append(BOSS_SCENE_PATTERN % map.boss_id)
 		for definition in ResourceDirectory.load_of_type(map.enemy_directory, EnemyDefinition):
 			scene_paths.append(definition.scene_path)
 	for scene_path in scene_paths:

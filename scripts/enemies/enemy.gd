@@ -268,6 +268,7 @@ func _die() -> void:
 	_spawn_crystal()
 	if randf() < health_drop_chance:
 		_drop(HEALTH_ORB_SCENE, HEALTH_ORB_OFFSET)
+	_drop_material()
 	died.emit()
 	get_tree().call_group("kill_listeners", "on_enemy_killed", global_position)
 	queue_free()
@@ -279,6 +280,13 @@ func _drop(scene: PackedScene, offset: Vector3) -> Node3D:
 	var ground := Vector3(global_position.x, PICKUP_SPAWN_HEIGHT, global_position.z)
 	pickup.global_position = ground + offset
 	return pickup
+
+
+func _drop_material() -> void:
+	if definition == null or definition.dropped_material == null:
+		return
+	if randf() < definition.material_drop_chance:
+		MaterialPickup.drop(self, definition.dropped_material, 1)
 
 
 func _spawn_crystal() -> void:

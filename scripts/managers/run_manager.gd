@@ -27,7 +27,6 @@ const ACHIEVEMENT_HALF_RUN := "5 Minuten überlebt"
 const GOLD_PER_KILL: int = 2
 const GOLD_PER_LEVEL: int = 5
 const GOLD_PER_MINUTE: int = 5
-const GOLD_VICTORY_BONUS: int = 200
 const ENDLESS_HEALTH_GROWTH := 1.25
 const ENDLESS_DAMAGE_GROWTH := 0.1
 const DEFAULT_BONUSES := {&"gold_mult": 1.0, &"xp_mult": 1.0, &"rerolls": 0.0, &"start_levels": 0.0}
@@ -68,6 +67,8 @@ func _process(delta: float) -> void:
 	if _elapsed_emit_accumulator >= ELAPSED_SIGNAL_INTERVAL:
 		_elapsed_emit_accumulator = 0.0
 		elapsed_changed.emit(elapsed)
+	if map.is_expedition() and elapsed >= map.expedition_seconds:
+		end_run(true)
 
 
 func start_run() -> void:
@@ -133,7 +134,7 @@ func end_run(won: bool = false) -> void:
 
 
 func start_endless() -> void:
-	if not victory or run_active:
+	if not victory or run_active or map.is_expedition():
 		push_error("RunManager: endless mode needs a won run")
 		return
 	endless = true
@@ -141,7 +142,7 @@ func start_endless() -> void:
 	_endless_start = elapsed
 	_paid_gold = gold
 	_counted_kills = kills
-	_bonus_gold += roundi(GOLD_VICTORY_BONUS * _get_gold_factor())
+	_bonus_gold += roundi(map.victory_gold * _get_gold_factor())
 	run_active = true
 	get_tree().paused = false
 	endless_started.emit()
@@ -167,6 +168,7 @@ func get_run_stats() -> Dictionary:
 		"gold": gold - _paid_gold,
 		"victory": victory,
 		"endless": endless,
+		"expedition": map.is_expedition(),
 		"map": map.id,
 		"difficulty_rank": difficulty.rank,
 		"achievements": achievements.duplicate(),
@@ -175,6 +177,10 @@ func get_run_stats() -> Dictionary:
 
 func time_left() -> float:
 	return maxf(0.0, RUN_DURATION - elapsed)
+
+
+func get_expedition_time_left() -> float:
+	return maxf(0.0, map.expedition_seconds - elapsed)
 
 
 func add_xp(amount: float) -> void:
@@ -258,7 +264,7 @@ func calculate_gold_reward(won: bool = false) -> int:
 		kills * GOLD_PER_KILL + maxi(0, level - 1) * GOLD_PER_LEVEL + minutes * GOLD_PER_MINUTE
 	)
 	if won:
-		reward += GOLD_VICTORY_BONUS
+		reward += map.victory_gold
 	return maxi(0, roundi(reward * _get_gold_factor()) + _bonus_gold)
 
 

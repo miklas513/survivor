@@ -16,6 +16,7 @@ const PLACES := {
 	"forge": {"id": 5, "at": Vector3(17.5, 0, 14.0), "yaw": -10.0},
 	"notice_board": {"id": 6, "at": Vector3(0, 0, 9.0), "yaw": 0.0, "size": 1.5},
 }
+const MARKED_HOUSES := {"town_hall": {"id": 7, "house": 4}}
 const HOUSES := [
 	[-31.5, -6.5, 22.0, 5.2, 0], [-12.5, -5.5, 6.0, 4.8, 1], [-32.0, 9.5, 34.0, 5.4, 1], [-27.5, 18.5, 18.0, 5.4, 0],
 	[11.5, -6.5, -8.0, 4.8, 0], [30.5, -5.5, -20.0, 5.4, 1], [32.0, 5.0, -28.0, 5.2, 0], [28.8, 16.5, -20.0, 5.6, 1],
@@ -44,13 +45,22 @@ func build() -> TownKit:
 		kit.pop()
 	kit.place = 0
 	for house: Array in HOUSES:
+		kit.place = _get_mark(house)
 		kit.push(Vector3(house[0], -0.2, house[1]), house[2])
 		_build_house(house[3], house[4] == 1)
 		kit.pop()
+	kit.place = 0
 	_dress_streets()
 	_plant()
 	kit.finish()
 	return kit
+
+
+func _get_mark(house: Array) -> int:
+	for mark: Dictionary in MARKED_HOUSES.values():
+		if HOUSES[mark["house"]] == house:
+			return mark["id"]
+	return 0
 
 
 func _plan() -> void:

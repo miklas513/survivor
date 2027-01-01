@@ -10,6 +10,7 @@ const OLD_DESTINATIONS: Array[String] = [
 	"res://scenes/pets/pets.tscn",
 	"res://scenes/haven/haven.tscn",
 	"res://scenes/quests/quests.tscn",
+	"res://scenes/city/city.tscn",
 ]
 const SCREENS: Array[Vector2] = [
 	Vector2(1280, 720),
@@ -221,11 +222,13 @@ func _check_notices() -> void:
 	)
 	EquipmentInventory.new().add(item)
 	_reveal_a_pet()
+	SavedCity.stage_level(&"sawmill", 1)
 	menu = _open_menu()
 	var notices := _read_notices(menu)
 	_expect(notices.get(&"forge") == "1 neu", "the forge counts new items")
 	_expect(notices.get(&"kennel") == "neu!", "the kennel announces a new pet")
-	_expect(notices.size() == 2, "no other place has a notice")
+	_expect(notices.get(&"town_hall") == "abholen", "the town hall calls for full stores")
+	_expect(notices.size() == 3, "no other place has a notice")
 	menu.free()
 
 

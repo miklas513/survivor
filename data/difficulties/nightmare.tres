@@ -6,10 +6,11 @@
 script = ExtResource("1_difficulty")
 id = &"nightmare"
 display_name = "Albtraum"
-description = "Gegner: +100 % Leben, +60 % Schaden. Du bekommst +100 % Gold."
+description = "Gegner: +100 % Leben, +60 % Schaden. Du bekommst +100 % Gold und Material."
 rank = 2
 color = Color(0.95, 0.35, 0.4, 1)
 health_mult = 2.0
 damage_mult = 1.6
 gold_mult = 2.0
+material_mult = 2.0
 unique_drop_chance = 0.5

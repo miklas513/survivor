@@ -270,12 +270,13 @@ func complete_run(stats: Dictionary) -> int:
 	var run := _run_from_stats(stats)
 	var data_before_run := data.duplicate(true)
 
-	if _is_better_run(run, get_best_run()):
+	var is_expedition := bool(stats.get("expedition", false))
+	if not is_expedition and _is_better_run(run, get_best_run()):
 		data["best_run"] = run
 	data["gold"] = get_gold() + int(run["gold"])
 	data["total_kills"] = get_total_kills() + int(run["kills"])
 	data["highest_level"] = maxi(get_highest_level(), int(run["level"]))
-	if run["victory"]:
+	if run["victory"] and not is_expedition:
 		data["boss_victories"] = get_boss_victories() + 1
 	var map_id := String(stats.get("map", &""))
 	if run["victory"] and not map_id.is_empty():
@@ -305,6 +306,9 @@ func _default_data() -> Dictionary:
 	return {
 		"version": SAVE_VERSION,
 		"gold": 0,
+		"materials": {},
+		"city_levels": {},
+		"city_collections": {},
 		"permanent_upgrades": {},
 		"unlocked_characters": [DEFAULT_CHARACTER],
 		"selected_character": DEFAULT_CHARACTER,
@@ -373,6 +377,9 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 	return {
 		"version": maxi(SAVE_VERSION, _int_from(raw, "version", 0)),
 		"gold": maxi(0, _int_from(raw, "gold", 0)),
+		"materials": _positive_counts(_dictionary_from(raw, "materials")),
+		"city_levels": _positive_counts(_dictionary_from(raw, "city_levels")),
+		"city_collections": _positive_counts(_dictionary_from(raw, "city_collections")),
 		"permanent_upgrades": _positive_counts(_dictionary_from(raw, "permanent_upgrades")),
 		"unlocked_characters": characters,
 		"selected_character": selected_character,

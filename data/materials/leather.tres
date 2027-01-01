@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CraftingMaterialDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/materials/crafting_material_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/materials/material_leather.webp" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="look"]
+albedo_color = Color(0.55, 0.27, 0.11, 1)
+roughness = 0.85
+
+[sub_resource type="CylinderMesh" id="shape"]
+material = SubResource("look")
+top_radius = 0.16
+bottom_radius = 0.16
+height = 0.5
+radial_segments = 10
+rings = 1
+
+[resource]
+script = ExtResource("1")
+id = &"leather"
+display_name = "Leder"
+icon = ExtResource("2")
+color = Color(0.9, 0.6, 0.36, 1)
+pickup_mesh = SubResource("shape")
+pickup_scale = 1.0
+sort_order = 4

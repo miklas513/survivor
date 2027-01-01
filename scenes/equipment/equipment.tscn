@@ -53,6 +53,13 @@ text = "Ausrüstung"
 layout_mode = 2
 size_flags_horizontal = 3
 
+[node name="SmithyButton" type="Button" parent="Margin/Root/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Schmied"
+
 [node name="TreasureButton" type="Button" parent="Margin/Root/Header"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(230, 48)
