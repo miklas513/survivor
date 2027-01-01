@@ -51,7 +51,7 @@ func buy(id: StringName) -> bool:
 		return false
 
 	var cost := get_cost(id)
-	if not SaveManager.spend_gold(cost):
+	if not SaveManager.stage_spending(cost):
 		return false
 	SaveManager.set_permanent_upgrade(id, get_level(id) + 1)
 	return true

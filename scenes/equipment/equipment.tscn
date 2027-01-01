@@ -73,7 +73,7 @@ theme_type_variation = &"GoldLabel"
 layout_mode = 2
 text = "Gold: 0"
 
-[node name="BackButton" type="Button" parent="Margin/Root/Header"]
+[node name="BackButton" type="Button" parent="Margin/Root/Header" groups=["back_buttons"]]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 48)
 layout_mode = 2

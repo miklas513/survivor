@@ -242,10 +242,10 @@ func _check_damaged_items() -> void:
 	)
 	var inventory := _reload()
 	_expect(inventory.items.size() == 4, "healthy items without a proper id stay")
-	_expect(inventory.get_worn(KNIGHT).is_empty(), "an item with broken values is dropped")
+	_expect(inventory.get_worn(KNIGHT).is_empty(), "an item with broken values is hidden")
 	var ids := _ids(inventory.items + inventory.get_worn(MAGE).values())
 	ids.sort()
-	_expect(ids == [1, 2, 3, 4, 5], "every item has its own id: %s" % [ids])
+	_expect(ids == [1, 5, 6, 7, 8], "every item has its own id, 4 is the hidden one: %s" % [ids])
 
 
 func _check_runs() -> void:

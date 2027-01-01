@@ -27,6 +27,7 @@ const LEG_SWING := 0.42
 const WING_HEIGHT := 1.22
 const WING_FLAP := 0.24
 const SKIN_THICKNESS := 0.026
+const JAW: Array[Sculpture.Part] = [Sculpture.Part.JAW, Sculpture.Part.UPPER]
 const NECK: Array[Vector3] = [Vector3(0.0, 1.985, 1.060), Vector3(0.0, 1.800, 0.880), Vector3(0.0, 1.450, 0.740), Vector3(0.0, 1.110, 0.500)]
 const NECK_RADII: Array[float] = [0.125, 0.140, 0.180, 0.270]
 const BACK: Array[Vector3] = [Vector3(0.0, 1.080, 0.460), Vector3(0.0, 1.020, -0.100), Vector3(0.0, 0.930, -0.620)]
@@ -55,8 +56,10 @@ func build(s: Sculpture) -> void:
 	s.bob_with_steps()
 	s.flap_from(WING_HEIGHT, WING_FLAP)
 	for side in SIDES:
+		s.strike_with_wing(side)
 		_add_wing_skin(s, side)
 	for side in SIDES:
+		s.strike_with_wing(side)
 		_add_wing_bones(s, side)
 	s.stop_moving()
 	_add_body(s)
@@ -133,18 +136,22 @@ func _add_wing_bones(s: Sculpture, side: float) -> void:
 func _add_body(s: Sculpture) -> void:
 	s.paint(Surface.SCALES, SCALE)
 	s.melt(0.05)
+	s.strike_with([Sculpture.Part.UPPER])
 	s.path(NECK, NECK_RADII)
+	s.strike_with([])
 	s.path(BACK, BACK_RADII)
 	s.path(TAIL, TAIL_RADII)
 	for side in SIDES:
 		s.limb(Vector3(0.190 * side, 1.210, 0.260), Vector3(0.330 * side, 0.880, 0.380), 0.170, 0.150)
 	s.melt(0.012)
 	s.paint(Surface.LEATHER, PLATE)
+	s.strike_with([Sculpture.Part.UPPER])
 	for plate in 6:
 		var share := plate / 5.0
 		var place := NECK[1].lerp(NECK[3], share)
 		var wide := lerpf(0.095, 0.200, share)
 		s.egg(place + Vector3(0.0, -0.050 - 0.080 * share, 0.080 + 0.110 * share), Vector3(wide, 0.052, wide * 0.60), Vector3(-38.0, 0.0, 0.0))
+	s.strike_with([])
 	for plate in 6:
 		s.egg(Vector3(0.0, 0.765 + 0.012 * plate, 0.480 - 0.200 * plate), Vector3(0.215 - 0.012 * plate, 0.080, 0.125), Vector3(12.0, 0.0, 0.0))
 	s.melt(0.0)
@@ -160,6 +167,10 @@ func _add_spine(s: Sculpture) -> void:
 	radii.append_array(BACK_RADII.slice(1))
 	radii.append_array(TAIL_RADII.slice(1))
 	for index in line.size() - 1:
+		var parts: Array[Sculpture.Part] = []
+		if index < NECK.size() - 1:
+			parts.append(Sculpture.Part.UPPER)
+		s.strike_with(parts)
 		for step in 2:
 			var share := step * 0.5
 			var place := line[index].lerp(line[index + 1], share)
@@ -185,6 +196,7 @@ func _add_spine(s: Sculpture) -> void:
 func _add_head(s: Sculpture) -> void:
 	var grown := Basis.from_scale(Vector3.ONE * HEAD_SIZE)
 	s.place(Transform3D(grown, NECK[0] - grown * NECK[0]))
+	s.strike_with([Sculpture.Part.UPPER])
 	s.refine(1.7)
 	s.paint(Surface.SCALES, SCALE.lightened(0.04))
 	s.melt(0.025)
@@ -194,7 +206,9 @@ func _add_head(s: Sculpture) -> void:
 		s.limb(Vector3(0.035 * side, 1.920, 1.605), Vector3(0.095 * side, 2.040, 1.280), 0.032, 0.046)
 		s.egg(Vector3(0.095 * side, 1.900, 1.150), Vector3(0.060, 0.080, 0.110))
 	s.paint(Surface.LEATHER, PLATE.darkened(0.25))
+	s.strike_with(JAW)
 	s.limb(Vector3(0.0, 1.690, 1.500), Vector3(0.0, 1.850, 1.130), 0.042, 0.085)
+	s.strike_with([Sculpture.Part.UPPER])
 	s.melt(0.006)
 	s.paint(Surface.VOID, HOLLOW)
 	s.carve(func() -> void:
@@ -204,7 +218,9 @@ func _add_head(s: Sculpture) -> void:
 	)
 	s.melt(0.0)
 	s.paint(Surface.SKIN, SCAR.darkened(0.3), 0.4)
+	s.strike_with(JAW)
 	s.limb(Vector3(0.0, 1.735, 1.440), Vector3(0.0, 1.850, 1.180), 0.022, 0.050, 0.6)
+	s.strike_with([Sculpture.Part.UPPER])
 	s.paint(Surface.GLOW, EYE)
 	for side in SIDES:
 		s.egg(Vector3(0.098 * side, 1.986, 1.318), Vector3(0.020, 0.013, 0.020))
@@ -215,13 +231,17 @@ func _add_head(s: Sculpture) -> void:
 			var upper := Vector3(lerpf(0.032, 0.092, share) * side, lerpf(1.840, 1.900, share), lerpf(1.635, 1.260, share))
 			s.limb(upper, upper + Vector3(0.006 * side, -0.080 + 0.045 * share + 0.02 * (tooth % 2), 0.010), 0.013, 0.002)
 			var lower := Vector3(lerpf(0.026, 0.074, share) * side, lerpf(1.715, 1.850, share), lerpf(1.505, 1.220, share))
+			s.strike_with(JAW)
 			s.limb(lower, lower + Vector3(0.004 * side, 0.062 - 0.035 * share, 0.008), 0.011, 0.002)
+			s.strike_with([Sculpture.Part.UPPER])
 	_add_horns(s)
 	s.paint(Surface.MINERAL, ICE.lightened(0.08))
+	s.strike_with(JAW)
 	for icicle in 4:
 		var root := Vector3(0.022 * (icicle % 2 * 2 - 1), 1.680 + 0.052 * icicle, 1.450 - 0.090 * icicle)
 		s.spar(root, root + Vector3(0.0, -0.110 - 0.035 * (icicle % 3), 0.0), 0.036, 0.030, 0.8)
 	s.refine(1.0)
+	s.strike_with([])
 	s.reset_place()
 
 
@@ -250,8 +270,10 @@ func _add_wounds(s: Sculpture) -> void:
 	for cut in 3:
 		var from := Vector3(-0.235 - 0.030 * cut, 1.230 - 0.020 * cut, 0.180 - 0.110 * cut)
 		s.path([from, from + Vector3(-0.060, -0.120, -0.050), from + Vector3(-0.055, -0.260, -0.060)], [0.010, 0.024, 0.006])
+	s.strike_with([Sculpture.Part.UPPER])
 	s.path([Vector3(0.150, 1.650, 0.850), Vector3(0.175, 1.520, 0.790), Vector3(0.190, 1.400, 0.780)], [0.008, 0.022, 0.006])
 	s.limb(Vector3(-0.030, 2.030, 1.420), Vector3(-0.115, 1.940, 1.250), 0.014, 0.008)
+	s.strike_with([])
 	s.paint(Surface.BARK, WOOD, 0.7)
 	s.limb(Vector3(-0.140, 1.180, -0.360), Vector3(-0.400, 1.860, -0.560), 0.021, 0.019)
 	s.limb(Vector3(0.200, 1.180, 0.200), Vector3(0.460, 1.560, 0.260), 0.018, 0.016)
@@ -300,3 +322,24 @@ func _add_back_leg(s: Sculpture, side: float) -> void:
 	_add_toes(s, Vector3(0.450 * side, 0.065, -0.500), side, 0.140)
 	s.melt(0.0)
 	s.stop_moving()
+
+
+func get_strikes() -> Dictionary:
+	return {
+		"size": SIZE,
+		"bends_between": Vector2(0.80, 4.0),
+		"upper_ramp": 0.90,
+		"joints": {"wings": Vector3(0.22, 1.16, 0.0), "upper": NECK[3], "jaw": Vector3(0.0, 1.85, 1.13)},
+		"blow": {
+			"wind_up": {"wings": Vector3(0.0, 0.0, 30.0), "upper": Vector3(-26.0, 0.0, 0.0), "jaw": Vector3(4.0, 0.0, 0.0), "body": Vector4(0.0, 0.0, 0.10, -0.10)},
+			"strike": {"wings": Vector3(0.0, -10.0, -44.0), "upper": Vector3(34.0, 0.0, 0.0), "jaw": Vector3(24.0, 0.0, 0.0), "body": Vector4(0.0, 0.0, -0.12, 0.10)},
+		},
+		"charge": {
+			"wind_up": {"wings": Vector3(0.0, 34.0, 8.0), "upper": Vector3(-30.0, 0.0, 0.0), "body": Vector4(0.0, 0.0, -0.12, -0.20)},
+			"strike": {"wings": Vector3(0.0, 48.0, -14.0), "upper": Vector3(44.0, 0.0, 0.0), "jaw": Vector3(20.0, 0.0, 0.0), "body": Vector4(0.0, 0.0, -0.10, 0.18)},
+		},
+		"cast": {
+			"wind_up": {"wings": Vector3(0.0, -14.0, -26.0), "upper": Vector3(-12.0, 0.0, 0.0), "body": Vector4(0.0, 0.0, -0.10, -0.06)},
+			"strike": {"wings": Vector3(0.0, 0.0, 26.0), "upper": Vector3(-34.0, 0.0, 0.0), "jaw": Vector3(28.0, 0.0, 0.0), "body": Vector4(0.0, 0.0, 0.08, 0.0)},
+		},
+	}

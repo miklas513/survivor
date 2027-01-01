@@ -55,6 +55,10 @@ adopt_automatic_fixes() {
 	git merge --quiet --ff-only FETCH_HEAD
 	TESTED_COMMIT=$(git rev-parse HEAD)
 	tools/run_tests.sh || stop "tests failed after the automatic fixes"
+	git commit --quiet --allow-empty --message "Run CI on the automatically formatted code"
+	TESTED_COMMIT=$(git rev-parse HEAD)
+	git push --quiet origin "$BRANCH"
+	wait_for_ci
 }
 
 wait_until_clean() {

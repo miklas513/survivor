@@ -68,13 +68,19 @@ func _on_resume_pressed() -> void:
 	close()
 
 
-func _on_restart_pressed() -> void:
+func _leave_run() -> void:
+	if RunManager.run_active and RunManager.endless:
+		SaveManager.complete_run(RunManager.get_run_stats())
 	RunManager.abort_run()
+
+
+func _on_restart_pressed() -> void:
+	_leave_run()
 	get_tree().reload_current_scene()
 
 
 func _on_main_menu_pressed() -> void:
-	RunManager.abort_run()
+	_leave_run()
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
 
 

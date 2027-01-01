@@ -1,6 +1,6 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=4]
 
-[ext_resource type="Shader" path="res://assets/materials/creature_sculpted.gdshader" id="1_7wx7l"]
+[ext_resource type="Shader" path="res://assets/materials/creature_boss.gdshader" id="1_7wx7l"]
 [ext_resource type="Texture2D" path="res://assets/models/sculpted/frost_dragon_color.webp" id="2_u6tlk"]
 [ext_resource type="Texture2D" path="res://assets/models/sculpted/frost_dragon_form.webp" id="3_mejyg"]
 
@@ -18,3 +18,10 @@ shader_parameter/rim_color = Color(0.62, 0.74, 0.86, 1)
 shader_parameter/rim_strength = 1.0
 shader_parameter/hero_glow = null
 shader_parameter/sky_color = null
+shader_parameter/strike_height = Vector2(1.36, 6.8)
+shader_parameter/strike_sway = 0.0
+shader_parameter/part_joints = PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.374, 1.972, 0, -0.374, 1.972, 0, 0, 3.1450002, 1.921, 0, 1.8870001, 0.85)
+shader_parameter/part_wind_ups = PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5235988, 0, 0, -0.5235988, 0.06981317, 0, 0, -0.45378563, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.593412, 0.13962634, 0, -0.593412, -0.13962634, 0, 0, 0, -0.5235988, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -0.24434611, -0.45378563, 0, 0.24434611, 0.45378563, 0, 0, 0, -0.20943952, 0, 0)
+shader_parameter/part_blows = PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -0.17453294, -0.76794493, 0, 0.17453294, 0.76794493, 0.41887903, 0, 0, 0.593412, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.83775806, -0.24434611, 0, -0.83775806, 0.24434611, 0.34906587, 0, 0, 0.76794493, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.45378563, 0, 0, -0.45378563, 0.48869222, 0, 0, -0.593412, 0, 0)
+shader_parameter/body_wind_ups = PackedVector4Array(0, 0, 0.17, -0.17, 0, 0, -0.204, -0.34, 0, 0, -0.17, -0.102)
+shader_parameter/body_blows = PackedVector4Array(0, 0, -0.204, 0.17, 0, 0, -0.17, 0.30600002, 0, 0, 0.13599999, 0)

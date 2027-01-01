@@ -48,7 +48,7 @@ horizontal_alignment = 1
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="ResumeButton" type="Button" parent="Center/Columns/Panel/VBox/Buttons"]
+[node name="ResumeButton" type="Button" parent="Center/Columns/Panel/VBox/Buttons" groups=["back_buttons"]]
 theme_type_variation = &"PrimaryButton"
 custom_minimum_size = Vector2(300, 52)
 theme_override_font_sizes/font_size = 22

@@ -116,9 +116,20 @@ scene tree (`get_tree().paused = true`). The level-up screen (Agent D) unpauses 
 
 ## Autoload: `SaveManager` (`res://scripts/managers/save_manager.gd`, owned by Agent D)
 
-Persists meta progression in `user://save.cfg` (ConfigFile, schema version 1). `project.godot` registers
+Persists meta progression in `user://save.cfg` (ConfigFile, schema version 2). `project.godot` registers
 it after `RunManager`. Missing or older fields are migrated/filled with defaults on load; `mage` is always
 unlocked.
+
+`SaveFile` (`scripts/managers/save_file.gd`) does the reading and writing, so that a crash never costs more than the last save:
+- Every save is written to `save.cfg.tmp` and checked. Then the old save becomes `save.cfg.bak` and the new one takes its place.
+- The last line `complete=true` marks a finished file. Only versions 0 and 1 load without it.
+- A damaged save is moved to `save.cfg.damaged` and the backup is loaded. `load_game()` returns `false` if both are unusable.
+- Test: `tests/test_save_safety.tscn`.
+
+Rules for the content of a save (test: `tests/test_save_contents.tscn`):
+- A save from a newer game keeps its version number and everything this version does not know: `[meta]` fields, items, and the gear of unknown heroes. This only works if a newer game stores new data in **new** `[meta]` fields and never changes the meaning of an old one.
+- A field with a wrong value type falls back to its default. All other fields stay.
+- `stage_spending(amount)` takes gold in memory only. The caller stores the purchase with a call that saves, so price and purchase land in the same save.
 
 ```gdscript
 signal save_loaded
@@ -126,7 +137,7 @@ signal game_saved
 signal audio_settings_changed
 signal equipment_item_added(item: EquipmentItem)
 
-const SAVE_VERSION: int = 1
+const SAVE_VERSION: int = 2
 const DEFAULT_SAVE_PATH := "user://save.cfg"
 const META_SECTION := "meta"
 
@@ -142,7 +153,7 @@ func load_game() -> bool
 func save_game() -> bool
 func get_gold() -> int
 func add_gold(amount: int) -> void
-func spend_gold(amount: int) -> bool
+func stage_spending(amount: int) -> bool
 func get_permanent_upgrade(id: StringName) -> int
 func get_permanent_upgrades() -> Dictionary
 func set_permanent_upgrade(id: StringName, level: int) -> void
@@ -258,9 +269,9 @@ crystals in a 4–5.5 m ring around group `player`. Test helpers:
 ## Autoload: `ErrorReporter` (`res://scripts/managers/error_reporter.gd`)
 
 Sends script errors and crashes to Sentry, tagged with map, hero and difficulty. It only starts when `sentry/options/dsn` is set
-in `project.godot` and never in headless runs, so tests send nothing. No personal data, log files or screenshots are sent.
+and never in headless runs, so tests send nothing. `tools/enable_crash_reports.sh` sets it in the GitHub builds from the variable `SENTRY_DSN`. No personal data, log files or screenshots are sent, but a report carries the last 100 printed lines, including those of `GameLog`.
 The add-on in `addons/sentry` is Sentry for Godot 2.6.1 (MIT, github.com/getsentry/sentry-godot), cut down to Windows
-and Linux x86_64 and Android arm; `sentry.gdextension` lists only these. Android needs the Gradle build for it.
+and Linux x86_64, macOS and Android arm; `sentry.gdextension` lists only these. Android needs the Gradle build for it.
 
 ## Autoload: `GameLog` (`res://scripts/managers/game_log.gd`)
 
@@ -268,6 +279,21 @@ and Linux x86_64 and Android arm; `sentry.gdextension` lists only these. Android
 `[08:00] mini-boss spawned id=orc_brute`, and emits `line_written(line)`. Run start and end, bosses, upgrades and ultra
 weapons are logged. Godot also writes these lines and every error to `user://logs/godot.log` (last 10 starts, also on phones).
 Log what happened, never personal data. Call it for rare events only, not every frame.
+
+## Autoload: `SessionWatch` (`res://scripts/managers/session_watch.gd`)
+
+Keeps `user://open_session.txt` while the game is open in the foreground. If the file is still there at the next start, the last
+session crashed, froze or was killed, for example for using too much memory: it logs this and sends it to Sentry with the last known state.
+Every 30 seconds it logs a `health` line (run time, map, FPS, nodes, video memory, free memory) and saves it in that file.
+A native crash can therefore appear twice in Sentry: as the crash itself and as this message.
+Test: `tests/test_session_watch.tscn`.
+
+## Autoload: `BackNavigation` (`res://scripts/managers/back_navigation.gd`)
+
+Handles the Android back button (`quit_on_go_back` is off). It presses the last visible button of group `back_buttons`:
+„Zurück“ in menus, „Schließen“ in overlays, pause or resume in a run, „Zur Heimatbasis“ on the result screen. A level-up stays open.
+If no such button is visible, as in the main menu, the game closes. New screens add their back button to the group.
+Test: `tests/test_back_button.tscn`.
 
 ## Autoload: `AudioManager` (`res://scripts/managers/audio_manager.gd`)
 
@@ -398,8 +424,8 @@ Stats: `move_speed = 6.0`, `max_health = 100.0`, `dash_speed = 18.0`, `dash_dura
 
 `scripts/progression/permanent_upgrade_catalog.gd` (`class_name PermanentUpgradeCatalog`) loads and sorts
 the definitions. Cost is `base_cost + cost_step * current_level`. `buy(id)` spends gold
-through `SaveManager.spend_gold()` and stores the new level via `SaveManager.set_permanent_upgrade()`;
-both auto-save. `apply_to_player(player)` applies every purchased level with `apply_stat_bonus()`.
+through `SaveManager.stage_spending()` and stores the new level via `SaveManager.set_permanent_upgrade()`,
+which saves both together. `apply_to_player(player)` applies every purchased level with `apply_stat_bonus()`.
 `apply_to_run()` does the same for `applies_to_run` upgrades on `RunManager.apply_stat_bonus()`; `start_run()` clears those
 bonuses. A `single_use` upgrade goes back to level 0 there, so bought start levels count for one run, also an aborted one.
 `RunManager.grant_start_levels()` then opens one upgrade choice per level. `use_reroll()` feeds the „Neue Karten“ button.
@@ -455,8 +481,10 @@ Every creature is one mesh with one surface and one material, so it costs one dr
 - `Body` of the player, every enemy and the Forest King is a `CreatureBody` (`scripts/visuals/creature_body.gd`): `start_flash()`, `stop_flash()`,
   `is_flashing()`, `walk(distance)` and `stand_still(delta)`. It sets the shader's instance parameters, so the material is never duplicated.
   `stride_radians_per_meter` sets the step length; larger creatures use smaller values.
-- `AttackMotion` (`scripts/visuals/attack_motion.gd`, a child of the boss) rears `body` back during a telegraph and thrusts it forward when the attack lands.
-  It only sets the instance parameter `strike`; damage and timing stay in `boss.gd`. A recipe allows it with `strike_angle` in `get_look()`. Only the Hydra uses it.
+- `AttackMotion` (`scripts/visuals/attack_motion.gd`, a child of every boss) winds `body` up during `attack_telegraphed`, starts the blow 0.12 s before the end so
+  that it lands on `attack_started`, holds it (a charge for `charge_duration`) and returns to rest. It only sets the instance parameters `strike` (-1 wound up, 0 rest,
+  1 struck) and `strike_kind` (`BLOW` spikes, shards, nova; `CHARGE`; `CAST` summon, rain, rage) and `extra_cull_margin`. Damage and timing stay in `boss.gd`.
+  A recipe allows it with `get_strikes()`: poses in degrees per part, mirrored to the right side, see `tools/sculpt/strike_recipe.gd`.
 
 ### Sculpted models (heroes, gear, pets, projectiles, creatures of the finished maps)
 
@@ -476,6 +504,8 @@ How to give a whole map this look: `docs/MAP_LOOK_GUIDE.md`. `tools/capture/look
   and the shared projectile sheet, less for enemies and pets. Every creature stays one draw call plus its shadow. `tests/test_sculpted_models.tscn` checks this.
 - **Vertex data:** `UV.x` = step bob + 8 × packed depth of the joint, `UV.y` = flap, `UV2` = swing and joint height, `CUSTOM0` = picture
   coordinates, knee bend, knee height. `CUSTOM0.w = -1` marks headwear.
+  Bosses only: `CUSTOM1` and `CUSTOM2` = share of the eight `Sculpture.Part`s (forearms, arms, wings, jaw, upper body), written by `dress`, read by the shaders
+  `creature_boss` and `creature_boss_spirit` (`strike_pose.gdshaderinc`). Ordinary creatures keep `creature_sculpted` without these channels.
 - **Headwear:** pieces in the group `Sculpture.HEADWEAR` vanish while a helmet item is worn (`bare_head`, set by `CreatureBody.wear()`), so the
   helmet of the gear replaces the own one. Only build something there that every gear helmet really replaces.
 - **New creature:** write the recipe with feet on `y = 0` and the face to `+Z`, build it, leave `material_override` of `Body` empty and add it to the test.
@@ -780,7 +810,7 @@ Each map has one identity made of three kinds of building blocks:
   or worn by exactly one hero, so selling and the full-bag sale can never take worn gear. Taking gear off may exceed the 60.
 - `EquipmentMigration.upgrade()` runs in `SaveManager` on every load. It hands the global `equipped` list of old saves to the hero
   selected in that save and does nothing to newer saves. Damaged entries are skipped. References to missing items are ignored; if an
-  item is listed twice, the first hero keeps it. Gear of locked or unknown heroes goes back to the bag.
+  item is listed twice, the first hero keeps it. Gear of locked or unknown heroes goes back to the bag. Unknown items stay hidden; they and the loadouts of unknown heroes are written back unchanged, except for gear that was sold or put on another hero.
 - API of `EquipmentInventory` (create one when needed, it reads the current save; do not keep it while others write):
 
 ```gdscript
@@ -809,8 +839,8 @@ func apply_to(player, hero_id) -> void               # called by game.gd for the
   `accent_color`, fixed `stats`, `effect_text`, `effect_scene`, `flavour`). The shared rarity look is `data/equipment/unique_rarity.tres`
   (`EquipmentCatalog.UNIQUE_RARITY`). It is not in `catalog.rarities`, so random loot never rolls it. Uniques belong to no set.
 - `EquipmentItem.unique_id` (`is_unique()`) marks one. The save holds it as `"unique"`; slot, rarity and stats are always restored from the
-  definition, so a balance change reaches owned items and damaged values do not matter. Older builds skip the entry, because its rarity
-  is unknown to them, and drop it when they save.
+  definition, so a balance change reaches owned items and damaged values do not matter. A build that does not know a
+  treasure hides it and keeps it in the save. Builds up to number 70 drop it instead.
 - For every item use `catalog.get_item_name(item)`, `get_item_icon(item)` and `get_rarity(item.rarity)`; `catalog.get_unique(item.unique_id)`
   gives the definition. A new treasure needs data, a picture (see "Pictures of heroes, pets and items") and an effect scene.
 - Drop: `BossTreasure.roll(inventory, boss_id, difficulty)`, called by `BossLoot` after the normal loot. Certain while the player has never
@@ -882,6 +912,7 @@ level for `power`, `interval` and `reach`; `effect_text` fills them in as `{powe
 - The victory screen offers endless mode: `RunManager.start_endless()` continues the won run without a final boss. Enemies gain
   25 % health (compounding) and 10 % damage per minute, a mini-boss comes every 120 s. Gold and kills already paid out are not
   paid twice. `SaveManager.get_endless_record(map_id)` holds the best total time in seconds.
+- Leaving endless mode through the pause menu („Neustart“, „Hauptmenü“) pays its gold, kills and record like a defeat. Leaving a normal run pays nothing.
 - Enemies and bosses use `RunManager.get_health_factor()`, the hero's `take_damage()` uses `get_damage_factor()`.
 - Test: `tests/test_difficulty.tscn`.
 

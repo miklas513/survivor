@@ -198,7 +198,7 @@ texture = ExtResource("coin")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="PauseButton" type="Button" parent="." groups=["waypoint_obstacles"]]
+[node name="PauseButton" type="Button" parent="." groups=["back_buttons", "waypoint_obstacles"]]
 theme = ExtResource("theme")
 anchor_left = 1.0
 anchor_right = 1.0

@@ -85,11 +85,13 @@ func add_face(s: Sculpture) -> void:
 
 func _add_arm(s: Sculpture, side: float) -> void:
 	s.swing_from(SHOULDER_HEIGHT, -ARM_SWING * side)
+	s.strike_with_arm(side)
 	var elbow := Vector3(0.315 * side, 1.16, 0.12)
 	var wrist := Vector3(0.265 * side, 1.18, 0.40)
 	s.paint(Surface.CLOTH, cloth, 1.6)
 	s.melt(0.025)
 	s.limb(Vector3(0.20 * side, 1.38, 0.0), elbow, 0.080, 0.070)
+	s.strike_with_forearm(side)
 	s.limb(elbow, wrist, 0.070, 0.082)
 	s.path([elbow, elbow + Vector3(0.02 * side, -0.20, 0.04), elbow + Vector3(0.03 * side, -0.40, -0.02)], [0.070, 0.050, 0.006], 0.5)
 	s.melt(0.004)

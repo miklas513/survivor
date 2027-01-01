@@ -156,11 +156,22 @@ const RIVER_SCENE := "res://scenes/hazards/lava_river.tscn"
 const LAVA_HALF_WIDTH := "const float LAVA_HALF_WIDTH = "
 const HIGHEST_BANK := 0.6
 const CHARGE_SCENE := "res://scenes/events/charge_circle.tscn"
-const HYDRA_SCENE := "res://scenes/bosses/hydra.tscn"
-const WIND_UP_SECONDS := 0.2
+const BOSSES: Array[String] = [
+	"res://scenes/bosses/hydra.tscn",
+	"res://scenes/bosses/forest_king.tscn",
+	"res://scenes/bosses/vampire_count.tscn",
+	"res://scenes/bosses/shadow_lord.tscn",
+	"res://scenes/bosses/crystal_queen.tscn",
+	"res://scenes/bosses/frost_dragon.tscn",
+	"res://scenes/bosses/pharaoh.tscn",
+	"res://scenes/bosses/hell_lord.tscn",
+]
+const WIND_UP_SECONDS := 0.5
+const SETTLED_SECONDS := 0.65
 const CLEAR_POSE := 0.5
 
 var _failures: Array[String] = []
+var _settled_bosses := 0
 
 
 func _ready() -> void:
@@ -183,7 +194,12 @@ func _ready() -> void:
 	_check_lava_river()
 	_check_charge_circle()
 	_check_sector_reach()
-	await _check_hydra_strikes()
+	for boss in BOSSES:
+		_check_strike_data(boss)
+		_check_boss_strikes(boss)
+	_check_strike_kinds()
+	await _check_interrupted_strike()
+	_expect(_settled_bosses == BOSSES.size(), "every boss was watched until it came to rest")
 	_finish()
 
 
@@ -416,20 +432,79 @@ func _check_sector_reach() -> void:
 		effect.free()
 
 
-func _check_hydra_strikes() -> void:
-	var hydra := (load(HYDRA_SCENE) as PackedScene).instantiate()
-	add_child(hydra)
-	hydra.set_physics_process(false)
-	var body := hydra.get_node("Body") as MeshInstance3D
-	hydra.emit_signal("attack_telegraphed", &"rain", WIND_UP_SECONDS)
-	await get_tree().create_timer(WIND_UP_SECONDS).timeout
-	var wound_up: float = body.get_instance_shader_parameter(AttackMotion.STRIKE_PARAMETER)
-	_expect(wound_up < -CLEAR_POSE, "the hydra rears back before an attack")
-	hydra.emit_signal("attack_started", &"rain")
-	await get_tree().create_timer(AttackMotion.THRUST_SECONDS).timeout
-	var thrust: float = body.get_instance_shader_parameter(AttackMotion.STRIKE_PARAMETER)
-	_expect(thrust > CLEAR_POSE, "the hydra thrusts its heads when the attack lands")
-	hydra.free()
+func _check_boss_strikes(scene_path: String) -> void:
+	var boss := _place_still_boss(scene_path)
+	var body := boss.get_node("Body") as MeshInstance3D
+	_expect(boss.get_node_or_null("AttackMotion") is AttackMotion, "%s has a motion" % scene_path)
+	_expect(body.extra_cull_margin >= AttackMotion.REACH_MARGIN, "%s stays in sight" % scene_path)
+	_expect(is_zero_approx(_read_strike(body)), "%s starts at rest" % scene_path)
+	boss.emit_signal("attack_telegraphed", &"rain", WIND_UP_SECONDS)
+	await get_tree().create_timer(WIND_UP_SECONDS - AttackMotion.THRUST_SECONDS).timeout
+	_expect(_read_strike(body) < -CLEAR_POSE, "%s winds up before an attack" % scene_path)
+	boss.emit_signal("attack_started", &"rain")
+	_expect(
+		is_equal_approx(_read_strike(body), AttackMotion.THRUST_FORWARD),
+		"%s strikes at the moment the attack starts" % scene_path
+	)
+	await get_tree().create_timer(SETTLED_SECONDS).timeout
+	_expect(is_zero_approx(_read_strike(body)), "%s returns to rest" % scene_path)
+	_settled_bosses += 1
+	boss.free()
+
+
+func _check_strike_kinds() -> void:
+	var boss := _place_still_boss(BOSSES[0])
+	var body := boss.get_node("Body") as MeshInstance3D
+	var seen: Array[int] = []
+	for kind: StringName in [&"spikes", &"charge", &"summon"]:
+		boss.emit_signal("attack_telegraphed", kind, WIND_UP_SECONDS)
+		await get_tree().create_timer(WIND_UP_SECONDS * 0.5).timeout
+		seen.append(body.get_instance_shader_parameter(AttackMotion.KIND_PARAMETER))
+	_expect(seen == [0, 1, 2], "blow, charge and cast use poses of their own, got %s" % [seen])
+	boss.free()
+
+
+func _check_interrupted_strike() -> void:
+	var boss := _place_still_boss(BOSSES[0])
+	var body := boss.get_node("Body") as MeshInstance3D
+	boss.emit_signal("attack_telegraphed", &"spikes", WIND_UP_SECONDS)
+	await get_tree().create_timer(WIND_UP_SECONDS * 0.6).timeout
+	boss.emit_signal("attack_telegraphed", &"rage", WIND_UP_SECONDS)
+	await get_tree().create_timer(WIND_UP_SECONDS - AttackMotion.THRUST_SECONDS).timeout
+	_expect(_read_strike(body) < -CLEAR_POSE, "an interrupted boss winds up for its rage")
+	boss.emit_signal("attack_started", &"rage")
+	await get_tree().create_timer(SETTLED_SECONDS).timeout
+	_expect(is_zero_approx(_read_strike(body)), "a boss comes to rest after its rage")
+	boss.emit_signal("attack_telegraphed", &"spikes", WIND_UP_SECONDS)
+	await get_tree().create_timer(WIND_UP_SECONDS + SETTLED_SECONDS).timeout
+	_expect(is_zero_approx(_read_strike(body)), "an abandoned attack ends in the rest pose")
+	boss.emit_signal("attack_telegraphed", &"spikes", WIND_UP_SECONDS)
+	boss.free()
+	await get_tree().process_frame
+
+
+func _check_strike_data(scene_path: String) -> void:
+	var boss := (load(scene_path) as PackedScene).instantiate()
+	var mesh := (boss.get_node("Body") as MeshInstance3D).mesh
+	var arrays := mesh.surface_get_arrays(0)
+	_expect(arrays[Mesh.ARRAY_CUSTOM1] != null, "%s knows its striking parts" % scene_path)
+	var material := mesh.surface_get_material(0) as ShaderMaterial
+	var wind_ups: PackedVector4Array = material.get_shader_parameter("body_wind_ups")
+	var blows: PackedVector4Array = material.get_shader_parameter("body_blows")
+	_expect(wind_ups.size() == AttackMotion.Kind.size(), "%s winds up in each way" % scene_path)
+	_expect(blows.size() == AttackMotion.Kind.size(), "%s strikes in each way" % scene_path)
+	boss.free()
+
+
+func _place_still_boss(scene_path: String) -> Node:
+	var boss := (load(scene_path) as PackedScene).instantiate()
+	add_child(boss)
+	boss.set_physics_process(false)
+	return boss
+
+
+func _read_strike(body: MeshInstance3D) -> float:
+	return body.get_instance_shader_parameter(AttackMotion.STRIKE_PARAMETER)
 
 
 func _count_triangles(mesh: Mesh) -> int:

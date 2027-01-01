@@ -15,6 +15,7 @@ config/description="Shadows of the Forgotten Realm - Fantasy Survivor-Roguelite"
 run/main_scene="res://scenes/main_menu/main_menu.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.svg"
+config/quit_on_go_back=false
 
 [autoload]
 
@@ -24,6 +25,8 @@ QuestManager="*res://scripts/quests/quest_manager.gd"
 AudioManager="*res://scripts/managers/audio_manager.gd"
 ErrorReporter="*res://scripts/managers/error_reporter.gd"
 GameLog="*res://scripts/managers/game_log.gd"
+SessionWatch="*res://scripts/managers/session_watch.gd"
+BackNavigation="*res://scripts/managers/back_navigation.gd"
 
 [debug]
 

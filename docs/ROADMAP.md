@@ -141,8 +141,8 @@ und Sieg inklusive aller Labels, Buttons und persistierter Erfolge.
 - [x] Speichert: Gold, permanente Upgrades, Charakter-Unlocks, Best-Run, Quest-Fortschritt.
 - [x] Versioniertes Schema + Migration/Defaults; Test für Speichern/Laden.
 
-`SaveManager` ist der zweite Autoload und kapselt `user://save.cfg` (Schema-Version 1). API für Gold
-(`get_gold`, `add_gold`, `spend_gold`), permanente Upgrades, Charakter-Unlocks, Quest-Fortschritt und
+`SaveManager` ist der zweite Autoload und kapselt `user://save.cfg` (Schema-Version 2, mit Sicherungskopie). API für Gold
+(`get_gold`, `add_gold`, `stage_spending`), permanente Upgrades, Charakter-Unlocks, Quest-Fortschritt und
 Best-Run; alle Änderungen werden sofort gespeichert. Fehlende oder ältere Felder werden beim Laden mit
 Defaults ergänzt (Mage ist immer freigeschaltet). Der Run-Ende-Screen meldet das Ergebnis an
 `SaveManager.complete_run`, das den Best-Run pflegt und die Gold-Belohnung gutschreibt; Best-Run ist Sieg
@@ -312,7 +312,6 @@ Mehr Abwechslung im Run:
 
 Aussehen:
 
-- **Angriffsbewegungen für die übrigen Bosse (S):** bisher holt nur die Hydra sichtbar aus; der Baustein `AttackMotion` ist fertig (Anleitung: `docs/MAP_LOOK_GUIDE.md`).
 - **Fee als Licht im Schattenreich (S):** sie vergrößert dort die Sicht, damit die Wahl des Haustiers von der Karte abhängt.
 - **Held mit Ausrüstung im Heldenmenü (S):** dort ist er bisher nur ohne seine Items zu sehen.
 - **Farben für Haustiere (S):** freischaltbar durch gemeinsame Siege.

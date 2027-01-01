@@ -1,6 +1,7 @@
 extends RefCounted
 
-const CREATURE_SHADER := preload("res://assets/materials/creature_sculpted.gdshader")
+const StrikeRecipe := preload("res://tools/sculpt/strike_recipe.gd")
+const CREATURE_SHADER := "creature_sculpted"
 const SHADER_PATTERN := "res://assets/materials/%s.gdshader"
 const SCENERY: Array[String] = ["boulder", "dead_tree", "fallen_log"]
 const MATERIAL_PATTERN := "res://assets/models/sculpted/%s.tres"
@@ -11,6 +12,8 @@ const SHEETS: Array[String] = ["projectiles"]
 const HEROES: Array[String] = ["mage", "knight", "rogue", "berserker", "druid", "frost_witch", "necromancer"]
 const LOOK_METHOD := &"get_look"
 const SHADER_METHOD := &"get_shader"
+const STRIKES_METHOD := &"get_strikes"
+const STRIKING_SHADERS := {"creature_sculpted": "creature_boss", "creature_spirit": "creature_boss_spirit"}
 const HERO_LOOK := {"brightness": 1.4, "rim_strength": 1.0, "rim_color": Color(0.86, 0.84, 0.80)}
 
 
@@ -57,6 +60,10 @@ static func get_material(subject: String) -> ShaderMaterial:
 		var look: Dictionary = recipe.call(LOOK_METHOD)
 		for parameter: String in look:
 			material.set_shader_parameter(parameter, look[parameter])
+	if not is_gear(subject) and recipe.has_method(STRIKES_METHOD):
+		var poses := StrikeRecipe.create_look(recipe.call(STRIKES_METHOD))
+		for parameter: String in poses:
+			material.set_shader_parameter(parameter, poses[parameter])
 	ResourceSaver.save(material, path)
 	material.take_over_path(path)
 	return material
@@ -66,6 +73,9 @@ static func _get_shader(subject: String) -> Shader:
 	if subject in SCENERY:
 		return load(SHADER_PATTERN % "scenery_sculpted")
 	var recipe := get_recipe(subject)
+	var shader: String = CREATURE_SHADER
 	if recipe.has_method(SHADER_METHOD):
-		return load(SHADER_PATTERN % recipe.call(SHADER_METHOD))
-	return CREATURE_SHADER
+		shader = recipe.call(SHADER_METHOD)
+	if not is_gear(subject) and recipe.has_method(STRIKES_METHOD):
+		shader = STRIKING_SHADERS[shader]
+	return load(SHADER_PATTERN % shader)
