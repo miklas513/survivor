@@ -155,9 +155,7 @@ func _list_choices() -> void:
 		_add_current_rune()
 	var choices := _smith.get_choices(_picked_item, _picked_socket)
 	if choices.is_empty():
-		_add_hint(
-			"Keine passende Rune im Beutel. Jede Art passt nur einmal in dasselbe Teil."
-		)
+		_add_hint("Keine passende Rune im Beutel. Jede Art passt nur einmal in dasselbe Teil.")
 	for rune in choices:
 		var button := SmithyCard.create_action("Einsetzen", true)
 		button.pressed.connect(_on_insert_pressed.bind(rune))
