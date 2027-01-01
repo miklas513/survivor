@@ -50,7 +50,7 @@ func _find(city: City, id: StringName) -> CityBuildingDefinition:
 
 func _check_empty_city() -> void:
 	var city := _start(0)
-	_expect(city.buildings.size() == 5, "the city has five buildings")
+	_expect(city.buildings.size() == 6, "the city has six buildings")
 	_now += 100 * HOUR
 	_expect(city.collect_all().is_empty(), "nothing is made without buildings")
 	_expect(not city.is_worth_collecting(), "an empty city does not call")

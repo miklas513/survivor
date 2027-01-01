@@ -159,7 +159,7 @@ func _check_shooting(definition: TurretDefinition) -> void:
 	_expect(enemy.get("health") < PLENTY, "%s hits" % definition.id)
 	_expect(is_equal_approx(far_enemy.get("health"), PLENTY), "%s has a reach" % definition.id)
 	var is_cold: bool = enemy.get("_chill").get_speed_factor() < 1.0
-	_expect(is_cold == (definition.chill_stacks > 0), "%s chills as described" % definition.id)
+	_expect(is_cold == (definition.shot.chill_stacks > 0), "%s chills as described" % definition.id)
 	for node: Node in [turret, enemy, far_enemy]:
 		node.free()
 

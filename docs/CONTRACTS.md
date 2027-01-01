@@ -30,6 +30,8 @@ Engine: Godot 4.7.2, GDScript, mobile renderer. Project root: `res://`.
 ## Engine notes
 
 - Definitions are listed with `ResourceLoader.list_directory()`, because exported builds remap `.tres` files and a plain directory listing misses them.
+- Definitions name scenes with scripts of creatures by path (`EnemyDefinition.scene_path`, `TroopDefinition.scene_path`), not as `PackedScene`. Their
+  scripts need each other in a circle, so the engine reports leaked resources at exit, which fails the export and some tests.
 - Flyers drop world layer 1 from their collision mask, so they pass over trees and only collide with the player.
 - `DisplayServer.is_touchscreen_available()` is always true here, because the project emulates touch from the mouse. Mobile detection uses `OS.has_feature()` instead.
 - The Forest King ignores the difficulty passed to `setup()` and uses fixed balance values.
@@ -1269,7 +1271,7 @@ gameplay events without its own start call, and applies saved audio settings thr
   Nothing asks for the id of the map. Waves, pauses and enemies are `data/waves/siege/` and `data/enemies/siege/`.
 - **Lanes:** if a map has nodes in group `enemy_entries`, regular enemies, mini-boss and boss arrive at a random one of them. Without them they
   arrive around the hero as before.
-- **`DefenceTarget`** (Node3D, group `defence_targets`) is everything besides the hero that enemies may attack. Use it for the army too:
+- **`DefenceTarget`** (Node3D, group `defence_targets`) is everything besides the hero that enemies may attack, the gate and the soldiers:
   `take_damage(amount)` (applies the damage factor of the difficulty), `is_alive()`, `health`, `restore()`, `get_nearest_point(from)`, signals
   `health_changed(current, maximum)`, `damaged`, `fallen`; exports `max_health`, `half_width` (long targets like the gate are attacked along
   their local x axis) and `notice_distance` (enemies further away ignore it). A fallen target is ignored, not removed.
@@ -1277,8 +1279,9 @@ gameplay events without its own start call, and applies saved audio settings thr
   that notices, otherwise the hero. Enemies stop in front of a target. Area attacks of bosses hit the hero and every target inside once.
 - **`CityGate`** (group `city_gate`) ends the run with `RunManager.end_run(false)` when it falls. `RunManager.defeat_title` names the reason.
 - **Muster area:** eight `Marker3D` in group `muster_places` in front of the gate, in the order in which they should be filled. Nothing solid may
-  stand there. `WaveManager.rest_started` is the moment to bring fallen soldiers back.
-- **Turrets** are data: `TurretDefinition` (price per level, damage, `seconds_per_shot`, reach, `blast_radius`, `chill_stacks`, models). A `TurretSite`
+  stand there. The `Garrison` fills them.
+- **Turrets** are data: `TurretDefinition` (price per level, damage, `seconds_per_shot`, reach, model) with a `ShotDefinition` (model, speed, arc,
+  `blast_radius`, `chill_stacks`) that `DefenceShot` flies. A `TurretSite`
   has a fixed `id`, is open only while `is_resting()` and always solid. **Do not rename the ids**, they are in the save file.
   `TurretYard` checks, pays and saves once: `build(site, turret)` raises the level or changes the kind, which refunds everything that was paid
   for the old turret at current prices. Turrets cannot be attacked and stay after every run.
@@ -1294,6 +1297,32 @@ gameplay events without its own start call, and applies saved audio settings thr
   turrets of level 2 it won 4, with medium gear 3 without turrets and 9 with three turrets of level 2, with strong gear 9 without turrets.
 - On hard, medium gear and six turrets of level 3 won 4 of 4. On nightmare, strong gear and six turrets of level 5 won 4 of 4. A victory takes 7 to 8 minutes.
 - Nobody has played the map by hand yet, so real results may differ. Turning `difficulty` and `spawn_interval` of `data/waves/siege/` changes the strength most.
+
+## Army: `scripts/army/`, `scenes/army/`, `data/troops/`, barracks in `data/city/barracks.tres`
+
+- **Barracks:** a city building with `CityBuildingDefinition.soldier_counts` (number of soldiers per level, 2 to 8). `City.get_soldier_count()` and
+  `City.get_soldier_level()` read it. Its card in the city opens `scenes/barracks/barracks.tscn` as soon as it is built.
+- **Troops are data:** `TroopDefinition` (health and damage per level, `seconds_per_strike`, `reach`, `guard_distance`, `first_post`, `scene_path`, `shot`).
+  A troop with a `shot` (`ShotDefinition`, shared with the turrets) fights from afar. Troops have the level of the barracks.
+- **`Army`** splits the soldiers between the kinds: `get_count(troop)`, `can_add(troop)`, `add(troop)` (takes one from the largest other kind,
+  free, saved at once). Saved as `army` = `{troop id: wished number}`. When the barracks grow, the same proportion is kept;
+  without a choice the split is even. Unknown kinds stay in the save and are ignored.
+- **`Garrison`** is a node in the map scene, so an army exists only where a map has one (`city_gate`). It puts a soldier on each place of the group
+  `muster_places`, each kind from its `first_post` on, and brings everybody back with full health on `WaveManager.rest_started`.
+- **`Soldier`** is a `DefenceTarget`. He attacks the nearest enemy within `guard_distance` of his post and returns to it. Swordsmen go to meet enemies,
+  archers stay. Soldiers have no collision, so they never block the hero; they walk around turrets and keep apart. Enemies notice them
+  within 4 m. Group `soldiers` holds only those who stand. Nothing is ever lost or paid twice.
+- Tests: `tests/test_army.tscn` (barracks, split, save, screens), `tests/test_soldiers.tscn` (fighting, falling, returning, maps).
+
+### Balance of the army (simulated on 2027-01-01)
+
+- The bot of the city defence, ten runs per case on normal with an even split. Won without army / with barracks of level 3 / level 10:
+  no upgrades and no turrets 0 / 0 / 4, with three turrets of level 1 0 / 1 / 8, with six of level 2 8 / 7 / 10; few upgrades, common gear and
+  three turrets of level 2 4 / 9 / 10; medium gear without turrets 3 / 6 / 10, with three of level 2 9 / 10 / 10; strong gear 9 / 10 / 10.
+- **The army does not win alone:** with the complete army and no turrets a hero who never moves lost 10 of 10 (no upgrades, medium gear). An invulnerable
+  hero who stands aside and does no damage lost the gate in 15 of 15 runs after 5 to 6 minutes, with every split; without army after one minute.
+- A standing hero with strong gear still shoots: he won 3 of 10 on normal without army and 9 of 10 with the complete one, 4 on hard and 1 on nightmare.
+- All levels of the barracks cost 8250 gold, 1320 wood, 1320 stone, 660 ore and 140 leather. The projection of the city above does not include them.
 
 ## Market: `scripts/market/`, `data/market/`
 
@@ -1318,7 +1347,7 @@ gameplay events without its own start call, and applies saved audio settings thr
 ## City: `scripts/city/city.gd`, `data/city/`
 
 - **Buildings are data:** `CityBuildingDefinition` (price, `produced` material with `hourly_amount_per_level`, `storage_hours_per_level`,
-  `smithy_discount_per_level`). A new building needs only a `.tres` file and a picture.
+  `smithy_discount_per_level`, `soldier_counts`). A new building needs only a `.tres` file and a picture.
 - **`City`** reads and writes the save file through `SavedCity` (`city_levels`, `city_collections` = unix time when the current store was started).
   Nothing runs in the background: `get_waiting()` calculates the goods from the time that has passed, up to `get_storage()`.
 - `collect_all()` keeps started work, `build()` collects first, so nothing is lost. Setting the clock back restarts the work at the new time.

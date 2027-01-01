@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://assets/icons/turrets/turret_catapult.webp" id="3_icon"]
 [ext_resource type="PackedScene" path="res://scenes/defence/catapult.tscn" id="4_model"]
 [ext_resource type="ArrayMesh" path="res://assets/models/meteor.res" id="5_shot"]
+[ext_resource type="Script" path="res://data/turrets/shot_definition.gd" id="6_shot"]
 
 [sub_resource type="Resource" id="price"]
 script = ExtResource("2_price")
@@ -14,6 +15,15 @@ materials_per_level = Dictionary[StringName, int]({
 &"stone": 20,
 &"ore": 5
 })
+
+[sub_resource type="Resource" id="shot"]
+script = ExtResource("6_shot")
+model = ExtResource("5_shot")
+scale = 0.5
+speed = 15.0
+arc = 3.5
+blast_radius = 2.8
+blast_color = Color(0.75, 0.6, 0.42, 1)
 
 [resource]
 script = ExtResource("1_turret")
@@ -28,12 +38,7 @@ damage_per_level = 26.0
 seconds_per_shot = 2.6
 reach = 15.0
 reach_per_level = 0.5
-blast_radius = 2.8
+shot = SubResource("shot")
 model = ExtResource("4_model")
 turns_to_target = true
 muzzle_height = 2.6
-shot_model = ExtResource("5_shot")
-shot_scale = 0.5
-shot_speed = 15.0
-shot_arc = 3.5
-blast_color = Color(0.75, 0.6, 0.42, 1)

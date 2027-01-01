@@ -1,11 +1,11 @@
 extends MeshInstance3D
-class_name TurretShot
+class_name DefenceShot
 
 const SHOT_MATERIAL := preload("res://assets/materials/projectile.tres")
 const BODY_HEIGHT := Vector3(0.0, 0.8, 0.0)
 const SHORTEST_FLIGHT := 0.05
 
-var _definition: TurretDefinition
+var _definition: ShotDefinition
 var _damage: float
 var _target: Node3D
 var _start: Vector3
@@ -14,22 +14,22 @@ var _flight_seconds: float
 var _flown: float = 0.0
 
 
-func _init(definition: TurretDefinition, damage: float, target: Node3D) -> void:
+func _init(definition: ShotDefinition, damage: float, target: Node3D) -> void:
 	_definition = definition
 	_damage = damage
 	_target = target
 	top_level = true
-	mesh = definition.shot_model
+	mesh = definition.model
 	material_override = SHOT_MATERIAL
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _ready() -> void:
 	global_position = (get_parent() as Node3D).to_global(position)
-	scale = Vector3.ONE * _definition.shot_scale
+	scale = Vector3.ONE * _definition.scale
 	_start = global_position
 	_goal = _target.global_position + BODY_HEIGHT
-	_flight_seconds = maxf(SHORTEST_FLIGHT, _start.distance_to(_goal) / _definition.shot_speed)
+	_flight_seconds = maxf(SHORTEST_FLIGHT, _start.distance_to(_goal) / _definition.speed)
 
 
 func _physics_process(delta: float) -> void:
@@ -37,7 +37,7 @@ func _physics_process(delta: float) -> void:
 	if _is_homing() and EnemyTargeting.is_alive(_target):
 		_goal = _target.global_position + BODY_HEIGHT
 	var share := minf(1.0, _flown / _flight_seconds)
-	_fly_to(_start.lerp(_goal, share) + Vector3.UP * sin(share * PI) * _definition.shot_arc)
+	_fly_to(_start.lerp(_goal, share) + Vector3.UP * sin(share * PI) * _definition.arc)
 	if share >= 1.0:
 		_land()
 
@@ -49,7 +49,7 @@ func _is_homing() -> bool:
 func _fly_to(place: Vector3) -> void:
 	if not place.is_equal_approx(global_position):
 		look_at_from_position(global_position, place, _get_upright(place - global_position))
-	scale = Vector3.ONE * _definition.shot_scale
+	scale = Vector3.ONE * _definition.scale
 	global_position = place
 
 
