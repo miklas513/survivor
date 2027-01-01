@@ -14,6 +14,7 @@ const NODES := {
 }
 const WILD_DOG: EnemyDefinition = preload("res://data/enemies/valley/wild_dog.tres")
 const MOST_FRAMES := 40
+const TOO_MUCH_XP_TO_LEVEL_UP := 100000.0
 
 var _pouch: MaterialPouch
 
@@ -23,6 +24,7 @@ func _ready() -> void:
 	SaveManager.reset_progress()
 	RunManager.map = FOREST
 	RunManager.start_run()
+	RunManager.xp_to_next = TOO_MUCH_XP_TO_LEVEL_UP
 	_pouch = MaterialPouch.new()
 	add_child(_pouch)
 	await _check_standing_close_harvests()
