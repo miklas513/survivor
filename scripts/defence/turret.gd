@@ -34,6 +34,6 @@ func _physics_process(delta: float) -> void:
 func _shoot(enemy: Node3D) -> void:
 	if _definition.turns_to_target:
 		_model.look_at(Vector3(enemy.global_position.x, global_position.y, enemy.global_position.z))
-	var shot := TurretShot.new(_definition, _definition.get_damage(_level), enemy)
+	var shot := DefenceShot.new(_definition.shot, _definition.get_damage(_level), enemy)
 	shot.position = Vector3.UP * _definition.muzzle_height
 	add_child(shot)

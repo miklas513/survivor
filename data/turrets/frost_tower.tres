@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://assets/icons/turrets/turret_frost.webp" id="3_icon"]
 [ext_resource type="PackedScene" path="res://scenes/defence/frost_tower.tscn" id="4_model"]
 [ext_resource type="ArrayMesh" path="res://assets/models/ice_shard.res" id="5_shot"]
+[ext_resource type="Script" path="res://data/turrets/shot_definition.gd" id="6_shot"]
 
 [sub_resource type="Resource" id="price"]
 script = ExtResource("2_price")
@@ -13,6 +14,15 @@ materials_per_level = Dictionary[StringName, int]({
 &"stone": 20,
 &"ore": 10
 })
+
+[sub_resource type="Resource" id="shot"]
+script = ExtResource("6_shot")
+model = ExtResource("5_shot")
+scale = 1
+speed = 20.0
+blast_radius = 1.6
+blast_color = Color(0.45, 0.8, 1, 1)
+chill_stacks = 1
 
 [resource]
 script = ExtResource("1_turret")
@@ -27,12 +37,6 @@ damage_per_level = 6.0
 seconds_per_shot = 0.9
 reach = 10.0
 reach_per_level = 0.5
-blast_radius = 1.6
-chill_stacks = 1
+shot = SubResource("shot")
 model = ExtResource("4_model")
 muzzle_height = 3.3
-shot_model = ExtResource("5_shot")
-shot_scale = 1
-shot_speed = 20.0
-shot_arc = 0
-blast_color = Color(0.45, 0.8, 1, 1)

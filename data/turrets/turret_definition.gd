@@ -15,18 +15,12 @@ class_name TurretDefinition
 @export var seconds_per_shot: float = 1.0
 @export var reach: float = 12.0
 @export var reach_per_level: float = 0.0
-@export var blast_radius: float = 0.0
-@export var chill_stacks: int = 0
+@export var shot: ShotDefinition
 
 @export_group("Look")
 @export var model: PackedScene
 @export var turns_to_target: bool = false
 @export var muzzle_height: float = 2.0
-@export var shot_model: Mesh
-@export var shot_scale: float = 1.0
-@export var shot_speed: float = 20.0
-@export var shot_arc: float = 0.0
-@export var blast_color: Color = Color.WHITE
 
 
 func get_damage(level: int) -> float:

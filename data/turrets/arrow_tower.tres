@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://assets/icons/turrets/turret_arrow.webp" id="3_icon"]
 [ext_resource type="PackedScene" path="res://scenes/defence/arrow_tower.tscn" id="4_model"]
 [ext_resource type="ArrayMesh" path="res://assets/models/dagger.res" id="5_shot"]
+[ext_resource type="Script" path="res://data/turrets/shot_definition.gd" id="6_shot"]
 
 [sub_resource type="Resource" id="price"]
 script = ExtResource("2_price")
@@ -14,6 +15,13 @@ materials_per_level = Dictionary[StringName, int]({
 &"stone": 10,
 &"ore": 5
 })
+
+[sub_resource type="Resource" id="shot"]
+script = ExtResource("6_shot")
+model = ExtResource("5_shot")
+scale = 1
+speed = 26.0
+blast_color = Color(1, 0.9, 0.6, 1)
 
 [resource]
 script = ExtResource("1_turret")
@@ -28,10 +36,6 @@ damage_per_level = 11.0
 seconds_per_shot = 0.7
 reach = 12.0
 reach_per_level = 0.5
+shot = SubResource("shot")
 model = ExtResource("4_model")
 muzzle_height = 3
-shot_model = ExtResource("5_shot")
-shot_scale = 1
-shot_speed = 26.0
-shot_arc = 0
-blast_color = Color(1, 0.9, 0.6, 1)
