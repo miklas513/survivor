@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MaterialLootDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/loot/material_loot_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+chance = 0.22
+amount = 2
+elite_amount = 6
+miniboss_amount = 20
+boss_amount = 50

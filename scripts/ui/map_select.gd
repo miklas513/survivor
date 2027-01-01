@@ -6,9 +6,11 @@ const PLAY_BUTTON_SIZE := Vector2(250.0, 60.0)
 const DIFFICULTY_BUTTON_SIZE := Vector2(130.0, 40.0)
 const LOCKED_TINT := Color(0.42, 0.4, 0.38)
 const PLAY_VARIATION := &"PrimaryButton"
+const SHOWN_MATERIALS := 3
 
 var _catalog := MapCatalog.new()
 var _difficulties := DifficultyCatalog.new()
+var _materials := MaterialCatalog.new()
 var _chosen_difficulties: Dictionary[StringName, DifficultyDefinition] = {}
 var _play_buttons: Dictionary[StringName, Button] = {}
 
@@ -62,6 +64,9 @@ func _create_info(definition: MapDefinition) -> VBoxContainer:
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_child(CardBuilder.create_colored_label(definition.display_name, 26, Parchment.RED_INK))
 	info.add_child(CardBuilder.create_paragraph(definition.description, 16, Parchment.INK))
+	info.add_child(
+		CardBuilder.create_paragraph(_describe_loot(definition), 15, Parchment.GREEN_INK)
+	)
 	if not _catalog.is_unlocked(definition):
 		var hint := "Gesperrt: " + definition.unlock_text
 		info.add_child(CardBuilder.create_paragraph(hint, 15, Parchment.RED_INK))
@@ -72,6 +77,18 @@ func _create_info(definition: MapDefinition) -> VBoxContainer:
 		var text := "Rekord im Endlosmodus: " + TimeFormat.minutes_and_seconds(record)
 		info.add_child(CardBuilder.create_paragraph(text, 15, Parchment.GREEN_INK))
 	return info
+
+
+func _describe_loot(definition: MapDefinition) -> String:
+	var ids := definition.material_weights.keys()
+	ids.sort_custom(
+		func(a: StringName, b: StringName) -> bool:
+			return definition.material_weights[a] > definition.material_weights[b]
+	)
+	var names := ids.slice(0, SHOWN_MATERIALS).map(
+		func(id: StringName) -> String: return _materials.get_definition(id).display_name
+	)
+	return "Häufiges Material: " + ", ".join(names)
 
 
 func _create_difficulty_row(definition: MapDefinition) -> HBoxContainer:

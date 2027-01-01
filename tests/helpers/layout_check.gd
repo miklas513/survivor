@@ -25,15 +25,17 @@ static func find_overlaps(pieces: Array[Control]) -> Array[String]:
 		var area := pieces[index].get_global_rect().grow(-1.0)
 		for other: Control in pieces.slice(index + 1):
 			var is_same_page := _get_scroll(pieces[index]) == _get_scroll(other)
-			if _is_inside(pieces[index], other) or not is_same_page:
+			if _belong_together(pieces[index], other) or not is_same_page:
 				continue
 			if area.intersects(other.get_global_rect().grow(-1.0)):
 				problems.append("%s covers %s" % [pieces[index], other])
 	return problems
 
 
-static func _is_inside(piece: Control, other: Control) -> bool:
-	return piece.is_ancestor_of(other) or other.is_ancestor_of(piece)
+static func _belong_together(piece: Control, other: Control) -> bool:
+	if piece.is_ancestor_of(other) or other.is_ancestor_of(piece):
+		return true
+	return piece.get_parent() is BoxContainer and piece.get_parent() == other.get_parent()
 
 
 static func _find_small_buttons(page: Node) -> Array[String]:

@@ -19,3 +19,11 @@ victory_text = "Der Höllenfürst ist besiegt."
 victory_achievement = "Höllenfürst besiegt"
 unlock_quest = &"ice_boss"
 unlock_text = "Besiege den Frostdrachen."
+material_weights = Dictionary[StringName, float]({
+&"wood": 5.0,
+&"stone": 30.0,
+&"ore": 40.0,
+&"leather": 10.0,
+&"herbs": 2.0,
+&"crystal": 13.0
+})

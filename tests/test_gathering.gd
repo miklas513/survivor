@@ -4,19 +4,12 @@ const TEST_SAVE := "user://test_gathering.cfg"
 const FOREST: MapDefinition = preload("res://data/maps/cursed_forest.tres")
 const NORMAL: DifficultyDefinition = preload("res://data/difficulties/normal.tres")
 const NIGHTMARE: DifficultyDefinition = preload("res://data/difficulties/nightmare.tres")
-const NODE_PATTERN := "res://scenes/gathering/%s.tscn"
-const NODES := {
-	"timber": &"wood",
-	"stone_block": &"stone",
-	"ore_rock": &"ore",
-	"herb_patch": &"herbs",
-	"crystal_vein": &"crystal",
-}
-const WILD_DOG: EnemyDefinition = preload("res://data/enemies/valley/wild_dog.tres")
-const MOST_FRAMES := 40
-const TOO_MUCH_XP_TO_LEVEL_UP := 100000.0
+const GOBLIN: EnemyDefinition = preload("res://data/enemies/goblin.tres")
+const MANY_DRAWS := 4000
+const MOST_FRAMES := 60
 
 var _pouch: MaterialPouch
+var _loot: MaterialLoot
 
 
 func _ready() -> void:
@@ -24,82 +17,82 @@ func _ready() -> void:
 	SaveManager.reset_progress()
 	RunManager.map = FOREST
 	RunManager.start_run()
-	RunManager.xp_to_next = TOO_MUCH_XP_TO_LEVEL_UP
 	_pouch = MaterialPouch.new()
+	_loot = MaterialLoot.new()
 	add_child(_pouch)
-	await _check_standing_close_harvests()
-	await _check_distance_matters()
-	await _check_difficulty_pays()
-	await _check_regrowth()
-	await _check_leather(1.0)
-	await _check_leather(0.0)
+	add_child(_loot)
+	_check_every_map_has_material()
+	_check_rare_stays_rare()
+	await _check_elite_drops(NORMAL, 1)
+	await _check_elite_drops(NIGHTMARE, 2)
+	await _check_normal_enemies_drop_sometimes()
+	_check_victory_pays()
 	_finish()
 
 
-func _check_standing_close_harvests() -> void:
+func _check_every_map_has_material() -> void:
+	var materials := MaterialCatalog.new().definitions
+	for map in MapCatalog.new().definitions:
+		for material in materials:
+			var weight: float = map.material_weights.get(material.id, 0.0)
+			_expect(weight > 0.0, "%s can drop %s" % [map.id, material.id])
+
+
+func _check_rare_stays_rare() -> void:
+	var drawn := MaterialLoot.draw(MANY_DRAWS, FOREST.material_weights)
+	_expect(drawn[&"wood"] > drawn[&"crystal"] * 5, "the forest has much wood, few crystals")
+	_expect(MaterialLoot.draw(5, {}).is_empty(), "a map without material drops none")
+
+
+func _check_elite_drops(difficulty: DifficultyDefinition, factor: int) -> void:
 	await _open_stage()
-	var nodes: Dictionary[String, ResourceNode] = {}
-	for id: String in NODES:
-		var angle := TAU * nodes.size() / NODES.size()
-		var node := _place_node(id, Vector3(0.0, 0.0, -1.8).rotated(Vector3.UP, angle))
-		node.hits = 2
-		node.restore()
-		node.seconds_per_hit = 0.05
-		_expect(node.is_in_group(&"resource_" + NODES[id]), "%s is on the minimap" % id)
-		nodes[id] = node
-	await _wait(60)
-	for id in nodes:
-		_check_harvested(id, nodes[id])
-
-
-func _check_harvested(id: String, node: ResourceNode) -> void:
-	_expect(node.is_broken(), "standing next to %s harvests it" % id)
-	_expect(not node.is_in_group(&"resource_" + NODES[id]), "%s leaves the minimap" % id)
-	_expect(_pouch.get_amount(NODES[id]) == node.amount, "%s is collected" % id)
-	_expect(SavedMaterials.get_amount(NODES[id]) == node.amount, "%s is kept" % id)
-
-
-func _check_distance_matters() -> void:
-	await _open_stage()
-	var node := _place_node("ore_rock", Vector3(0.0, 0.0, -6.0))
-	node.hits = 1
-	node.restore()
-	node.seconds_per_hit = 0.05
-	await _wait(20)
-	_expect(not node.is_broken(), "a node far away is not harvested")
-
-
-func _check_difficulty_pays() -> void:
-	await _open_stage()
-	RunManager.difficulty = NIGHTMARE
-	var before := _pouch.get_amount(&"ore")
-	var node := _place_node("ore_rock", Vector3(0.0, 0.0, -1.8))
-	node.smash()
-	node.smash()
-	await _wait(40)
-	_expect(_pouch.get_amount(&"ore") == before + node.amount * 2, "nightmare pays double, once")
+	RunManager.difficulty = difficulty
+	var before := _count_gathered()
+	_kill_goblin(true)
+	var expected := MaterialLoot.DEFINITION.elite_amount * factor
+	await _wait_until(func() -> bool: return _count_gathered() >= before + expected)
+	var gained := _count_gathered() - before
+	_expect(gained == expected, "an elite drops %d, not %d" % [expected, gained])
+	_expect(_count_saved() == _count_gathered(), "everything collected is kept")
 	RunManager.difficulty = NORMAL
 
 
-func _check_regrowth() -> void:
+func _check_normal_enemies_drop_sometimes() -> void:
 	await _open_stage()
-	var node := _place_node("timber", Vector3(0.0, 0.0, -9.0))
-	node.smash()
-	node.restore()
-	_expect(not node.is_broken() and node.visible, "a node grows back")
-	_expect(node.is_in_group(&"resource_wood"), "a regrown node is on the minimap again")
+	for number in 60:
+		_kill_goblin(false)
+	await get_tree().process_frame
+	var dropped := get_tree().get_nodes_in_group("material_pickups").size()
+	_expect(dropped > 0 and dropped < 60, "60 goblins drop some material: %d" % dropped)
 
 
-func _check_leather(chance: float) -> void:
-	await _open_stage()
-	var before := _pouch.get_amount(&"leather")
-	var dog := _place(load(WILD_DOG.scene_path), Vector3(0.0, 0.0, -2.5))
-	var definition := WILD_DOG.duplicate() as EnemyDefinition
-	definition.material_drop_chance = chance
-	dog.definition = definition
-	dog.take_damage(1000.0)
-	await _wait_until(func() -> bool: return _pouch.get_amount(&"leather") > before)
-	_expect(_pouch.get_amount(&"leather") == before + int(chance), "leather at chance %s" % chance)
+func _check_victory_pays() -> void:
+	var before := _count_gathered()
+	RunManager.end_run(true)
+	var gained := _count_gathered() - before
+	_expect(gained == MaterialLoot.DEFINITION.boss_amount, "a victory pays %d" % gained)
+	SaveManager.load_game()
+	_expect(_count_saved() == _count_gathered(), "the reward is saved")
+
+
+func _kill_goblin(is_elite: bool) -> void:
+	var goblin := _place(load(GOBLIN.scene_path), Vector3(0.0, 0.0, -2.0))
+	var definition := GOBLIN.duplicate() as EnemyDefinition
+	definition.is_elite = is_elite
+	goblin.definition = definition
+	goblin.take_damage(1000.0)
+
+
+func _count_gathered() -> int:
+	return _sum(_pouch.get_gathered().values())
+
+
+func _count_saved() -> int:
+	return _sum(SaveManager.data["materials"].values())
+
+
+func _sum(amounts: Array) -> int:
+	return amounts.reduce(func(total: int, amount: int) -> int: return total + amount, 0)
 
 
 func _wait_until(is_done: Callable) -> void:
@@ -107,10 +100,6 @@ func _wait_until(is_done: Callable) -> void:
 		if is_done.call():
 			return
 		await get_tree().physics_frame
-
-
-func _place_node(id: String, where: Vector3) -> ResourceNode:
-	return _place(load(NODE_PATTERN % id), where) as ResourceNode
 
 
 func _finish() -> void:

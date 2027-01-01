@@ -15,8 +15,6 @@ const BEHAVIOR_FLYER := &"flyer"
 @export var is_elite: bool = false
 @export var damage_reduction: float = 0.0
 @export var health_drop_chance: float = 0.01
-@export var dropped_material: CraftingMaterialDefinition
-@export var material_drop_chance: float = 0.0
 @export var unlock_time: float = 0.0
 @export var spawn_weight: float = 1.0
 @export var scene_path: String = ""

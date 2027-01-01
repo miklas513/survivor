@@ -19,3 +19,11 @@ victory_text = "Die Kristallkönigin ist besiegt."
 victory_achievement = "Kristallkönigin besiegt"
 unlock_quest = &"forest_boss"
 unlock_text = "Besiege den Waldkönig."
+material_weights = Dictionary[StringName, float]({
+&"wood": 5.0,
+&"stone": 34.0,
+&"ore": 38.0,
+&"leather": 5.0,
+&"herbs": 3.0,
+&"crystal": 15.0
+})

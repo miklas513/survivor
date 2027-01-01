@@ -1,0 +1,135 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/building_panel.gd" id="1_panel"]
+[ext_resource type="Script" path="res://scripts/ui/menu_frame.gd" id="2_frame"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_shade"]
+bg_color = Color(0.01, 0.012, 0.02, 0.35)
+
+[node name="BuildingPanel" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_panel")
+
+[node name="Shade" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_shade")
+theme_override_styles/hover = SubResource("StyleBoxFlat_shade")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_shade")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_frame")
+margins = Vector4(48, 100, 48, 40)
+
+[node name="Card" type="PanelContainer" parent="Margin"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(430, 0)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+theme_type_variation = &"CardPanel"
+
+[node name="Column" type="VBoxContainer" parent="Margin/Card"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="NameLabel" type="Label" parent="Margin/Card/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.45, 1)
+theme_override_font_sizes/font_size = 28
+text = "Gebäude"
+
+[node name="LevelLabel" type="Label" parent="Margin/Card/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.8, 0.86, 1)
+theme_override_font_sizes/font_size = 18
+text = "Stufe 0 von 10"
+
+[node name="DescriptionLabel" type="Label" parent="Margin/Card/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.8, 0.86, 1)
+theme_override_font_sizes/font_size = 17
+autowrap_mode = 3
+
+[node name="EffectLabel" type="Label" parent="Margin/Card/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.83, 0.92, 1)
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
+
+[node name="StorageLabel" type="Label" parent="Margin/Card/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.78, 0.5, 1)
+theme_override_font_sizes/font_size = 17
+
+[node name="StorageBar" type="ProgressBar" parent="Margin/Card/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+show_percentage = false
+
+[node name="HintLabel" type="Label" parent="Margin/Card/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.65, 0.72, 1)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="Price" type="VBoxContainer" parent="Margin/Card/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Margin/Card/Column"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="CloseButton" type="Button" parent="Margin/Card/Column/Buttons" groups=["back_buttons"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 50)
+layout_mode = 2
+focus_neighbor_left = NodePath("../BuildButton")
+focus_neighbor_top = NodePath(".")
+focus_neighbor_right = NodePath("../BuildButton")
+focus_neighbor_bottom = NodePath(".")
+focus_next = NodePath("../BuildButton")
+focus_previous = NodePath("../BuildButton")
+theme_override_font_sizes/font_size = 19
+text = "Schließen"
+
+[node name="BuildButton" type="Button" parent="Margin/Card/Column/Buttons"]
+unique_name_in_owner = true
+theme_type_variation = &"PrimaryButton"
+custom_minimum_size = Vector2(190, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_neighbor_left = NodePath("../CloseButton")
+focus_neighbor_top = NodePath(".")
+focus_neighbor_right = NodePath("../CloseButton")
+focus_neighbor_bottom = NodePath(".")
+focus_next = NodePath("../CloseButton")
+focus_previous = NodePath("../CloseButton")
+theme_override_font_sizes/font_size = 20
+text = "Ausbauen"

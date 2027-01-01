@@ -39,16 +39,13 @@ var _owners: Array[Dictionary] = [
 		"count": 12,
 		"size": MIDDLE
 	},
-	{"directory": "res://data/maps", "type": MapDefinition, "count": 10, "size": MIDDLE},
+	{"directory": "res://data/maps", "type": MapDefinition, "count": 8, "size": MIDDLE},
 ]
 var _shared: Array[Dictionary] = [
 	{"directory": "res://data/haven", "type": PermanentUpgradeDefinition, "count": 12},
 	{"directory": "res://data/shrines", "type": ShrineDefinition, "count": 5},
 	{"directory": "res://data/goals", "type": GoalDefinition, "count": 6},
 	{"directory": "res://data/materials", "type": CraftingMaterialDefinition, "count": 6},
-	{"directory": "res://data/city", "type": CityBuildingDefinition, "count": 6},
-	{"directory": "res://data/troops", "type": TroopDefinition, "count": 2},
-	{"directory": "res://data/turrets", "type": TurretDefinition, "count": 3},
 	{"directory": "res://data/runes", "type": RuneDefinition, "count": 18},
 ]
 var _single: Array[String] = ["unknown", "heart", "skull", "dash", "coin", "goals/goal_badge"]

@@ -40,9 +40,11 @@ func get_gathered() -> Dictionary[StringName, int]:
 
 
 func _on_run_won(_stats: Dictionary) -> void:
-	var reward := RunManager.map.victory_materials
+	var reward := MaterialLoot.draw(
+		MaterialLoot.DEFINITION.boss_amount, RunManager.map.material_weights
+	)
 	for material_id in reward:
-		gather(material_id, roundi(reward[material_id] * RunManager.difficulty.material_mult))
+		gather(material_id, ceili(reward[material_id] * RunManager.difficulty.material_mult))
 	_save()
 
 

@@ -19,36 +19,6 @@ excluded_group = &"cursed_crystals"
 color = Color(0.35, 0.85, 1, 1)
 marker_size = 3.0
 
-[sub_resource type="Resource" id="wood"]
-script = ExtResource("2_layer")
-group = &"resource_wood"
-color = Color(0.85, 0.55, 0.25, 1)
-marker_size = 6.0
-
-[sub_resource type="Resource" id="stone"]
-script = ExtResource("2_layer")
-group = &"resource_stone"
-color = Color(0.72, 0.68, 0.6, 1)
-marker_size = 6.0
-
-[sub_resource type="Resource" id="herbs"]
-script = ExtResource("2_layer")
-group = &"resource_herbs"
-color = Color(0.45, 0.9, 0.35, 1)
-marker_size = 6.0
-
-[sub_resource type="Resource" id="ore"]
-script = ExtResource("2_layer")
-group = &"resource_ore"
-color = Color(0.78, 0.8, 0.84, 1)
-marker_size = 6.0
-
-[sub_resource type="Resource" id="crystal"]
-script = ExtResource("2_layer")
-group = &"resource_crystal"
-color = Color(0.3, 0.6, 1, 1)
-marker_size = 7.0
-
 [sub_resource type="Resource" id="enemies"]
 script = ExtResource("2_layer")
 group = &"enemies"
@@ -90,25 +60,6 @@ color = Color(1, 0.6, 0.15, 1)
 marker_size = 9.0
 keep_at_edge = true
 
-[sub_resource type="Resource" id="turret_sites"]
-script = ExtResource("2_layer")
-group = &"turret_sites"
-color = Color(0.95, 0.75, 0.4, 1)
-marker_size = 7.0
-
-[sub_resource type="Resource" id="soldiers"]
-script = ExtResource("2_layer")
-group = &"soldiers"
-color = Color(0.35, 0.65, 1, 1)
-marker_size = 5.0
-
-[sub_resource type="Resource" id="gate"]
-script = ExtResource("2_layer")
-group = &"city_gate"
-color = Color(1, 0.6, 0.15, 1)
-marker_size = 12.0
-keep_at_edge = true
-
 [sub_resource type="Resource" id="chests"]
 script = ExtResource("2_layer")
 group = &"treasure_chests"
@@ -124,4 +75,4 @@ mouse_filter = 2
 script = ExtResource("1_map")
 background = SubResource("shade")
 frame = SubResource("ring")
-layers = Array[ExtResource("2_layer")]([SubResource("wood"), SubResource("stone"), SubResource("herbs"), SubResource("ore"), SubResource("crystal"), SubResource("xp"), SubResource("health"), SubResource("turret_sites"), SubResource("gate"), SubResource("soldiers"), SubResource("enemies"), SubResource("quest"), SubResource("shrines"), SubResource("missions"), SubResource("chests"), SubResource("boss")])
+layers = Array[ExtResource("2_layer")]([SubResource("xp"), SubResource("health"), SubResource("enemies"), SubResource("quest"), SubResource("shrines"), SubResource("missions"), SubResource("chests"), SubResource("boss")])

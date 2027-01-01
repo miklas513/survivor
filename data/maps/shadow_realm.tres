@@ -19,3 +19,11 @@ victory_text = "Der Schattenlord ist besiegt."
 victory_achievement = "Schattenlord besiegt"
 unlock_quest = &"castle_boss"
 unlock_text = "Besiege den Vampirgrafen."
+material_weights = Dictionary[StringName, float]({
+&"wood": 10.0,
+&"stone": 18.0,
+&"ore": 22.0,
+&"leather": 14.0,
+&"herbs": 14.0,
+&"crystal": 22.0
+})

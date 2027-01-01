@@ -10,7 +10,6 @@ var _amounts: Dictionary[StringName, MaterialAmount] = {}
 
 
 func _ready() -> void:
-	visible = RunManager.map.is_expedition()
 	for definition in MaterialCatalog.new().definitions:
 		var amount := MaterialAmount.new(definition.icon, "0", TEXT_COLOR)
 		amount.size_flags_horizontal = Control.SIZE_EXPAND_FILL

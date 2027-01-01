@@ -19,3 +19,11 @@ victory_text = "Die Hydra ist besiegt."
 victory_achievement = "Hydra besiegt"
 unlock_quest = &"mine_boss"
 unlock_text = "Besiege die Kristallkönigin."
+material_weights = Dictionary[StringName, float]({
+&"wood": 32.0,
+&"stone": 10.0,
+&"ore": 8.0,
+&"leather": 15.0,
+&"herbs": 30.0,
+&"crystal": 5.0
+})

@@ -30,8 +30,6 @@ Engine: Godot 4.7.2, GDScript, mobile renderer. Project root: `res://`.
 ## Engine notes
 
 - Definitions are listed with `ResourceLoader.list_directory()`, because exported builds remap `.tres` files and a plain directory listing misses them.
-- Definitions name scenes with scripts of creatures by path (`EnemyDefinition.scene_path`, `TroopDefinition.scene_path`), not as `PackedScene`. Their
-  scripts need each other in a circle, so the engine reports leaked resources at exit, which fails the export and some tests.
 - Flyers drop world layer 1 from their collision mask, so they pass over trees and only collide with the player.
 - `DisplayServer.is_touchscreen_available()` is always true here, because the project emulates touch from the mouse. Mobile detection uses `OS.has_feature()` instead.
 - The Forest King ignores the difficulty passed to `setup()` and uses fixed balance values.
@@ -746,8 +744,6 @@ applies it in `_enter_tree()` and adds the terrain as `EndlessMap`. `MapCatalog`
 | Map | Unlock | Enemies | Mini-boss | Boss |
 |---|---|---|---|---|
 | `cursed_forest` | open | `data/enemies/` | Skeleton Warlord | Forest King |
-| `resource_valley` | open | `data/enemies/valley/`: rat, goblin, wild dog, bat, treant | Elder Treant (weaker) | none, expedition |
-| `city_gate` | open | `data/enemies/siege/`: skeleton, goblin, bog troll, shadow bat, haunted armor | Executioner (weaker) | Siege Lord, defence |
 | `forgotten_mine` | Forest King (`forest_boss`) | `data/enemies/mine/`: spider, bat, stone golem, crystal golem | Mine Warden | Crystal Queen |
 | `frozen_lands` | Crystal Queen (`mine_boss`) | `data/enemies/ice/`: wolf, wisp, yeti, frost knight | Yeti Chief | Frost Dragon |
 | `inferno` | Frost Dragon (`ice_boss`) | `data/enemies/inferno/`: imp, flame skull, brute, hellhound, hell knight | Infernal Smith | Hell Lord |
@@ -776,8 +772,6 @@ Each map has one identity made of three kinds of building blocks:
 | Map | Identity | Extra |
 |---|---|---|
 | `cursed_forest` | `thicket` hedges to break | `fallen_log` |
-| `resource_valley` | `timber`, `stone_block`, `ore_rock`, `herb_patch`, `crystal_vein` to harvest | - |
-| `city_gate` | open field in front of the city wall, `boulder`, `fallen_log`, turret sites | - |
 | `forgotten_mine` | tunnels of `mine_wall` | `explosive_barrel` |
 | `frozen_lands` | `ice_lake` to slide on (20 % faster, hard to turn) | `ice_pillar` to break |
 | `inferno` | `lava_river` with a `stone_bridge` every 20 m | - |
@@ -1002,23 +996,20 @@ boss kill, emits `boss_died` and calls `RunManager.end_run(true)`.
 ## Waves: `scripts/managers/wave_manager.gd` + `data/waves/*.tres`
 
 `WaveDefinition` (`class_name`, Resource): `id`, `display_name`, `start_time`, `spawn_interval`,
-`max_alive`, `difficulty`, `wave_kind` (`normal`/`elite`/`miniboss`/`boss`), `enemy_scene`, `rest_seconds` (pause at the end of
-the wave), `has_boss_escort` (regular enemies keep coming while the boss lives).
+`max_alive`, `difficulty`, `wave_kind` (`normal`/`elite`/`miniboss`/`boss`), `enemy_scene`.
 
 ```gdscript
 signal wave_started(wave: WaveDefinition, index: int)
-signal rest_started                     # a pause begins, also before a first wave that starts later than 0
 
 var waves: Array[WaveDefinition]      # sorted by start_time
 var current_index: int
 var current_wave: WaveDefinition
 
 func refresh() -> void
-func get_wave_index(seconds: float) -> int   # -1 before the first wave
+func get_wave_index(seconds: float) -> int
 func get_wave_for_time(seconds: float) -> WaveDefinition
 func get_next_wave() -> WaveDefinition          # null on the final wave
 func time_until_next_wave() -> float
-func is_resting() -> bool               # the spawner sends nobody meanwhile
 ```
 
 Schedule (start times): 0 weak, 120 stronger, 240 elites, 360 denser, 480 mini-boss, 600 boss.
@@ -1229,14 +1220,14 @@ gameplay events without its own start call, and applies saved audio settings thr
 
 - **Materials:** `data/materials/*.tres` (`CraftingMaterialDefinition`), listed by `MaterialCatalog`. The save file keeps them
   under `materials`: `SavedMaterials.get_amount()`, `stage()`, `can_pay()`, `pay(gold, materials)` (all or nothing).
-- **Expedition:** a map with `expedition_seconds > 0` has no final boss and no endless mode. Reaching the time wins the run and pays
-  `victory_gold`. It counts neither as best run nor as boss victory, but opens the next difficulty of this map.
-- **`ResourceNode`** (`scenes/gathering/`) is a `Breakable`. Standing within `harvest_reach` hits it every `seconds_per_hit`; shots and dashes
-  work too. It drops `amount` × `DifficultyDefinition.material_mult` and is in group `resource_<material id>` (minimap) until it breaks.
+- **Where it comes from:** `MaterialLoot` (group `material_loot`, in `game.tscn`) drops material from defeated enemies on every map. Amounts and
+  chance: `data/loot/material_loot.tres`. Which materials a map favours: `MapDefinition.material_weights`; every map can drop every material.
+  `DifficultyDefinition.material_mult` raises each pickup. The map screen names the three most common materials.
+- **Victory:** `MaterialPouch` adds the boss amount directly, because the run ends with the final boss.
 - **`MaterialPouch`** (group `material_pouch`, in `game.tscn`) counts the run and stages every pickup at once, so death or quitting loses nothing.
 - **`Smithy`:** `craft(recipe, slot, set)` and `upgrade(item)` check and pay a `MaterialPrice`. Recipes: `data/smithy/recipes/`, one per rarity.
   Upgrade cost: `data/smithy/upgrade_price.tres`. `EquipmentItem.level` goes to 10, each level adds 10 % of the base values.
-- **Screens:** `scenes/smithy/smithy.tscn` opens from the equipment screen. `MaterialCounter` in the HUD shows only on expeditions.
+- **Screens:** `scenes/smithy/smithy.tscn` opens from the equipment screen. `MaterialCounter` in the HUD shows what the run has brought so far.
 - The mini-boss gets the `EnemyDefinition` of its map, so one scene can have another strength per map.
 - Tests: `tests/test_gathering.tscn`, `tests/test_smithy.tscn`.
 
@@ -1264,66 +1255,6 @@ gameplay events without its own start call, and applies saved audio settings thr
 - **Price:** twelve runes of tier III cost 18000 gold, 5400 stone and 300 crystal, 30 % less with the finished smithy of the city.
 - Test: `tests/test_runes.tscn`.
 
-## City defence: `scripts/defence/`, `scenes/defence/`, `data/turrets/`, map `city_gate`
-
-- **Data on the map:** `MapDefinition.is_defence` (no endless mode, no shrines, missions, chests or returning stragglers), `overlay` (a scene
-  that `game.gd` adds above the HUD) and `victory_materials` (paid once by `MaterialPouch` on a victory, times `material_mult`).
-  Nothing asks for the id of the map. Waves, pauses and enemies are `data/waves/siege/` and `data/enemies/siege/`.
-- **Lanes:** if a map has nodes in group `enemy_entries`, regular enemies, mini-boss and boss arrive at a random one of them. Without them they
-  arrive around the hero as before.
-- **`DefenceTarget`** (Node3D, group `defence_targets`) is everything besides the hero that enemies may attack, the gate and the soldiers:
-  `take_damage(amount)` (applies the damage factor of the difficulty), `is_alive()`, `health`, `restore()`, `get_nearest_point(from)`, signals
-  `health_changed(current, maximum)`, `damaged`, `fallen`; exports `max_health`, `half_width` (long targets like the gate are attacked along
-  their local x axis) and `notice_distance` (enemies further away ignore it). A fallen target is ignored, not removed.
-- **`TargetChoice`** (one per enemy and boss) decides four times a second: the hero within 5 m (kept up to 8 m), otherwise the nearest living target
-  that notices, otherwise the hero. Enemies stop in front of a target. Area attacks of bosses hit the hero and every target inside once.
-- **`CityGate`** (group `city_gate`) ends the run with `RunManager.end_run(false)` when it falls. `RunManager.defeat_title` names the reason.
-- **Muster area:** eight `Marker3D` in group `muster_places` in front of the gate, in the order in which they should be filled. Nothing solid may
-  stand there. The `Garrison` fills them.
-- **Turrets** are data: `TurretDefinition` (price per level, damage, `seconds_per_shot`, reach, model) with a `ShotDefinition` (model, speed, arc,
-  `blast_radius`, `chill_stacks`) that `DefenceShot` flies. A `TurretSite`
-  has a fixed `id`, is open only while `is_resting()` and always solid. **Do not rename the ids**, they are in the save file.
-  `TurretYard` checks, pays and saves once: `build(site, turret)` raises the level or changes the kind, which refunds everything that was paid
-  for the old turret at current prices. Turrets cannot be attacked and stay after every run.
-- **Save:** `turrets` = `{site: {"kind": ..., "level": ...}}`, read through `SavedTurrets`. Unknown kinds stay in the save file and block only their site.
-- **HUD:** `defence_hud.tscn` shows the gate, the button at a site (key E) and `turret_board.tscn`. `SiegeReport` writes wave, enemies left and countdown.
-- **Models:** `tools/build_stonework.gd -- <name>` builds only the named pieces.
-- Tests: `tests/test_city_defence.tscn`, `tests/test_defence_targets.tscn`, `tests/test_turrets.tscn`.
-
-### Balance of the city defence (simulated on 2027-01-01)
-
-- A simple bot (mage, dodges and dashes, picks random cards) played the final values, ten runs per case on normal. Without upgrades and turrets it won 0
-  of 10 and died or lost the gate after about 4 minutes; with six turrets of level 2 it won 8. With a few upgrades and common gear and three
-  turrets of level 2 it won 4, with medium gear 3 without turrets and 9 with three turrets of level 2, with strong gear 9 without turrets.
-- On hard, medium gear and six turrets of level 3 won 4 of 4. On nightmare, strong gear and six turrets of level 5 won 4 of 4. A victory takes 7 to 8 minutes.
-- Nobody has played the map by hand yet, so real results may differ. Turning `difficulty` and `spawn_interval` of `data/waves/siege/` changes the strength most.
-
-## Army: `scripts/army/`, `scenes/army/`, `data/troops/`, barracks in `data/city/barracks.tres`
-
-- **Barracks:** a city building with `CityBuildingDefinition.soldier_counts` (number of soldiers per level, 2 to 8). `City.get_soldier_count()` and
-  `City.get_soldier_level()` read it. Its card in the city opens `scenes/barracks/barracks.tscn` as soon as it is built.
-- **Troops are data:** `TroopDefinition` (health and damage per level, `seconds_per_strike`, `reach`, `guard_distance`, `first_post`, `scene_path`, `shot`).
-  A troop with a `shot` (`ShotDefinition`, shared with the turrets) fights from afar. Troops have the level of the barracks.
-- **`Army`** splits the soldiers between the kinds: `get_count(troop)`, `can_add(troop)`, `add(troop)` (takes one from the largest other kind,
-  free, saved at once). Saved as `army` = `{troop id: wished number}`. When the barracks grow, the same proportion is kept;
-  without a choice the split is even. Unknown kinds stay in the save and are ignored.
-- **`Garrison`** is a node in the map scene, so an army exists only where a map has one (`city_gate`). It puts a soldier on each place of the group
-  `muster_places`, each kind from its `first_post` on, and brings everybody back with full health on `WaveManager.rest_started`.
-- **`Soldier`** is a `DefenceTarget`. He attacks the nearest enemy within `guard_distance` of his post and returns to it. Swordsmen go to meet enemies,
-  archers stay. Soldiers have no collision, so they never block the hero; they walk around turrets and keep apart. Enemies notice them
-  within 4 m. Group `soldiers` holds only those who stand. Nothing is ever lost or paid twice.
-- Tests: `tests/test_army.tscn` (barracks, split, save, screens), `tests/test_soldiers.tscn` (fighting, falling, returning, maps).
-
-### Balance of the army (simulated on 2027-01-01)
-
-- The bot of the city defence, ten runs per case on normal with an even split. Won without army / with barracks of level 3 / level 10:
-  no upgrades and no turrets 0 / 0 / 4, with three turrets of level 1 0 / 1 / 8, with six of level 2 8 / 7 / 10; few upgrades, common gear and
-  three turrets of level 2 4 / 9 / 10; medium gear without turrets 3 / 6 / 10, with three of level 2 9 / 10 / 10; strong gear 9 / 10 / 10.
-- **The army does not win alone:** with the complete army and no turrets a hero who never moves lost 10 of 10 (no upgrades, medium gear). An invulnerable
-  hero who stands aside and does no damage lost the gate in 15 of 15 runs after 5 to 6 minutes, with every split; without army after one minute.
-- A standing hero with strong gear still shoots: he won 3 of 10 on normal without army and 9 of 10 with the complete one, 4 on hard and 1 on nightmare.
-- All levels of the barracks cost 8250 gold, 1320 wood, 1320 stone, 660 ore and 140 leather. The projection of the city above does not include them.
-
 ## Market: `scripts/market/`, `data/market/`
 
 - **Data:** `data/market/market.tres` (`MarketDefinition`: number of offers, weights and gold prices per rarity and rune tier, `exchange_loss`) and
@@ -1347,20 +1278,31 @@ gameplay events without its own start call, and applies saved audio settings thr
 ## City: `scripts/city/city.gd`, `data/city/`
 
 - **Buildings are data:** `CityBuildingDefinition` (price, `produced` material with `hourly_amount_per_level`, `storage_hours_per_level`,
-  `smithy_discount_per_level`, `soldier_counts`). A new building needs only a `.tres` file and a picture.
+  `smithy_discount_per_level`, `speed_per_level`, `start_level`, `needed_castle_level`, `tap_area`, `sign_area`, `looks`). No building may repeat a
+  place of the main menu. `smithy` is the id of the Köhlerei, kept for old saves.
+- **Castle:** starts at level 1, unlocks the other buildings and makes all of them faster. A building that already has a level stays usable.
+- **Looks:** `CityLookDefinition` holds the picture from `first_level` on, its place in the town picture, the highlight mask and the chimneys.
+- **Town picture:** `CityView` draws `assets/town/city.webp`, one `CityPlot` per building and the signs (`TownPlace`) in `TownFrame` coordinates.
+  A tap opens `BuildingPanel` (`scenes/city/building_panel.tscn`), which is the only place to build.
+- **Bake again** after changing `tools/town/city_*.gd`: run `tools/town/bake_city.tscn` with `--rendering-method forward_plus -- final <plot>_<look> …`
+  (about four looks per minute in software), `overview <look>` for a quick preview of the whole town. Copy `res://out/city.webp` to
+  `assets/town/`, the rest to `assets/town/city/`, and take over the printed `PATCH`, `MASK` and `SMOKE` values into `data/city/*.tres`.
+  Plot `kiln` belongs to building `smithy`.
+- **New building:** a plot in `city_scene.gd`, `build_<plot>(look)` in `city_buildings.gd`, the baked pictures and a `.tres` file.
 - **`City`** reads and writes the save file through `SavedCity` (`city_levels`, `city_collections` = unix time when the current store was started).
   Nothing runs in the background: `get_waiting()` calculates the goods from the time that has passed, up to `get_storage()`.
 - `collect_all()` keeps started work, `build()` collects first, so nothing is lost. Setting the clock back restarts the work at the new time.
+- **Old saves:** `DefenceRefund` pays back turrets and barracks of the removed city defence once, when the save is loaded.
 - Tests hand their own clock to `City.new(clock)`. `Smithy` reads the discount once when it is created.
-- **Sources:** the city makes wood, stone and ore. Leather (`EnemyDefinition.dropped_material`), herbs and crystal come only from the valley.
+- **Sources:** the city makes wood, stone and ore. Leather, herbs and crystal come only from runs.
 - The screen `scenes/city/city.tscn` opens from the town hall. Its badge appears when a store is a quarter full.
-- Tests: `tests/test_city.tscn`, `tests/test_gathering.tscn`, `tests/test_expedition.tscn`.
+- Tests: `tests/test_city.tscn`, `tests/test_gathering.tscn`.
 
-### Balance of valley, city and smithy (simulated on 2027-01-01)
+### Balance of loot, city and smithy (simulated on 2027-01-01)
 
-- A simple bot played the valley on the final waves: without upgrades it survives about 4 of 10 runs, with a few upgrades and common gear
-  6 of 8, with medium gear on normal and hard and with strong gear on nightmare all of 3 each. Collected material is kept after a death.
-- A calculated projection (not played) with three valley runs a day: first building on day 1, city finished after about 12 days,
-  six legendary items at +10 after about 21. With one run a day: about 23 and 39 days.
-- The city delivers a little more than half of the wood and ore and about three quarters of the stone.
-- Once the city is finished, stone and gold pile up. Runes are the use for both.
+- A simple bot on the cursed forest collects 20 to 60 materials in a weak run of two to three minutes, about 120 in four and a half minutes
+  and about 690 in a won run on normal. Collected material is kept after a death.
+- A calculated projection (not played) with two runs a day: first building on day 1, city finished after about 18 days,
+  six legendary items at +10 after about 32. With one run a day: about 24 and 51 days.
+- The city delivers about 60 % of the wood and 70 % of the stone and ore.
+- Once the city is finished, wood, stone and gold pile up. Runes and swapping for crystal at the market are the use for them.

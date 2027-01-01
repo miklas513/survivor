@@ -40,8 +40,8 @@ scenes/enemies/   enemy scenes
 scenes/weapons/   projectile / weapon scenes
 scenes/heroes/    character select / unlock screen
 scenes/haven/     permanent upgrade screen
+scenes/city/      town picture with buildings to tap and upgrade
 scenes/market/    material exchange and daily offers
-scenes/barracks/  split of the soldiers, opened from the city
 scenes/quests/    quest screen + cursed crystal scene
 scenes/settings/  audio settings screen
 scenes/ui/        HUD, level-up screen, joystick
@@ -53,8 +53,8 @@ data/runes/       RuneDefinition resources (.tres), one per kind and tier
 data/market/      MarketDefinition and MaterialBundleDefinition resources (.tres): daily offers and prices
 data/haven/       PermanentUpgradeDefinition resources (.tres)
 data/town/        TownPlaceDefinition resources (.tres), one per building of the start scene
-data/city/        CityBuildingDefinition resources (.tres), one per building of the city
-data/troops/      TroopDefinition resources (.tres), one per kind of soldier
+data/city/        CityBuildingDefinition resources (.tres), one per building of the city, with its looks
+data/loot/        MaterialLootDefinition (.tres): how much material enemies drop
 assets/           meshes, materials, effects, audio
 ```
 

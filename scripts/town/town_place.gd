@@ -6,6 +6,7 @@ const CHOSEN := 1.0
 const PRESSED := 1.6
 const FADE_SECONDS := 0.14
 const SIGN_GROWTH := 0.07
+const WHOLE_PICTURE := Rect2(Vector2.ZERO, TownFrame.PICTURE_SIZE)
 
 var definition: TownPlaceDefinition
 
@@ -28,7 +29,9 @@ func _ready() -> void:
 	_show_glow(RESTING)
 
 
-func show_definition(new_definition: TownPlaceDefinition, picture: Texture2D) -> void:
+func show_definition(
+	new_definition: TownPlaceDefinition, picture: Texture2D, picture_area := WHOLE_PICTURE
+) -> void:
 	definition = new_definition
 	name = String(definition.id).to_pascal_case()
 	position = definition.tap_area.position
@@ -43,8 +46,8 @@ func show_definition(new_definition: TownPlaceDefinition, picture: Texture2D) ->
 	_highlight.position = definition.highlight_area.position - position
 	_highlight.size = definition.highlight_area.size
 	var region := Rect2(
-		definition.highlight_area.position / TownFrame.PICTURE_SIZE,
-		definition.highlight_area.size / TownFrame.PICTURE_SIZE
+		(definition.highlight_area.position - picture_area.position) / picture_area.size,
+		definition.highlight_area.size / picture_area.size
 	)
 	_get_highlight_material().set_shader_parameter("picture", picture)
 	_get_highlight_material().set_shader_parameter(

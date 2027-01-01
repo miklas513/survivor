@@ -12,8 +12,6 @@ const REINFORCEMENT_COUNT := 6
 const REINFORCEMENT_RADIUS := 3.0
 const REINFORCEMENT_EXTRA_ROOM := 24
 const FALLBACK_DIFFICULTY_DOUBLING_SECONDS := 120.0
-const ENTRY_GROUP := &"enemy_entries"
-const ENTRY_SPREAD := 2.5
 
 @export_dir var enemy_directory: String = "res://data/enemies"
 @export var miniboss_id: StringName = &"skeleton_warlord"
@@ -56,7 +54,7 @@ func _physics_process(delta: float) -> void:
 	if _wave_manager == null:
 		_bind_wave_manager()
 
-	if _is_calm():
+	if EnemyTargeting.is_alive(_boss):
 		return
 
 	if RunManager.endless:
@@ -73,24 +71,7 @@ func _physics_process(delta: float) -> void:
 	if alive_count >= _current_max_alive():
 		return
 
-	_spawn_enemy(_arrive_from(_random_ring_offset()))
-
-
-func _is_calm() -> bool:
-	if _wave_manager != null and _wave_manager.call("is_resting"):
-		return true
-	return EnemyTargeting.is_alive(_boss) and not (_wave != null and _wave.has_boss_escort)
-
-
-func _arrive_from(usual_offset: Vector3) -> Vector3:
-	var entries := get_tree().get_nodes_in_group(ENTRY_GROUP)
-	var player := get_tree().get_first_node_in_group("player") as Node3D
-	if entries.is_empty() or player == null:
-		return usual_offset
-	var entry := entries.pick_random() as Node3D
-	var aside := Vector3.RIGHT * randf_range(-ENTRY_SPREAD, ENTRY_SPREAD)
-	var offset := entry.global_position + aside - player.global_position
-	return Vector3(offset.x, 0.0, offset.z)
+	_spawn_enemy(_random_ring_offset())
 
 
 func _send_endless_miniboss(delta: float) -> void:
@@ -163,7 +144,7 @@ func _spawn_miniboss() -> void:
 		push_error("EnemySpawner: %s has no mini-boss '%s'" % [enemy_directory, miniboss_id])
 		return
 	var scene := _scene_for_definition(definition)
-	var miniboss := _spawn_near_player(scene, _arrive_from(MINIBOSS_SPAWN_OFFSET), definition)
+	var miniboss := _spawn_near_player(scene, MINIBOSS_SPAWN_OFFSET, definition)
 	if miniboss == null:
 		return
 	miniboss.connect("died", _on_miniboss_died)
@@ -225,7 +206,7 @@ func _spawn_boss() -> void:
 	var scene := boss_scene
 	if _wave != null and _wave.enemy_scene != null:
 		scene = _wave.enemy_scene
-	var boss := _spawn_near_player(scene, _arrive_from(BOSS_SPAWN_OFFSET))
+	var boss := _spawn_near_player(scene, BOSS_SPAWN_OFFSET)
 	if boss == null:
 		return
 	if boss.has_method("strengthen"):

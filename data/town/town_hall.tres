@@ -7,7 +7,7 @@
 script = ExtResource("1_place")
 id = &"town_hall"
 display_name = "Rathaus"
-purpose = "Stadt"
+purpose = "Bauen"
 target_scene = "res://scenes/city/city.tscn"
 notice = &"city_goods"
 sort_order = 6

@@ -2,17 +2,13 @@ extends Node3D
 
 const TEST_SAVE := "user://test_whole_journey.cfg"
 const GAME_SCENE := preload("res://scenes/game/game.tscn")
-const VALLEY: MapDefinition = preload("res://data/maps/resource_valley.tres")
-const CITY_GATE: MapDefinition = preload("res://data/maps/city_gate.tres")
+const FOREST: MapDefinition = preload("res://data/maps/cursed_forest.tres")
 const RICH_HAUL := 3000
 const START_GOLD := 60000
-const SITE := &"gate_left"
 const HERO := &"mage"
-const WAVE_TIME := 120.0
 const SCREENS: Array[String] = [
 	"res://scenes/main_menu/main_menu.tscn",
 	"res://scenes/city/city.tscn",
-	"res://scenes/barracks/barracks.tscn",
 	"res://scenes/market/market.tscn",
 	"res://scenes/smithy/smithy.tscn",
 	"res://scenes/equipment/equipment.tscn",
@@ -28,18 +24,16 @@ func _ready() -> void:
 	SaveManager.save_path = TEST_SAVE
 	SaveManager.reset_progress()
 	SaveManager.add_gold(START_GOLD)
-	await _gather_in_the_valley()
+	await _gather_in_the_forest()
 	_build_the_city()
 	_shop_at_the_market()
 	_forge_gear_with_runes()
-	_prepare_the_defence()
 	var progress := _describe_progress()
 	SaveManager.load_game()
 	_expect(_describe_progress() == progress, "a restart keeps everything")
 	_open_all_screens()
 	_expect(_describe_progress() == progress, "looking at the screens changes nothing")
-	await _defend_the_city()
-	_expect(_describe_possessions() == _add_reward(progress), "a defence only adds its reward")
+	await _win_a_run()
 	_finish()
 
 
@@ -59,12 +53,10 @@ func _close(game: Node) -> void:
 	await get_tree().process_frame
 
 
-func _gather_in_the_valley() -> void:
-	var game := await _start(VALLEY)
-	_expect(get_tree().get_nodes_in_group(Soldier.SOLDIER_GROUP).is_empty(), "no army here")
+func _gather_in_the_forest() -> void:
+	var game := await _start(FOREST)
 	for material in _materials.definitions:
 		get_tree().call_group(MaterialPouch.GROUP, "gather", material.id, RICH_HAUL)
-	RunManager.elapsed = VALLEY.expedition_seconds
 	await get_tree().process_frame
 	await _close(game)
 	for material in _materials.definitions:
@@ -74,6 +66,8 @@ func _gather_in_the_valley() -> void:
 
 func _build_the_city() -> void:
 	var city := City.new()
+	for level in 3:
+		_expect(city.build(city.buildings[0]), "the castle grows")
 	for building in city.buildings:
 		_expect(city.build(building) and city.build(building), "%s is built" % building.id)
 
@@ -108,14 +102,6 @@ func _forge_gear_with_runes() -> void:
 	inventory.equip(HERO, crafted)
 
 
-func _prepare_the_defence() -> void:
-	var yard := TurretYard.new()
-	_expect(yard.build(SITE, yard.definitions[0]), "a turret is built")
-	var army := Army.new()
-	_expect(army.get_size() > 0, "the barracks have soldiers")
-	_expect(army.add(army.troops[0]), "the army is changed")
-
-
 func _open_all_screens() -> void:
 	for path in SCREENS:
 		var screen := (load(path) as PackedScene).instantiate()
@@ -123,44 +109,27 @@ func _open_all_screens() -> void:
 		screen.free()
 
 
-func _defend_the_city() -> void:
-	var game := await _start(CITY_GATE)
-	var army := Army.new()
-	var soldiers := get_tree().get_nodes_in_group(Soldier.SOLDIER_GROUP)
-	_expect(soldiers.size() == army.get_size(), "the whole army is at the gate")
-	_expect(_count_turrets() == 1, "the turret is at the gate")
-	RunManager.elapsed = WAVE_TIME
-	await get_tree().physics_frame
-	await get_tree().process_frame
-	(soldiers[0] as Soldier).take_damage(INF)
+func _win_a_run() -> void:
+	var before := _count_materials()
+	var game := await _start(FOREST)
 	RunManager.end_run(true)
-	_expect(RunManager.victory, "the city is saved")
 	await _close(game)
 	SaveManager.load_game()
-	_expect(Army.new().get_size() == army.get_size(), "the fallen soldier is back")
+	var gained := _count_materials() - before
+	_expect(gained == MaterialLoot.DEFINITION.boss_amount, "a victory brings %d material" % gained)
 
 
-func _count_turrets() -> int:
-	return (
-		get_tree()
-		. get_nodes_in_group(TurretSite.GROUP)
-		. filter(func(site: TurretSite) -> bool: return site.get_turret() != null)
-		. size()
-	)
+func _count_materials() -> int:
+	var total := 0
+	for material in _materials.definitions:
+		total += SavedMaterials.get_amount(material.id)
+	return total
 
 
 func _describe_progress() -> Dictionary:
 	var progress := _describe_possessions()
 	progress["gold"] = SaveManager.get_gold()
 	return progress
-
-
-func _add_reward(progress: Dictionary) -> Dictionary:
-	var possessions := progress.duplicate()
-	possessions.erase("gold")
-	for id in CITY_GATE.victory_materials:
-		possessions[id] += CITY_GATE.victory_materials[id]
-	return possessions
 
 
 func _describe_possessions() -> Dictionary:
@@ -172,15 +141,11 @@ func _describe_possessions() -> Dictionary:
 	var city := City.new()
 	for building in city.buildings:
 		possessions[building.id] = city.get_level(building)
-	var army := Army.new()
-	for troop in army.troops:
-		possessions[troop.id] = army.get_count(troop)
 	var inventory := EquipmentInventory.new()
 	possessions["gear"] = inventory.get_all_items().map(
 		func(item: EquipmentItem) -> Array: return [item.id, item.level, item.runes]
 	)
 	possessions["worn"] = inventory.describe_gear(HERO)
-	possessions["turret"] = TurretYard.new().get_level(SITE)
 	possessions["offers"] = Market.new(inventory).offers.map(
 		func(offer: MarketOffer) -> Array: return [offer.title, offer.is_bought]
 	)

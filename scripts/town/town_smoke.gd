@@ -1,4 +1,5 @@
 extends Node2D
+class_name TownSmoke
 
 const PLUME_SIZE := Vector2(110.0, 190.0)
 const PLUME_ROOT := Vector2(0.24, 0.97)

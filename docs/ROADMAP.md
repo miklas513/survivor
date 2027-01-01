@@ -226,17 +226,16 @@ Test: `tests/test_quests.tscn`.
 
 ### Farmen, Schmied und Stadt (Wunsch von Miklas, 01.01.2027)
 
-- [x] „Tal der Rohstoffe“: 5-Minuten-Expedition ohne Endboss, Holz/Erz/Kristall abbauen, Material bleibt immer erhalten (P1)
+- [x] Rohstoffe fallen auf allen normalen Karten; das „Tal der Rohstoffe“ und die Stadtverteidigung sind auf Wunsch wieder entfernt (P1)
 - [x] Schmied: Ausrüstung herstellen (Platz, Set und Seltenheit wählbar) und bis Stufe 10 verbessern (P1)
-- [ ] Balance des Tals und der Schmiedepreise nach echtem Spielen anpassen (P1)
+- [ ] Balance der Rohstoff-Beute und der Schmiedepreise nach echtem Spielen anpassen (P1)
 - [ ] Grafik-Durchgang über alles (P1)
 - [x] Sechs Materialien: Holz, Stein, Erz, Leder, Kräuter, Kristall (P1)
-- [x] Stadt: Sägewerk, Steinbruch, Mine, Lagerhaus und Schmiede, produziert auch offline, ohne Reset oder Verlust (P1)
-- [x] Balance von Tal, Stadt und Schmied mit simulierten Runs eingestellt (P1)
+- [x] Stadt: Burg, Sägewerk, Steinbruch, Mine, Lagerhaus und Köhlerei, produziert auch offline, ohne Reset oder Verlust (P1)
+- [x] Stadt als richtiges Stadtbild: antippbare Gebäude, die mit ihrer Stufe anders aussehen (P1)
+- [ ] Vergleich mit der angelegten Ausrüstung überall, wo es Ausrüstung gibt (P1)
+- [ ] Ideen für den Incremental-Teil mit Miklas besprechen, ohne Reset (P2)
 - [x] Runen: beim Schmied aus Stein, Gold und Kristall herstellen, in Ausrüstung einsetzen und jederzeit kostenlos wieder herausnehmen (P2)
-- [x] „Verteidigung der Stadt“: 8 Wellen gegen das Stadttor, mit Pausen, Mini-Boss, Endboss und sechs Bauplätzen für dauerhafte Türme (P2)
-- [x] Armee: Kaserne in der Stadt (Stufe 1 bis 10) stellt 2 bis 8 Schwertkämpfer und Bogenschützen, die das Stadttor mit verteidigen und nach jeder Welle wieder aufstehen (P2)
-- [ ] Balance der Verteidigung nach echtem Spielen anpassen (P2)
 - [x] Markt: Material tauschen und täglich wechselnde Ausrüstung, Runen und Materialbündel für Gold kaufen (P2)
 
 ## Später (nach 0.1)

@@ -545,3 +545,34 @@ func _timber_sides(size: Vector3, base: float, plaster: Color) -> void:
 func _wall_plane(size: Vector2) -> Array[Vector3]:
 	var half := size.x * 0.5
 	return [Vector3(-half, 0, 0), Vector3(half, 0, 0), Vector3(half, size.y, 0), Vector3(-half, size.y, 0)]
+
+
+func build_house(width: float, is_front_gabled: bool) -> void:
+	var plaster := kit.vary(TownMasonry.PLASTER.darkened(0.12), 0.3)
+	var tile := TownMasonry.SLATE if kit.random.randf() < 0.55 else TownMasonry.RUST_TILE
+	var deep := width * 0.95
+	var lit: Array[int] = [kit.random.randi() % 2, 2 + kit.random.randi() % 2]
+	kit.push(Vector3(0, 0, deep * 0.5))
+	masonry.stone_wall(Vector2(width, 2.7), TownMasonry.STONE.darkened(0.1), [Rect2(-0.6, 0, 1.2, 2.5)])
+	masonry.door(Vector3(0, 0.1, -0.05), Vector2(1.05, 1.9), TownMasonry.OLD_TIMBER.darkened(0.2))
+	masonry.window(Vector3(-width * 0.3, 1.5, 0.2), Vector2(0.8, 0.9), TownMasonry.CANDLE, 1.5 * float(kit.random.randf() < 0.5))
+	masonry.window(Vector3(width * 0.3, 1.5, 0.2), Vector2(0.8, 0.9), TownMasonry.CANDLE, 1.5 * float(kit.random.randf() < 0.5))
+	kit.push(Vector3(0, 2.8, 0.3))
+	masonry.timber_wall(Vector2(width + 0.3, 2.5), 4, plaster, lit)
+	kit.pop()
+	kit.pop()
+	for side: float in [-1.0, 1.0]:
+		kit.push(Vector3(side * (width * 0.5 + 0.15), 0, 0.1), side * 90.0)
+		kit.stones([Vector3(-deep * 0.5, 0, -0.1), Vector3(deep * 0.5, 0, -0.1), Vector3(deep * 0.5, 2.8, -0.1), Vector3(-deep * 0.5, 2.8, -0.1)], Vector3(0.55, 0.34, 0.3), TownMasonry.STONE.darkened(0.1))
+		kit.push(Vector3(0, 2.8, 0))
+		masonry.timber_wall(Vector2(deep + 0.3, 2.5), 4, plaster, [kit.random.randi() % 4])
+		kit.pop()
+		kit.pop()
+	kit.push(Vector3(0, 5.3, 0.1), 90.0 if is_front_gabled else 0.0)
+	masonry.gable_roof(Vector3(width, width * 0.55, deep), 0.0, tile, 0.28)
+	for side: float in [-1.0, 1.0]:
+		kit.push(Vector3(side * width * 0.5, 0, 0), side * 90.0)
+		masonry.gable_end(Vector2(deep, width * 0.54), plaster, 1.2 * float(kit.random.randf() < 0.5))
+		kit.pop()
+	kit.pop()
+	masonry.chimney(Vector3(width * 0.25, 5.4, -0.8), Vector3(0.75, width * 0.6 + 1.0, 0.75), TownMasonry.STONE)

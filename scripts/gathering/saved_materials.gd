@@ -31,9 +31,3 @@ static func pay(gold: int, materials: Dictionary[StringName, int]) -> bool:
 		stage(id, -materials[id])
 	SaveManager.save_game()
 	return true
-
-
-static func stage_refund(gold: int, materials: Dictionary[StringName, int]) -> void:
-	SaveManager.data["gold"] = SaveManager.get_gold() + gold
-	for id in materials:
-		stage(id, materials[id])
