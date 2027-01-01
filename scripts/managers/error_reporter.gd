@@ -20,6 +20,13 @@ func can_report(dsn: String, display: String) -> bool:
 	return not dsn.is_empty() and display != HEADLESS_DISPLAY
 
 
+func report_unexpected_exit(last_state: String) -> void:
+	if SentrySDK.is_enabled():
+		SentrySDK.capture_message(
+			"Last session ended unexpectedly: %s" % last_state, SentrySDK.LEVEL_ERROR
+		)
+
+
 func get_run_tags() -> Dictionary:
 	return {
 		"map": str(RunManager.map.id),
