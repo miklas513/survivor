@@ -30,8 +30,8 @@ Engine: Godot 4.7.2, GDScript, mobile renderer. Project root: `res://`.
 ## Engine notes
 
 - Definitions are listed with `ResourceLoader.list_directory()`, because exported builds remap `.tres` files and a plain directory listing misses them.
-- A definition script must not name a scene script that names the definition (`TroopDefinition` and `Soldier`): the export then reports leaked
-  resources and fails, while all tests pass. Create the scene elsewhere (`Garrison.create_soldier`).
+- Definitions name scenes with scripts of creatures by path (`EnemyDefinition.scene_path`, `TroopDefinition.scene_path`), not as `PackedScene`. Their
+  scripts need each other in a circle, so the engine reports leaked resources at exit, which fails the export and some tests.
 - Flyers drop world layer 1 from their collision mask, so they pass over trees and only collide with the player.
 - `DisplayServer.is_touchscreen_available()` is always true here, because the project emulates touch from the mouse. Mobile detection uses `OS.has_feature()` instead.
 - The Forest King ignores the difficulty passed to `setup()` and uses fixed balance values.
@@ -1302,7 +1302,7 @@ gameplay events without its own start call, and applies saved audio settings thr
 
 - **Barracks:** a city building with `CityBuildingDefinition.soldier_counts` (number of soldiers per level, 2 to 8). `City.get_soldier_count()` and
   `City.get_soldier_level()` read it. Its card in the city opens `scenes/barracks/barracks.tscn` as soon as it is built.
-- **Troops are data:** `TroopDefinition` (health and damage per level, `seconds_per_strike`, `reach`, `guard_distance`, `first_post`, `scene`, `shot`).
+- **Troops are data:** `TroopDefinition` (health and damage per level, `seconds_per_strike`, `reach`, `guard_distance`, `first_post`, `scene_path`, `shot`).
   A troop with a `shot` (`ShotDefinition`, shared with the turrets) fights from afar. Troops have the level of the barracks.
 - **`Army`** splits the soldiers between the kinds: `get_count(troop)`, `can_add(troop)`, `add(troop)` (takes one from the largest other kind,
   free, saved at once). Saved as `army` = `{troop id: wished number}`. When the barracks grow, the same proportion is kept;

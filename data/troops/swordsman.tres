@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://data/troops/troop_definition.gd" id="1_troop"]
 [ext_resource type="Texture2D" path="res://assets/icons/troops/troop_swordsman.webp" id="2_icon"]
-[ext_resource type="PackedScene" path="res://scenes/army/swordsman.tscn" id="3_scene"]
 
 [resource]
 script = ExtResource("1_troop")
@@ -11,7 +10,7 @@ display_name = "Schwertkämpfer"
 description = "Stellen sich den Gegnern vor dem Tor in den Weg."
 icon = ExtResource("2_icon")
 sort_order = 1
-scene = ExtResource("3_scene")
+scene_path = "res://scenes/army/swordsman.tscn"
 health = 100.0
 health_per_level = 22.0
 damage = 9.0

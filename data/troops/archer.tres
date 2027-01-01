@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://data/troops/troop_definition.gd" id="1_troop"]
 [ext_resource type="Texture2D" path="res://assets/icons/troops/troop_archer.webp" id="2_icon"]
-[ext_resource type="PackedScene" path="res://scenes/army/archer.tscn" id="3_scene"]
 [ext_resource type="Script" path="res://data/turrets/shot_definition.gd" id="4_shot"]
 [ext_resource type="ArrayMesh" path="res://assets/models/dagger.res" id="5_arrow"]
 
@@ -19,7 +18,7 @@ display_name = "Bogenschützen"
 description = "Bleiben am Tor und schießen auf Gegner in der Nähe."
 icon = ExtResource("2_icon")
 sort_order = 2
-scene = ExtResource("3_scene")
+scene_path = "res://scenes/army/archer.tscn"
 first_post = 4
 health = 55.0
 health_per_level = 10.0

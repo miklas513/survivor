@@ -6,7 +6,7 @@ class_name TroopDefinition
 @export var description: String = ""
 @export var icon: Texture2D
 @export var sort_order: int = 0
-@export var scene: PackedScene
+@export_file("*.tscn") var scene_path: String
 @export var first_post: int = 0
 
 @export_group("Fight")

@@ -25,7 +25,8 @@ func _station(army: Army) -> void:
 
 
 static func create_soldier(troop: TroopDefinition, level: int, post: Vector3) -> Soldier:
-	var soldier := troop.scene.instantiate() as Soldier
+	var scene := load(troop.scene_path) as PackedScene
+	var soldier := scene.instantiate() as Soldier
 	soldier.enlist(troop, level, post)
 	return soldier
 
