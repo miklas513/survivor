@@ -153,7 +153,9 @@ func _check_looks() -> void:
 		var pictures := {}
 		for level in range(building.start_level, building.max_level + 1):
 			var look := building.get_look(level)
-			_expect(look != null and look.picture != null, "%s %d has a look" % [building.id, level])
+			_expect(
+				look != null and look.picture != null, "%s %d has a look" % [building.id, level]
+			)
 			pictures[look.picture] = true
 		_expect(pictures.size() == building.looks.size(), "%s changes its look" % building.id)
 		_expect(pictures.size() >= 3, "%s has three sizes" % building.id)
@@ -269,7 +271,10 @@ func _check_screen() -> void:
 	var message := "Eingesammelt: %d Holz" % made
 	_expect(screen.get_node("%MessageLabel").text == message, "and says so")
 	screen.choose(&"smithy")
-	_expect((screen.get_node("BuildingPanel/%BuildButton") as Button).disabled, "the kiln waits for the castle")
+	_expect(
+		(screen.get_node("BuildingPanel/%BuildButton") as Button).disabled,
+		"the kiln waits for the castle"
+	)
 	BackNavigation.go_back()
 	_expect(not screen.get_node("BuildingPanel").visible, "back closes the panel first")
 	screen.free()

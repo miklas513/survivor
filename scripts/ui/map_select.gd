@@ -64,7 +64,9 @@ func _create_info(definition: MapDefinition) -> VBoxContainer:
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_child(CardBuilder.create_colored_label(definition.display_name, 26, Parchment.RED_INK))
 	info.add_child(CardBuilder.create_paragraph(definition.description, 16, Parchment.INK))
-	info.add_child(CardBuilder.create_paragraph(_describe_loot(definition), 15, Parchment.GREEN_INK))
+	info.add_child(
+		CardBuilder.create_paragraph(_describe_loot(definition), 15, Parchment.GREEN_INK)
+	)
 	if not _catalog.is_unlocked(definition):
 		var hint := "Gesperrt: " + definition.unlock_text
 		info.add_child(CardBuilder.create_paragraph(hint, 15, Parchment.RED_INK))
