@@ -11,11 +11,11 @@ func _init(price_gold: int, price_materials: Dictionary[StringName, int]) -> voi
 
 
 func is_affordable() -> bool:
-	return SaveManager.can_pay(gold, materials)
+	return SavedMaterials.can_pay(gold, materials)
 
 
 func pay() -> bool:
-	return SaveManager.pay(gold, materials)
+	return SavedMaterials.pay(gold, materials)
 
 
 func get_reduced(discount: float) -> MaterialPrice:

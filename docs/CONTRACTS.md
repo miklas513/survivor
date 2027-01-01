@@ -1220,7 +1220,7 @@ gameplay events without its own start call, and applies saved audio settings thr
 ## Materials and smithy: `scripts/gathering/`, `scripts/equipment/smithy.gd`
 
 - **Materials:** `data/materials/*.tres` (`CraftingMaterialDefinition`), listed by `MaterialCatalog`. The save file keeps them
-  under `materials`: `SaveManager.get_material()`, `stage_material()`, `can_pay()`, `pay(gold, materials)` (all or nothing).
+  under `materials`: `SavedMaterials.get_amount()`, `stage()`, `can_pay()`, `pay(gold, materials)` (all or nothing).
 - **Expedition:** a map with `expedition_seconds > 0` has no final boss and no endless mode. Reaching the time wins the run and pays
   `victory_gold`. It counts neither as best run nor as boss victory, but opens the next difficulty of this map.
 - **`ResourceNode`** (`scenes/gathering/`) is a `Breakable`. Standing within `harvest_reach` hits it every `seconds_per_hit`; shots and dashes
@@ -1236,7 +1236,7 @@ gameplay events without its own start call, and applies saved audio settings thr
 
 - **Buildings are data:** `CityBuildingDefinition` (price, `produced` material with `hourly_amount_per_level`, `storage_hours_per_level`,
   `smithy_discount_per_level`). A new building needs only a `.tres` file and a picture.
-- **`City`** reads and writes the save file (`city_levels`, `city_collections` = unix time when the current store was started).
+- **`City`** reads and writes the save file through `SavedCity` (`city_levels`, `city_collections` = unix time when the current store was started).
   Nothing runs in the background: `get_waiting()` calculates the goods from the time that has passed, up to `get_storage()`.
 - `collect_all()` keeps started work, `build()` collects first, so nothing is lost. Setting the clock back restarts the work at the new time.
 - Tests hand their own clock to `City.new(clock)`. `Smithy` reads the discount once when it is created.

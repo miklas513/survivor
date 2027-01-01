@@ -222,7 +222,7 @@ func _check_notices() -> void:
 	)
 	EquipmentInventory.new().add(item)
 	_reveal_a_pet()
-	SaveManager.stage_city_level(&"sawmill", 1)
+	SavedCity.stage_level(&"sawmill", 1)
 	menu = _open_menu()
 	var notices := _read_notices(menu)
 	_expect(notices.get(&"forge") == "1 neu", "the forge counts new items")

@@ -15,4 +15,4 @@ func _ready() -> void:
 
 func refresh() -> void:
 	for id in _amounts:
-		_amounts[id].show_text(str(SaveManager.get_material(id)))
+		_amounts[id].show_text(str(SavedMaterials.get_amount(id)))

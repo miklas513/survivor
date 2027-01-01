@@ -27,7 +27,7 @@ func _exit_tree() -> void:
 func gather(material_id: StringName, amount: int) -> void:
 	_gathered[material_id] = get_amount(material_id) + amount
 	_has_unsaved = true
-	SaveManager.stage_material(material_id, amount)
+	SavedMaterials.stage(material_id, amount)
 	changed.emit()
 
 

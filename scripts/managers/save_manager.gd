@@ -77,58 +77,6 @@ func stage_spending(amount: int) -> bool:
 	return true
 
 
-func get_material(id: StringName) -> int:
-	var materials: Dictionary = data.get("materials", {})
-	return int(materials.get(String(id), 0))
-
-
-func stage_material(id: StringName, amount: int) -> void:
-	var materials: Dictionary = data.get("materials", {}).duplicate()
-	materials[String(id)] = get_material(id) + amount
-	data["materials"] = materials
-
-
-func can_pay(gold: int, materials: Dictionary[StringName, int]) -> bool:
-	return (
-		get_gold() >= gold
-		and materials.keys().all(
-			func(id: StringName) -> bool: return get_material(id) >= materials[id]
-		)
-	)
-
-
-func pay(gold: int, materials: Dictionary[StringName, int]) -> bool:
-	if not can_pay(gold, materials):
-		return false
-	data["gold"] = get_gold() - gold
-	for id in materials:
-		stage_material(id, -materials[id])
-	save_game()
-	return true
-
-
-func get_city_level(id: StringName) -> int:
-	return int(data.get("city_levels", {}).get(String(id), 0))
-
-
-func stage_city_level(id: StringName, level: int) -> void:
-	_stage_city_value("city_levels", id, level)
-
-
-func get_city_collection(id: StringName) -> int:
-	return int(data.get("city_collections", {}).get(String(id), 0))
-
-
-func stage_city_collection(id: StringName, unix_time: int) -> void:
-	_stage_city_value("city_collections", id, unix_time)
-
-
-func _stage_city_value(key: String, id: StringName, value: int) -> void:
-	var values: Dictionary = data.get(key, {}).duplicate()
-	values[String(id)] = value
-	data[key] = values
-
-
 func get_permanent_upgrade(id: StringName) -> int:
 	var upgrades: Dictionary = data.get("permanent_upgrades", {})
 	return int(upgrades.get(String(id), 0))

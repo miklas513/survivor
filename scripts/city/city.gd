@@ -22,7 +22,7 @@ func _init(clock: Callable = Time.get_unix_time_from_system) -> void:
 
 
 func get_level(building: CityBuildingDefinition) -> int:
-	return mini(SaveManager.get_city_level(building.id), building.max_level)
+	return mini(SavedCity.get_level(building.id), building.max_level)
 
 
 func is_complete(building: CityBuildingDefinition) -> bool:
@@ -45,8 +45,8 @@ func build(building: CityBuildingDefinition) -> bool:
 	if not price.pay():
 		return false
 	if get_level(building) == 0:
-		SaveManager.stage_city_collection(building.id, _get_now())
-	SaveManager.stage_city_level(building.id, get_level(building) + 1)
+		SavedCity.stage_collection(building.id, _get_now())
+	SavedCity.stage_level(building.id, get_level(building) + 1)
 	SaveManager.save_game()
 	return true
 
@@ -68,7 +68,7 @@ func get_storage(building: CityBuildingDefinition) -> int:
 
 
 func get_waiting(building: CityBuildingDefinition) -> int:
-	var seconds := _get_now() - SaveManager.get_city_collection(building.id)
+	var seconds := _get_now() - SavedCity.get_collection(building.id)
 	var made := floori(get_hourly_amount(building) * seconds / SECONDS_PER_HOUR)
 	return clampi(made, 0, get_storage(building))
 
@@ -87,8 +87,8 @@ func collect_all() -> Dictionary[StringName, int]:
 		var waiting := get_waiting(building)
 		if waiting == 0:
 			continue
-		SaveManager.stage_city_collection(building.id, _get_next_start(building, waiting))
-		SaveManager.stage_material(building.produced.id, waiting)
+		SavedCity.stage_collection(building.id, _get_next_start(building, waiting))
+		SavedMaterials.stage(building.produced.id, waiting)
 		collected[building.produced.id] = waiting
 	if not collected.is_empty():
 		SaveManager.save_game()
@@ -99,7 +99,7 @@ func _get_next_start(building: CityBuildingDefinition, waiting: int) -> int:
 	if waiting >= get_storage(building):
 		return _get_now()
 	var worked_seconds := ceili(waiting * SECONDS_PER_HOUR / get_hourly_amount(building))
-	return SaveManager.get_city_collection(building.id) + worked_seconds
+	return SavedCity.get_collection(building.id) + worked_seconds
 
 
 func _sum_up(property: StringName) -> float:
@@ -112,8 +112,8 @@ func _sum_up(property: StringName) -> float:
 func _restart_work_from_the_future() -> void:
 	var has_changed := false
 	for building in buildings:
-		if SaveManager.get_city_collection(building.id) > _get_now():
-			SaveManager.stage_city_collection(building.id, _get_now())
+		if SavedCity.get_collection(building.id) > _get_now():
+			SavedCity.stage_collection(building.id, _get_now())
 			has_changed = true
 	if has_changed:
 		SaveManager.save_game()

@@ -24,22 +24,22 @@ func _start(amount: int) -> Smithy:
 	SaveManager.reset_progress()
 	SaveManager.add_gold(amount)
 	for id in MATERIALS:
-		SaveManager.stage_material(id, amount)
+		SavedMaterials.stage(id, amount)
 	return Smithy.new(EquipmentInventory.new())
 
 
 func _check_paying() -> void:
 	_start(10)
 	var price: Dictionary[StringName, int] = {&"wood": 4, &"ore": 11}
-	_expect(not SaveManager.pay(5, price), "missing ore refuses the payment")
+	_expect(not SavedMaterials.pay(5, price), "missing ore refuses the payment")
 	_expect(SaveManager.get_gold() == 10, "a refused payment takes no gold")
-	_expect(SaveManager.get_material(&"wood") == 10, "a refused payment takes no wood")
+	_expect(SavedMaterials.get_amount(&"wood") == 10, "a refused payment takes no wood")
 	price[&"ore"] = 10
-	_expect(SaveManager.pay(5, price), "the exact amount is enough")
+	_expect(SavedMaterials.pay(5, price), "the exact amount is enough")
 	SaveManager.load_game()
 	_expect(SaveManager.get_gold() == 5, "paid gold is saved")
-	_expect(SaveManager.get_material(&"wood") == 6, "paid wood is saved")
-	_expect(SaveManager.get_material(&"ore") == 0, "all ore is used")
+	_expect(SavedMaterials.get_amount(&"wood") == 6, "paid wood is saved")
+	_expect(SavedMaterials.get_amount(&"ore") == 0, "all ore is used")
 
 
 func _check_upgrading() -> void:
@@ -48,12 +48,12 @@ func _check_upgrading() -> void:
 	smithy.inventory.equip(&"mage", item)
 	var stat: StringName = item.stats.keys()[0]
 	var base := item.stats[stat]
-	var wood := SaveManager.get_material(&"wood")
+	var wood := SavedMaterials.get_amount(&"wood")
 	var first := smithy.get_upgrade_price(item)
 	_expect(first.gold == Smithy.UPGRADE_PRICE.gold_per_level, "the first step costs gold")
 	_expect(first.materials.keys() == [&"wood", &"ore"], "the first step needs only basics")
 	_expect(smithy.upgrade(item), "a worn item can be upgraded")
-	_expect(SaveManager.get_material(&"wood") == wood - first.materials[&"wood"], "it costs wood")
+	_expect(SavedMaterials.get_amount(&"wood") == wood - first.materials[&"wood"], "it costs wood")
 	_expect(is_equal_approx(item.stats[stat], base * 1.1), "one level adds 10 percent")
 	_expect(smithy.inventory.catalog.get_item_name(item).ends_with(" +1"), "the name shows it")
 	_expect(smithy.get_upgrade_price(item).gold == first.gold * 2, "the next step costs more")
@@ -97,7 +97,7 @@ func _check_crafting() -> void:
 		_expect(item.slot == catalog.slots[1].id, "the slot can be chosen")
 		_expect(item.set_id == catalog.sets[2].id, "the set can be chosen")
 	_expect(EquipmentInventory.new().items.size() == 4, "crafted items are saved")
-	_expect(SaveManager.get_material(&"wood") == PLENTY - wood, "the recipes cost wood")
+	_expect(SavedMaterials.get_amount(&"wood") == PLENTY - wood, "the recipes cost wood")
 
 
 func _check_full_bag() -> void:
@@ -133,7 +133,7 @@ func _check_screen() -> void:
 	screen.free()
 	SaveManager.add_gold(PLENTY)
 	for id in MATERIALS:
-		SaveManager.stage_material(id, PLENTY)
+		SavedMaterials.stage(id, PLENTY)
 	screen = SMITHY_SCENE.instantiate()
 	add_child(screen)
 	for level in EquipmentItem.MAX_LEVEL:

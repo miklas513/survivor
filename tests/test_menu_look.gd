@@ -142,9 +142,9 @@ func _check_fade() -> void:
 func _fill_save() -> void:
 	SaveManager.add_gold(9000)
 	for material: StringName in [&"wood", &"stone", &"ore", &"leather", &"herbs", &"crystal"]:
-		SaveManager.stage_material(material, 9950)
+		SavedMaterials.stage(material, 9950)
 	for building: StringName in [&"sawmill", &"quarry", &"mine", &"storehouse", &"smithy"]:
-		SaveManager.stage_city_level(building, 8)
+		SavedCity.stage_level(building, 8)
 	for hero: StringName in [&"knight", &"rogue"]:
 		SaveManager.unlock_character(hero)
 	SaveManager.data["pets"] = {"fox": 3, "wolf": 1}

@@ -54,7 +54,7 @@ func _check_harvested(id: String, node: ResourceNode) -> void:
 	_expect(node.is_broken(), "standing next to %s harvests it" % id)
 	_expect(not node.is_in_group(&"resource_" + NODES[id]), "%s leaves the minimap" % id)
 	_expect(_pouch.get_amount(NODES[id]) == node.amount, "%s is collected" % id)
-	_expect(SaveManager.get_material(NODES[id]) == node.amount, "%s is kept" % id)
+	_expect(SavedMaterials.get_amount(NODES[id]) == node.amount, "%s is kept" % id)
 
 
 func _check_distance_matters() -> void:

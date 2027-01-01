@@ -32,7 +32,7 @@ func _start(amount: int) -> City:
 	SaveManager.reset_progress()
 	SaveManager.add_gold(amount)
 	for id in MATERIALS:
-		SaveManager.stage_material(id, amount)
+		SavedMaterials.stage(id, amount)
 	_now = START
 	return _open_city()
 
@@ -65,9 +65,9 @@ func _check_building() -> void:
 	_expect(city.build(sawmill), "the sawmill can be built")
 	_expect(SaveManager.get_gold() == 100 - price.gold, "building costs gold")
 	var wood := 100 - price.materials[&"wood"]
-	_expect(SaveManager.get_material(&"wood") == wood, "building costs wood")
+	_expect(SavedMaterials.get_amount(&"wood") == wood, "building costs wood")
 	var stone := 100 - price.materials[&"stone"]
-	_expect(SaveManager.get_material(&"stone") == stone, "building costs stone")
+	_expect(SavedMaterials.get_amount(&"stone") == stone, "building costs stone")
 	SaveManager.load_game()
 	_expect(_open_city().get_level(sawmill) == 1, "buildings are saved")
 	_expect(city.get_waiting(sawmill) == 0, "a new building starts with an empty store")
@@ -77,7 +77,7 @@ func _check_work_while_away() -> void:
 	var city := _start(1000)
 	var sawmill := _find(city, &"sawmill")
 	city.build(sawmill)
-	var wood := SaveManager.get_material(&"wood")
+	var wood := SavedMaterials.get_amount(&"wood")
 	var made := sawmill.hourly_amount_per_level * 2
 	SaveManager.load_game()
 	_now += 2 * HOUR
@@ -85,10 +85,10 @@ func _check_work_while_away() -> void:
 	_expect(city.get_waiting(sawmill) == made, "two hours of wood are ready")
 	var goods: Dictionary[StringName, int] = {&"wood": made}
 	_expect(city.collect_all() == goods, "it is collected")
-	_expect(SaveManager.get_material(&"wood") == wood + made, "collected wood is added")
+	_expect(SavedMaterials.get_amount(&"wood") == wood + made, "collected wood is added")
 	_expect(city.collect_all().is_empty(), "goods are collected only once")
 	SaveManager.load_game()
-	_expect(SaveManager.get_material(&"wood") == wood + made, "collected wood is saved")
+	_expect(SavedMaterials.get_amount(&"wood") == wood + made, "collected wood is saved")
 	_expect(_open_city().get_waiting(sawmill) == 0, "the empty store is saved")
 
 
@@ -96,12 +96,12 @@ func _check_nothing_is_lost() -> void:
 	var city := _start(1000)
 	var sawmill := _find(city, &"sawmill")
 	city.build(sawmill)
-	var wood := SaveManager.get_material(&"wood")
+	var wood := SavedMaterials.get_amount(&"wood")
 	for visit in 12:
 		_now += 15 * 60
 		city.collect_all()
 	var made := sawmill.hourly_amount_per_level * 3
-	_expect(SaveManager.get_material(&"wood") == wood + made, "collecting often loses nothing")
+	_expect(SavedMaterials.get_amount(&"wood") == wood + made, "collecting often loses nothing")
 
 
 func _check_full_storage() -> void:
@@ -139,11 +139,11 @@ func _check_rebuilding_keeps_goods() -> void:
 	city.build(quarry)
 	var price := city.get_price(quarry)
 	_now += 2 * HOUR
-	var stone := SaveManager.get_material(&"stone")
+	var stone := SavedMaterials.get_amount(&"stone")
 	city.build(quarry)
 	var made := quarry.hourly_amount_per_level * 2
 	var expected := stone + made - price.materials[&"stone"]
-	_expect(SaveManager.get_material(&"stone") == expected, "finished goods are kept")
+	_expect(SavedMaterials.get_amount(&"stone") == expected, "finished goods are kept")
 	_now += HOUR
 	_expect(city.get_waiting(quarry) == made, "level two works twice as fast")
 
@@ -207,19 +207,19 @@ func _check_screen() -> void:
 	var collect := screen.get_node("%CollectButton") as Button
 	_expect(collect.disabled, "there is nothing to collect at first")
 	screen.get_build_button(&"sawmill").pressed.emit()
-	_expect(SaveManager.get_city_level(&"sawmill") == 1, "the button builds")
+	_expect(SavedCity.get_level(&"sawmill") == 1, "the button builds")
 	_expect(screen.get_node("%GoldLabel").text == "Gold: %d" % gold, "the gold is updated")
 	screen.free()
-	SaveManager.stage_city_collection(
+	SavedCity.stage_collection(
 		&"sawmill", int(Time.get_unix_time_from_system()) - 2 * HOUR - 60
 	)
 	screen = CITY_SCENE.instantiate()
 	add_child(screen)
 	collect = screen.get_node("%CollectButton") as Button
 	_expect(not collect.disabled, "goods can be collected")
-	var wood := SaveManager.get_material(&"wood")
+	var wood := SavedMaterials.get_amount(&"wood")
 	collect.pressed.emit()
-	_expect(SaveManager.get_material(&"wood") == wood + made, "the button collects")
+	_expect(SavedMaterials.get_amount(&"wood") == wood + made, "the button collects")
 	var message := "Eingesammelt: %d Holz" % made
 	_expect(screen.get_node("%MessageLabel").text == message, "and says so")
 	_expect(screen.get_build_button(&"smithy").disabled == false, "the forge is affordable")

@@ -9,7 +9,7 @@ func _init(price: MaterialPrice, materials: MaterialCatalog) -> void:
 	add_theme_constant_override("h_separation", GAP)
 	for definition in materials.definitions:
 		if price.materials.has(definition.id):
-			var owned := SaveManager.get_material(definition.id)
+			var owned := SavedMaterials.get_amount(definition.id)
 			_add_part(definition.icon, price.materials[definition.id], owned)
 	_add_part(COIN, price.gold, SaveManager.get_gold())
 
