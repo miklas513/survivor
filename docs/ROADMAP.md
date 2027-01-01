@@ -224,12 +224,33 @@ Test: `tests/test_quests.tscn`.
 
 ---
 
+### Rückmeldung nach dem Spielen (Miklas, 01.01.2027)
+
+Gespielt mit voll ausgebautem Helden auf der höchsten wählbaren Schwierigkeit, zwei Minuten im Endlosmodus, im Stehen.
+
+- [ ] **Schwere Stufen sind viel zu leicht (P1):** Gegner haben etwa 300 % mehr Leben und sterben trotzdem sofort.
+- [ ] **Viel mehr Gegner auf schweren Stufen und im Endlosmodus (P1):** Bisher steigen nur Leben, Schaden und Belohnung. Die Anzahl ist auf allen
+  Stufen gleich, und der Endlosmodus bleibt bei den Werten der Boss-Welle stehen (im Wald höchstens 88 Gegner, einer alle 0,68 Sekunden).
+  Vorher prüfen, wie viele Gegner ein Handy flüssig schafft (siehe Object Pooling).
+- [ ] **Gegner müssen den Helden erreichen (P1):** Wer voll ausgebaut ist, darf nicht einfach stehen bleiben können.
+- [ ] **Mini-Boss macht scheinbar keinen Schaden (P1):** Ursache noch offen. Prüfen, ob er den Helden nie erreicht, zu früh stirbt,
+  die Rüstung zu viel abfängt oder ein Fehler vorliegt.
+- [ ] **Mit voll ausgebautem Helden testen (P1):** Die Balance auch mit voller, verbesserter Ausrüstung samt Runen und allen Heimat-Upgrades prüfen,
+  auf jeder Schwierigkeit und im Endlosmodus.
+- [ ] **Knopf „Run beenden“ (P1):** Im Endlosmodus den Run jederzeit beenden, Belohnung behalten und das Ergebnis sehen. Bisher speichert nur
+  „Hauptmenü“ oder „Neustart“ in der Pause den Endlos-Run, ohne dass es dort steht und ohne Ergebnis.
+- [ ] **Menge der Rohstoffe prüfen (P2):** Es kommen sehr viele. Miklas schaut noch, ob es zu viele sind. Mehr Gegner bringen auch mehr Rohstoffe,
+  deshalb erst nach der Gegnerzahl anpassen.
+- [ ] **Schmied als eigener Ort (P1):** Items mit Rohstoffen verbessern. Das gibt es schon (bis Stufe 10), es ist aber nur über den Knopf im
+  Ausrüstungsmenü erreichbar und wurde nicht gefunden. Mit Miklas klären: eigenes Gebäude auf der Startseite oder zusätzliche Verbesserungen.
+- [ ] **Grafik noch einmal überarbeiten (P1):** Sie sieht immer noch schlecht aus. Vorher mit Miklas klären, was am meisten stört
+  (Run, Figuren, Menüs oder Stadt).
+
 ### Farmen, Schmied und Stadt (Wunsch von Miklas, 01.01.2027)
 
 - [x] Rohstoffe fallen auf allen normalen Karten; das „Tal der Rohstoffe“ und die Stadtverteidigung sind auf Wunsch wieder entfernt (P1)
 - [x] Schmied: Ausrüstung herstellen (Platz, Set und Seltenheit wählbar) und bis Stufe 10 verbessern (P1)
-- [ ] Balance der Rohstoff-Beute und der Schmiedepreise nach echtem Spielen anpassen (P1)
-- [ ] Grafik-Durchgang über alles (P1)
+- [ ] Schmiedepreise nach echtem Spielen anpassen (P1)
 - [x] Sechs Materialien: Holz, Stein, Erz, Leder, Kräuter, Kristall (P1)
 - [x] Stadt: Burg, Sägewerk, Steinbruch, Mine, Lagerhaus und Köhlerei, produziert auch offline, ohne Reset oder Verlust (P1)
 - [x] Stadt als richtiges Stadtbild: antippbare Gebäude, die mit ihrer Stufe anders aussehen (P1)
@@ -282,6 +303,7 @@ Nur die abgehakten Punkte sind gebaut. Offene Fragen vor dem Bauen mit Miklas kl
   Das düstere, detailreiche Nachtbild ist aus eigenen 3D-Modellen vorberechnet und gibt den neuen Stil vor.
 - [x] Alles auf Maximum: ein Level-up bietet dann Gold (+25) oder einen Heiltrank (heilt fest 30 Lebenspunkte, ohne Bonus auf das Maximum) an.
 - [ ] Weitere Bosse und Elite-Varianten.
+- [ ] Gespeicherte Erfolge im Menü auflisten (optional).
 - [ ] Object Pooling für Gegner/Projektile.
 - [ ] Finaler Audio-Mix, Animationen, Partikel, echte Audio- und Low-Poly-Assets.
 - [ ] Performance-Profiling und Test auf echtem Android-Gerät; danach iOS.
@@ -336,6 +358,6 @@ Aussehen:
 
 ## Nächste drei Aufgaben (empfohlen)
 
-1. **0.1-Polish** — Balance-Feintuning, realer Android-Gerätetest, subjektiver Audio-Mix und Bugfixes aus dem Vertical Slice.
-2. **Erfolgs-Meta-UI (optional)** — persistierte Erfolge im Menü auflisten; Speicherung steht bereits.
-3. **Offene Design-Entscheidungen** — Run-/Sieg-Flow und restliche Balance klären.
+1. **Schwere Stufen und Endlosmodus** — mehr Gegner, Mini-Boss-Schaden, geprüft mit voll ausgebautem Helden.
+2. **Knopf „Run beenden“ und Schmied als eigener Ort.**
+3. **Grafik-Durchgang** — danach Menge der Rohstoffe nachstellen.
