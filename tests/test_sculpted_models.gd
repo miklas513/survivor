@@ -47,6 +47,7 @@ const CREATURE_BUDGETS: Dictionary[String, int] = {
 	"res://scenes/enemies/hell_knight.tscn": 1900,
 	"res://scenes/enemies/infernal_smith.tscn": 2400,
 	"res://scenes/bosses/forest_king.tscn": 3300,
+	"res://scenes/bosses/siege_lord.tscn": 3300,
 	"res://scenes/bosses/vampire_count.tscn": 3300,
 	"res://scenes/bosses/shadow_lord.tscn": 3300,
 	"res://scenes/bosses/crystal_queen.tscn": 3300,
@@ -159,6 +160,7 @@ const CHARGE_SCENE := "res://scenes/events/charge_circle.tscn"
 const BOSSES: Array[String] = [
 	"res://scenes/bosses/hydra.tscn",
 	"res://scenes/bosses/forest_king.tscn",
+	"res://scenes/bosses/siege_lord.tscn",
 	"res://scenes/bosses/vampire_count.tscn",
 	"res://scenes/bosses/shadow_lord.tscn",
 	"res://scenes/bosses/crystal_queen.tscn",

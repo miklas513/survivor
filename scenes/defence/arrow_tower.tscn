@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/arrow_tower.res" id="model"]
+[ext_resource type="Material" path="res://assets/materials/mine_rock.tres" id="look"]
+
+[node name="ArrowTower" type="Node3D"]
+
+[node name="Model" type="MeshInstance3D" parent="."]
+mesh = ExtResource("model")
+material_override = ExtResource("look")

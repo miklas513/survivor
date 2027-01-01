@@ -61,7 +61,7 @@ func _show_result(stats: Dictionary, victory: bool) -> void:
 	var total_gold := SaveManager.complete_run(stats)
 	_show_outcome(victory)
 	_subtitle.text = _describe_result(victory, old_record)
-	_endless_button.visible = victory and not RunManager.map.is_expedition()
+	_endless_button.visible = victory and RunManager.map.has_endless()
 	_time_label.text = "Zeit: " + TimeFormat.minutes_and_seconds(int(stats.get("time", 0.0)))
 	_kills_label.text = "Kills: %d" % int(stats.get("kills", 0))
 	_level_label.text = "Level: %d" % int(stats.get("level", 1))
@@ -74,7 +74,7 @@ func _show_result(stats: Dictionary, victory: bool) -> void:
 
 
 func _show_outcome(victory: bool) -> void:
-	_title.text = "Sieg!" if victory else "Du bist gefallen"
+	_title.text = "Sieg!" if victory else RunManager.defeat_title
 	_emblem.texture = load(VICTORY_EMBLEM if victory else DEFEAT_EMBLEM)
 	if victory:
 		_title.remove_theme_color_override("font_color")

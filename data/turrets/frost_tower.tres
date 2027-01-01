@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="TurretDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/turrets/turret_definition.gd" id="1_turret"]
+[ext_resource type="Script" path="res://data/smithy/upgrade_price_definition.gd" id="2_price"]
+[ext_resource type="Texture2D" path="res://assets/icons/turrets/turret_frost.webp" id="3_icon"]
+[ext_resource type="PackedScene" path="res://scenes/defence/frost_tower.tscn" id="4_model"]
+[ext_resource type="ArrayMesh" path="res://assets/models/ice_shard.res" id="5_shot"]
+
+[sub_resource type="Resource" id="price"]
+script = ExtResource("2_price")
+gold_per_level = 60
+materials_per_level = Dictionary[StringName, int]({
+&"stone": 20,
+&"ore": 10
+})
+
+[resource]
+script = ExtResource("1_turret")
+id = &"frost_tower"
+display_name = "Frostturm"
+description = "Verlangsamt Gegner. Mehrere Treffer frieren sie ein."
+icon = ExtResource("3_icon")
+sort_order = 3
+price = SubResource("price")
+damage = 7.0
+damage_per_level = 6.0
+seconds_per_shot = 0.9
+reach = 10.0
+reach_per_level = 0.5
+blast_radius = 1.6
+chill_stacks = 1
+model = ExtResource("4_model")
+muzzle_height = 3.3
+shot_model = ExtResource("5_shot")
+shot_scale = 1
+shot_speed = 20.0
+shot_arc = 0
+blast_color = Color(0.45, 0.8, 1, 1)

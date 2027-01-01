@@ -17,6 +17,7 @@ const EXPECTED_IDENTITY := {
 	&"desert_tombs": ["ruin_wall", "spike_trap"],
 	&"haunted_castle": ["castle_wall", "cracked_wall"],
 	&"shadow_realm": ["rift_violet", "rift_cyan"],
+	&"city_gate": ["boulder", "fallen_log"],
 }
 const DANGERS: Array[String] = ["toxic_pool", "spike_trap", "lava_river", "explosive_barrel"]
 

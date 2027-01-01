@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WaveDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/waves/wave_definition.gd" id="1_wave"]
+
+[resource]
+script = ExtResource("1_wave")
+id = &"siege_storm"
+display_name = "Sturmangriff"
+start_time = 345.0
+rest_seconds = 20.0
+spawn_interval = 0.65
+max_alive = 90
+difficulty = 1.8
+wave_kind = &"normal"

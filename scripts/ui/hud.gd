@@ -150,6 +150,9 @@ func _on_elapsed_changed(seconds: float) -> void:
 
 
 func _update_wave_label() -> void:
+	if RunManager.map.is_defence:
+		_report_siege()
+		return
 	if RunManager.endless:
 		_current_wave_label.text = "Endlosmodus"
 		_wave_label.text = "Gegner: %d %% Leben" % roundi(RunManager.get_health_factor() * 100.0)
@@ -182,6 +185,15 @@ func _update_wave_label() -> void:
 		_wave_label.text = ""
 
 
+func _report_siege() -> void:
+	var waves := get_tree().get_first_node_in_group("wave_manager")
+	if waves == null:
+		return
+	var report := SiegeReport.new(waves)
+	_current_wave_label.text = report.get_title()
+	_wave_label.text = report.get_outlook()
+
+
 func _on_kills_changed(kills: int) -> void:
 	_kills_label.text = "Kills: %d" % kills
 
@@ -192,7 +204,7 @@ func _on_gold_changed(gold: int) -> void:
 
 func _on_quests_changed() -> void:
 	_quest_label.text = QuestManager.get_tracker_text()
-	_quest_label.visible = not _quest_label.text.is_empty()
+	_quest_label.visible = not (_quest_label.text.is_empty() or RunManager.map.is_defence)
 
 
 func _on_pause_pressed() -> void:

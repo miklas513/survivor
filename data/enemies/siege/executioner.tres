@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/enemies/enemy_definition.gd" id="1_enemy"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"executioner"
+display_name = "Der Scharfrichter"
+max_health = 1300.0
+move_speed = 5.2
+contact_damage = 22.0
+contact_interval = 1
+xp_value = 32
+is_elite = true
+damage_reduction = 0.25
+health_drop_chance = 0.03
+unlock_time = 235.0
+spawn_weight = 0
+scene_path = "res://scenes/enemies/executioner.tscn"

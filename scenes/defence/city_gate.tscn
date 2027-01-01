@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/defence/city_gate.gd" id="script"]
+[ext_resource type="ArrayMesh" path="res://assets/models/city_gate.res" id="gate"]
+[ext_resource type="ArrayMesh" path="res://assets/models/city_gate_doors.res" id="doors"]
+[ext_resource type="Material" path="res://assets/materials/castle_stone.tres" id="stone"]
+[ext_resource type="Material" path="res://assets/materials/mine_rock.tres" id="timber"]
+[ext_resource type="Texture2D" path="res://assets/icons/maps/map_city_gate.webp" id="icon"]
+
+[node name="CityGate" type="Node3D"]
+script = ExtResource("script")
+max_health = 5000.0
+half_width = 3.6
+alarm_icon = ExtResource("icon")
+
+[node name="Towers" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, -2)
+mesh = ExtResource("gate")
+material_override = ExtResource("stone")
+
+[node name="Doors" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, -1.7)
+mesh = ExtResource("doors")
+material_override = ExtResource("timber")

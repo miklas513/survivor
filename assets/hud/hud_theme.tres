@@ -218,3 +218,6 @@ XpBar/styles/fill = SubResource("mana")
 BossBar/base_type = &"ProgressBar"
 BossBar/styles/background = SubResource("boss")
 BossBar/styles/fill = SubResource("wrath")
+GateBar/base_type = &"ProgressBar"
+GateBar/styles/background = SubResource("boss")
+GateBar/styles/fill = SubResource("mana")

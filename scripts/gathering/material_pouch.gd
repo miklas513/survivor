@@ -12,7 +12,7 @@ var _has_unsaved: bool = false
 func _ready() -> void:
 	add_to_group(GROUP)
 	RunManager.run_ended.connect(_on_run_finished)
-	RunManager.run_won.connect(_on_run_finished)
+	RunManager.run_won.connect(_on_run_won)
 
 
 func _notification(what: int) -> void:
@@ -37,6 +37,13 @@ func get_amount(material_id: StringName) -> int:
 
 func get_gathered() -> Dictionary[StringName, int]:
 	return _gathered.duplicate()
+
+
+func _on_run_won(_stats: Dictionary) -> void:
+	var reward := RunManager.map.victory_materials
+	for material_id in reward:
+		gather(material_id, roundi(reward[material_id] * RunManager.difficulty.material_mult))
+	_save()
 
 
 func _on_run_finished(_stats: Dictionary) -> void:

@@ -745,6 +745,7 @@ applies it in `_enter_tree()` and adds the terrain as `EndlessMap`. `MapCatalog`
 |---|---|---|---|---|
 | `cursed_forest` | open | `data/enemies/` | Skeleton Warlord | Forest King |
 | `resource_valley` | open | `data/enemies/valley/`: rat, goblin, wild dog, bat, treant | Elder Treant (weaker) | none, expedition |
+| `city_gate` | open | `data/enemies/siege/`: skeleton, goblin, bog troll, shadow bat, haunted armor | Executioner (weaker) | Siege Lord, defence |
 | `forgotten_mine` | Forest King (`forest_boss`) | `data/enemies/mine/`: spider, bat, stone golem, crystal golem | Mine Warden | Crystal Queen |
 | `frozen_lands` | Crystal Queen (`mine_boss`) | `data/enemies/ice/`: wolf, wisp, yeti, frost knight | Yeti Chief | Frost Dragon |
 | `inferno` | Frost Dragon (`ice_boss`) | `data/enemies/inferno/`: imp, flame skull, brute, hellhound, hell knight | Infernal Smith | Hell Lord |
@@ -774,6 +775,7 @@ Each map has one identity made of three kinds of building blocks:
 |---|---|---|
 | `cursed_forest` | `thicket` hedges to break | `fallen_log` |
 | `resource_valley` | `timber`, `stone_block`, `ore_rock`, `herb_patch`, `crystal_vein` to harvest | - |
+| `city_gate` | open field in front of the city wall, `boulder`, `fallen_log`, turret sites | - |
 | `forgotten_mine` | tunnels of `mine_wall` | `explosive_barrel` |
 | `frozen_lands` | `ice_lake` to slide on (20 % faster, hard to turn) | `ice_pillar` to break |
 | `inferno` | `lava_river` with a `stone_bridge` every 20 m | - |
@@ -998,20 +1000,23 @@ boss kill, emits `boss_died` and calls `RunManager.end_run(true)`.
 ## Waves: `scripts/managers/wave_manager.gd` + `data/waves/*.tres`
 
 `WaveDefinition` (`class_name`, Resource): `id`, `display_name`, `start_time`, `spawn_interval`,
-`max_alive`, `difficulty`, `wave_kind` (`normal`/`elite`/`miniboss`/`boss`), `enemy_scene`.
+`max_alive`, `difficulty`, `wave_kind` (`normal`/`elite`/`miniboss`/`boss`), `enemy_scene`, `rest_seconds` (pause at the end of
+the wave), `has_boss_escort` (regular enemies keep coming while the boss lives).
 
 ```gdscript
 signal wave_started(wave: WaveDefinition, index: int)
+signal rest_started                     # a pause begins, also before a first wave that starts later than 0
 
 var waves: Array[WaveDefinition]      # sorted by start_time
 var current_index: int
 var current_wave: WaveDefinition
 
 func refresh() -> void
-func get_wave_index(seconds: float) -> int
+func get_wave_index(seconds: float) -> int   # -1 before the first wave
 func get_wave_for_time(seconds: float) -> WaveDefinition
 func get_next_wave() -> WaveDefinition          # null on the final wave
 func time_until_next_wave() -> float
+func is_resting() -> bool               # the spawner sends nobody meanwhile
 ```
 
 Schedule (start times): 0 weak, 120 stronger, 240 elites, 360 denser, 480 mini-boss, 600 boss.
@@ -1256,6 +1261,39 @@ gameplay events without its own start call, and applies saved audio settings thr
   3 to 6 % overall.
 - **Price:** twelve runes of tier III cost 18000 gold, 5400 stone and 300 crystal, 30 % less with the finished smithy of the city.
 - Test: `tests/test_runes.tscn`.
+
+## City defence: `scripts/defence/`, `scenes/defence/`, `data/turrets/`, map `city_gate`
+
+- **Data on the map:** `MapDefinition.is_defence` (no endless mode, no shrines, missions, chests or returning stragglers), `overlay` (a scene
+  that `game.gd` adds above the HUD) and `victory_materials` (paid once by `MaterialPouch` on a victory, times `material_mult`).
+  Nothing asks for the id of the map. Waves, pauses and enemies are `data/waves/siege/` and `data/enemies/siege/`.
+- **Lanes:** if a map has nodes in group `enemy_entries`, regular enemies, mini-boss and boss arrive at a random one of them. Without them they
+  arrive around the hero as before.
+- **`DefenceTarget`** (Node3D, group `defence_targets`) is everything besides the hero that enemies may attack. Use it for the army too:
+  `take_damage(amount)` (applies the damage factor of the difficulty), `is_alive()`, `health`, `restore()`, `get_nearest_point(from)`, signals
+  `health_changed(current, maximum)`, `damaged`, `fallen`; exports `max_health`, `half_width` (long targets like the gate are attacked along
+  their local x axis) and `notice_distance` (enemies further away ignore it). A fallen target is ignored, not removed.
+- **`TargetChoice`** (one per enemy and boss) decides four times a second: the hero within 5 m (kept up to 8 m), otherwise the nearest living target
+  that notices, otherwise the hero. Enemies stop in front of a target. Area attacks of bosses hit the hero and every target inside once.
+- **`CityGate`** (group `city_gate`) ends the run with `RunManager.end_run(false)` when it falls. `RunManager.defeat_title` names the reason.
+- **Muster area:** eight `Marker3D` in group `muster_places` in front of the gate, in the order in which they should be filled. Nothing solid may
+  stand there. `WaveManager.rest_started` is the moment to bring fallen soldiers back.
+- **Turrets** are data: `TurretDefinition` (price per level, damage, `seconds_per_shot`, reach, `blast_radius`, `chill_stacks`, models). A `TurretSite`
+  has a fixed `id`, is open only while `is_resting()` and always solid. **Do not rename the ids**, they are in the save file.
+  `TurretYard` checks, pays and saves once: `build(site, turret)` raises the level or changes the kind, which refunds everything that was paid
+  for the old turret at current prices. Turrets cannot be attacked and stay after every run.
+- **Save:** `turrets` = `{site: {"kind": ..., "level": ...}}`, read through `SavedTurrets`. Unknown kinds stay in the save file and block only their site.
+- **HUD:** `defence_hud.tscn` shows the gate, the button at a site (key E) and `turret_board.tscn`. `SiegeReport` writes wave, enemies left and countdown.
+- **Models:** `tools/build_stonework.gd -- <name>` builds only the named pieces.
+- Tests: `tests/test_city_defence.tscn`, `tests/test_defence_targets.tscn`, `tests/test_turrets.tscn`.
+
+### Balance of the city defence (simulated on 2027-01-01)
+
+- A simple bot (mage, dodges and dashes, picks random cards) played the final values, ten runs per case on normal. Without upgrades and turrets it won 0
+  of 10 and died or lost the gate after about 4 minutes; with six turrets of level 2 it won 8. With a few upgrades and common gear and three
+  turrets of level 2 it won 4, with medium gear 3 without turrets and 9 with three turrets of level 2, with strong gear 9 without turrets.
+- On hard, medium gear and six turrets of level 3 won 4 of 4. On nightmare, strong gear and six turrets of level 5 won 4 of 4. A victory takes 7 to 8 minutes.
+- Nobody has played the map by hand yet, so real results may differ. Turning `difficulty` and `spawn_interval` of `data/waves/siege/` changes the strength most.
 
 ## Market: `scripts/market/`, `data/market/`
 

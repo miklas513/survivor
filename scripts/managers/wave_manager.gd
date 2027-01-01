@@ -1,12 +1,15 @@
 extends Node
 
 signal wave_started(wave: WaveDefinition, index: int)
+signal rest_started
 
 @export_dir var wave_directory: String = "res://data/waves"
 
 var waves: Array[WaveDefinition] = []
 var current_index: int = -1
 var current_wave: WaveDefinition = null
+
+var _was_resting: bool = false
 
 
 func _ready() -> void:
@@ -39,25 +42,36 @@ func _refresh() -> void:
 		return
 
 	var index := get_wave_index(RunManager.elapsed)
-	if index == current_index:
-		return
+	if index != current_index:
+		current_index = index
+		current_wave = waves[index]
+		wave_started.emit(current_wave, current_index)
+	_notice_rest()
 
-	current_index = index
-	current_wave = waves[index]
-	wave_started.emit(current_wave, current_index)
+
+func _notice_rest() -> void:
+	var resting := is_resting()
+	if resting and not _was_resting:
+		rest_started.emit()
+	_was_resting = resting
+
+
+func is_resting() -> bool:
+	var next := get_next_wave()
+	if next == null:
+		return false
+	return current_wave == null or time_until_next_wave() < current_wave.rest_seconds
 
 
 func _on_run_started() -> void:
 	current_index = -1
 	current_wave = null
+	_was_resting = false
 	_refresh()
 
 
 func get_wave_index(seconds: float) -> int:
-	if waves.is_empty():
-		return -1
-
-	var result := 0
+	var result := -1
 	for i in waves.size():
 		if seconds >= waves[i].start_time:
 			result = i
@@ -74,7 +88,7 @@ func get_wave_for_time(seconds: float) -> WaveDefinition:
 
 
 func get_next_wave() -> WaveDefinition:
-	if waves.is_empty() or current_index < 0 or current_index + 1 >= waves.size():
+	if current_index + 1 >= waves.size():
 		return null
 	return waves[current_index + 1]
 
