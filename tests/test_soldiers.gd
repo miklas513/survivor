@@ -93,7 +93,6 @@ func _check_far_enemy(troop: TroopDefinition, post: Vector3) -> void:
 	soldier.free()
 
 
-
 func _check_attack_on_soldier() -> void:
 	var soldier := _station(SWORDSMAN, 1, Vector3.ZERO)
 	var falls: Array[bool] = []
@@ -112,7 +111,9 @@ func _check_attack_on_soldier() -> void:
 	_expect(is_equal_approx(enemy.get("health"), before), "the fallen do not fight")
 	_expect(soldier.global_position.is_equal_approx(place), "nor walk")
 	soldier.restore()
-	_expect(soldier.is_alive() and soldier.global_position.is_zero_approx(), "he is back at his post")
+	_expect(
+		soldier.is_alive() and soldier.global_position.is_zero_approx(), "he is back at his post"
+	)
 	_expect(is_equal_approx(soldier.health, soldier.max_health), "with full health")
 	_expect(soldier.is_in_group(Soldier.SOLDIER_GROUP), "and is on the map again")
 	enemy.free()
@@ -135,7 +136,6 @@ func _check_turret_site(post: Vector3) -> void:
 	_expect(enemy.get("health") < TOUGH, "and still finds the enemy")
 	for node: Node in [site, soldier, enemy]:
 		node.free()
-
 
 
 func _open_game(map: StringName, level: int) -> Node:

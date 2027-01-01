@@ -133,7 +133,9 @@ func _check_unknown_troop() -> void:
 	_store({"dragon_rider": 3, "swordsman": 6, "archer": 2})
 	SaveManager.load_game()
 	var army := Army.new()
-	_expect(_count(army, SWORDSMAN) == 6 and _count(army, ARCHER) == 2, "unknown kinds do not count")
+	_expect(
+		_count(army, SWORDSMAN) == 6 and _count(army, ARCHER) == 2, "unknown kinds do not count"
+	)
 	army.add(_find(army, ARCHER))
 	SaveManager.load_game()
 	_expect(SaveManager.data["army"].get("dragon_rider") == 3, "but they stay in the save")
