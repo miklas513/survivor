@@ -714,6 +714,7 @@ applies it in `_enter_tree()` and adds the terrain as `EndlessMap`. `MapCatalog`
 | Map | Unlock | Enemies | Mini-boss | Boss |
 |---|---|---|---|---|
 | `cursed_forest` | open | `data/enemies/` | Skeleton Warlord | Forest King |
+| `resource_valley` | open | `data/enemies/valley/`: rat, goblin, wild dog, bat, treant | Elder Treant (weaker) | none, expedition |
 | `forgotten_mine` | Forest King (`forest_boss`) | `data/enemies/mine/`: spider, bat, stone golem, crystal golem | Mine Warden | Crystal Queen |
 | `frozen_lands` | Crystal Queen (`mine_boss`) | `data/enemies/ice/`: wolf, wisp, yeti, frost knight | Yeti Chief | Frost Dragon |
 | `inferno` | Frost Dragon (`ice_boss`) | `data/enemies/inferno/`: imp, flame skull, brute, hellhound, hell knight | Infernal Smith | Hell Lord |
@@ -742,6 +743,7 @@ Each map has one identity made of three kinds of building blocks:
 | Map | Identity | Extra |
 |---|---|---|
 | `cursed_forest` | `thicket` hedges to break | `fallen_log` |
+| `resource_valley` | `timber`, `stone_block`, `ore_rock`, `herb_patch`, `crystal_vein` to harvest | - |
 | `forgotten_mine` | tunnels of `mine_wall` | `explosive_barrel` |
 | `frozen_lands` | `ice_lake` to slide on (20 % faster, hard to turn) | `ice_pillar` to break |
 | `inferno` | `lava_river` with a `stone_bridge` every 20 m | - |
@@ -1183,3 +1185,39 @@ pause menu, level-up screen, touch controls and the upgrade system. The main men
 Quests, Haven and Settings screens. Game start begins a fresh run, starts quest tracking, applies the selected
 character and then the saved permanent upgrades. `AudioManager` reacts to run/quest/level signals and
 gameplay events without its own start call, and applies saved audio settings through `SaveManager`.
+
+## Materials and smithy: `scripts/gathering/`, `scripts/equipment/smithy.gd`
+
+- **Materials:** `data/materials/*.tres` (`CraftingMaterialDefinition`), listed by `MaterialCatalog`. The save file keeps them
+  under `materials`: `SaveManager.get_material()`, `stage_material()`, `can_pay()`, `pay(gold, materials)` (all or nothing).
+- **Expedition:** a map with `expedition_seconds > 0` has no final boss and no endless mode. Reaching the time wins the run and pays
+  `victory_gold`. It counts neither as best run nor as boss victory, but opens the next difficulty of this map.
+- **`ResourceNode`** (`scenes/gathering/`) is a `Breakable`. Standing within `harvest_reach` hits it every `seconds_per_hit`; shots and dashes
+  work too. It drops `amount` × `DifficultyDefinition.material_mult` and is in group `resource_<material id>` (minimap) until it breaks.
+- **`MaterialPouch`** (group `material_pouch`, in `game.tscn`) counts the run and stages every pickup at once, so death or quitting loses nothing.
+- **`Smithy`:** `craft(recipe, slot, set)` and `upgrade(item)` check and pay a `MaterialPrice`. Recipes: `data/smithy/recipes/`, one per rarity.
+  Upgrade cost: `data/smithy/upgrade_price.tres`. `EquipmentItem.level` goes to 10, each level adds 10 % of the base values.
+- **Screens:** `scenes/smithy/smithy.tscn` opens from the equipment screen. `MaterialCounter` in the HUD shows only on expeditions.
+- The mini-boss gets the `EnemyDefinition` of its map, so one scene can have another strength per map.
+- Tests: `tests/test_gathering.tscn`, `tests/test_smithy.tscn`.
+
+## City: `scripts/city/city.gd`, `data/city/`
+
+- **Buildings are data:** `CityBuildingDefinition` (price, `produced` material with `hourly_amount_per_level`, `storage_hours_per_level`,
+  `smithy_discount_per_level`). A new building needs only a `.tres` file and a picture.
+- **`City`** reads and writes the save file (`city_levels`, `city_collections` = unix time when the current store was started).
+  Nothing runs in the background: `get_waiting()` calculates the goods from the time that has passed, up to `get_storage()`.
+- `collect_all()` keeps started work, `build()` collects first, so nothing is lost. Setting the clock back restarts the work at the new time.
+- Tests hand their own clock to `City.new(clock)`. `Smithy` reads the discount once when it is created.
+- **Sources:** the city makes wood, stone and ore. Leather (`EnemyDefinition.dropped_material`), herbs and crystal come only from the valley.
+- The screen `scenes/city/city.tscn` opens from the town hall. Its badge appears when a store is a quarter full.
+- Tests: `tests/test_city.tscn`, `tests/test_gathering.tscn`, `tests/test_expedition.tscn`.
+
+### Balance of valley, city and smithy (simulated on 2027-01-01)
+
+- A simple bot played the valley on the final waves: without upgrades it survives about 4 of 10 runs, with a few upgrades and common gear
+  6 of 8, with medium gear on normal and hard and with strong gear on nightmare all of 3 each. Collected material is kept after a death.
+- A calculated projection (not played) with three valley runs a day: first building on day 1, city finished after about 12 days,
+  six legendary items at +10 after about 21. With one run a day: about 23 and 39 days.
+- The city delivers a little more than half of the wood and ore and about three quarters of the stone.
+- Stone is used only for buildings, so it piles up once the city is finished. Gold piles up late as well.

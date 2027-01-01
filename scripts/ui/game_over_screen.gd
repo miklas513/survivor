@@ -18,6 +18,7 @@ var _result_shown: bool = false
 @onready var _level_label: Label = $Center/Panel/VBox/StatsBox/LevelLabel
 @onready var _gold_label: Label = $Center/Panel/VBox/StatsBox/GoldLabel
 @onready var _total_gold_label: Label = $Center/Panel/VBox/StatsBox/TotalGoldLabel
+@onready var _materials_label: Label = $Center/Panel/VBox/StatsBox/MaterialsLabel
 @onready var _achievements_label: Label = $Center/Panel/VBox/StatsBox/AchievementsLabel
 @onready var _endless_button: Button = $Center/Panel/VBox/EndlessButton
 @onready var _next_run_button: Button = $Center/Panel/VBox/NextRunButton
@@ -60,13 +61,14 @@ func _show_result(stats: Dictionary, victory: bool) -> void:
 	var total_gold := SaveManager.complete_run(stats)
 	_show_outcome(victory)
 	_subtitle.text = _describe_result(victory, old_record)
-	_endless_button.visible = victory
+	_endless_button.visible = victory and not RunManager.map.is_expedition()
 	_time_label.text = "Zeit: " + TimeFormat.minutes_and_seconds(int(stats.get("time", 0.0)))
 	_kills_label.text = "Kills: %d" % int(stats.get("kills", 0))
 	_level_label.text = "Level: %d" % int(stats.get("level", 1))
 	_gold_label.text = "Gold: +%d" % reward
 	_total_gold_label.text = "Bestand: %d" % total_gold
 	_show_loot()
+	_show_materials()
 	_achievements_label.text = _format_achievements(stats.get("achievements", []))
 	_reveal()
 
@@ -98,6 +100,13 @@ func _show_loot() -> void:
 	if loot != null:
 		_loot_panel.show_items(loot.call("get_found_items"), loot.call("get_sold_items"))
 	_center.offset_right = -SHIFT_BESIDE_LOOT if _loot_panel.visible else 0.0
+
+
+func _show_materials() -> void:
+	var pouch := get_tree().get_first_node_in_group(MaterialPouch.GROUP) as MaterialPouch
+	var text := MaterialCatalog.new().describe(pouch.get_gathered()) if pouch != null else ""
+	_materials_label.visible = not text.is_empty()
+	_materials_label.text = "Gesammelt: " + text
 
 
 func _describe_result(victory: bool, old_record: int) -> String:

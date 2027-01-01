@@ -5,6 +5,7 @@ const GAME_SCENE := preload("res://scenes/game/game.tscn")
 const MAP_SELECT_SCENE := preload("res://scenes/map_select/map_select.tscn")
 const FOREST := &"cursed_forest"
 const MINE := &"forgotten_mine"
+const VALLEY := &"resource_valley"
 const UNLOCKED_BY := {
 	&"forest_boss": [MINE],
 	&"mine_boss": [&"frozen_lands", &"poison_swamp"],
@@ -31,7 +32,8 @@ func _ready() -> void:
 
 	_check_unlocking()
 	for definition in _catalog.definitions:
-		await _check_run_on(definition)
+		if not definition.is_expedition():
+			await _check_run_on(definition)
 	for definition in _catalog.definitions:
 		if definition.id != FOREST:
 			_check_paths(definition.id)
@@ -52,7 +54,8 @@ func _ready() -> void:
 
 func _check_unlocking() -> void:
 	var locked := _locked_maps()
-	_expect(locked.size() == _catalog.definitions.size() - 1, "only the forest is open")
+	_expect(locked.size() == _catalog.definitions.size() - 2, "two maps are open")
+	_expect(FOREST not in locked and VALLEY not in locked, "the forest and the valley are open")
 	for quest: StringName in UNLOCKED_BY:
 		SaveManager.stage_quest_progress(quest, 1)
 		for id: StringName in UNLOCKED_BY[quest]:

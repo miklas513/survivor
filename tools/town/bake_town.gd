@@ -46,6 +46,8 @@ func _ready() -> void:
 	_describe_chimneys()
 	if "picture" in OS.get_cmdline_user_args():
 		(await _draw()).save_webp(OUTPUT + "town.webp", true, PICTURE_QUALITY)
+	elif "masks" in OS.get_cmdline_user_args():
+		await _bake_masks()
 	else:
 		await _bake_layers()
 	get_tree().quit()
@@ -62,16 +64,18 @@ func _bake_layers() -> void:
 		LIGHT_SHADER, LIGHT_DENSITY, {"lit": _texture(lit), "unlit": _texture(unlit)}
 	)
 	light.save_webp(OUTPUT + "town_light.webp", true, PICTURE_QUALITY)
+	await _bake_masks()
+
+
+func _bake_masks() -> void:
 	_show_plain_values()
 	_kit.set_shader_value("bake_pass", PLACE_PASS)
-	await _bake_masks(_texture(await _draw()))
-
-
-func _bake_masks(places: Texture2D) -> void:
-	for place: String in TownScene.PLACES:
+	var places := _texture(await _draw())
+	var marks := TownScene.PLACES.merged(TownScene.MARKED_HOUSES)
+	for place: String in marks:
 		var values := {
 			"places": places,
-			"place": TownScene.PLACES[place]["id"],
+			"place": marks[place]["id"],
 			"pixel": Vector2.ONE / (PICTURE_SIZE * MASK_DENSITY)
 		}
 		var mask := await _compose(MASK_SHADER, MASK_DENSITY, values)

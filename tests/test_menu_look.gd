@@ -8,11 +8,20 @@ const MENU_SCENES: Array[String] = [
 	"res://scenes/map_select/map_select.tscn",
 	"res://scenes/heroes/heroes.tscn",
 	"res://scenes/equipment/equipment.tscn",
+	SMITHY_SCENE,
+	CITY_SCENE,
 	"res://scenes/pets/pets.tscn",
 	"res://scenes/haven/haven.tscn",
 	"res://scenes/quests/quests.tscn",
 	"res://scenes/settings/settings.tscn",
 ]
+const SMITHY_SCENE := "res://scenes/smithy/smithy.tscn"
+const CITY_SCENE := "res://scenes/city/city.tscn"
+const OWN_ROOM_PATTERN := "res://assets/menu/room_%s.webp"
+const SHARED_ROOMS := {
+	SMITHY_SCENE: "res://assets/menu/room_equipment.webp",
+	CITY_SCENE: "res://assets/town/town.webp",
+}
 const EQUIPMENT_SCENE := "res://scenes/equipment/equipment.tscn"
 const MENU_THEME := "res://assets/menu/menu_theme.tres"
 const TREASURE_ROOM := "res://assets/menu/room_boss_treasures.webp"
@@ -132,6 +141,10 @@ func _check_fade() -> void:
 
 func _fill_save() -> void:
 	SaveManager.add_gold(9000)
+	for material: StringName in [&"wood", &"stone", &"ore", &"leather", &"herbs", &"crystal"]:
+		SaveManager.stage_material(material, 9950)
+	for building: StringName in [&"sawmill", &"quarry", &"mine", &"storehouse", &"smithy"]:
+		SaveManager.stage_city_level(building, 8)
 	for hero: StringName in [&"knight", &"rogue"]:
 		SaveManager.unlock_character(hero)
 	SaveManager.data["pets"] = {"fox": 3, "wolf": 1}
@@ -256,8 +269,9 @@ func _drag_up(scroll: ScrollContainer) -> void:
 
 
 func _check_is_freed(scene_path: String) -> void:
-	var room := "res://assets/menu/room_%s.webp" % scene_path.get_file().get_basename()
-	_expect(ResourceLoader.exists(room), "%s has its own room" % scene_path)
+	var own_room := OWN_ROOM_PATTERN % scene_path.get_file().get_basename()
+	var room: String = SHARED_ROOMS.get(scene_path, own_room)
+	_expect(ResourceLoader.exists(room), "%s has a room" % scene_path)
 	for picture: String in [room, MENU_THEME, "res://assets/menu/board.webp"]:
 		_expect(
 			not ResourceLoader.has_cached(picture), "%s is freed after %s" % [picture, scene_path]

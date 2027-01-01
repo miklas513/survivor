@@ -23,7 +23,7 @@ func _init() -> void:
 
 
 func add(item: EquipmentItem) -> bool:
-	if items.size() >= MAX_ITEMS and not item.is_unique():
+	if is_full() and not item.is_unique():
 		SaveManager.add_gold(get_price(item))
 		return false
 	item.id = _next_id()
@@ -69,6 +69,15 @@ func sell(item: EquipmentItem) -> void:
 	SaveManager.add_gold(get_price(item))
 
 
+func is_full() -> bool:
+	return items.size() >= MAX_ITEMS
+
+
+func raise_level(item: EquipmentItem) -> void:
+	item.raise_level()
+	_save()
+
+
 func can_wear(hero_id: StringName) -> bool:
 	return hero_id in _get_hero_ids() and SaveManager.is_character_unlocked(hero_id)
 
@@ -94,8 +103,12 @@ func get_items_of_others(hero_id: StringName) -> Array[EquipmentItem]:
 	return worn
 
 
+func get_all_items() -> Array[EquipmentItem]:
+	return items + get_items_of_others(&"")
+
+
 func owns_unique(unique_id: StringName) -> bool:
-	return _get_all_items().any(
+	return get_all_items().any(
 		func(item: EquipmentItem) -> bool: return item.unique_id == unique_id
 	)
 
@@ -249,13 +262,9 @@ func _find_in_bag(raw_id: Variant) -> EquipmentItem:
 
 func _next_id() -> int:
 	var highest := 0
-	for item in _get_all_items():
+	for item in get_all_items():
 		highest = maxi(highest, item.id)
 	return highest + 1
-
-
-func _get_all_items() -> Array[EquipmentItem]:
-	return items + get_items_of_others(&"")
 
 
 func _save() -> void:
@@ -265,7 +274,7 @@ func _save() -> void:
 		if not ids.is_empty():
 			raw_loadouts[String(hero_id)] = ids
 	SaveManager.data[SAVE_KEY] = {
-		ITEMS: _get_all_items().map(_to_dictionary), LOADOUTS: raw_loadouts
+		ITEMS: get_all_items().map(_to_dictionary), LOADOUTS: raw_loadouts
 	}
 	SaveManager.save_game()
 

@@ -224,6 +224,17 @@ Test: `tests/test_quests.tscn`.
 
 ---
 
+### Farmen, Schmied und Stadt (Wunsch von Miklas, 01.01.2027)
+
+- [x] „Tal der Rohstoffe“: 5-Minuten-Expedition ohne Endboss, Holz/Erz/Kristall abbauen, Material bleibt immer erhalten (P1)
+- [x] Schmied: Ausrüstung herstellen (Platz, Set und Seltenheit wählbar) und bis Stufe 10 verbessern (P1)
+- [ ] Balance des Tals und der Schmiedepreise nach echtem Spielen anpassen (P1)
+- [ ] Grafik-Durchgang über alles (P1)
+- [x] Sechs Materialien: Holz, Stein, Erz, Leder, Kräuter, Kristall (P1)
+- [x] Stadt: Sägewerk, Steinbruch, Mine, Lagerhaus und Schmiede, produziert auch offline, ohne Reset oder Verlust (P1)
+- [x] Balance von Tal, Stadt und Schmied mit simulierten Runs eingestellt (P1)
+- [ ] Runen, die Ausrüstung einen Bonus geben; Stein und Gold als Preis, weil beides spät übrig bleibt (P2)
+
 ## Später (nach 0.1)
 
 ### Als Nächstes (Wünsche von Miklas, 28.12.2026)

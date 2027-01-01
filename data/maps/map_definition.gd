@@ -13,5 +13,11 @@ class_name MapDefinition
 @export var boss_id: StringName
 @export var victory_text: String
 @export var victory_achievement: String
+@export var victory_gold: int = 200
+@export var expedition_seconds: float = 0.0
 @export var unlock_quest: StringName = &""
 @export var unlock_text: String = ""
+
+
+func is_expedition() -> bool:
+	return expedition_seconds > 0.0

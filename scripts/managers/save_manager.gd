@@ -86,6 +86,58 @@ func spend_gold(amount: int) -> bool:
 	return true
 
 
+func get_material(id: StringName) -> int:
+	var materials: Dictionary = data.get("materials", {})
+	return int(materials.get(String(id), 0))
+
+
+func stage_material(id: StringName, amount: int) -> void:
+	var materials: Dictionary = data.get("materials", {}).duplicate()
+	materials[String(id)] = get_material(id) + amount
+	data["materials"] = materials
+
+
+func can_pay(gold: int, materials: Dictionary[StringName, int]) -> bool:
+	return (
+		get_gold() >= gold
+		and materials.keys().all(
+			func(id: StringName) -> bool: return get_material(id) >= materials[id]
+		)
+	)
+
+
+func pay(gold: int, materials: Dictionary[StringName, int]) -> bool:
+	if not can_pay(gold, materials):
+		return false
+	data["gold"] = get_gold() - gold
+	for id in materials:
+		stage_material(id, -materials[id])
+	save_game()
+	return true
+
+
+func get_city_level(id: StringName) -> int:
+	return int(data.get("city_levels", {}).get(String(id), 0))
+
+
+func stage_city_level(id: StringName, level: int) -> void:
+	_stage_city_value("city_levels", id, level)
+
+
+func get_city_collection(id: StringName) -> int:
+	return int(data.get("city_collections", {}).get(String(id), 0))
+
+
+func stage_city_collection(id: StringName, unix_time: int) -> void:
+	_stage_city_value("city_collections", id, unix_time)
+
+
+func _stage_city_value(key: String, id: StringName, value: int) -> void:
+	var values: Dictionary = data.get(key, {}).duplicate()
+	values[String(id)] = value
+	data[key] = values
+
+
 func get_permanent_upgrade(id: StringName) -> int:
 	var upgrades: Dictionary = data.get("permanent_upgrades", {})
 	return int(upgrades.get(String(id), 0))
@@ -279,12 +331,13 @@ func complete_run(stats: Dictionary) -> int:
 	var run := _run_from_stats(stats)
 	var data_before_run := data.duplicate(true)
 
-	if _is_better_run(run, get_best_run()):
+	var is_expedition := bool(stats.get("expedition", false))
+	if not is_expedition and _is_better_run(run, get_best_run()):
 		data["best_run"] = run
 	data["gold"] = get_gold() + int(run["gold"])
 	data["total_kills"] = get_total_kills() + int(run["kills"])
 	data["highest_level"] = maxi(get_highest_level(), int(run["level"]))
-	if run["victory"]:
+	if run["victory"] and not is_expedition:
 		data["boss_victories"] = get_boss_victories() + 1
 	var map_id := String(stats.get("map", &""))
 	if run["victory"] and not map_id.is_empty():
@@ -314,6 +367,9 @@ func _default_data() -> Dictionary:
 	return {
 		"version": SAVE_VERSION,
 		"gold": 0,
+		"materials": {},
+		"city_levels": {},
+		"city_collections": {},
 		"permanent_upgrades": {},
 		"unlocked_characters": [DEFAULT_CHARACTER],
 		"selected_character": DEFAULT_CHARACTER,
@@ -373,6 +429,9 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 	return {
 		"version": SAVE_VERSION,
 		"gold": maxi(0, int(raw.get("gold", 0))),
+		"materials": _positive_counts(_dictionary_from(raw, "materials")),
+		"city_levels": _positive_counts(_dictionary_from(raw, "city_levels")),
+		"city_collections": _positive_counts(_dictionary_from(raw, "city_collections")),
 		"permanent_upgrades": _positive_counts(_dictionary_from(raw, "permanent_upgrades")),
 		"unlocked_characters": characters,
 		"selected_character": selected_character,

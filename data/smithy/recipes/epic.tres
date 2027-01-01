@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CraftingRecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/smithy/crafting_recipe_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+rarity = &"epic"
+gold = 200
+materials = Dictionary[StringName, int]({
+&"wood": 80,
+&"ore": 75,
+&"leather": 18,
+&"herbs": 10,
+&"crystal": 14
+})
+sort_order = 2

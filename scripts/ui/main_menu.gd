@@ -3,7 +3,11 @@ extends Control
 const SETTINGS_SCENE := "res://scenes/settings/settings.tscn"
 const FIRST_PLACE := 0
 
-var _notices := {&"new_items": _describe_new_items, &"new_pet": _describe_new_pet}
+var _notices := {
+	&"new_items": _describe_new_items,
+	&"new_pet": _describe_new_pet,
+	&"city_goods": _describe_city_goods,
+}
 
 @onready var _town: TownView = $Town
 @onready var _top_bar: MarginContainer = $TopBar
@@ -41,6 +45,10 @@ func _describe_new_items() -> String:
 
 func _describe_new_pet() -> String:
 	return "neu!" if PetCatalog.new().has_new_pet() else ""
+
+
+func _describe_city_goods() -> String:
+	return "abholen" if City.new().is_worth_collecting() else ""
 
 
 func _arrange() -> void:

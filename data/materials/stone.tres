@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CraftingMaterialDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/materials/crafting_material_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/materials/material_stone.webp" id="2"]
+[ext_resource type="ArrayMesh" path="res://assets/models/mossy_rock.res" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"stone"
+display_name = "Stein"
+icon = ExtResource("2")
+color = Color(0.82, 0.79, 0.72, 1)
+pickup_mesh = ExtResource("3")
+pickup_scale = 0.17
+sort_order = 2

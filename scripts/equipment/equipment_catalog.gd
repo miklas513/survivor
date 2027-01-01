@@ -89,6 +89,11 @@ func is_known(item: EquipmentItem) -> bool:
 
 
 func get_item_name(item: EquipmentItem) -> String:
+	var item_name := _get_base_name(item)
+	return "%s +%d" % [item_name, item.level] if item.level > 0 else item_name
+
+
+func _get_base_name(item: EquipmentItem) -> String:
 	if item.is_unique():
 		return get_unique(item.unique_id).display_name
 	return "%s %s" % [get_slot(item.slot).display_name, get_set(item.set_id).genitive]

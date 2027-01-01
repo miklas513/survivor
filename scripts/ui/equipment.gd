@@ -1,6 +1,7 @@
 extends Control
 
 const EQUIPMENT_SCENE := "res://scenes/equipment/equipment.tscn"
+const SMITHY_SCENE := "res://scenes/smithy/smithy.tscn"
 const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
 const ACTION_BUTTON_SIZE := Vector2(150.0, 40.0)
 const TAKE_OFF_BUTTON_SIZE := Vector2(90.0, 42.0)
@@ -33,6 +34,7 @@ var _slot_filter: StringName = &""
 @onready var _worn: VBoxContainer = %Worn
 @onready var _items: VBoxContainer = %Items
 @onready var _item_scroll: ScrollContainer = %ItemScroll
+@onready var _smithy_button: Button = %SmithyButton
 @onready var _treasure_button: Button = %TreasureButton
 @onready var _treasures: Control = %BossTreasures
 @onready var _preview: HeroPreview = %HeroPreview
@@ -49,6 +51,7 @@ func _ready() -> void:
 	get_tree().paused = false
 	_take_request()
 	_back_button.pressed.connect(_on_back_pressed)
+	_smithy_button.pressed.connect(_on_smithy_pressed)
 	_treasure_button.pressed.connect(_on_treasures_pressed)
 	_treasures.connect("closed", _treasure_button.grab_focus)
 	_best_button.pressed.connect(_on_best_pressed)
@@ -346,6 +349,10 @@ func _on_sell_pressed(item: EquipmentItem) -> void:
 
 func _on_treasures_pressed() -> void:
 	_treasures.call("open", _inventory)
+
+
+func _on_smithy_pressed() -> void:
+	get_tree().change_scene_to_file(SMITHY_SCENE)
 
 
 func _on_back_pressed() -> void:
