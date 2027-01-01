@@ -269,7 +269,7 @@ crystals in a 4–5.5 m ring around group `player`. Test helpers:
 ## Autoload: `ErrorReporter` (`res://scripts/managers/error_reporter.gd`)
 
 Sends script errors and crashes to Sentry, tagged with map, hero and difficulty. It only starts when `sentry/options/dsn` is set
-and never in headless runs, so tests send nothing. `tools/enable_crash_reports.sh` sets it in the GitHub builds from the variable `SENTRY_DSN`. No personal data, log files or screenshots are sent.
+and never in headless runs, so tests send nothing. `tools/enable_crash_reports.sh` sets it in the GitHub builds from the variable `SENTRY_DSN`. No personal data, log files or screenshots are sent, but a report carries the last 100 printed lines, including those of `GameLog`.
 The add-on in `addons/sentry` is Sentry for Godot 2.6.1 (MIT, github.com/getsentry/sentry-godot), cut down to Windows
 and Linux x86_64, macOS and Android arm; `sentry.gdextension` lists only these. Android needs the Gradle build for it.
 
@@ -279,6 +279,14 @@ and Linux x86_64, macOS and Android arm; `sentry.gdextension` lists only these. 
 `[08:00] mini-boss spawned id=orc_brute`, and emits `line_written(line)`. Run start and end, bosses, upgrades and ultra
 weapons are logged. Godot also writes these lines and every error to `user://logs/godot.log` (last 10 starts, also on phones).
 Log what happened, never personal data. Call it for rare events only, not every frame.
+
+## Autoload: `SessionWatch` (`res://scripts/managers/session_watch.gd`)
+
+Keeps `user://open_session.txt` while the game is open in the foreground. If the file is still there at the next start, the last
+session crashed, froze or was killed, for example for using too much memory: it logs this and sends it to Sentry with the last known state.
+Every 30 seconds it logs a `health` line (run time, map, FPS, nodes, video memory, free memory) and saves it in that file.
+A native crash can therefore appear twice in Sentry: as the crash itself and as this message.
+Test: `tests/test_session_watch.tscn`.
 
 ## Autoload: `BackNavigation` (`res://scripts/managers/back_navigation.gd`)
 
