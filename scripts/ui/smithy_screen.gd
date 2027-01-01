@@ -93,7 +93,6 @@ func _refresh() -> void:
 	_list_items()
 
 
-
 func _list_recipes() -> void:
 	for recipe in _smithy.recipes:
 		var rarity := _smithy.inventory.catalog.get_rarity(recipe.rarity)

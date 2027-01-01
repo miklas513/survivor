@@ -48,9 +48,7 @@ func _check_expedition(survives: bool) -> void:
 	_expect(SaveManager.get_material(&"wood") == 7, "material is saved, survived: %s" % survives)
 	_expect(SaveManager.get_boss_victories() == 0, "an expedition is no boss victory")
 	_expect(not SaveManager.get_best_run()["victory"], "an expedition is no best run")
-	_expect(
-		SaveManager.get_beaten_difficulties(VALLEY.id) == int(survives), "surviving opens hard"
-	)
+	_expect(SaveManager.get_beaten_difficulties(VALLEY.id) == int(survives), "surviving opens hard")
 
 
 func _check_boss_maps_hide_the_counter() -> void:

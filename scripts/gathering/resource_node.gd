@@ -1,7 +1,6 @@
 extends Breakable
 class_name ResourceNode
 
-
 const GROUP_PATTERN := "resource_%s"
 
 @export var yielded: CraftingMaterialDefinition
