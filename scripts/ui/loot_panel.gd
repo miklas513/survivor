@@ -5,7 +5,7 @@ signal equipment_requested
 
 const ICON_SIZE := Vector2(46.0, 46.0)
 const MAX_LIST_HEIGHT := 380.0
-const CARD_HEIGHT := 116.0
+const CARD_HEIGHT := 168.0
 
 @onready var _scroll: ScrollContainer = %Scroll
 @onready var _items: VBoxContainer = %Items
@@ -20,14 +20,17 @@ func _ready() -> void:
 func show_items(found: Array[EquipmentItem], sold: Array[EquipmentItem]) -> void:
 	for child in _items.get_children():
 		child.free()
-	var catalog := EquipmentCatalog.new()
+	var inventory := EquipmentInventory.new()
 	for item in found:
-		_items.add_child(_create_card(item, catalog, item in sold))
+		_items.add_child(_create_card(item, inventory, item in sold))
 	_scroll.custom_minimum_size.y = minf(found.size() * CARD_HEIGHT, MAX_LIST_HEIGHT)
 	visible = not found.is_empty()
 
 
-func _create_card(item: EquipmentItem, catalog: EquipmentCatalog, is_sold: bool) -> PanelContainer:
+func _create_card(
+	item: EquipmentItem, inventory: EquipmentInventory, is_sold: bool
+) -> PanelContainer:
+	var catalog := inventory.catalog
 	var rarity := catalog.get_rarity(item.rarity)
 	var info := CardBuilder.create_column(2)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -43,6 +46,7 @@ func _create_card(item: EquipmentItem, catalog: EquipmentCatalog, is_sold: bool)
 				catalog.describe_loot(item, item.stats.size()), 14, CardBuilder.DESCRIPTION_COLOR
 			)
 		)
+		info.add_child(WornComparison.new(item, inventory))
 	var icon := CardBuilder.create_medallion(catalog.get_item_icon(item))
 	icon.custom_minimum_size = ICON_SIZE
 	var row := CardBuilder.create_row(12)

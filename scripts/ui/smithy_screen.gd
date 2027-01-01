@@ -133,6 +133,8 @@ func _create_item_card(item: EquipmentItem) -> PanelContainer:
 	if wearer != null:
 		var text := "Trägt gerade: %s" % wearer.display_name
 		info.add_child(CardBuilder.create_colored_label(text, 14, CardBuilder.ACCENT_COLOR))
+	if not _is_worn_by_hero(item):
+		info.add_child(WornComparison.new(item, _smithy.inventory))
 	var button := SmithyCard.create_action("Verbessern", _smithy.can_upgrade(item))
 	if item.is_fully_upgraded():
 		button.text = "Maximal"
@@ -141,6 +143,10 @@ func _create_item_card(item: EquipmentItem) -> PanelContainer:
 	button.pressed.connect(_on_upgrade_pressed.bind(item))
 	_upgrade_buttons[item.id] = button
 	return SmithyCard.create(catalog.get_item_icon(item), rarity.color, info, button)
+
+
+func _is_worn_by_hero(item: EquipmentItem) -> bool:
+	return _smithy.inventory.get_wearer(item) == SaveManager.get_selected_character()
 
 
 func _focus(button: Button) -> void:

@@ -1272,6 +1272,8 @@ gameplay events without its own start call, and applies saved audio settings thr
   piece brings, even with the finished smithy of the city. `tests/test_market.tscn` checks this; keep it that way when prices change.
 - **Prices:** runes cost three times the gold of crafting them, but no stone or crystal. Buying everything costs about 7000 gold a day on average
   (calculated); a run on nightmare brings about 3400 in the simulation.
+- **`WornComparison`** names the gear the selected hero wears in this slot and lists what an item would change. Market, loot list and smithy use it;
+  the equipment screen compares for the hero shown there.
 - The screen `scenes/market/market.tscn` opens from the market in the town. Swapping everything asks first (`ConfirmButton`).
 - Test: `tests/test_market.tscn`.
 

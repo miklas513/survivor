@@ -4,7 +4,8 @@ const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
 const SECONDS_PER_MINUTE := 60.0
 const MINUTES_PER_HOUR := 60
 
-var _market := Market.new(EquipmentInventory.new())
+var _inventory := EquipmentInventory.new()
+var _market := Market.new(_inventory)
 var _materials := MaterialCatalog.new()
 var _buy_buttons: Array[Button] = []
 
@@ -61,6 +62,8 @@ func _show_time_left() -> void:
 func _create_card(offer: MarketOffer) -> PanelContainer:
 	var info := SmithyCard.create_info(offer.title, offer.color)
 	info.add_child(SmithyCard.create_detail(offer.detail))
+	if offer.item != null and not offer.is_bought:
+		info.add_child(WornComparison.new(offer.item, _inventory))
 	var button := SmithyCard.create_action("Kaufen", _market.can_buy(offer))
 	if offer.is_bought:
 		button.text = "Gekauft"
