@@ -41,10 +41,10 @@ void fragment() {
 	EMISSION = color * shade * strength * mix(1.0, flicker_level, step(0.001, strength));
 	if (bake_pass > 0) {
 		int place = int(info.x * 8.0 + 0.5);
-		vec3 place_bits = vec3(float(place & 1), float((place >> 1) & 1), float((place >> 2) & 1));
+		vec3 place_code = vec3(float(place % 3), float((place / 3) % 3), float(place / 9)) * 0.5;
 		ALBEDO = vec3(0.0);
 		SPECULAR = 0.0;
 		ROUGHNESS = 1.0;
-		EMISSION = bake_pass == 1 ? place_bits : vec3(clamp(-VERTEX.z / 160.0, 0.0, 1.0), 0.0, 0.0);
+		EMISSION = bake_pass == 1 ? place_code : vec3(clamp(-VERTEX.z / 160.0, 0.0, 1.0), 0.0, 0.0);
 	}
 }

@@ -11,6 +11,7 @@ const OLD_DESTINATIONS: Array[String] = [
 	"res://scenes/haven/haven.tscn",
 	"res://scenes/quests/quests.tscn",
 	"res://scenes/city/city.tscn",
+	"res://scenes/market/market.tscn",
 ]
 const SCREENS: Array[Vector2] = [
 	Vector2(1280, 720),

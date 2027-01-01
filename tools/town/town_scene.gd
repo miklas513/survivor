@@ -16,7 +16,11 @@ const PLACES := {
 	"forge": {"id": 5, "at": Vector3(17.5, 0, 14.0), "yaw": -10.0},
 	"notice_board": {"id": 6, "at": Vector3(0, 0, 9.0), "yaw": 0.0, "size": 1.5},
 }
-const MARKED_HOUSES := {"town_hall": {"id": 7, "house": 4}}
+const MARKED_HOUSES := {"town_hall": {"id": 7, "house": 4}, "market": {"id": 8, "house": 1}}
+const STALL_SIZE := 1.05
+const MARKET_STALLS := [
+	[Vector3(-14.7, 0, -0.1), 5.0, TownPlaces.MARKET_RED], [Vector3(-10.7, 0, 0.0), -5.0, TownPlaces.MARKET_GREEN],
+]
 const HOUSES := [
 	[-31.5, -6.5, 22.0, 5.2, 0], [-12.5, -5.5, 6.0, 4.8, 1], [-32.0, 9.5, 34.0, 5.4, 1], [-27.5, 18.5, 18.0, 5.4, 0],
 	[11.5, -6.5, -8.0, 4.8, 0], [30.5, -5.5, -20.0, 5.4, 1], [32.0, 5.0, -28.0, 5.2, 0], [28.8, 16.5, -20.0, 5.6, 1],
@@ -52,8 +56,19 @@ func build() -> TownKit:
 	kit.place = 0
 	_dress_streets()
 	_plant()
+	_set_up_market()
 	kit.finish()
 	return kit
+
+
+func _set_up_market() -> void:
+	kit.place = MARKED_HOUSES["market"]["id"]
+	for stall: Array in MARKET_STALLS:
+		kit.push(stall[0], stall[1])
+		kit.enlarge(STALL_SIZE)
+		places.build_stall(stall[2])
+		kit.pop()
+	kit.place = 0
 
 
 func _get_mark(house: Array) -> int:

@@ -234,6 +234,7 @@ Test: `tests/test_quests.tscn`.
 - [x] Stadt: Sägewerk, Steinbruch, Mine, Lagerhaus und Schmiede, produziert auch offline, ohne Reset oder Verlust (P1)
 - [x] Balance von Tal, Stadt und Schmied mit simulierten Runs eingestellt (P1)
 - [x] Runen: beim Schmied aus Stein, Gold und Kristall herstellen, in Ausrüstung einsetzen und jederzeit kostenlos wieder herausnehmen (P2)
+- [x] Markt: Material tauschen und täglich wechselnde Ausrüstung, Runen und Materialbündel für Gold kaufen (P2)
 
 ## Später (nach 0.1)
 
