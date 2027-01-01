@@ -457,9 +457,7 @@ func _execute_nova() -> void:
 		for i in NOVA_SPIKES_PER_RING:
 			var offset := _ring_offset(i, NOVA_SPIKES_PER_RING) * nova_radius * ring
 			_telegraphs.add_spike(global_position + offset)
-	_damage_where(
-		func(offset: Vector3) -> bool: return offset.length() <= nova_radius, nova_damage
-	)
+	_damage_where(func(offset: Vector3) -> bool: return offset.length() <= nova_radius, nova_damage)
 
 
 func _telegraph_shards() -> void:

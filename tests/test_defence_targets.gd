@@ -58,8 +58,10 @@ func _check_health() -> void:
 	_target.take_damage(500.0)
 	_expect(falls.size() == 1 and not _target.is_alive(), "a target falls once")
 	_target.restore()
-	_expect(_target.get_nearest_point(Vector3(9.0, 0.0, 5.0)).is_equal_approx(Vector3(3, 0, 0)),
-		"the nearest point stays on the target")
+	_expect(
+		_target.get_nearest_point(Vector3(9.0, 0.0, 5.0)).is_equal_approx(Vector3(3, 0, 0)),
+		"the nearest point stays on the target"
+	)
 
 
 func _check_choice() -> void:
