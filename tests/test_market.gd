@@ -309,7 +309,11 @@ func _check_screen() -> void:
 	for index in market.offers.size():
 		_expect(screen.get_buy_button(index).disabled, "nothing is affordable without gold")
 	_expect(screen.get_node("%RenewalLabel").text.begins_with("Neue Angebote in "), "time is shown")
+	for index in market.offers.size():
+		var shown := _find_comparison(screen, index)
+		_expect((shown != null) == (index < 2), "only gear is compared with the worn gear")
 	screen.free()
+	_check_comparison_with_worn_gear()
 	SaveManager.add_gold(PLENTY)
 	screen = MARKET_SCENE.instantiate()
 	add_child(screen)
@@ -324,6 +328,37 @@ func _check_screen() -> void:
 	_expect(screen.get_buy_button(2).disabled, "and is closed")
 	_expect(screen.get_node("%MessageLabel").text.begins_with("Gekauft: "), "a message confirms it")
 	screen.free()
+
+
+func _check_comparison_with_worn_gear() -> void:
+	var inventory := EquipmentInventory.new()
+	var forge := EquipmentForge.new(inventory.catalog)
+	var slot := inventory.catalog.slots[0]
+	var worn := forge.create(slot, inventory.catalog.rarities[0], inventory.catalog.sets[0])
+	var better := forge.create(slot, inventory.catalog.rarities[-1], inventory.catalog.sets[0])
+	inventory.add(worn)
+	var empty := _read_texts(WornComparison.new(better, inventory))
+	_expect(empty[0] == WornComparison.EMPTY_SLOT, "an empty slot is named")
+	inventory.equip(SaveManager.get_selected_character(), worn)
+	var texts := _read_texts(WornComparison.new(better, inventory))
+	_expect(inventory.catalog.get_item_name(worn) in texts[0], "the worn item is named")
+	_expect("Besser:" in texts, "better gear is marked")
+	inventory.add(better)
+	inventory.equip(SaveManager.get_selected_character(), better)
+	texts = _read_texts(WornComparison.new(worn, inventory))
+	_expect("Schwächer:" in texts, "weaker gear is marked")
+
+
+func _read_texts(comparison: WornComparison) -> Array[String]:
+	var texts: Array[String] = []
+	for label: Label in comparison.find_children("*", "Label", true, false):
+		texts.append(label.text)
+	comparison.free()
+	return texts
+
+
+func _find_comparison(screen: Node, index: int) -> Node:
+	return screen.get_node("%Offers").get_child(index).find_child("WornComparison", true, false)
 
 
 func _check_exchange_panel() -> void:

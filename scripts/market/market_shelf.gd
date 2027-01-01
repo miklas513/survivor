@@ -92,6 +92,7 @@ func _read_gear(raw_item: Dictionary) -> MarketOffer:
 	offer.icon = _catalog.get_item_icon(item)
 	offer.color = rarity.color
 	offer.gold = _definition.rarity_prices[item.rarity]
+	offer.item = item
 	offer.needs_bag_space = true
 	offer.hand_over = _inventory.add.bind(item)
 	return offer

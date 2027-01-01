@@ -233,7 +233,7 @@ Test: `tests/test_quests.tscn`.
 - [x] Sechs Materialien: Holz, Stein, Erz, Leder, Kräuter, Kristall (P1)
 - [x] Stadt: Burg, Sägewerk, Steinbruch, Mine, Lagerhaus und Köhlerei, produziert auch offline, ohne Reset oder Verlust (P1)
 - [x] Stadt als richtiges Stadtbild: antippbare Gebäude, die mit ihrer Stufe anders aussehen (P1)
-- [ ] Vergleich mit der angelegten Ausrüstung überall, wo es Ausrüstung gibt (P1)
+- [x] Vergleich mit der angelegten Ausrüstung überall, wo es Ausrüstung gibt (P1)
 - [ ] Ideen für den Incremental-Teil mit Miklas besprechen, ohne Reset (P2)
 - [x] Runen: beim Schmied aus Stein, Gold und Kristall herstellen, in Ausrüstung einsetzen und jederzeit kostenlos wieder herausnehmen (P2)
 - [x] Markt: Material tauschen und täglich wechselnde Ausrüstung, Runen und Materialbündel für Gold kaufen (P2)
