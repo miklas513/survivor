@@ -59,12 +59,11 @@ func _check_elite_drops(difficulty: DifficultyDefinition, factor: int) -> void:
 
 func _check_normal_enemies_drop_sometimes() -> void:
 	await _open_stage()
-	var before := _count_gathered()
 	for number in 60:
 		_kill_goblin(false)
-	await _wait(MOST_FRAMES)
-	var gained := _count_gathered() - before
-	_expect(gained > 0 and gained < 60, "60 goblins drop some material: %d" % gained)
+	await get_tree().process_frame
+	var dropped := get_tree().get_nodes_in_group("material_pickups").size()
+	_expect(dropped > 0 and dropped < 60, "60 goblins drop some material: %d" % dropped)
 
 
 func _check_victory_pays() -> void:
