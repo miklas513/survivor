@@ -12,5 +12,6 @@ brightness = 1.1
 glow = 0.12
 stat_count = 4
 value_mult = 1.8
+rune_sockets = 2
 sell_price = 300
 drop_weights = Array[float]([1.0, 5.0, 14.0])

@@ -21,7 +21,7 @@ func get_changes(hero_id: StringName, item: EquipmentItem) -> Dictionary[StringN
 	var changes: Dictionary[StringName, float] = {}
 	for definition in _catalog.stats:
 		var change: float = after.get(definition.stat, 0.0) - before.get(definition.stat, 0.0)
-		if absf(change) >= definition.step * 0.5:
+		if definition.is_noticeable(change):
 			changes[definition.stat] = change
 	return changes
 
@@ -76,7 +76,7 @@ func _find_best_per_set(slot: StringName, worn: EquipmentItem) -> Array:
 		if item.slot != slot:
 			continue
 		var rival: EquipmentItem = best.get(item.set_id)
-		if rival == null or _catalog.rate(item.stats) > _catalog.rate(rival.stats):
+		if rival == null or _rate(item) > _rate(rival):
 			best[item.set_id] = item
 	return best.values()
 
@@ -96,8 +96,12 @@ func _add_to_plan(plan: Dictionary, item: EquipmentItem) -> Dictionary:
 	var next := plan.duplicate(true)
 	next.picks[item.slot] = item
 	next.pieces[item.set_id] = next.pieces.get(item.set_id, 0) + 1
-	next.rating += _catalog.rate(item.stats)
+	next.rating += _rate(item)
 	return next
+
+
+func _rate(item: EquipmentItem) -> float:
+	return _catalog.rate(_catalog.get_values(item))
 
 
 func _describe_pieces(pieces: Dictionary) -> String:

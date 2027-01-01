@@ -16,6 +16,7 @@ var rarities: Array[EquipmentRarityDefinition] = []
 var stats: Array[EquipmentStatDefinition] = []
 var sets: Array[EquipmentSetDefinition] = []
 var uniques: Array[UniqueItemDefinition] = []
+var runes := RuneCatalog.new()
 
 
 func _init() -> void:
@@ -110,6 +111,32 @@ func get_accent_color(item: EquipmentItem) -> Color:
 		return get_unique(item.unique_id).accent_color
 	var definition := get_set(item.set_id)
 	return definition.accent_color if definition != null else get_rarity(item.rarity).color
+
+
+func get_socket_count(item: EquipmentItem) -> int:
+	return get_rarity(item.rarity).rune_sockets
+
+
+func get_active_runes(item: EquipmentItem) -> Array[RuneDefinition]:
+	var active: Array[RuneDefinition] = []
+	var kinds: Array[StringName] = []
+	for id in item.runes.slice(0, get_socket_count(item)):
+		var rune := runes.get_definition(id)
+		if rune != null and rune.stat not in kinds:
+			kinds.append(rune.stat)
+			active.append(rune)
+	return active
+
+
+func get_values(item: EquipmentItem) -> Dictionary[StringName, float]:
+	var values := item.stats.duplicate()
+	for rune in get_active_runes(item):
+		values[rune.stat] = values.get(rune.stat, 0.0) + rune.value
+	return values
+
+
+func describe_rune(rune: RuneDefinition) -> String:
+	return get_stat(rune.stat).describe(rune.value)
 
 
 func rate(values: Dictionary[StringName, float]) -> float:

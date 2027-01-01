@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://scripts/ui/menu_frame.gd" id="frame"]
 [ext_resource type="Script" path="res://scripts/ui/fading_scroll.gd" id="scroll"]
 [ext_resource type="Script" path="res://scripts/ui/material_stock.gd" id="stock"]
+[ext_resource type="Script" path="res://scripts/ui/choice_row.gd" id="choices"]
+[ext_resource type="PackedScene" path="res://scenes/smithy/rune_workshop.tscn" id="workshop"]
 
 [node name="Smithy" type="Control"]
 process_mode = 3
@@ -67,7 +69,14 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Zurück"
 
+[node name="Tabs" type="HBoxContainer" parent="Margin/Root"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+script = ExtResource("choices")
+
 [node name="Columns" type="HBoxContainer" parent="Margin/Root"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 18
@@ -87,11 +96,13 @@ text = "Herstellen"
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 8
+script = ExtResource("choices")
 
 [node name="Sets" type="HBoxContainer" parent="Margin/Root/Columns/Crafting"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 8
+script = ExtResource("choices")
 
 [node name="RecipeScroll" type="ScrollContainer" parent="Margin/Root/Columns/Crafting"]
 layout_mode = 2
@@ -127,6 +138,11 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
+
+[node name="RuneWorkshop" parent="Margin/Root" instance=ExtResource("workshop")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
 
 [node name="MessageLabel" type="Label" parent="Margin/Root"]
 unique_name_in_owner = true

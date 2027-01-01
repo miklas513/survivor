@@ -233,7 +233,9 @@ Test: `tests/test_quests.tscn`.
 - [x] Sechs Materialien: Holz, Stein, Erz, Leder, Kräuter, Kristall (P1)
 - [x] Stadt: Sägewerk, Steinbruch, Mine, Lagerhaus und Schmiede, produziert auch offline, ohne Reset oder Verlust (P1)
 - [x] Balance von Tal, Stadt und Schmied mit simulierten Runs eingestellt (P1)
-- [ ] Runen, die Ausrüstung einen Bonus geben; Stein und Gold als Preis, weil beides spät übrig bleibt (P2)
+- [x] Runen: beim Schmied aus Stein, Gold und Kristall herstellen, in Ausrüstung einsetzen und jederzeit kostenlos wieder herausnehmen (P2)
+- [x] „Verteidigung der Stadt“: 8 Wellen gegen das Stadttor, mit Pausen, Mini-Boss, Endboss und sechs Bauplätzen für dauerhafte Türme (P2)
+- [ ] Balance der Verteidigung nach echtem Spielen anpassen (P2)
 
 ## Später (nach 0.1)
 

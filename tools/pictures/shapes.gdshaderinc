@@ -215,3 +215,9 @@ Look get_bone(vec3 p, float edge) {
 	vec3 color = mix(vec3(0.20, 0.13, 0.07), vec3(0.72, 0.62, 0.45), smoothstep(0.30, 0.58, stain));
 	return matte(color + edge * 0.10, 0.5);
 }
+
+float stroke(vec2 p, vec2 a, vec2 b) {
+	vec2 pa = p - a;
+	vec2 ba = b - a;
+	return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0));
+}
