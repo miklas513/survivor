@@ -10,5 +10,5 @@ start_time = 235.0
 rest_seconds = 20.0
 spawn_interval = 0.95
 max_alive = 90
-difficulty = 1.5
+difficulty = 1.35
 wave_kind = &"miniboss"

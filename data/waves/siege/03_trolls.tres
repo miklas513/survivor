@@ -10,5 +10,5 @@ start_time = 125.0
 rest_seconds = 20.0
 spawn_interval = 1.0
 max_alive = 90
-difficulty = 1.1
+difficulty = 1.0
 wave_kind = &"normal"

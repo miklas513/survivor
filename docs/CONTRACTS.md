@@ -1288,8 +1288,11 @@ gameplay events without its own start call, and applies saved audio settings thr
 
 ### Balance of the city defence (simulated on 2027-01-01)
 
-BALANCE
-
+- A simple bot (mage, no dash skill, random cards) played the final values, ten runs per case on normal. Without upgrades and turrets it won 0
+  of 10 and died or lost the gate after about 4 minutes; with six turrets of level 2 it won 8. With a few upgrades and common gear and three
+  turrets of level 2 it won 4, with medium gear 3 without turrets and 9 with three turrets of level 2, with strong gear 9 without turrets.
+- On hard, medium gear and six turrets of level 3 won 4 of 4. On nightmare, strong gear and six turrets of level 5 won 4 of 4. A victory takes 7 to 8 minutes.
+- Real players usually fight better than the bot. Turning `difficulty` and `spawn_interval` of `data/waves/siege/` changes the strength most.
 ## City: `scripts/city/city.gd`, `data/city/`
 
 - **Buildings are data:** `CityBuildingDefinition` (price, `produced` material with `hourly_amount_per_level`, `storage_hours_per_level`,

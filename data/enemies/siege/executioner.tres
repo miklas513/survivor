@@ -6,9 +6,9 @@
 script = ExtResource("1_enemy")
 id = &"executioner"
 display_name = "Der Scharfrichter"
-max_health = 2000.0
-move_speed = 5.5
-contact_damage = 32.0
+max_health = 1300.0
+move_speed = 5.2
+contact_damage = 22.0
 contact_interval = 1
 xp_value = 32
 is_elite = true

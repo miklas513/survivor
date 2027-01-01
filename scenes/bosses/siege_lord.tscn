@@ -32,7 +32,7 @@ shape = SubResource("CapsuleShape3D_boss")
 [node name="Body" type="MeshInstance3D" parent="."]
 scale = Vector3(1.18, 1.18, 1.18)
 mesh = ExtResource("5_model")
-instance_shader_parameters/tint = Color(1.5, 0.62, 0.5, 1)
+instance_shader_parameters/tint = Color(1.12, 0.72, 0.62, 1)
 script = ExtResource("3_body")
 stride_radians_per_meter = 1.7
 

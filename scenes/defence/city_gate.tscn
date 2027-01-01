@@ -9,7 +9,7 @@
 
 [node name="CityGate" type="Node3D"]
 script = ExtResource("script")
-max_health = 4500.0
+max_health = 5000.0
 half_width = 3.6
 alarm_icon = ExtResource("icon")
 

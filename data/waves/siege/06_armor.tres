@@ -10,5 +10,5 @@ start_time = 290.0
 rest_seconds = 20.0
 spawn_interval = 0.8
 max_alive = 90
-difficulty = 1.75
+difficulty = 1.55
 wave_kind = &"elite"
