@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RuneDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/runes/rune_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/runes/rune_life.webp" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"life_2"
+display_name = "Rune des Lebens II"
+icon = ExtResource("2")
+stat = &"max_health"
+value = 3.0
+tier = 2
+gold = 500
+materials = Dictionary[StringName, int]({
+&"stone": 180,
+&"crystal": 8
+})
+sort_order = 23

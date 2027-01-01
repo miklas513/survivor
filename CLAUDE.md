@@ -47,6 +47,7 @@ scripts/          one folder per domain, mirroring scenes/
 data/characters/  CharacterDefinition resources (.tres)
 data/quests/      QuestDefinition resources (.tres)
 data/upgrades/    UpgradeDefinition resources (.tres) — data-driven upgrades
+data/runes/       RuneDefinition resources (.tres), one per kind and tier
 data/haven/       PermanentUpgradeDefinition resources (.tres)
 data/town/        TownPlaceDefinition resources (.tres), one per building of the start scene
 assets/           meshes, materials, effects, audio

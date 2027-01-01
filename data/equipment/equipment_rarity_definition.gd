@@ -9,5 +9,6 @@ class_name EquipmentRarityDefinition
 @export var glow: float = 0.0
 @export var stat_count: int = 1
 @export var value_mult: float = 1.0
+@export var rune_sockets: int = 0
 @export var sell_price: int = 0
 @export var drop_weights: Array[float] = []

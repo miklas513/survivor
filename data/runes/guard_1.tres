@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RuneDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/runes/rune_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/runes/rune_guard.webp" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"guard_1"
+display_name = "Rune des Schutzes I"
+icon = ExtResource("2")
+stat = &"armor"
+value = 0.004
+tier = 1
+gold = 150
+materials = Dictionary[StringName, int]({
+&"stone": 60
+})
+sort_order = 14

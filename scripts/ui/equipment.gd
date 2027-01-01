@@ -307,6 +307,8 @@ func _create_item_row(item: EquipmentItem) -> HBoxContainer:
 			catalog.describe_stats(item), 14, CardBuilder.DESCRIPTION_COLOR
 		)
 	)
+	if not catalog.get_active_runes(item).is_empty():
+		info.add_child(RuneTags.new(catalog.get_active_runes(item), catalog))
 	if item.is_unique():
 		UniqueCard.add_details(info, catalog.get_unique(item.unique_id))
 	var row := CardBuilder.create_row(14)
