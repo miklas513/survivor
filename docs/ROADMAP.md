@@ -235,6 +235,7 @@ Test: `tests/test_quests.tscn`.
 - [x] Balance von Tal, Stadt und Schmied mit simulierten Runs eingestellt (P1)
 - [x] Runen: beim Schmied aus Stein, Gold und Kristall herstellen, in Ausrüstung einsetzen und jederzeit kostenlos wieder herausnehmen (P2)
 - [x] „Verteidigung der Stadt“: 8 Wellen gegen das Stadttor, mit Pausen, Mini-Boss, Endboss und sechs Bauplätzen für dauerhafte Türme (P2)
+- [x] Armee: Kaserne in der Stadt (Stufe 1 bis 10) stellt 2 bis 8 Schwertkämpfer und Bogenschützen, die das Stadttor mit verteidigen und nach jeder Welle wieder aufstehen (P2)
 - [ ] Balance der Verteidigung nach echtem Spielen anpassen (P2)
 - [x] Markt: Material tauschen und täglich wechselnde Ausrüstung, Runen und Materialbündel für Gold kaufen (P2)
 

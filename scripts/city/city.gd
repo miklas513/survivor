@@ -63,6 +63,21 @@ func get_smithy_discount() -> float:
 	return _sum_up(&"smithy_discount_per_level")
 
 
+func get_soldier_count() -> int:
+	var count := 0
+	for building in buildings:
+		count += building.get_soldier_count(get_level(building))
+	return count
+
+
+func get_soldier_level() -> int:
+	var level := 0
+	for building in buildings:
+		if building.has_soldiers():
+			level = maxi(level, get_level(building))
+	return level
+
+
 func get_storage(building: CityBuildingDefinition) -> int:
 	return floori(get_hourly_amount(building) * get_storage_hours())
 

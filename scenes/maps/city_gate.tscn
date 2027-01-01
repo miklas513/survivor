@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://scenes/game/dead_tree.tscn" id="dead_tree"]
 [ext_resource type="PackedScene" path="res://scenes/defence/city_gate.tscn" id="city_gate"]
 [ext_resource type="PackedScene" path="res://scenes/defence/turret_site.tscn" id="turret_site"]
+[ext_resource type="Script" path="res://scripts/army/garrison.gd" id="garrison"]
 [ext_resource type="ArrayMesh" path="res://assets/models/rampart.res" id="rampart"]
 [ext_resource type="ArrayMesh" path="res://assets/models/town_house.res" id="house"]
 [ext_resource type="Material" path="res://assets/materials/castle_stone.tres" id="stone"]
@@ -471,3 +472,6 @@ position = Vector3(-4.5, 0, -6.2)
 
 [node name="Place8" type="Marker3D" parent="Muster" groups=["muster_places"]]
 position = Vector3(4.5, 0, -6.2)
+
+[node name="Garrison" type="Node3D" parent="."]
+script = ExtResource("garrison")

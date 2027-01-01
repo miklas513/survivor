@@ -26,7 +26,7 @@ static func around(walker: CharacterBody3D, direction: Vector3) -> Vector3:
 	var collision := _find_blocking_collision(walker, direction)
 	if collision == null:
 		return direction
-	return _along_wall(direction, collision.get_normal())
+	return along_wall(direction, collision.get_normal())
 
 
 static func _find_blocking_collision(
@@ -65,7 +65,7 @@ static func _around_long_wall(walker: Node3D, collision: KinematicCollision3D) -
 	return along if along.dot(to_nearest_end + to_other_side) > 0.0 else -along
 
 
-static func _along_wall(direction: Vector3, normal: Vector3) -> Vector3:
+static func along_wall(direction: Vector3, normal: Vector3) -> Vector3:
 	var flat_normal := _flat(normal)
 	var along := direction.slide(flat_normal)
 	if along.length() < HEAD_ON_LENGTH:
