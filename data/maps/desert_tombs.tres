@@ -19,3 +19,11 @@ victory_text = "Der Pharao ist besiegt."
 victory_achievement = "Pharao besiegt"
 unlock_quest = &"swamp_boss"
 unlock_text = "Besiege die Hydra."
+material_weights = Dictionary[StringName, float]({
+&"wood": 5.0,
+&"stone": 45.0,
+&"ore": 18.0,
+&"leather": 12.0,
+&"herbs": 8.0,
+&"crystal": 12.0
+})

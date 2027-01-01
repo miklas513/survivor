@@ -8,7 +8,7 @@ const ICON_WIDTH := 32
 const RUNE_TAB := 1
 const TAB_BUTTON_SIZE := Vector2(170.0, 48.0)
 const GEAR_HINT := (
-	"Material sammelst du im Tal der Rohstoffe und in der Stadt. "
+	"Material findest du auf allen Karten und in deiner Stadt. "
 	+ "Jede Stufe macht alle Werte 10 % stärker."
 )
 const PERCENT := 100.0

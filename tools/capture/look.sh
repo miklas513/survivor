@@ -73,7 +73,7 @@ case $task in
 	draft) bake draft "$@" ;;
 	dress) dress "$@" ;;
 	sheets) bake_sheets "$@" ;;
-	stone) "$GODOT_BINARY" --headless --path . -s res://tools/build_stonework.gd -- "$@" 2>&1 | grep -E "built|ERROR: [^0-9]|SCRIPT" -A2 ;;
+	stone) "$GODOT_BINARY" --headless --path . -s res://tools/build_stonework.gd 2>&1 | grep -E "built|ERROR: [^0-9]|SCRIPT" -A2 ;;
 	import) import ;;
 	run)
 		folder=$1

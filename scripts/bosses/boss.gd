@@ -27,7 +27,6 @@ const ATTACKS: Array[StringName] = [
 const MIN_DIRECTION_LENGTH_SQUARED := 0.0001
 const CONTACT_RANGE := 2.0
 const CHARGE_HIT_RANGE := 1.8
-const SIEGE_RANGE := 1.2
 const CHASE_TURN_SPEED := 5.0
 const TELEGRAPH_TURN_SPEED := 4.0
 const RECOVERY_DURATION := 0.55
@@ -113,18 +112,16 @@ var _attack_cycle: int = 0
 var _attack_cooldown: float = 2.0
 var _contact_cooldown: float = 0.0
 var _charge_direction: Vector3 = Vector3.ZERO
-var _charge_victims: Array[Node3D] = []
+var _charge_hit: bool = false
 var _strike_positions: Array[Vector3] = []
 var _shard_directions: Array[Vector3] = []
 var _player: Node3D = null
-var _target: Node3D = null
 var _flash_time: float = 0.0
 var _burn := DamageOverTime.new()
 var _poison := DamageOverTime.new()
 var _chill := Chill.new(SLOW_PER_CHILL, false)
 var _weak_spot := WeakSpot.new()
 var _steering := ObstacleSteering.new()
-var _choice := TargetChoice.new()
 
 @onready var _body: CreatureBody = $Body
 @onready var _telegraphs: Node3D = $Telegraphs
@@ -134,7 +131,6 @@ func _ready() -> void:
 	_telegraphs.top_level = true
 	health = max_health
 	_player = get_tree().get_first_node_in_group("player") as Node3D
-	_target = _player
 
 	health_changed.emit(health, max_health)
 
@@ -192,7 +188,6 @@ func _physics_process(delta: float) -> void:
 		if _player == null:
 			return
 
-	_target = _choice.choose(self, _player, delta)
 	match _state:
 		State.CHASE:
 			_update_chase(delta)
@@ -209,7 +204,7 @@ func _update_chase(delta: float) -> void:
 		_begin_attack(ATTACK_RAGE)
 		return
 
-	_move_towards_target(delta)
+	_move_towards_player(delta)
 	if not auto_attack:
 		return
 
@@ -218,34 +213,17 @@ func _update_chase(delta: float) -> void:
 		_begin_next_attack()
 
 
-func _move_towards_target(delta: float) -> void:
-	var to_target := _get_target_offset()
-	if _is_close_enough(to_target.length()):
+func _move_towards_player(delta: float) -> void:
+	var to_player := _horizontal_offset(_player.global_position)
+	if to_player.length_squared() <= MIN_DIRECTION_LENGTH_SQUARED:
 		velocity = Vector3.ZERO
-		_turn_towards(to_target, CHASE_TURN_SPEED * delta)
-		_try_contact()
 		return
 
-	velocity = _steering.steer(self, to_target.normalized(), delta) * get_walk_speed()
+	velocity = _steering.steer(self, to_player.normalized(), delta) * get_walk_speed()
 	move_and_slide()
 	_body.walk(get_walk_speed() * delta)
-	_turn_towards(to_target, CHASE_TURN_SPEED * delta)
+	_turn_towards(to_player, CHASE_TURN_SPEED * delta)
 	_try_contact()
-
-
-func _is_close_enough(distance: float) -> bool:
-	if distance * distance <= MIN_DIRECTION_LENGTH_SQUARED:
-		return true
-	return _target is DefenceTarget and distance <= SIEGE_RANGE
-
-
-func _get_target_offset() -> Vector3:
-	return TargetChoice.get_offset(self, _target)
-
-
-func _get_aim() -> Vector3:
-	var place := TargetChoice.get_place(self, _target)
-	return Vector3(place.x, 0.0, place.z)
 
 
 func get_walk_speed() -> float:
@@ -253,16 +231,15 @@ func get_walk_speed() -> float:
 
 
 func _turn_towards(direction: Vector3, weight: float) -> void:
-	if direction.length_squared() <= MIN_DIRECTION_LENGTH_SQUARED:
-		return
 	var target_yaw := atan2(direction.x, direction.z)
 	rotation.y = lerp_angle(rotation.y, target_yaw, clampf(weight, 0.0, 1.0))
 
 
 func _update_telegraph(delta: float) -> void:
 	velocity = Vector3.ZERO
-	if _attack_kind != ATTACK_CHARGE:
-		_turn_towards(_get_target_offset(), TELEGRAPH_TURN_SPEED * delta)
+	var to_player := _horizontal_offset(_player.global_position)
+	if to_player.length_squared() > MIN_DIRECTION_LENGTH_SQUARED and _attack_kind != ATTACK_CHARGE:
+		_turn_towards(to_player, TELEGRAPH_TURN_SPEED * delta)
 
 	_state_timer -= delta
 	if _state_timer <= 0.0:
@@ -276,18 +253,13 @@ func _update_charge(delta: float) -> void:
 	Breakable.smash_touched_by(self)
 	_body.walk(charge_speed * delta)
 
-	_hit_in_passing()
+	if not _charge_hit and _distance_to_player() <= CHARGE_HIT_RANGE:
+		_charge_hit = true
+		_damage_player(charge_damage)
 
 	if _state_timer <= 0.0:
 		velocity = Vector3.ZERO
 		_begin_recovery()
-
-
-func _hit_in_passing() -> void:
-	for victim in _get_victims():
-		if victim not in _charge_victims and _distance_to(victim) <= CHARGE_HIT_RANGE:
-			_charge_victims.append(victim)
-			_damage(victim, charge_damage)
 
 
 func _begin_recovery() -> void:
@@ -305,27 +277,15 @@ func _update_recovery(delta: float) -> void:
 
 
 func _try_contact() -> void:
-	if _contact_cooldown > 0.0 or _get_target_offset().length() > CONTACT_RANGE:
+	if _contact_cooldown > 0.0 or _distance_to_player() > CONTACT_RANGE:
 		return
 	_contact_cooldown = contact_interval
-	_damage(_target, contact_damage)
+	_damage_player(contact_damage)
 
 
-func _damage(victim: Node3D, amount: float) -> void:
-	if is_instance_valid(victim) and victim.has_method("take_damage"):
-		victim.call("take_damage", amount)
-
-
-func _get_victims() -> Array[Node3D]:
-	var victims: Array[Node3D] = [_player]
-	victims.append_array(TargetChoice.get_living_targets(get_tree()))
-	return victims
-
-
-func _damage_where(is_hit: Callable, amount: float) -> void:
-	for victim in _get_victims():
-		if is_hit.call(TargetChoice.get_offset(self, victim)):
-			_damage(victim, amount)
+func _damage_player(amount: float) -> void:
+	if is_instance_valid(_player) and _player.has_method("take_damage"):
+		_player.call("take_damage", amount)
 
 
 func _current_attack_interval() -> float:
@@ -411,12 +371,12 @@ func _execute_attack() -> void:
 func _begin_charge() -> void:
 	_state = State.CHARGE
 	_state_timer = charge_duration
-	_charge_victims.clear()
+	_charge_hit = false
 
 
 func _telegraph_spikes() -> void:
 	_strike_positions.clear()
-	var center := _get_aim()
+	var center := Vector3(_player.global_position.x, 0.0, _player.global_position.z)
 	_strike_positions.append(center)
 	for i in range(1, spike_count):
 		_strike_positions.append(center + _ring_offset(i, spike_count) * SPIKE_RING_RADIUS)
@@ -425,7 +385,7 @@ func _telegraph_spikes() -> void:
 
 func _telegraph_rain() -> void:
 	_strike_positions.clear()
-	var center := _get_aim()
+	var center := Vector3(_player.global_position.x, 0.0, _player.global_position.z)
 	_strike_positions.append(center)
 	for i in range(1, rain_count):
 		var distance := rain_spread * sqrt(randf())
@@ -441,15 +401,11 @@ func _mark_strike_positions() -> void:
 func _execute_spikes() -> void:
 	for strike_position in _strike_positions:
 		_telegraphs.add_spike(strike_position)
-	_damage_where(_is_on_spikes, spike_damage)
+		var offset := _player.global_position - strike_position
+		offset.y = 0.0
+		if offset.length() <= spike_radius:
+			_damage_player(spike_damage)
 	_strike_positions.clear()
-
-
-func _is_on_spikes(offset: Vector3) -> bool:
-	return _strike_positions.any(
-		func(strike_position: Vector3) -> bool:
-			return offset.distance_to(_horizontal_offset(strike_position)) <= spike_radius
-	)
 
 
 func _execute_nova() -> void:
@@ -457,7 +413,8 @@ func _execute_nova() -> void:
 		for i in NOVA_SPIKES_PER_RING:
 			var offset := _ring_offset(i, NOVA_SPIKES_PER_RING) * nova_radius * ring
 			_telegraphs.add_spike(global_position + offset)
-	_damage_where(func(offset: Vector3) -> bool: return offset.length() <= nova_radius, nova_damage)
+	if _distance_to_player() <= nova_radius:
+		_damage_player(nova_damage)
 
 
 func _telegraph_shards() -> void:
@@ -472,26 +429,24 @@ func _telegraph_shards() -> void:
 
 
 func _execute_shards() -> void:
+	var to_player := _horizontal_offset(_player.global_position)
+	var player_is_hit := false
 	for direction in _shard_directions:
 		for step in floori(shard_length / SHARD_SPACING):
 			_telegraphs.add_spike(global_position + direction * SHARD_SPACING * (step + 1))
-	_damage_where(_is_on_shards, shard_damage)
-
-
-func _is_on_shards(offset: Vector3) -> bool:
-	for direction in _shard_directions:
-		var along := offset.dot(direction)
-		var beside := (offset - direction * along).length()
+		var along := to_player.dot(direction)
+		var beside := (to_player - direction * along).length()
 		if along > 0.0 and along <= shard_length and beside <= SHARD_HALF_WIDTH:
-			return true
-	return false
+			player_is_hit = true
+	if player_is_hit:
+		_damage_player(shard_damage)
 
 
 func _telegraph_charge() -> void:
-	var to_target := _get_target_offset()
-	if to_target.length_squared() < MIN_DIRECTION_LENGTH_SQUARED:
-		to_target = Vector3.FORWARD
-	_charge_direction = to_target.normalized()
+	var to_player := _horizontal_offset(_player.global_position)
+	if to_player.length_squared() < MIN_DIRECTION_LENGTH_SQUARED:
+		to_player = Vector3.FORWARD
+	_charge_direction = to_player.normalized()
 	rotation.y = atan2(_charge_direction.x, _charge_direction.z)
 	var charge_path := _charge_direction * charge_speed * charge_duration
 	_telegraphs.add_line(global_position, charge_path, CHARGE_MARKER_COLOR, _state_timer)
@@ -581,8 +536,8 @@ func _suffer_damage_over_time(delta: float) -> void:
 		_lose_health(damage)
 
 
-func _distance_to(victim: Node3D) -> float:
-	return TargetChoice.get_offset(self, victim).length()
+func _distance_to_player() -> float:
+	return _horizontal_offset(_player.global_position).length()
 
 
 func _horizontal_offset(target: Vector3) -> Vector3:

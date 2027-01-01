@@ -40,7 +40,7 @@ func load_game() -> bool:
 		push_warning("SaveManager: %s and its backup are damaged" % save_path)
 		return false
 
-	var raw := _fields_of(config)
+	var raw := DefenceRefund.pay_back(_fields_of(config))
 	data = _sanitize(raw)
 	data.merge(_unknown_fields(raw))
 	save_loaded.emit()
@@ -270,13 +270,12 @@ func complete_run(stats: Dictionary) -> int:
 	var run := _run_from_stats(stats)
 	var data_before_run := data.duplicate(true)
 
-	var is_expedition := bool(stats.get("expedition", false))
-	if not is_expedition and _is_better_run(run, get_best_run()):
+	if _is_better_run(run, get_best_run()):
 		data["best_run"] = run
 	data["gold"] = get_gold() + int(run["gold"])
 	data["total_kills"] = get_total_kills() + int(run["kills"])
 	data["highest_level"] = maxi(get_highest_level(), int(run["level"]))
-	if run["victory"] and not is_expedition:
+	if run["victory"]:
 		data["boss_victories"] = get_boss_victories() + 1
 	var map_id := String(stats.get("map", &""))
 	if run["victory"] and not map_id.is_empty():
@@ -311,8 +310,6 @@ func _default_data() -> Dictionary:
 		"market": {},
 		"city_levels": {},
 		"city_collections": {},
-		"turrets": {},
-		"army": {},
 		"permanent_upgrades": {},
 		"unlocked_characters": [DEFAULT_CHARACTER],
 		"selected_character": DEFAULT_CHARACTER,
@@ -386,8 +383,6 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 		"market": _dictionary_from(raw, "market"),
 		"city_levels": _positive_counts(_dictionary_from(raw, "city_levels")),
 		"city_collections": _positive_counts(_dictionary_from(raw, "city_collections")),
-		"turrets": SavedTurrets.sanitize(_dictionary_from(raw, "turrets")),
-		"army": _positive_counts(_dictionary_from(raw, "army")),
 		"permanent_upgrades": _positive_counts(_dictionary_from(raw, "permanent_upgrades")),
 		"unlocked_characters": characters,
 		"selected_character": selected_character,

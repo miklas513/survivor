@@ -17,3 +17,11 @@ miniboss_id = &"skeleton_warlord"
 boss_id = &"forest_king"
 victory_text = "Der Waldkönig ist gefallen."
 victory_achievement = "Waldkönig besiegt"
+material_weights = Dictionary[StringName, float]({
+&"wood": 42.0,
+&"stone": 24.0,
+&"ore": 12.0,
+&"leather": 10.0,
+&"herbs": 9.0,
+&"crystal": 3.0
+})

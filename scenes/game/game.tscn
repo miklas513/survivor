@@ -21,6 +21,7 @@
 [ext_resource type="Script" path="res://scripts/quests/cursed_crystal_spawner.gd" id="13_quest_spawner"]
 [ext_resource type="Script" path="res://scripts/managers/straggler_return.gd" id="16_stragglers"]
 [ext_resource type="Script" path="res://scripts/gathering/material_pouch.gd" id="22_pouch"]
+[ext_resource type="Script" path="res://scripts/gathering/material_loot.gd" id="23_loot"]
 
 [node name="Game" type="Node3D" groups=["game"]]
 script = ExtResource("11_game")
@@ -61,6 +62,9 @@ script = ExtResource("19_loot")
 
 [node name="MaterialPouch" type="Node" parent="."]
 script = ExtResource("22_pouch")
+
+[node name="MaterialLoot" type="Node" parent="."]
+script = ExtResource("23_loot")
 
 [node name="UpgradeSystem" type="Node" parent="."]
 script = ExtResource("8_upgrades")

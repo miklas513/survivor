@@ -19,3 +19,11 @@ victory_text = "Der Vampirgraf ist besiegt."
 victory_achievement = "Vampirgraf besiegt"
 unlock_quest = &"inferno_boss"
 unlock_text = "Besiege den Höllenfürsten."
+material_weights = Dictionary[StringName, float]({
+&"wood": 25.0,
+&"stone": 30.0,
+&"ore": 18.0,
+&"leather": 10.0,
+&"herbs": 5.0,
+&"crystal": 12.0
+})

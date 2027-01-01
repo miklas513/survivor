@@ -14,6 +14,13 @@ func _init() -> void:
 	)
 
 
+func get_definition(id: StringName) -> CraftingMaterialDefinition:
+	for definition in definitions:
+		if definition.id == id:
+			return definition
+	return null
+
+
 func describe(amounts: Dictionary[StringName, int]) -> String:
 	var parts := PackedStringArray()
 	for definition in definitions:

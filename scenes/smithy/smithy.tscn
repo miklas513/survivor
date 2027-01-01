@@ -148,6 +148,6 @@ layout_mode = 2
 unique_name_in_owner = true
 theme_type_variation = &"HintLabel"
 layout_mode = 2
-text = "Material sammelst du im Tal der Rohstoffe und in der Stadt. Jede Stufe macht alle Werte 10 % stärker."
+text = "Material findest du auf allen Karten und in deiner Stadt. Jede Stufe macht alle Werte 10 % stärker."
 horizontal_alignment = 1
 autowrap_mode = 3

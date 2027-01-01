@@ -30,7 +30,6 @@ const GOLD_PER_MINUTE: int = 5
 const ENDLESS_HEALTH_GROWTH := 1.25
 const ENDLESS_DAMAGE_GROWTH := 0.1
 const DEFAULT_BONUSES := {&"gold_mult": 1.0, &"xp_mult": 1.0, &"rerolls": 0.0, &"start_levels": 0.0}
-const HERO_FELL := "Du bist gefallen"
 
 var map: MapDefinition = load("res://data/maps/cursed_forest.tres")
 var difficulty: DifficultyDefinition = load("res://data/difficulties/normal.tres")
@@ -43,7 +42,6 @@ var kills: int = 0
 var gold: int = 0
 var run_active: bool = false
 var victory: bool = false
-var defeat_title: String = HERO_FELL
 var achievements: Array[String] = []
 
 var pending_level_ups: int = 0
@@ -69,8 +67,6 @@ func _process(delta: float) -> void:
 	if _elapsed_emit_accumulator >= ELAPSED_SIGNAL_INTERVAL:
 		_elapsed_emit_accumulator = 0.0
 		elapsed_changed.emit(elapsed)
-	if map.is_expedition() and elapsed >= map.expedition_seconds:
-		end_run(true)
 
 
 func start_run() -> void:
@@ -81,7 +77,6 @@ func start_run() -> void:
 	kills = 0
 	gold = 0
 	victory = false
-	defeat_title = HERO_FELL
 	achievements.clear()
 	_bonus_gold = 0
 	_paid_gold = 0
@@ -137,7 +132,7 @@ func end_run(won: bool = false) -> void:
 
 
 func start_endless() -> void:
-	if not victory or run_active or not map.has_endless():
+	if not victory or run_active:
 		push_error("RunManager: endless mode needs a won run")
 		return
 	endless = true
@@ -171,7 +166,6 @@ func get_run_stats() -> Dictionary:
 		"gold": gold - _paid_gold,
 		"victory": victory,
 		"endless": endless,
-		"expedition": map.is_expedition(),
 		"map": map.id,
 		"difficulty_rank": difficulty.rank,
 		"achievements": achievements.duplicate(),
@@ -180,10 +174,6 @@ func get_run_stats() -> Dictionary:
 
 func time_left() -> float:
 	return maxf(0.0, RUN_DURATION - elapsed)
-
-
-func get_expedition_time_left() -> float:
-	return maxf(0.0, map.expedition_seconds - elapsed)
 
 
 func add_xp(amount: float) -> void:

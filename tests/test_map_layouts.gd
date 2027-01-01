@@ -9,7 +9,6 @@ const HAZARD_DISTANCE_AT_START := 6.0
 const PLACEMENT_SAMPLES := 60
 const EXPECTED_IDENTITY := {
 	&"cursed_forest": ["thicket", "fallen_log"],
-	&"resource_valley": ["timber", "stone_block", "ore_rock", "herb_patch", "crystal_vein"],
 	&"forgotten_mine": ["mine_wall", "explosive_barrel"],
 	&"frozen_lands": ["ice_lake", "ice_pillar"],
 	&"inferno": ["lava_river", "stone_bridge"],
@@ -17,7 +16,6 @@ const EXPECTED_IDENTITY := {
 	&"desert_tombs": ["ruin_wall", "spike_trap"],
 	&"haunted_castle": ["castle_wall", "cracked_wall"],
 	&"shadow_realm": ["rift_violet", "rift_cyan"],
-	&"city_gate": ["boulder", "fallen_log"],
 }
 const DANGERS: Array[String] = ["toxic_pool", "spike_trap", "lava_river", "explosive_barrel"]
 

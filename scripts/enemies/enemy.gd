@@ -12,7 +12,6 @@ const MIN_CONTACT_INTERVAL := 0.1
 const MAX_DAMAGE_REDUCTION := 0.9
 const MIN_DIRECTION_LENGTH_SQUARED := 0.0001
 const CONTACT_RANGE := 1.1
-const SIEGE_RANGE := 0.9
 const TURN_SPEED := 8.0
 const SEPARATION_INTERVAL := 0.2
 const SEPARATION_DISTANCE := 0.9
@@ -51,7 +50,6 @@ var _poison := DamageOverTime.new()
 var _chill: Chill = null
 var _weak_spot := WeakSpot.new()
 var _steering := ObstacleSteering.new()
-var _choice := TargetChoice.new()
 
 @onready var _body: CreatureBody = $Body
 @onready var _health_bar: Node3D = $HealthBar
@@ -149,14 +147,11 @@ func _physics_process(delta: float) -> void:
 		if _player == null:
 			return
 
-	var target := _choice.choose(self, _player, delta)
-	var to_target := TargetChoice.get_offset(self, target)
+	var to_player := _player.global_position - global_position
+	to_player.y = 0.0
 	_update_separation(delta)
-	if target is DefenceTarget and to_target.length() <= SIEGE_RANGE:
-		_stand_facing(to_target, delta)
-	else:
-		_move_along(_steering_towards(to_target), delta)
-	_try_contact(target, to_target.length())
+	_move_along(_steering_towards(to_player), delta)
+	_try_contact(to_player.length())
 
 
 func _update_separation(delta: float) -> void:
@@ -166,10 +161,10 @@ func _update_separation(delta: float) -> void:
 		_separation = _compute_separation()
 
 
-func _steering_towards(to_target: Vector3) -> Vector3:
+func _steering_towards(to_player: Vector3) -> Vector3:
 	var direction := Vector3.ZERO
-	if to_target.length_squared() > MIN_DIRECTION_LENGTH_SQUARED:
-		direction = to_target.normalized()
+	if to_player.length_squared() > MIN_DIRECTION_LENGTH_SQUARED:
+		direction = to_player.normalized()
 
 	var steering := direction + _separation * SEPARATION_STRENGTH
 	if steering.length_squared() > MIN_DIRECTION_LENGTH_SQUARED:
@@ -181,18 +176,8 @@ func _move_along(steering: Vector3, delta: float) -> void:
 	velocity = _steering.steer(self, steering, delta) * get_walk_speed()
 	move_and_slide()
 	_body.walk(get_walk_speed() * delta)
-	_turn_towards(steering, delta)
-
-
-func _stand_facing(direction: Vector3, delta: float) -> void:
-	velocity = Vector3.ZERO
-	_body.stand_still(delta)
-	_turn_towards(direction, delta)
-
-
-func _turn_towards(direction: Vector3, delta: float) -> void:
-	if direction.length_squared() > MIN_DIRECTION_LENGTH_SQUARED:
-		var target_yaw := atan2(direction.x, direction.z)
+	if steering.length_squared() > MIN_DIRECTION_LENGTH_SQUARED:
+		var target_yaw := atan2(steering.x, steering.z)
 		rotation.y = lerp_angle(rotation.y, target_yaw, clampf(delta * TURN_SPEED, 0.0, 1.0))
 
 
@@ -206,11 +191,11 @@ func _hero_pace() -> float:
 	return HeroPace.get_run_growth(_player)
 
 
-func _try_contact(target: Node3D, distance_before_move: float) -> void:
+func _try_contact(distance_before_move: float) -> void:
 	if distance_before_move >= CONTACT_RANGE or _contact_cooldown > 0.0:
 		return
-	if target.has_method("take_damage"):
-		target.call("take_damage", contact_damage)
+	if _player.has_method("take_damage"):
+		_player.call("take_damage", contact_damage)
 		_contact_cooldown = contact_interval
 
 
@@ -298,10 +283,8 @@ func _drop(scene: PackedScene, offset: Vector3) -> Node3D:
 
 
 func _drop_material() -> void:
-	if definition == null or definition.dropped_material == null:
-		return
-	if randf() < definition.material_drop_chance:
-		MaterialPickup.drop(self, definition.dropped_material, 1)
+	var is_elite := definition != null and definition.is_elite
+	get_tree().call_group(MaterialLoot.GROUP, "drop_from", self, is_elite)
 
 
 func _spawn_crystal() -> void:

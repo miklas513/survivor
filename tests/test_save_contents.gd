@@ -27,6 +27,7 @@ func _ready() -> void:
 	_check_wrong_types_only_reset_their_own_field()
 	_check_wrong_version_loads()
 	_check_wrong_equipment_loads()
+	_check_old_defence_is_paid_back()
 	_check_purchases_are_saved_once()
 	_delete_files()
 	SaveManager.save_path = SaveManager.DEFAULT_SAVE_PATH
@@ -51,6 +52,28 @@ func _check_newer_save_keeps_its_fields() -> void:
 		"a newer save keeps unknown fields"
 	)
 	_check(saved.get_value(META, "gold") == KEPT_GOLD + 2, "a newer save takes new gold")
+
+
+func _check_old_defence_is_paid_back() -> void:
+	var turret := {"kind": "arrow_tower", "level": 3}
+	_store(
+		{
+			"gold": 10,
+			"materials": {"wood": 1},
+			"turrets": {"gate_left": turret, "broken": 5},
+			"army": {"archer": 2},
+			"city_levels": {"barracks": 4, "sawmill": 2},
+		}
+	)
+	SaveManager.load_game()
+	SaveManager.save_game()
+	SaveManager.load_game()
+	_check(SaveManager.get_gold() == 10 + 6 * 40 + 10 * 150, "gold of the defence comes back once")
+	_check(SavedMaterials.get_amount(&"wood") == 1 + 6 * 15 + 10 * 24, "wood comes back once")
+	_check(SavedMaterials.get_amount(&"leather") == 5, "leather comes back once")
+	_check(SavedCity.get_level(&"sawmill") == 2, "other buildings stay")
+	_check(SavedCity.get_level(&"barracks") == 0, "the barracks are gone")
+	_check(not SaveManager.data.has("turrets"), "the turrets are gone")
 
 
 func _check_reset_starts_with_the_current_version() -> void:
