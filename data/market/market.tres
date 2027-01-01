@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="MarketDefinition" format=3]
+
+[ext_resource type="Script" path="res://data/market/market_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+gear_offers = 2
+rune_offers = 2
+bundle_offers = 2
+rarity_weights = Dictionary[StringName, float]({
+&"common": 30.0,
+&"rare": 42.0,
+&"epic": 23.0,
+&"legendary": 5.0
+})
+rarity_prices = Dictionary[StringName, int]({
+&"common": 120,
+&"rare": 450,
+&"epic": 1500,
+&"legendary": 4500
+})
+tier_weights = Dictionary[int, float]({
+1: 50.0,
+2: 35.0,
+3: 15.0
+})
+tier_prices = Dictionary[int, int]({
+1: 450,
+2: 1500,
+3: 4500
+})
+exchange_loss = 2

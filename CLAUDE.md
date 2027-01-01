@@ -40,6 +40,7 @@ scenes/enemies/   enemy scenes
 scenes/weapons/   projectile / weapon scenes
 scenes/heroes/    character select / unlock screen
 scenes/haven/     permanent upgrade screen
+scenes/market/    material exchange and daily offers
 scenes/quests/    quest screen + cursed crystal scene
 scenes/settings/  audio settings screen
 scenes/ui/        HUD, level-up screen, joystick
@@ -48,6 +49,7 @@ data/characters/  CharacterDefinition resources (.tres)
 data/quests/      QuestDefinition resources (.tres)
 data/upgrades/    UpgradeDefinition resources (.tres) — data-driven upgrades
 data/runes/       RuneDefinition resources (.tres), one per kind and tier
+data/market/      MarketDefinition and MaterialBundleDefinition resources (.tres): daily offers and prices
 data/haven/       PermanentUpgradeDefinition resources (.tres)
 data/town/        TownPlaceDefinition resources (.tres), one per building of the start scene
 assets/           meshes, materials, effects, audio
