@@ -210,9 +210,7 @@ func _check_screen() -> void:
 	_expect(SavedCity.get_level(&"sawmill") == 1, "the button builds")
 	_expect(screen.get_node("%GoldLabel").text == "Gold: %d" % gold, "the gold is updated")
 	screen.free()
-	SavedCity.stage_collection(
-		&"sawmill", int(Time.get_unix_time_from_system()) - 2 * HOUR - 60
-	)
+	SavedCity.stage_collection(&"sawmill", int(Time.get_unix_time_from_system()) - 2 * HOUR - 60)
 	screen = CITY_SCENE.instantiate()
 	add_child(screen)
 	collect = screen.get_node("%CollectButton") as Button
