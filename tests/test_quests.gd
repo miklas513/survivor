@@ -98,7 +98,7 @@ func _verify_start() -> void:
 		active != null and active.id == QuestManager.MAIN_SKELETONS, "skeleton stage becomes active"
 	)
 	_check(
-		QuestManager.get_tracker_text().contains("Skelette 0/100"),
+		QuestManager.get_tracker_text().contains("Kellenbots 0/100"),
 		"tracker shows skeleton progress"
 	)
 
@@ -120,7 +120,7 @@ func _verify_hud_tracker() -> void:
 
 	var quest_label := _hud.get_node_or_null("QuestLabel") as Label
 	_check(
-		quest_label != null and quest_label.text.contains("Skelette 0/100"),
+		quest_label != null and quest_label.text.contains("Kellenbots 0/100"),
 		"HUD shows the active quest"
 	)
 
@@ -231,7 +231,7 @@ func _verify_quest_ui() -> void:
 
 	var boss_progress := _quest_ui.call("get_progress_label", QuestManager.MAIN_BOSS) as Label
 	_check(
-		boss_progress != null and boss_progress.text.contains("Vergessene Mine"),
+		boss_progress != null and boss_progress.text.contains("Bohrinsel"),
 		"boss card announces the mine"
 	)
 	var skeleton_status := _quest_ui.call("get_status_label", QuestManager.MAIN_SKELETONS) as Label

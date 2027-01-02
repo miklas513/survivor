@@ -1,0 +1,2 @@
+function plank(g,x,y,l,a){g.save();g.translate(x,y);g.rotate(a);S(g,`M0,0 L${l*.5},-4 L${l},2 L${l-10},12 L${l+6},20 L${l-4},30 L${l*.4},28 L4,31 L10,18 Z`,'#b59a80','#775f74',{lw:4,sh:[-3,-8],ang:0});line(g,`M20,12 C${l*.3},8 ${l*.6},17 ${l-24},12`,2);g.fillStyle=INK;g.beginPath();g.arc(16,8,2.4,0,7);g.arc(l-20,22,2.4,0,7);g.fill();g.restore()}
+function tuft(g,x,y,s=1,c='#4f8f8c'){for(let i=0;i<6;i++){const a=rr(-.75,.75),l=rr(16,34)*s;line(g,`M${x+i*5*s-14*s},${y+rr(-2,2)} q${a*6*s},${-l*.6} ${a*22*s},${-l}`,5*s,{c:R()<.3?'#c6e6cf':c})}}

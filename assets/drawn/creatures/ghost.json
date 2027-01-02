@@ -1,0 +1,1 @@
+{"kind":"creature","id":"ghost","frames":8,"clips":{"walk":[0,8]},"shadow":[0.9,0.45],"faces":"right","layers":{"body":{"texture":"creatures/ghost","cols":4,"rows":2,"rect":[-1.0024509803921569,0.09232026143790861,1.9444444444444444,2.2222222222222223]}}}

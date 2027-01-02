@@ -64,7 +64,7 @@ smoke = PackedVector3Array(1378, 311, 0.5)
 [resource]
 script = ExtResource("script")
 id = &"mine"
-display_name = "Mine"
+display_name = "Bohrturm"
 description = "Fördert Erz, auch wenn du nicht spielst."
 sort_order = 3
 needed_castle_level = 3

@@ -38,12 +38,12 @@ func _check_tabs() -> void:
 	var tabs := screen.get_node("%HeroTabs")
 	_expect(tabs.get_child_count() == 2, "only unlocked heroes have a tab")
 	_expect(tabs.get_node("knight").button_pressed, "the selected hero is shown first")
-	_expect(tabs.get_node("mage").text == "Magier\n2/6", "tabs count the worn items")
-	_expect(screen.get_node("%Totals").text == "Ritter gesamt: keine Boni", "no gear, no bonus")
-	_expect(_has_text(screen, "Trägt gerade: Magier"), "worn items show their wearer")
+	_expect(tabs.get_node("mage").text == "Mondmagier\n2/6", "tabs count the worn items")
+	_expect(screen.get_node("%Totals").text == "Ankerritter gesamt: keine Boni", "no gear, no bonus")
+	_expect(_has_text(screen, "Trägt gerade: Mondmagier"), "worn items show their wearer")
 	tabs.get_node("mage").pressed.emit()
-	_expect(screen.get_node("%Totals").text.begins_with("Magier gesamt: +"), "totals follow")
-	_expect(not _has_text(screen, "Trägt gerade: Magier"), "own items need no marker")
+	_expect(screen.get_node("%Totals").text.begins_with("Mondmagier gesamt: +"), "totals follow")
+	_expect(not _has_text(screen, "Trägt gerade: Mondmagier"), "own items need no marker")
 	screen.free()
 
 
@@ -55,7 +55,7 @@ func _check_taking_over() -> void:
 	var inventory := EquipmentInventory.new()
 	_expect(inventory.get_worn(KNIGHT).size() == 1, "the knight takes the item")
 	_expect(inventory.get_worn(MAGE).size() == 1, "the mage loses it")
-	_expect(screen.get_node("%HeroTabs/mage").text == "Magier\n1/6", "the tabs are updated")
+	_expect(screen.get_node("%HeroTabs/mage").text == "Mondmagier\n1/6", "the tabs are updated")
 	screen.free()
 
 

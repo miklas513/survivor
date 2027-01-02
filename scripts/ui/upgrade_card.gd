@@ -6,7 +6,7 @@ const CATEGORY_RIBBONS := {"Weapon": &"WeaponRibbon", "Passive": &"PassiveRibbon
 const CATEGORY_COLORS := {"Weapon": Color(0.95, 0.5, 0.22), "Passive": Color(0.33, 0.78, 0.7)}
 const REWARD_LABEL := "BONUS"
 const REWARD_RIBBON := &"WeaponRibbon"
-const DEFAULT_COLOR := Color(0.62, 0.49, 0.22)
+const DEFAULT_COLOR := Color(0.94, 0.71, 0.29)
 const LEATHER_TINT := 0.3
 const FRAME_TINT := 0.45
 const GLOW_STRENGTH := 0.55
@@ -14,7 +14,7 @@ const STUD: Texture2D = preload("res://assets/menu/knob.webp")
 const STUD_SIZE := Vector2(20.0, 20.0)
 const REACHED_STUD := Color(0.82, 0.76, 0.7)
 const NEW_STUD := Color(1.7, 1.55, 1.25)
-const EMPTY_STUD := Color(0.2, 0.2, 0.23)
+const EMPTY_STUD := Color(0.34, 0.37, 0.58)
 
 var accent_color: Color = DEFAULT_COLOR
 

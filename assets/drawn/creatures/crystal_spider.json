@@ -1,0 +1,1 @@
+{"kind":"creature","id":"crystal_spider","frames":8,"clips":{"walk":[0,8]},"shadow":[1.5,0.7],"faces":"right","layers":{"body":{"texture":"creatures/crystal_spider","cols":3,"rows":3,"rect":[-1.122362869198312,-0.14838255977496495,2.3333333333333335,1.7222222222222223]}}}

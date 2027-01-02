@@ -7,10 +7,10 @@
 [resource]
 script = ExtResource("1")
 id = &"hell_treads"
-display_name = "Glutstiefel"
+display_name = "Kesselstiefel"
 flavour = "Jeder Schritt ein kleiner Weltuntergang."
 boss_id = &"hell_lord"
-boss_name = "Höllenfürst"
+boss_name = "Ofenfürst"
 slot = &"boots"
 icon = ExtResource("2")
 accent_color = Color(1, 0.42, 0.15, 1)

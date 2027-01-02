@@ -1,0 +1,1 @@
+{"kind":"creature","id":"shadow_bat","frames":8,"clips":{"walk":[0,8]},"shadow":[0.9,0.45],"faces":"right","layers":{"body":{"texture":"creatures/shadow_bat","cols":3,"rows":3,"rect":[-1.0831772784019975,0.3545568039950062,2.1666666666666665,1.5555555555555556]}}}

@@ -1,0 +1,1 @@
+{"kind":"creature","id":"pet_fairy","frames":8,"clips":{"walk":[0,8]},"shadow":[0.6,0.32],"faces":"right","layers":{"body":{"texture":"creatures/pet_fairy","cols":3,"rows":3,"rect":[-0.7120772946859905,0.6797101449275365,1.3777777777777778,1.1555555555555554]}}}

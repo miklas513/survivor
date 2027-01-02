@@ -52,8 +52,8 @@ smoke = PackedVector3Array(854, 86, 0.5, 711, 393, 0.5, 813, 419, 0.5, 982, 422,
 [resource]
 script = ExtResource("script")
 id = &"castle"
-display_name = "Burg"
-description = "Das Herz deiner Stadt. Schaltet Gebäude frei und treibt alle Betriebe an."
+display_name = "Flaggschiff"
+description = "Das Herz deines Hafens. Schaltet Gebäude frei und treibt alle Betriebe an."
 sort_order = 0
 start_level = 1
 price = SubResource("price")

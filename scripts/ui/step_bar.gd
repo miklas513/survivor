@@ -1,9 +1,9 @@
 extends Control
 class_name StepBar
 
-const SOCKET_COLOR := Color(0.03, 0.024, 0.02)
-const RIM_COLOR := Color(0.36, 0.29, 0.18)
-const EMPTY_COLOR := Color(0.13, 0.115, 0.1)
+const SOCKET_COLOR := Color(0.1, 0.12, 0.25)
+const RIM_COLOR := Color(0.66, 0.69, 0.79)
+const EMPTY_COLOR := Color(0.2, 0.23, 0.42)
 const SHINE := 0.35
 const SHADE := 0.4
 

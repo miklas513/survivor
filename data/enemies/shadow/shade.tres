@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"shade"
-display_name = "Schatten"
+display_name = "Tintenschatten"
 max_health = 30.0
 move_speed = 4.2
 contact_damage = 8.0

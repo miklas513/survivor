@@ -13,6 +13,10 @@ const TRIM_STEEL_SHARE := 0.35
 const TRIM_DARKENING := 0.32
 const GEM_DARKENING := 0.12
 const GEM_GLOW := 0.4
+const GILDING_SHARE := 0.5
+const DRAWN := &"drawn"
+const DRAWN_BRIGHTNESS := 0.8
+const DRAWN_ACCENT := 0.85
 
 var _catalog: EquipmentCatalog
 
@@ -22,6 +26,8 @@ func _init(catalog: EquipmentCatalog) -> void:
 
 
 func create_mesh(gear: Mesh, worn: Dictionary[StringName, EquipmentItem]) -> ArrayMesh:
+	if gear.has_meta(DRAWN):
+		return _create_drawn_mesh(gear, worn)
 	var merged := _create_empty_arrays()
 	for surface in gear.get_surface_count():
 		var item: EquipmentItem = worn.get(StringName(gear.surface_get_name(surface)))
@@ -36,6 +42,38 @@ func create_mesh(gear: Mesh, worn: Dictionary[StringName, EquipmentItem]) -> Arr
 	if worn.has(HELMET):
 		mesh.set_meta(COVERS_HEAD, true)
 	return mesh
+
+
+func _create_drawn_mesh(gear: Mesh, worn: Dictionary[StringName, EquipmentItem]) -> ArrayMesh:
+	var mesh := ArrayMesh.new()
+	for surface in gear.get_surface_count():
+		var item: EquipmentItem = worn.get(StringName(gear.surface_get_name(surface)))
+		if item == null:
+			continue
+		var arrays := gear.surface_get_arrays(surface)
+		_dye(arrays, item)
+		mesh.add_surface_from_arrays(
+			Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, gear.surface_get_format(surface) & CUSTOM_FORMAT
+		)
+		mesh.surface_set_material(mesh.get_surface_count() - 1, gear.surface_get_material(surface))
+	mesh.custom_aabb = (gear as ArrayMesh).custom_aabb
+	if worn.has(HELMET):
+		mesh.set_meta(COVERS_HEAD, true)
+	return mesh
+
+
+func _dye(arrays: Array, item: EquipmentItem) -> void:
+	var rarity := _catalog.get_rarity(item.rarity)
+	var accent := _catalog.get_accent_color(item).srgb_to_linear() * rarity.brightness * DRAWN_ACCENT
+	accent.a = rarity.brightness * DRAWN_BRIGHTNESS
+	var trim := rarity.color.srgb_to_linear()
+	var colors := PackedColorArray()
+	var trims := PackedByteArray()
+	for vertex: Vector3 in arrays[Mesh.ARRAY_VERTEX]:
+		colors.append(accent)
+		trims.append_array([trim.r8, trim.g8, trim.b8, 255])
+	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_CUSTOM0] = trims
 
 
 func _create_empty_arrays() -> Array:
@@ -75,5 +113,11 @@ func _paint(roles: PackedColorArray, item: EquipmentItem) -> PackedColorArray:
 		var is_gem := role.b
 		var color := plate.lerp(trim, is_trim).lerp(gem, is_gem) * role.r
 		color.a = 1.0 - maxf(is_gem * GEM_GLOW, is_trim * rarity.glow)
-		colors.append(color if role.a > 0.5 else Color.WHITE)
+		colors.append(color if role.a > 0.5 else _paint_own(role, rarity))
 	return colors
+
+
+func _paint_own(role: Color, rarity: EquipmentRarityDefinition) -> Color:
+	var gilding := role.g
+	var shine := lerpf(1.0, rarity.brightness, gilding * GILDING_SHARE)
+	return Color(shine, shine, shine, 1.0 - gilding * rarity.glow)

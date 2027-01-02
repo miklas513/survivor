@@ -11,10 +11,11 @@ const DISC_LIGHT_SHARE := 1.8
 const WARNING_MATERIAL: ShaderMaterial = preload("res://assets/materials/danger.tres")
 const SUMMON_MATERIAL: ShaderMaterial = preload("res://assets/materials/summon.tres")
 const AURA_MATERIAL: ShaderMaterial = preload("res://assets/materials/aura_rage.tres")
-const SPIKE_TURN := 2.4
 const SPIKE_LIFETIME := 0.35
+const SPIKE_RISE := 0.07
+const SPIKE_START_SCALE := 0.6
 
-@export var spike_mesh: Mesh = preload("res://assets/models/boss_spike.res")
+@export var spike_mesh: Mesh = preload("res://assets/drawn/props/boss_spike.res")
 
 
 func clear() -> void:
@@ -86,10 +87,11 @@ func add_spike(ground_position: Vector3) -> void:
 	spike.mesh = spike_mesh
 	add_child(spike)
 	spike.global_position = Vector3(ground_position.x, 0.0, ground_position.z)
-	spike.rotation.y = ground_position.x * SPIKE_TURN
+	spike.scale = Vector3.ONE * SPIKE_START_SCALE
 
 	var tween := spike.create_tween()
-	tween.tween_interval(SPIKE_LIFETIME)
+	tween.tween_property(spike, "scale", Vector3.ONE, SPIKE_RISE)
+	tween.tween_interval(SPIKE_LIFETIME - SPIKE_RISE)
 	tween.tween_callback(spike.queue_free)
 
 

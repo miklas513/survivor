@@ -3,30 +3,29 @@
 [ext_resource type="PackedScene" path="res://scenes/hazards/cracked_wall.tscn" id="cracked_wall"]
 [ext_resource type="PackedScene" path="res://scenes/game/castle_wall.tscn" id="castle_wall"]
 [ext_resource type="PackedScene" path="res://scenes/game/castle_column.tscn" id="castle_column"]
-[ext_resource type="Material" path="res://assets/materials/castle_floor.tres" id="ground"]
-[ext_resource type="Material" path="res://assets/materials/castle_stone.tres" id="scenery"]
+[ext_resource type="Material" path="res://assets/materials/drawn_ground_castle.tres" id="ground"]
 [ext_resource type="Script" path="res://scripts/game/ground_cover.gd" id="cover"]
 [ext_resource type="Script" path="res://scripts/game/endless_map.gd" id="map"]
 [ext_resource type="PackedScene" path="res://scenes/game/castle_remains.tscn" id="remains"]
-[ext_resource type="ArrayMesh" path="res://assets/models/castle_floor_1.res" id="floor_1"]
-[ext_resource type="ArrayMesh" path="res://assets/models/castle_floor_2.res" id="floor_2"]
-[ext_resource type="ArrayMesh" path="res://assets/models/castle_floor_3.res" id="floor_3"]
-[ext_resource type="ArrayMesh" path="res://assets/models/castle_floor_4.res" id="floor_4"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/covers/castle_1.res" id="floor_1"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/covers/castle_2.res" id="floor_2"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/covers/castle_3.res" id="floor_3"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/covers/castle_4.res" id="floor_4"]
 
 [sub_resource type="Environment" id="Environment_haunted_castle"]
 background_mode = 1
-background_color = Color(0.075, 0.08, 0.115, 1)
+background_color = Color(0.10, 0.10, 0.19, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.52, 0.58, 0.76, 1)
 ambient_light_energy = 0.62
-tonemap_mode = 2
+tonemap_mode = 0
 fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.135, 0.15, 0.20, 1)
-fog_density = 0.6
+fog_light_color = Color(0.40, 0.42, 0.62, 1)
+fog_density = 0.45
 fog_sky_affect = 0.0
-fog_depth_begin = 15.0
-fog_depth_end = 42.0
+fog_depth_begin = 20.0
+fog_depth_end = 46.0
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
 material = ExtResource("ground")
@@ -46,7 +45,7 @@ environment = SubResource("Environment_haunted_castle")
 rotation_degrees = Vector3(-52, 30, 0)
 light_color = Color(0.84, 0.88, 1, 1)
 light_energy = 1.85
-shadow_enabled = true
+shadow_enabled = false
 shadow_opacity = 0.9
 directional_shadow_mode = 0
 directional_shadow_max_distance = 42.0
@@ -65,7 +64,6 @@ shape = SubResource("BoxShape3D_ground")
 [node name="Props" type="Node3D" parent="."]
 script = ExtResource("cover")
 chunk_meshes = Array[Mesh]([ExtResource("floor_1"), ExtResource("floor_2"), ExtResource("floor_3"), ExtResource("floor_4")])
-material = ExtResource("scenery")
 accent = ExtResource("remains")
 accent_chance = 0.35
 

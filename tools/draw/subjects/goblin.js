@@ -1,0 +1,3 @@
+// Bürstling: small and quick, a scrubbing brush grows on his head
+const goTop=(stripe)=>g=>{const t=[[-62,-262],[-50,-306],[-34,-276],[-20,-328],[-4,-286],[14,-334],[26,-286],[46,-318],[52,-270],[70,-286]];S(g,'M-60,-214 L'+t.map(p=>p.join(',')).join(' L')+' L64,-216 Z','#e3c069','#a9785c',{lw:5.5,sh:[-10,-4]});for(const x of[-36,-8,20,44])line(g,`M${x},-226 L${x*1.08},-268`,3);S(g,'M-74,-206 C-40,-226 40,-230 76,-214 L74,-192 C36,-206 -36,-204 -72,-186 Z','#a78463','#67495a',{lw:5.5,sh:[-6,-7]})};
+creature('goblin',{w:590,h:460,foot:[320,410],faces:'left',upm:225,frames:8,seed:601,lw:1.9,shadow:[.85,.45],draw:(g,i)=>robot(g,{...botWalk(i,8,{k:1.7}),sx:.86},{cloth:'#d8c27a',cloths:'#9a7f68',stripe:'#e3c069',tool:'brush',claw:.58,big:1.3,top:goTop()})});

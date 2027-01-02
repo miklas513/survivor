@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_place")
 id = &"tavern"
-display_name = "Taverne"
+display_name = "Kajüte"
 purpose = "Helden"
 target_scene = "res://scenes/heroes/heroes.tscn"
 notice = &""

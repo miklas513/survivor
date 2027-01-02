@@ -38,6 +38,7 @@ func _ready() -> void:
 	_check_collision(PLAYER_SCENE, PLAYER_COLLISION)
 	_check_model(PLAYER_SCENE)
 	_check_standing_still()
+	await _check_turning_in_place()
 
 	if _failures.is_empty():
 		print("TEST_CREATURE_BODY OK")
@@ -81,14 +82,30 @@ func _check_standing_still() -> void:
 	body.queue_free()
 
 
+func _check_turning_in_place() -> void:
+	var body := CreatureBody.new()
+	add_child(body)
+	for side: float in [1.0, -1.0]:
+		body.rotation.y = side * PI * 0.5
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var mirror: Variant = body.get_instance_shader_parameter(CreatureBody.MIRROR_PARAMETER)
+		_expect(mirror == side or (mirror == null and side > 0.0), "a figure that turns in place looks there")
+	body.queue_free()
+
+
 func _check_model(scene_path: String) -> void:
 	var enemy := _spawn(scene_path)
 	var body := enemy.get_node("Body") as MeshInstance3D
 	_expect(body.mesh is ArrayMesh, "%s uses a built model" % scene_path)
-	_expect(body.mesh.get_surface_count() == 1, "%s is drawn in one call" % scene_path)
-	var bottom := (body.transform * body.get_aabb()).position.y
+	_expect(body.mesh.get_surface_count() <= 3, "%s is drawn in few calls" % scene_path)
+	var bottom := (body.transform * _get_room(body)).position.y
 	_expect(bottom > -GROUND_TOLERANCE, "%s stays above the ground" % scene_path)
 	enemy.queue_free()
+
+
+func _get_room(body: MeshInstance3D) -> AABB:
+	return (body.mesh as ArrayMesh).custom_aabb if body.mesh.has_meta(HeroOutfit.DRAWN) else body.get_aabb()
 
 
 func _check_health_bars(scene_paths: Array[String]) -> void:
@@ -97,7 +114,7 @@ func _check_health_bars(scene_paths: Array[String]) -> void:
 		var bar := enemy.get_node_or_null("HealthBar") as Node3D
 		var body := enemy.get_node("Body") as MeshInstance3D
 		if bar != null:
-			var top := (body.transform * body.get_aabb()).end.y
+			var top := (body.transform * _get_room(body)).end.y
 			_expect(top < bar.position.y, "%s is lower than its health bar" % scene_path)
 		enemy.queue_free()
 

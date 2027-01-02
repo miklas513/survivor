@@ -1,8 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/weapons/piercing_projectile.gd" id="1_script"]
-[ext_resource type="ArrayMesh" path="res://assets/models/dagger.res" id="2_model"]
-[ext_resource type="Material" path="res://assets/materials/projectile.tres" id="3_material"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/shots/dagger.res" id="2_model"]
 
 [sub_resource type="SphereShape3D" id="shape"]
 radius = 0.3
@@ -19,4 +18,3 @@ shape = SubResource("shape")
 
 [node name="Mesh" type="MeshInstance3D" parent="."]
 mesh = ExtResource("2_model")
-material_override = ExtResource("3_material")

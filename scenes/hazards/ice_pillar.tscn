@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://assets/models/ice_pillar.res" id="model"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/props/ice_pillar.res" id="model"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/shots/ice_chunk.res" id="chunk"]
 [ext_resource type="Script" path="res://scripts/hazards/breakable.gd" id="script"]
 
 [sub_resource type="CylinderShape3D" id="solid"]
@@ -19,6 +20,7 @@ reach = 0.8
 xp_value = 3
 health_orb_chance = 0.12
 rubble_color = Color(0.34, 0.46, 0.54, 1)
+rubble_mesh = ExtResource("chunk")
 
 [node name="Solid" type="StaticBody3D" parent="."]
 collision_mask = 0

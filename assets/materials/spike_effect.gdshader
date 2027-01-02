@@ -1,32 +1,32 @@
 shader_type spatial;
-render_mode unshaded, blend_mix, depth_draw_opaque, cull_disabled, shadows_disabled;
+render_mode unshaded, cull_disabled, shadows_disabled, alpha_to_coverage;
+
+#include "drawn.gdshaderinc"
+#include "brush_mask.gdshaderinc"
 
 uniform vec4 color : source_color = vec4(1.0, 0.5, 0.12, 0.9);
-uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
 uniform float age : hint_range(0.0, 1.0) = 0.0;
 uniform bool is_fire = true;
 
-varying vec3 spot;
+const float KINDS = 4.0;
+const float FLICKER = 9.0;
 
 void vertex() {
-	spot = VERTEX;
-	if (is_fire) {
-		VERTEX.xz += vec2(sin(TIME * 7.0 + VERTEX.x * 9.0), cos(TIME * 6.0 + VERTEX.z * 9.0)) * 0.10 * COLOR.r * COLOR.r;
-	}
+	vec3 root = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float size = length(MODEL_MATRIX[0].xyz);
+	float number = floor(COLOR.r * KINDS + 0.5);
+	float grown = smoothstep(0.0, 0.08, age) * smoothstep(1.0, 0.72, age);
+	vec2 offset = UV2 * size * vec2(mix(0.6, 1.0, grown), grown);
+	POSITION = place_upright(face_camera(root, offset, INV_VIEW_MATRIX), root, VIEW_MATRIX, PROJECTION_MATRIX, INV_VIEW_MATRIX);
+	float turn = is_fire ? floor(TIME * FLICKER) : 0.0;
+	UV = get_cell_uv(UV, int(mod(number + turn, KINDS)) + (is_fire ? 0 : int(KINDS)));
 }
 
 void fragment() {
-	float up = COLOR.r;
-	float facing = abs(dot(normalize(NORMAL), VIEW));
-	if (is_fire) {
-		float licks = texture(noise, vec2(spot.x * 1.4 + spot.z * 1.1, spot.y * 0.35 - TIME * 0.6)).r;
-		float heat = clamp(1.08 - up * 0.88 + (licks - 0.5) * 1.1 - age * 0.55, 0.0, 1.0);
-		ALBEDO = mix(mix(color.rgb * 0.16, color.rgb, smoothstep(0.10, 0.50, heat)), mix(color.rgb, vec3(1.0, 0.94, 0.72), 0.72), smoothstep(0.78, 1.0, heat) * 0.8);
-		ALPHA = color.a * smoothstep(0.06, 0.22, heat) * smoothstep(0.05, 0.4, facing);
-	} else {
-		float grain = texture(noise, vec2(spot.x * 2.6 + spot.z * 2.1, spot.y * 1.2)).r;
-		vec3 bark = mix(vec3(0.055, 0.040, 0.028), color.rgb * 0.20, smoothstep(0.35, 0.65, grain));
-		ALBEDO = mix(bark, mix(color.rgb, vec3(0.85, 0.80, 0.62), 0.6), smoothstep(0.55, 1.0, up)) * mix(0.55, 1.15, facing);
-		ALPHA = 1.0 - smoothstep(0.65, 1.0, age);
-	}
+	vec4 look = texture(picture, UV);
+	ALBEDO = get_painted(look.rgb, color.rgb);
+	ALPHA = look.a;
+	ALPHA_SCISSOR_THRESHOLD = EDGE;
+	ALPHA_ANTIALIASING_EDGE = 0.3;
+	ALPHA_TEXTURE_COORDINATE = UV * vec2(textureSize(picture, 0));
 }

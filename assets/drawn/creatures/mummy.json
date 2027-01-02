@@ -1,0 +1,1 @@
+{"kind":"creature","id":"mummy","frames":8,"clips":{"walk":[0,8]},"shadow":[1.15,0.6],"faces":"right","layers":{"body":{"texture":"creatures/mummy","cols":4,"rows":2,"rect":[-0.8607594936708861,-0.189873417721519,2.0555555555555554,2.388888888888889]}}}

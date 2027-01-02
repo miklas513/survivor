@@ -1,0 +1,1 @@
+{"kind":"creature","id":"fire_imp","frames":8,"clips":{"walk":[0,8]},"shadow":[0.95,0.45],"faces":"right","layers":{"body":{"texture":"creatures/fire_imp","cols":3,"rows":3,"rect":[-0.7485955056179774,-0.142634207240949,2,1.7777777777777777]}}}

@@ -64,7 +64,7 @@ smoke = PackedVector3Array(1408, 675, 0.5)
 [resource]
 script = ExtResource("script")
 id = &"quarry"
-display_name = "Steinbruch"
+display_name = "Steinkran"
 description = "Bricht Stein, auch wenn du nicht spielst."
 sort_order = 2
 price = SubResource("price")

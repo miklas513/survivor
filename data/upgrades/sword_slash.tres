@@ -8,6 +8,6 @@ script = ExtResource("1_upgrade")
 id = &"sword_slash"
 display_name = "Sword Slash"
 category = "Weapon"
-description = "Ein Schwerthieb trifft alle Gegner vor dir."
+description = "Ein Ankerhieb trifft alle Gegner vor dir."
 icon = ExtResource("2_icon")
 weapon_node_name = "SwordSlash"

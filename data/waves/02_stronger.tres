@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_wave")
 id = &"wave_stronger"
-display_name = "Stärkere Skelette"
+display_name = "Stärkere Kellenbots"
 start_time = 120.0
 spawn_interval = 0.73
 max_alive = 100

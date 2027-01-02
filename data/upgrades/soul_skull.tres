@@ -8,6 +8,6 @@ script = ExtResource("1_upgrade")
 id = &"soul_skull"
 display_name = "Soul Skull"
 category = "Weapon"
-description = "Geisterschädel springen von Gegner zu Gegner."
+description = "Geisterlichter springen von Gegner zu Gegner."
 icon = ExtResource("2_icon")
 weapon_node_name = "SoulSkull"

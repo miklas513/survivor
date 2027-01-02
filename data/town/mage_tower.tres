@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_place")
 id = &"mage_tower"
-display_name = "Magierturm"
+display_name = "Sternwarte"
 purpose = "Upgrades"
 target_scene = "res://scenes/haven/haven.tscn"
 notice = &""

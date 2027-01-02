@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/enemies/enemy.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/enemies/goblin.tres" id="2_definition"]
 [ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="3_body"]
-[ext_resource type="ArrayMesh" path="res://assets/models/goblin.res" id="5_model"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/creatures/goblin.res" id="5_model"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_goblin"]
 radius = 0.28
@@ -31,13 +31,12 @@ position = Vector3(0, 0.5, 0)
 shape = SubResource("CapsuleShape3D_goblin")
 
 [node name="Body" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 0, 0, 0)
 mesh = ExtResource("5_model")
 script = ExtResource("3_body")
 stride_radians_per_meter = 4.6
 
 [node name="HealthBar" type="Node3D" parent="."]
-position = Vector3(0, 1.45, 0)
+position = Vector3(0, 2.70, 0)
 
 [node name="Bar" type="MeshInstance3D" parent="HealthBar"]
 cast_shadow = 0

@@ -1,0 +1,1 @@
+{"kind":"shot","id":"health_bottle","frames":3,"fps":5,"turns":false,"spin":0,"glow":0,"layer":3,"scattered":false,"flock":false,"layers":{"body":{"texture":"shots/health_bottle","cols":2,"rows":2,"rect":[-0.45595238095238094,-0.5035714285714287,0.9523809523809523,1.0952380952380953]}}}

@@ -3,12 +3,13 @@ class_name Blast
 
 const STRONG_GROUP := &"boss"
 const HEIGHT := Vector3(0.0, 0.5, 0.0)
+const LOOK: ShaderMaterial = preload("res://assets/materials/danger_blast.tres")
 
 @export var radius: float = 3.0
 @export var enemy_damage_share: float = 0.6
 @export var strong_enemy_damage_share: float = 0.02
 @export var hero_damage: float = 0.0
-@export var color: Color = Color(1.0, 0.5, 0.15, 0.6)
+@export var color: Color = Color("#ff5a2e")
 @export var sound: StringName = &"boss_die"
 
 
@@ -24,6 +25,7 @@ func explode() -> void:
 func _show_blast() -> void:
 	if color.a > 0.0:
 		var effect := WeaponEffects.blast(global_position + HEIGHT, radius, color)
+		effect.look = LOOK
 		get_tree().root.add_child(effect)
 
 

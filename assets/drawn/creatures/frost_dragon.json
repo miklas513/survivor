@@ -1,0 +1,1 @@
+{"kind":"creature","id":"frost_dragon","frames":20,"clips":{"walk":[0,8],"blow":[8,4],"charge":[12,4],"cast":[16,4]},"shadow":[4.2,1.7],"faces":"right","layers":{"body":{"texture":"creatures/frost_dragon","cols":4,"rows":5,"rect":[-3.3861607142857144,-0.3660714285714288,7.25,6.125]}}}

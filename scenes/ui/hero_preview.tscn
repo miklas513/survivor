@@ -48,10 +48,10 @@ light_color = Color(1, 0.45, 0.16, 1)
 light_energy = 1.9
 
 [node name="Camera" type="Camera3D" parent="Viewport"]
-position = Vector3(0, 2.25, 5.2)
+position = Vector3(0, 2.4, 5.2)
 rotation_degrees = Vector3(-14, 0, 0)
 keep_aspect = 0
-fov = 22.0
+fov = 30.0
 
 [node name="Pedestal" type="MeshInstance3D" parent="Viewport"]
 position = Vector3(0, -0.07, 0)

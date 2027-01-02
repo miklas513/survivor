@@ -3,7 +3,7 @@ class_name TreasureChest
 
 signal opened
 
-const LID_OPEN_ANGLE := deg_to_rad(-110.0)
+const LID_PROGRESS := "instance_shader_parameters/progress"
 const OPENING_SECONDS := 0.5
 const REMAIN_SECONDS := 1.5
 const GUARDED_COLOR := Color(0.60, 0.58, 0.55)
@@ -93,12 +93,7 @@ func _open() -> void:
 	_circle.queue_free()
 	_guard_label.hide()
 	var tween := create_tween()
-	(
-		tween
-		. tween_property(_lid, "rotation:x", LID_OPEN_ANGLE, OPENING_SECONDS)
-		. set_trans(Tween.TRANS_BACK)
-		. set_ease(Tween.EASE_OUT)
-	)
+	tween.tween_property(_lid, LID_PROGRESS, 1.0, OPENING_SECONDS)
 	tween.tween_interval(REMAIN_SECONDS)
 	tween.tween_callback(queue_free)
 	opened.emit()

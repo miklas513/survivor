@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"shadow_bat"
-display_name = "Schattenfledermaus"
+display_name = "Flattersegel"
 max_health = 22.0
 move_speed = 5.25
 contact_damage = 7.0

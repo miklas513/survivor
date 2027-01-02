@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://assets/models/dead_tree.res" id="1_model"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/props/dead_tree.res" id="1_model"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_solid"]
 height = 3.0

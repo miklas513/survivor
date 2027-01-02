@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_place")
 id = &"city_gate"
-display_name = "Stadttor"
+display_name = "Landungssteg"
 purpose = "Spielen"
 target_scene = "res://scenes/map_select/map_select.tscn"
 notice = &""

@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_wave")
 id = &"swamp_elites"
-display_name = "Wandelnde Bäume"
+display_name = "Wandelnde Masten"
 start_time = 240.0
 spawn_interval = 0.64
 max_alive = 95

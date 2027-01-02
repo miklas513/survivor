@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_map")
 id = &"shadow_realm"
-display_name = "Schattenreich"
+display_name = "Sternenloch"
 description = "Tiefe Dunkelheit. Laternen spenden Licht, und Risse tragen dich fort."
 icon = ExtResource("2_icon")
 sort_order = 80
@@ -18,7 +18,7 @@ boss_id = &"shadow_lord"
 victory_text = "Der Schattenlord ist besiegt."
 victory_achievement = "Schattenlord besiegt"
 unlock_quest = &"castle_boss"
-unlock_text = "Besiege den Vampirgrafen."
+unlock_text = "Besiege den Geisterkapitän."
 material_weights = Dictionary[StringName, float]({
 &"wood": 10.0,
 &"stone": 18.0,

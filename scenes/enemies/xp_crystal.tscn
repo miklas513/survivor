@@ -1,8 +1,7 @@
 [gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/progression/xp_crystal.gd" id="1_script"]
-[ext_resource type="ArrayMesh" path="res://assets/models/xp_crystal.res" id="2_model"]
-[ext_resource type="Material" path="res://assets/materials/xp_crystal.tres" id="3_material"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/shots/xp_star.res" id="2_model"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_pickup"]
 radius = 0.45
@@ -17,4 +16,3 @@ shape = SubResource("SphereShape3D_pickup")
 
 [node name="Mesh" type="MeshInstance3D" parent="."]
 mesh = ExtResource("2_model")
-material_override = ExtResource("3_material")

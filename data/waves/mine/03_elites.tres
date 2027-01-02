@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_wave")
 id = &"mine_elites"
-display_name = "Kristallgolems"
+display_name = "Kristallbagger"
 start_time = 240.0
 spawn_interval = 0.66
 max_alive = 95

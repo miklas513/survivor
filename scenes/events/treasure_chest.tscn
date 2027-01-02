@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://scripts/events/treasure_chest.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/events/charge_circle.tscn" id="2_circle"]
 [ext_resource type="PackedScene" path="res://scenes/events/goal_beacon.tscn" id="3_beacon"]
-[ext_resource type="ArrayMesh" path="res://assets/models/treasure_chest.res" id="4_model"]
-[ext_resource type="ArrayMesh" path="res://assets/models/treasure_lid.res" id="5_lid"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/props/treasure_chest.res" id="4_model"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/shots/chest_lid.res" id="5_lid"]
 
 [node name="TreasureChest" type="Node3D" groups=["treasure_chests"]]
 script = ExtResource("1_script")
@@ -13,7 +13,7 @@ script = ExtResource("1_script")
 mesh = ExtResource("4_model")
 
 [node name="Lid" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.8, -0.5)
+instance_shader_parameters/progress = 0.0
 mesh = ExtResource("5_lid")
 
 [node name="ChargeCircle" parent="." instance=ExtResource("2_circle")]

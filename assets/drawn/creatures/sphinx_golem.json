@@ -1,0 +1,1 @@
+{"kind":"creature","id":"sphinx_golem","frames":8,"clips":{"walk":[0,8]},"shadow":[2.7,1.1],"faces":"right","layers":{"body":{"texture":"creatures/sphinx_golem","cols":3,"rows":3,"rect":[-1.9967043314500943,-0.16690207156308803,4.166666666666667,3.7777777777777777]}}}

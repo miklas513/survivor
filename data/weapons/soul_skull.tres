@@ -7,7 +7,7 @@
 script = ExtResource("1_weapon")
 id = &"soul_skull"
 display_name = "Soul Skull"
-description = "Geisterschädel springen von Gegner zu Gegner."
+description = "Geisterlichter springen von Gegner zu Gegner."
 base_damage = 9.5
 damage_bonus_per_level = 0.15
 base_interval = 1.15

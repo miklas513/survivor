@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_map")
 id = &"frozen_lands"
-display_name = "Eislande"
-description = "Wölfe, Yetis und Eisritter. Auf dem Eis bist du schnell, aber du rutschst."
+display_name = "Frosthafen"
+description = "Kufenhunde, Pelzlader und Eisbrecher. Auf dem Eis bist du schnell, aber du rutschst."
 icon = ExtResource("2_icon")
 sort_order = 30
 scene_path = "res://scenes/maps/frozen_lands.tscn"

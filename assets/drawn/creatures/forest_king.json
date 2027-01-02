@@ -1,0 +1,1 @@
+{"kind":"creature","id":"forest_king","frames":20,"clips":{"walk":[0,8],"blow":[8,4],"charge":[12,4],"cast":[16,4]},"shadow":[3,1.5],"faces":"right","layers":{"body":{"texture":"creatures/forest_king","cols":5,"rows":4,"rect":[-2.595238095238095,-0.32900432900432913,6.181818181818182,6.0606060606060606]}}}

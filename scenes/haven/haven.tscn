@@ -44,7 +44,7 @@ theme_override_constants/separation = 24
 [node name="Title" type="Label" parent="Margin/Root/Header"]
 theme_type_variation = &"TitleLabel"
 layout_mode = 2
-text = "Die Heimatbasis"
+text = "Der Heimathafen"
 
 [node name="Spacer" type="Control" parent="Margin/Root/Header"]
 layout_mode = 2

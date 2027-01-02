@@ -2,8 +2,11 @@
 
 [ext_resource type="Shader" path="res://assets/materials/charge_ring.gdshader" id="1_shader"]
 [ext_resource type="Texture2D" path="res://assets/materials/effect_noise.tres" id="2_noise"]
+[ext_resource type="Texture2D" path="res://assets/drawn/effects/rings.webp" id="3_picture"]
 
 [resource]
 shader = ExtResource("1_shader")
 shader_parameter/noise = ExtResource("2_noise")
+shader_parameter/marks = ExtResource("3_picture")
+shader_parameter/mark = 0
 shader_parameter/lift = 0.12

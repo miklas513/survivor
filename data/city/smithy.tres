@@ -63,8 +63,8 @@ smoke = PackedVector3Array(430, 307, 0.75, 517, 287, 0.75, 604, 293, 0.75, 464, 
 [resource]
 script = ExtResource("script")
 id = &"smithy"
-display_name = "Köhlerei"
-description = "Gute Holzkohle macht Herstellen und Verbessern beim Schmied billiger."
+display_name = "Kesselhaus"
+description = "Gute Holzkohle macht Herstellen und Verbessern beim Bordschmied billiger."
 sort_order = 5
 needed_castle_level = 4
 price = SubResource("price")

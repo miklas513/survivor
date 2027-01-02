@@ -1,0 +1,8 @@
+// thin crust; through its cracks the stars shine
+seed=6161;tile('shadow',1024,(g,n)=>{paintGround(g,n,'#6d659e',['#7770a8','#635b94','#686099','#726aa4']);pebbles(g,n,7,['#5a5289','#7f78b0'])});
+seed=929;tile('shadow_way',1024,(g,n)=>{paintGround(g,n,'#2b2766',['#352f78','#241f58','#4a3486','#2f2a6c'],{al:.34});spread(g,n,80,30,h=>{const r=rr(3,7);h.fillStyle=R()<.25?'#f3b9e2':'#efe6ff';h.beginPath();h.arc(0,0,r,0,7);h.fill()});spread(g,n,22,60,h=>{trace(h,sample(star4(0,0,rr(20,36),rr(0,.6))));h.fillStyle='#fff6df';h.fill()})});
+cover('shadow',{seed:1701,items:[
+ {w:160,h:90,foot:[80,72],count:7,group:2,versions:3,draw:(g,v)=>{for(const[x,y,r,k]of[[-22,0,24,v],[20,6,16,(v+1)%3]]){g.save();g.translate(x,y);g.scale(r/50,r/50);S(g,ROCKS[k],'#8a82b6','#544c84',{lw:0,sh:[-12,-16]});g.restore()}}},
+ {w:190,h:140,foot:[95,70],count:3,flat:true,versions:3,draw:(g,v)=>{g.rotate(v);const d='M-70,6 L-34,-10 L-10,4 L22,-16 L66,-4 L30,8 L10,28 L-8,16 L-36,14 Z';S(g,d,'#2b2766',null,{lw:0});g.fillStyle='#efe6ff';for(const[x,y,r]of[[-36,2,3],[4,8,4],[30,-5,2.6]]){g.beginPath();g.arc(x,y,r,0,7);g.fill()}}},
+ {w:120,h:120,foot:[60,104],count:3,group:2,versions:3,draw:(g,v)=>{const s=[1,.8,1.15][v];for(const[x,l,t]of[[-14,34,-.5],[0,58*s,0],[14,40,.45]])line(g,`M${x*.3},0 q${t*14},${-l*.6} ${t*46},${-l}`,7,{c:'#4a4284'});g.fillStyle='#c9bdf4';g.beginPath();g.ellipse(0,-58*s,6,7,0,0,7);g.fill();g.fillStyle='#e9a6d6';g.beginPath();g.arc(-17,-36,5,0,7);g.fill()}},
+ {w:230,h:120,foot:[115,60],count:1,flat:true,versions:2,draw:(g,v)=>{g.rotate(v?.5:-.2);S(g,'M-90,-12 L40,-16 L92,-4 L78,8 L90,18 L-30,16 L-84,20 L-76,4 Z','#8f83a8','#5f5688',{lw:0,ang:0});line(g,'M-74,2 C-20,-6 30,4 74,2',3,{c:'#5f5688'})}}]});

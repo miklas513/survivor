@@ -187,7 +187,7 @@ func _objective_progress_text(definition: QuestDefinition) -> String:
 	var target := definition.target
 	match definition.objective:
 		OBJECTIVE_ENTER_FOREST:
-			return "Betritt den Verfluchten Wald"
+			return "Betritt den Wrackwald"
 		OBJECTIVE_KILL_ENEMY:
 			var label := "Gegner" if definition.target_name.is_empty() else definition.target_name
 			return "%s: %d / %d" % [label, current, target]
@@ -229,9 +229,9 @@ func get_tracker_text() -> String:
 	var current := get_progress(active.id)
 	match active.objective:
 		OBJECTIVE_ENTER_FOREST:
-			return "Hauptquest: Betritt den Verfluchten Wald"
+			return "Hauptquest: Betritt den Wrackwald"
 		OBJECTIVE_KILL_ENEMY:
-			return "Hauptquest: Skelette %d/%d" % [current, active.target]
+			return "Hauptquest: Kellenbots %d/%d" % [current, active.target]
 		OBJECTIVE_COLLECT_CRYSTAL:
 			return "Hauptquest: Verfluchte Kristalle %d/%d" % [current, active.target]
 		OBJECTIVE_DEFEAT_BOSS:

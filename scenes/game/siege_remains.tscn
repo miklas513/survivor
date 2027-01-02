@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://assets/models/siege_remains.res" id="1_model"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/flats/siege_remains.res" id="1_model"]
 
 [node name="SiegeRemains" type="Node3D"]
 
@@ -8,4 +8,5 @@
 position = Vector3(4.4, 0, 4.8)
 rotation_degrees = Vector3(0, -24, 0)
 cast_shadow = 0
+sorting_offset = -50.0
 mesh = ExtResource("1_model")

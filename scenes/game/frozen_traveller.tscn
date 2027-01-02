@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://assets/models/frozen_traveller.res" id="1_model"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/props/frozen_traveller.res" id="1_model"]
 
 [node name="FrozenTraveller" type="Node3D"]
 

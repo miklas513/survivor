@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"jackal"
-display_name = "Schakal"
+display_name = "Sandschakal"
 max_health = 48.0
 move_speed = 4.7
 contact_damage = 11.0

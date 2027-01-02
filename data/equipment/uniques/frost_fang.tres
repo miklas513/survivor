@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("1")
 id = &"frost_fang"
-display_name = "Frostzahn"
+display_name = "Eiszahn"
 flavour = "Er ist nie geschmolzen. Nicht einmal im Feuer."
 boss_id = &"frost_dragon"
 boss_name = "Frostdrache"

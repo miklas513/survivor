@@ -6,13 +6,12 @@
 [ext_resource type="PackedScene" path="res://scenes/game/oak.tscn" id="14_oak"]
 [ext_resource type="PackedScene" path="res://scenes/game/dead_tree.tscn" id="14_dead"]
 [ext_resource type="PackedScene" path="res://scenes/game/boulder.tscn" id="14_boulder"]
-[ext_resource type="Material" path="res://assets/materials/forest_floor.tres" id="17_ground"]
-[ext_resource type="Material" path="res://assets/materials/forest_plants.tres" id="18_scenery"]
+[ext_resource type="Material" path="res://assets/materials/drawn_ground_forest.tres" id="17_ground"]
 [ext_resource type="Script" path="res://scripts/game/ground_cover.gd" id="19_cover"]
-[ext_resource type="ArrayMesh" path="res://assets/models/ground_cover_1.res" id="cover_1"]
-[ext_resource type="ArrayMesh" path="res://assets/models/ground_cover_2.res" id="cover_2"]
-[ext_resource type="ArrayMesh" path="res://assets/models/ground_cover_3.res" id="cover_3"]
-[ext_resource type="ArrayMesh" path="res://assets/models/ground_cover_4.res" id="cover_4"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/covers/forest_1.res" id="cover_1"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/covers/forest_2.res" id="cover_2"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/covers/forest_3.res" id="cover_3"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/covers/forest_4.res" id="cover_4"]
 [ext_resource type="Script" path="res://scripts/game/endless_map.gd" id="15_map"]
 [ext_resource type="PackedScene" path="res://scenes/game/light_shafts.tscn" id="light_shafts"]
 
@@ -22,14 +21,14 @@ background_color = Color(0.07, 0.095, 0.12, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.50, 0.60, 0.80, 1)
 ambient_light_energy = 0.62
-tonemap_mode = 2
+tonemap_mode = 0
 fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.15, 0.20, 0.235, 1)
-fog_density = 0.6
+fog_light_color = Color(0.38, 0.55, 0.62, 1)
+fog_density = 0.45
 fog_sky_affect = 0.0
-fog_depth_begin = 15.0
-fog_depth_end = 42.0
+fog_depth_begin = 20.0
+fog_depth_end = 46.0
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
 material = ExtResource("17_ground")
@@ -49,7 +48,7 @@ environment = SubResource("Environment_game")
 rotation_degrees = Vector3(-55, -35, 0)
 light_color = Color(0.78, 0.87, 1, 1)
 light_energy = 1.85
-shadow_enabled = true
+shadow_enabled = false
 shadow_opacity = 0.9
 directional_shadow_mode = 0
 directional_shadow_max_distance = 42.0
@@ -68,7 +67,6 @@ shape = SubResource("BoxShape3D_ground")
 [node name="Props" type="Node3D" parent="."]
 script = ExtResource("19_cover")
 chunk_meshes = Array[Mesh]([ExtResource("cover_1"), ExtResource("cover_2"), ExtResource("cover_3"), ExtResource("cover_4")])
-material = ExtResource("18_scenery")
 accent = ExtResource("light_shafts")
 
 [node name="FallenLog01" parent="Props" instance=ExtResource("fallen_log")]

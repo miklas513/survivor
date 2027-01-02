@@ -2,20 +2,20 @@
 
 [ext_resource type="Script" path="res://data/characters/character_definition.gd" id="1_character"]
 [ext_resource type="Texture2D" path="res://assets/icons/mage.webp" id="2_icon"]
-[ext_resource type="ArrayMesh" path="res://assets/models/mage.res" id="3_model"]
-[ext_resource type="ArrayMesh" path="res://assets/models/gear/mage.res" id="gear"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/creatures/mage.res" id="3_model"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/creatures/mage_gear.res" id="gear"]
 
 [resource]
 script = ExtResource("1_character")
 id = &"mage"
-display_name = "Magier"
-title = "Arkanist"
-description = "Ein vielseitiger Zauberwirker mit roher magischer Kraft."
+display_name = "Mondmagier"
+title = "Steuermann ohne Schiff"
+description = "Er sucht sein verlorenes Schiff und wirft mit Mondsplittern."
 icon = ExtResource("2_icon")
 model = ExtResource("3_model")
 gear = ExtResource("gear")
 start_weapon = &"magic_bolt"
-start_weapon_name = "Magischer Blitz"
+start_weapon_name = "Mondsplitter"
 damage_mult = 1.2
 health_mult = 0.9
 unlock_kind = &"default"

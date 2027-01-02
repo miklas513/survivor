@@ -24,7 +24,7 @@ const TEXT_HALF_SIZE := Vector2(20.0, 9.0)
 const TEXT_WIDTH := 80.0
 const FONT_SIZE := 17
 const OUTLINE_SIZE := 7
-const BACK_COLOR := Color(0.03, 0.018, 0.01, 0.92)
+const BACK_COLOR := Color(0.07, 0.08, 0.17, 0.92)
 const TEXT_COLOR := Color(1.0, 0.97, 0.88)
 
 @export var badge: Texture2D

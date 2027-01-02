@@ -1,0 +1,1 @@
+{"kind":"creature","id":"zombie","frames":8,"clips":{"walk":[0,8]},"shadow":[1.5,0.75],"faces":"left","layers":{"body":{"texture":"creatures/zombie","cols":3,"rows":3,"rect":[-1.9055555555555554,-0.16666666666666666,4.111111111111111,2.8333333333333335]}}}

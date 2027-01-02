@@ -1,0 +1,1 @@
+{"kind":"creature","id":"pharaoh","frames":20,"clips":{"walk":[0,8],"blow":[8,4],"charge":[12,4],"cast":[16,4]},"shadow":[3,1.3],"faces":"right","layers":{"body":{"texture":"creatures/pharaoh","cols":4,"rows":5,"rect":[-2.4583333333333335,-0.3472222222222222,5.833333333333333,5.388888888888889]}}}

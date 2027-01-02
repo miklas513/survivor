@@ -1,23 +1,14 @@
 [gd_resource type="ShaderMaterial" format=3]
 
 [ext_resource type="Shader" path="res://assets/materials/aura.gdshader" id="1_shader"]
-
-[sub_resource type="FastNoiseLite" id="FastNoiseLite_embers"]
-noise_type = 2
-seed = 9
-frequency = 0.06
-fractal_type = 0
-cellular_return_type = 4
-
-[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_embers"]
-width = 64
-height = 64
-generate_mipmaps = true
-seamless = true
-noise = SubResource("FastNoiseLite_embers")
+[ext_resource type="Texture2D" path="res://assets/materials/effect_noise.tres" id="2_noise"]
+[ext_resource type="Texture2D" path="res://assets/drawn/effects/rings.webp" id="3_picture"]
 
 [resource]
 shader = ExtResource("1_shader")
-shader_parameter/cracks = SubResource("NoiseTexture2D_embers")
-shader_parameter/color = Color(0.62, 0.24, 1, 1)
-shader_parameter/strength = 0.65
+shader_parameter/noise = ExtResource("2_noise")
+shader_parameter/marks = ExtResource("3_picture")
+shader_parameter/mark = 7
+shader_parameter/turn_speed = 0.2
+shader_parameter/color = Color(0.62, 0.3, 1, 1)
+shader_parameter/strength = 0.95

@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_wave")
 id = &"wave_boss"
-display_name = "Der Waldkönig"
+display_name = "Der Waldkapitän"
 start_time = 600.0
 spawn_interval = 0.68
 max_alive = 88

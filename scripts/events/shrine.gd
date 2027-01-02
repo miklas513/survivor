@@ -3,7 +3,6 @@ class_name Shrine
 
 signal claimed(definition: ShrineDefinition)
 
-const GEM_TURN_SPEED := 1.2
 const TINT_PARAMETER := &"tint"
 
 var definition: ShrineDefinition
@@ -18,10 +17,6 @@ func _ready() -> void:
 	_circle.charged.connect(_on_charged)
 	_gem.set_instance_shader_parameter(TINT_PARAMETER, definition.color)
 	_beacon.show_as(definition.icon, definition.color)
-
-
-func _process(delta: float) -> void:
-	_gem.rotate_y(GEM_TURN_SPEED * delta)
 
 
 func _on_charged() -> void:

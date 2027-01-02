@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_wave")
 id = &"desert_elites"
-display_name = "Wächter der Gräber"
+display_name = "Wächter der Tresore"
 start_time = 240.0
 spawn_interval = 0.64
 max_alive = 95

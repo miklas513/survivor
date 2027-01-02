@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_place")
 id = &"notice_board"
-display_name = "Schwarzes Brett"
+display_name = "Steckbriefwand"
 purpose = "Quests"
 target_scene = "res://scenes/quests/quests.tscn"
 notice = &""

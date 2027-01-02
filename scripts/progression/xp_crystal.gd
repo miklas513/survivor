@@ -1,6 +1,6 @@
 extends MagnetPickup
 
-const RARE_MATERIAL: Material = preload("res://assets/materials/xp_crystal_rare.tres")
+const RARE_MESH: Mesh = preload("res://assets/drawn/shots/xp_star_rare.res")
 const RARE_SCALE := 1.5
 
 @export var value: int = 1
@@ -12,7 +12,7 @@ var is_rare: bool = false
 func make_rare() -> void:
 	is_rare = true
 	_mesh.scale = Vector3.ONE * RARE_SCALE
-	_mesh.material_override = RARE_MATERIAL
+	_mesh.mesh = RARE_MESH
 
 
 func _physics_process(delta: float) -> void:

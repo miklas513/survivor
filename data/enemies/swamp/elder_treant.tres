@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"elder_treant"
-display_name = "Der Uralte"
+display_name = "Der Urmast"
 max_health = 2560.0
 move_speed = 5.5
 contact_damage = 38.0

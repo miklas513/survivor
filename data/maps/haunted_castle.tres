@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_map")
 id = &"haunted_castle"
-display_name = "Geisterschloss"
-description = "Geister schweben durch Mauern. Rissige Wände kannst du einstürzen lassen."
+display_name = "Geisterschiff"
+description = "Segelgeister schweben durch Wände. Rissige Kabinenwände kannst du einstürzen lassen."
 icon = ExtResource("2_icon")
 sort_order = 70
 scene_path = "res://scenes/maps/haunted_castle.tscn"
@@ -15,10 +15,10 @@ wave_directory = "res://data/waves/castle"
 enemy_directory = "res://data/enemies/castle"
 miniboss_id = &"executioner"
 boss_id = &"vampire_count"
-victory_text = "Der Vampirgraf ist besiegt."
+victory_text = "Der Geisterkapitän ist besiegt."
 victory_achievement = "Vampirgraf besiegt"
 unlock_quest = &"inferno_boss"
-unlock_text = "Besiege den Höllenfürsten."
+unlock_text = "Besiege den Ofenfürsten."
 material_weights = Dictionary[StringName, float]({
 &"wood": 25.0,
 &"stone": 30.0,

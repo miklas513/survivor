@@ -7,7 +7,7 @@ const OBJECT_SIZE_PARAMETER := &"object_size"
 const GROUND_LOOK: ShaderMaterial = preload("res://assets/materials/danger.tres")
 const AROUND_OBJECT_LOOK: ShaderMaterial = preload("res://assets/materials/danger_around.tres")
 
-@export var color: Color = Color(1.0, 0.16, 0.1, 0.95)
+@export var color: Color = Color("#ff5a2e")
 @export var object_size: Vector3 = Vector3.ZERO
 
 @onready var _ground: MeshInstance3D = $Ground

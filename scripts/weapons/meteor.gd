@@ -4,7 +4,7 @@ const START_OFFSET := Vector3(3.0, 10.0, -3.0)
 const FALL_DURATION := 0.4
 const SPIN := Vector3(5.0, 3.0, 0.0)
 
-@export var blast_color: Color = Color(1.0, 0.5, 0.15, 0.6)
+@export var blast_color: Color = Color(0.56, 0.47, 0.92, 0.6)
 
 var damage: float = 1.0
 var blast_radius: float = 2.4

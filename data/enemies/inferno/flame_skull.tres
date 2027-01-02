@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"flame_skull"
-display_name = "Flammenschädel"
+display_name = "Flammenhaube"
 max_health = 26.0
 move_speed = 4.7
 contact_damage = 9.0

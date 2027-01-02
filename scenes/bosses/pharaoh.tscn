@@ -4,9 +4,9 @@
 [ext_resource type="Script" path="res://scripts/bosses/boss_telegraphs.gd" id="2_telegraphs"]
 [ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="3_body"]
 [ext_resource type="Script" path="res://scripts/visuals/attack_motion.gd" id="4_motion"]
-[ext_resource type="ArrayMesh" path="res://assets/models/pharaoh.res" id="5_model"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/creatures/pharaoh.res" id="5_model"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/scarab.tscn" id="6_skeleton"]
-[ext_resource type="ArrayMesh" path="res://assets/models/tomb_stake.res" id="7_spike"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/props/tomb_stake.res" id="7_spike"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_boss"]
 radius = 1.1
@@ -20,7 +20,7 @@ script = ExtResource("1_script")
 summoned_scene = ExtResource("6_skeleton")
 summoned_id = &"scarab"
 summon_count = 5
-display_name = "Der Pharao"
+display_name = "Der Sandkaiser"
 max_health = 6800.0
 move_speed = 3.6
 contact_damage = 35.0

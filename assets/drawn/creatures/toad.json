@@ -1,0 +1,1 @@
+{"kind":"creature","id":"toad","frames":8,"clips":{"walk":[0,8]},"shadow":[1.2,0.6],"faces":"right","layers":{"body":{"texture":"creatures/toad","cols":3,"rows":3,"rect":[-0.8239795918367349,-0.1284013605442177,1.6666666666666667,1.7777777777777777]}}}

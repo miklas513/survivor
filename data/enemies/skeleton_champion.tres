@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"skeleton_champion"
-display_name = "Skelett-Champion"
+display_name = "Bootsmaat"
 max_health = 240.0
 move_speed = 3.5
 contact_damage = 18.0

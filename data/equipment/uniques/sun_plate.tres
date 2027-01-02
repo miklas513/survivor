@@ -7,10 +7,10 @@
 [resource]
 script = ExtResource("1")
 id = &"sun_plate"
-display_name = "Sonnenpanzer"
+display_name = "Messingpanzer"
 flavour = "Für einen König ist der Tod nur eine Formalität."
 boss_id = &"pharaoh"
-boss_name = "Pharao"
+boss_name = "Sandkaiser"
 slot = &"chest"
 icon = ExtResource("2")
 accent_color = Color(1, 0.82, 0.3, 1)

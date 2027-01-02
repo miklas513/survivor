@@ -2,21 +2,21 @@
 
 [ext_resource type="Script" path="res://data/characters/character_definition.gd" id="1_character"]
 [ext_resource type="Texture2D" path="res://assets/icons/necromancer.webp" id="2_icon"]
-[ext_resource type="ArrayMesh" path="res://assets/models/necromancer.res" id="3_model"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/creatures/necromancer.res" id="3_model"]
 [ext_resource type="PackedScene" path="res://scenes/heroes/traits/raise_dead.tscn" id="4_trait"]
-[ext_resource type="ArrayMesh" path="res://assets/models/gear/necromancer.res" id="gear"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/creatures/necromancer_gear.res" id="gear"]
 
 [resource]
 script = ExtResource("1_character")
 id = &"necromancer"
-display_name = "Totenbeschwörer"
+display_name = "Laternenrufer"
 title = "Seelenrufer"
 description = "Gefallene Gegner dienen ihm noch einmal."
 icon = ExtResource("2_icon")
 model = ExtResource("3_model")
 gear = ExtResource("gear")
 start_weapon = &"soul_skull"
-start_weapon_name = "Geisterschädel"
+start_weapon_name = "Geisterlicht"
 trait_scene = ExtResource("4_trait")
 trait_text = "Besiegte Gegner erheben sich manchmal und kämpfen für dich."
 health_mult = 0.9

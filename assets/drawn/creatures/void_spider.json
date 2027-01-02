@@ -1,0 +1,1 @@
+{"kind":"creature","id":"void_spider","frames":8,"clips":{"walk":[0,8]},"shadow":[1.5,0.7],"faces":"right","layers":{"body":{"texture":"creatures/void_spider","cols":3,"rows":3,"rect":[-1.2638888888888888,-0.2152777777777778,2.611111111111111,1.7222222222222223]}}}

@@ -1,0 +1,1 @@
+{"kind":"creature","id":"shadow_hound","frames":8,"clips":{"walk":[0,8]},"shadow":[1.7,0.6],"faces":"right","layers":{"body":{"texture":"creatures/shadow_hound","cols":3,"rows":3,"rect":[-1.4094585091420533,-0.12447257383966243,2.6666666666666665,1.6666666666666667]}}}

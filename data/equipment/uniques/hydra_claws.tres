@@ -7,10 +7,10 @@
 [resource]
 script = ExtResource("1")
 id = &"hydra_claws"
-display_name = "Hydraklauen"
+display_name = "Schlauchklauen"
 flavour = "Schlag einen Kopf ab, und zwei greifen nach dir."
 boss_id = &"hydra"
-boss_name = "Hydra"
+boss_name = "Schlauchhydra"
 slot = &"gloves"
 icon = ExtResource("2")
 accent_color = Color(0.6, 0.95, 0.25, 1)
@@ -20,5 +20,5 @@ stats = Dictionary[StringName, float]({
 &"damage_mult": 0.09,
 &"pickup_radius": 0.19
 })
-effect_text = "Alle 6 Sekunden vergiften zwei Giftköpfe die nächsten Gegner 3 Sekunden lang leicht, ohne Trefferschaden."
+effect_text = "Alle 6 Sekunden vergiften zwei Giftschläuche die nächsten Gegner 3 Sekunden lang leicht, ohne Trefferschaden."
 effect_scene = ExtResource("3")

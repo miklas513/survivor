@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"stone_golem"
-display_name = "Steingolem"
+display_name = "Schuttbot"
 max_health = 130.0
 move_speed = 2.5
 contact_damage = 13.0

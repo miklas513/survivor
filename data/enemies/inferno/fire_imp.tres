@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"fire_imp"
-display_name = "Feuerteufel"
+display_name = "Funkling"
 max_health = 28.0
 move_speed = 4.0
 contact_damage = 7.0

@@ -1,10 +1,10 @@
 extends RefCounted
 class_name Parchment
 
-const INK := Color(0.13, 0.075, 0.035)
-const FADED_INK := Color(0.18, 0.105, 0.05)
-const RED_INK := Color(0.38, 0.03, 0.015)
-const GREEN_INK := Color(0.05, 0.19, 0.035)
+const INK := Color(0.11, 0.09, 0.2)
+const FADED_INK := Color(0.2, 0.16, 0.3)
+const RED_INK := Color(0.5, 0.05, 0.16)
+const GREEN_INK := Color(0.04, 0.24, 0.2)
 const SHEETS: Array[StringName] = [&"ParchmentPanel", &"TornParchmentPanel", &"WornParchmentPanel"]
 const SEAL: Texture2D = preload("res://assets/menu/seal.webp")
 const SEAL_SIZE := Vector2(60.0, 60.0)

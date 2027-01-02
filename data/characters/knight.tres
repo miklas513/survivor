@@ -2,24 +2,24 @@
 
 [ext_resource type="Script" path="res://data/characters/character_definition.gd" id="1_character"]
 [ext_resource type="Texture2D" path="res://assets/icons/knight.webp" id="2_icon"]
-[ext_resource type="ArrayMesh" path="res://assets/models/knight.res" id="3_model"]
-[ext_resource type="ArrayMesh" path="res://assets/models/gear/knight.res" id="gear"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/creatures/knight.res" id="3_model"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/creatures/knight_gear.res" id="gear"]
 
 [resource]
 script = ExtResource("1_character")
 id = &"knight"
-display_name = "Ritter"
-title = "Wächter"
-description = "Ein standhafter Kämpfer, der Schaden einsteckt und austeilt."
+display_name = "Ankerritter"
+title = "Wächter der Reling"
+description = "Ein standhafter Taucher, der Schaden einsteckt und austeilt."
 icon = ExtResource("2_icon")
 model = ExtResource("3_model")
 gear = ExtResource("gear")
 start_weapon = &"sword_slash"
-start_weapon_name = "Schwerthieb"
+start_weapon_name = "Ankerhieb"
 health_mult = 1.25
 armor = 0.1
 unlock_kind = &"level"
 unlock_value = 15
-unlock_text = "Erreiche mit dem Magier Level 15."
+unlock_text = "Erreiche mit dem Mondmagier Level 15."
 price = 500
 sort_order = 20

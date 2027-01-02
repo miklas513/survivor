@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://data/materials/crafting_material_definition.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/icons/materials/material_crystal.webp" id="2"]
-[ext_resource type="ArrayMesh" path="res://assets/models/crystal_cluster.res" id="3"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/shots/material_crystal.res" id="3"]
 
 [resource]
 script = ExtResource("1")
@@ -11,6 +11,6 @@ display_name = "Kristall"
 icon = ExtResource("2")
 color = Color(0.5, 0.85, 1, 1)
 pickup_mesh = ExtResource("3")
-pickup_scale = 0.35
+pickup_scale = 1.0
 sort_order = 6
 trade_value = 20

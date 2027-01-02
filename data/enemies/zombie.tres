@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"zombie"
-display_name = "Zombie"
+display_name = "Pfannenbot"
 max_health = 80.0
 move_speed = 2.5
 contact_damage = 12.0

@@ -1,158 +1,182 @@
 extends RefCounted
 
 const Sculpture := preload("res://tools/sculpt/sculpture.gd")
+const CleanMage := preload("res://tools/sculpt/parts/clean_mage.gd")
 const Surface := Sculpture.Surface
 const SIDES := Sculpture.SIDES
-const ROBE := Color(0.40, 0.21, 0.62)
-const DARK_ROBE := Color(0.25, 0.13, 0.42)
-const BRASS := Color(0.72, 0.52, 0.24)
-const SKIN := Color(0.70, 0.50, 0.38)
-const BEARD := Color(0.80, 0.77, 0.70)
-const LEATHER := Color(0.30, 0.19, 0.11)
-const WOOD := Color(0.36, 0.25, 0.16)
-const ARCANE := Color(0.35, 0.88, 0.96)
-const HOLLOW := Color(0.03, 0.02, 0.03)
-
-const HIP_HEIGHT := 0.9
-const KNEE_HEIGHT := 0.48
-const SHOULDER_HEIGHT := 1.4
-const LEG_SWING := 0.5
-const ARM_SWING := 0.3
+const ROBE := Color("6a2fc0")
+const LINING := Color("b3243a")
+const GOLD := Color("f0b23c")
+const SKIN := Color("cf9468")
+const BEARD := Color("ece6dc")
+const MOUSTACHE := Color("fffdf8")
+const LEATHER := Color("5a3626")
+const WOOD := Color("8a5632")
+const ARCANE := Color("3fe4ff")
+const DARK := Color("1c1430")
+const CHEEK := Color("e08468")
+const MOUTH := Color("8c2436")
 
 
 func build(s: Sculpture) -> void:
-	s.cell = 0.0135
-	s.triangles = 1750
+	s.cell = 0.0125
+	s.triangles = 5600
 	s.texture_size = 512
+	s.scale_everything(CleanMage.SIZE)
 	for side in SIDES:
-		_add_leg(s, side)
+		_add_boot(s, side)
 	s.bob_with_steps()
 	_add_robe(s)
+	_add_belt(s)
 	_add_head(s)
+	_add_beard(s)
 	_add_hat(s)
 	for side in SIDES:
 		_add_arm(s, side)
 	_add_staff(s)
 
 
-func _add_leg(s: Sculpture, side: float) -> void:
-	s.swing_from(HIP_HEIGHT, LEG_SWING * side)
-	s.paint(Surface.LEATHER, LEATHER)
-	s.limb(Vector3(0.12 * side, 0.4, 0.0), Vector3(0.12 * side, 0.1, -0.01), 0.07, 0.055)
-	s.limb(Vector3(0.12 * side, 0.06, -0.03), Vector3(0.145 * side, 0.045, 0.2), 0.06, 0.04)
+func get_shader() -> String:
+	return CleanMage.SHADER
+
+
+func get_outline() -> String:
+	return CleanMage.OUTLINE
+
+
+func get_bake_look() -> Dictionary:
+	return CleanMage.BAKE_LOOK
+
+
+func _add_boot(s: Sculpture, side: float) -> void:
+	s.swing_from(CleanMage.HIP_HEIGHT, CleanMage.LEG_SWING * side)
+	s.paint(Surface.VOID, LEATHER)
+	s.limb(Vector3(0.16 * side, 0.095, 0.08), Vector3(0.18 * side, 0.09, 0.34), 0.085, 0.10)
 	s.stop_moving()
 
 
 func _add_robe(s: Sculpture) -> void:
-	s.drape_from(HIP_HEIGHT, LEG_SWING * 0.85)
-	s.paint(Surface.CLOTH, ROBE)
-	s.skirt(Vector3(0.0, 0.1, -0.02), Vector3(0.0, 1.0, 0.0), 0.33, 0.155, 0.88, Vector2(9.0, 0.045))
-	s.paint(Surface.CLOTH, DARK_ROBE)
-	s.block(Vector3(0.0, 0.60, 0.20), Vector3(0.17, 0.78, 0.045), Vector3(-10.0, 0.0, 0.0), 0.7)
-	s.paint(Surface.METAL, BRASS)
+	s.drape_from(CleanMage.HIP_HEIGHT, CleanMage.LEG_SWING * 0.6)
+	s.paint(Surface.VOID, ROBE)
+	s.skirt(Vector3(0.0, 0.12, 0.0), Vector3(0.0, 0.76, 0.0), 0.43, 0.24, 1.0, Vector2.ZERO)
+	s.paint(Surface.VOID, GOLD)
+	s.hoop(Vector3(0.0, 0.135, 0.0), Vector2(0.428, 0.428), 0.046)
+	s.paint(Surface.VOID, LINING)
+	s.block(Vector3(0.0, 0.270, 0.432), Vector3(0.24, 0.37, 0.05), Vector3(-17.0, 0.0, 0.0), 0.2)
+	s.paint(Surface.VOID, GOLD)
 	for side in SIDES:
-		s.limb(Vector3(0.078 * side, 0.24, 0.29), Vector3(0.055 * side, 0.96, 0.165), 0.013, 0.012)
+		s.limb(Vector3(0.125 * side, 0.125, 0.490), Vector3(0.025 * side, 0.45, 0.375), 0.030, 0.024)
 	s.stop_moving()
-	s.paint(Surface.CLOTH, ROBE)
-	s.melt(0.04)
-	s.egg(Vector3(0.0, 1.2, 0.0), Vector3(0.185, 0.27, 0.14))
-	s.melt(0.0)
-	s.paint(Surface.LEATHER, LEATHER)
-	s.hoop(Vector3(0.0, 0.99, 0.0), Vector2(0.168, 0.145), 0.026)
-	s.block(Vector3(-0.17, 0.89, 0.09), Vector3(0.1, 0.12, 0.07), Vector3(0.0, -50.0, 0.0), 0.85)
-	s.limb(Vector3(0.18, 0.93, 0.06), Vector3(0.19, 0.8, 0.07), 0.03, 0.036)
-	s.paint(Surface.METAL, BRASS)
-	s.block(Vector3(0.0, 0.99, 0.15), Vector3(0.08, 0.07, 0.03))
-	s.paint(Surface.CLOTH, DARK_ROBE)
-	s.skirt(Vector3(0.0, 1.16, -0.02), Vector3(0.0, 1.50, 0.0), 0.29, 0.11, 0.78, Vector2(7.0, 0.03))
-	s.skirt(Vector3(0.0, 0.3, -0.23), Vector3(0.0, 1.45, -0.07), 0.33, 0.19, 0.36, Vector2(8.0, 0.045))
-	s.paint(Surface.METAL, BRASS)
-	s.hoop(Vector3(0.0, 1.45, 0.0), Vector2(0.155, 0.13), 0.016, Vector3(8.0, 0.0, 0.0))
+	s.paint(Surface.VOID, ROBE)
+	s.egg(Vector3(0.0, 0.70, 0.0), Vector3(0.262, 0.20, 0.235))
+
+
+func _add_belt(s: Sculpture) -> void:
+	s.paint(Surface.VOID, LEATHER)
+	s.hoop(Vector3(0.0, 0.49, 0.0), Vector2(0.322, 0.322), 0.045)
+	s.paint(Surface.VOID, GOLD)
+	s.block(Vector3(0.0, 0.49, 0.375), Vector3(0.15, 0.125, 0.06))
+	s.paint(Surface.VOID, DARK)
+	s.block(Vector3(0.0, 0.49, 0.398), Vector3(0.075, 0.055, 0.03))
 
 
 func _add_head(s: Sculpture) -> void:
 	s.refine(1.5)
-	s.paint(Surface.SKIN, SKIN)
-	s.melt(0.02)
-	s.egg(Vector3(0.0, 1.63, 0.02), Vector3(0.088, 0.125, 0.105))
-	s.limb(Vector3(0.0, 1.655, 0.115), Vector3(0.0, 1.605, 0.15), 0.017, 0.024)
-	s.paint(Surface.VOID, Color(0.16, 0.08, 0.06))
-	s.carve(func() -> void:
-		for side in SIDES:
-			s.egg(Vector3(0.036 * side, 1.655, 0.118), Vector3(0.022, 0.014, 0.022))
-	)
-	s.melt(0.0)
-	s.paint(Surface.GLOW, ARCANE.darkened(0.25))
+	s.paint(Surface.VOID, SKIN)
+	s.egg(Vector3(0.0, 1.06, 0.05), Vector3(0.285, 0.25, 0.265))
+	s.egg(Vector3(0.0, 1.025, 0.335), Vector3(0.052, 0.050, 0.058))
 	for side in SIDES:
-		s.egg(Vector3(0.036 * side, 1.655, 0.105), Vector3(0.011, 0.010, 0.012))
-	s.paint(Surface.FUR, BEARD)
-	s.melt(0.015)
-	s.path([Vector3(0.0, 1.66, -0.04), Vector3(0.0, 1.54, -0.085), Vector3(0.0, 1.38, -0.13)], [0.100, 0.098, 0.050], 0.7)
-	s.path(
-		[Vector3(0.0, 1.565, 0.075), Vector3(0.0, 1.47, 0.135), Vector3(0.0, 1.33, 0.175), Vector3(0.015, 1.15, 0.185)],
-		[0.085, 0.082, 0.056, 0.012], 0.62
-	)
-	for side in SIDES:
-		s.limb(Vector3(0.012 * side, 1.59, 0.135), Vector3(0.075 * side, 1.52, 0.115), 0.021, 0.01)
-		s.limb(Vector3(0.085 * side, 1.67, -0.01), Vector3(0.10 * side, 1.46, 0.02), 0.036, 0.03)
-		s.limb(Vector3(0.014 * side, 1.69, 0.125), Vector3(0.062 * side, 1.695, 0.105), 0.012, 0.009)
-	s.melt(0.0)
-
-
-func _add_hat(s: Sculpture) -> void:
-	s.paint(Surface.CLOTH, ROBE)
-	s.melt(0.03)
-	s.skirt(Vector3(0.0, 1.70, 0.01), Vector3(0.0, 1.765, 0.0), 0.285, 0.13, 1.0, Vector2(3.0, 0.02))
-	s.path(
-		[Vector3(0.0, 1.77, 0.0), Vector3(0.0, 1.90, -0.02), Vector3(0.012, 2.02, -0.075), Vector3(0.02, 2.09, -0.17), Vector3(0.03, 2.05, -0.27)],
-		[0.125, 0.096, 0.066, 0.04, 0.012]
-	)
-	s.melt(0.0)
-	s.paint(Surface.LEATHER, LEATHER.lightened(0.05))
-	s.hoop(Vector3(0.0, 1.79, 0.0), Vector2(0.122, 0.122), 0.021)
-	s.paint(Surface.METAL, BRASS)
-	s.egg(Vector3(0.0, 1.80, 0.13), Vector3(0.04, 0.046, 0.022))
-	s.paint(Surface.GLOW, ARCANE)
-	s.egg(Vector3(0.0, 1.80, 0.145), Vector3(0.022, 0.027, 0.02))
+		s.paint(Surface.VOID, SKIN)
+		s.egg(Vector3(0.285 * side, 1.05, 0.04), Vector3(0.052, 0.08, 0.05))
+		s.paint(Surface.VOID, CHEEK)
+		s.egg(Vector3(0.190 * side, 0.995, 0.248), Vector3(0.052, 0.036, 0.032))
+		s.paint(Surface.VOID, DARK)
+		s.egg(Vector3(0.105 * side, 1.075, 0.288), Vector3(0.047, 0.066, 0.034))
+		s.paint(Surface.VOID, MOUSTACHE)
+		s.egg(Vector3(0.105 * side + 0.014, 1.100, 0.316), Vector3(0.019, 0.022, 0.012))
+		s.path(
+			[Vector3(0.045 * side, 1.168, 0.312), Vector3(0.120 * side, 1.200, 0.290), Vector3(0.212 * side, 1.160, 0.240)],
+			[0.020, 0.030, 0.014]
+		)
 	s.refine(1.0)
 
 
-func _add_arm(s: Sculpture, side: float) -> void:
-	s.swing_from(SHOULDER_HEIGHT, -ARM_SWING * side * (1.0 if side < 0.0 else 0.35))
-	var elbow := Vector3(0.29 * side, 1.13, -0.03)
-	var wrist := Vector3(0.31 * side, 1.05, 0.17)
-	s.paint(Surface.CLOTH, ROBE)
-	s.melt(0.02)
-	s.limb(Vector3(0.2 * side, 1.4, 0.0), elbow, 0.07, 0.068)
-	s.limb(elbow, wrist, 0.066, 0.088)
-	s.limb(Vector3(0.305 * side, 1.08, 0.1), Vector3(0.315 * side, 0.92, 0.12), 0.07, 0.03)
+func _add_beard(s: Sculpture) -> void:
+	s.paint(Surface.VOID, BEARD)
+	s.melt(0.05)
+	s.path(
+		[Vector3(0.0, 0.955, 0.17), Vector3(0.0, 0.83, 0.26), Vector3(0.0, 0.69, 0.345), Vector3(0.01, 0.52, 0.415)],
+		[0.215, 0.185, 0.115, 0.014], 0.55
+	)
 	s.melt(0.0)
-	s.paint(Surface.METAL, BRASS)
-	s.hoop(wrist, Vector2(0.082, 0.082), 0.013, Vector3(68.0, 0.0, 0.0))
-	s.paint(Surface.VOID, HOLLOW)
-	s.egg(wrist + Vector3(0.0, 0.0, 0.012), Vector3(0.076, 0.076, 0.076))
-	s.paint(Surface.SKIN, SKIN)
-	s.limb(wrist, wrist + Vector3(0.012 * side, -0.01, 0.1), 0.03, 0.043)
+	s.paint(Surface.VOID, MOUTH)
+	s.egg(Vector3(0.0, 0.905, 0.345), Vector3(0.078, 0.048, 0.040))
+	s.paint(Surface.VOID, MOUSTACHE)
+	for side in SIDES:
+		s.path(
+			[Vector3(0.012 * side, 0.975, 0.360), Vector3(0.11 * side, 0.945, 0.350), Vector3(0.205 * side, 0.965, 0.305), Vector3(0.262 * side, 1.030, 0.255)],
+			[0.038, 0.044, 0.030, 0.012]
+		)
+
+
+func _add_hat(s: Sculpture) -> void:
+	var up := CleanMage.get_hat_up()
+	var base := CleanMage.HAT
+	s.paint(Surface.VOID, ROBE)
+	s.melt(0.025)
+	s.skirt(base - up * 0.012, base + up * 0.050, 0.455, 0.28, 1.0, Vector2.ZERO)
+	s.hoop(base + up * 0.002, Vector2(0.455, 0.455), 0.021, CleanMage.HAT_TILT)
+	s.melt(0.03)
+	var tip := Curve3D.new()
+	tip.add_point(base + Vector3(0.0, 0.05, -0.02), Vector3.ZERO, Vector3(-0.01, 0.20, -0.05))
+	tip.add_point(base + Vector3(-0.15, 0.50, -0.13), Vector3(0.05, -0.12, 0.02), Vector3(-0.06, 0.12, -0.02))
+	tip.add_point(base + Vector3(-0.44, 0.56, -0.14), Vector3(0.10, 0.07, 0.0))
+	_add_curve(s, tip, 12, 0.268, 0.020)
+	s.melt(0.0)
+	s.paint(Surface.VOID, GOLD)
+	s.hoop(base + up * 0.085, Vector2(0.266, 0.266), 0.040, CleanMage.HAT_TILT)
+	s.paint(Surface.GLOW, ARCANE)
+	s.egg(base + Vector3(0.0, 0.185, 0.262), Vector3(0.055, 0.075, 0.040))
+
+
+func _add_arm(s: Sculpture, side: float) -> void:
+	var share := CleanMage.STAFF_ARM_SHARE if side > 0.0 else 1.0
+	var elbow := CleanMage.get_elbow(side)
+	var wrist := CleanMage.get_wrist(side)
+	var along := (CleanMage.get_hand(side) - wrist).normalized()
+	s.swing_from(CleanMage.SHOULDER_HEIGHT, -CleanMage.ARM_SWING * side * share)
+	s.paint(Surface.VOID, ROBE)
+	s.limb(CleanMage.get_shoulder(side), elbow, 0.10, 0.105)
+	s.limb(elbow, wrist, 0.105, 0.118)
+	s.paint(Surface.VOID, GOLD)
+	s.hoop(wrist + along * 0.03, Vector2.ONE * 0.112, 0.036, CleanMage.get_cuff_turn(side))
+	s.paint(Surface.VOID, SKIN)
+	s.egg(CleanMage.get_hand(side), Vector3.ONE * 0.092)
 	s.stop_moving()
 
 
 func _add_staff(s: Sculpture) -> void:
-	s.swing_from(SHOULDER_HEIGHT, -ARM_SWING * 0.35)
-	s.paint(Surface.BARK, WOOD, 0.6)
-	s.melt(0.012)
-	s.path(
-		[Vector3(0.34, 0.04, 0.26), Vector3(0.315, 0.5, 0.27), Vector3(0.33, 1.0, 0.275), Vector3(0.31, 1.45, 0.28), Vector3(0.33, 1.74, 0.29)],
-		[0.02, 0.025, 0.024, 0.028, 0.036]
-	)
-	s.path(
-		[Vector3(0.33, 1.72, 0.29), Vector3(0.25, 1.83, 0.29), Vector3(0.255, 1.97, 0.29), Vector3(0.31, 2.08, 0.29)],
-		[0.032, 0.026, 0.021, 0.012]
-	)
-	s.path(
-		[Vector3(0.33, 1.72, 0.29), Vector3(0.41, 1.82, 0.29), Vector3(0.42, 1.95, 0.29), Vector3(0.375, 2.03, 0.29)],
-		[0.032, 0.026, 0.02, 0.012]
-	)
-	s.melt(0.0)
+	var top := CleanMage.STAFF_TOP
+	s.swing_from(CleanMage.SHOULDER_HEIGHT, -CleanMage.ARM_SWING * CleanMage.STAFF_ARM_SHARE)
+	s.paint(Surface.VOID, WOOD)
+	s.limb(CleanMage.STAFF_BOTTOM, top, 0.040, 0.050)
+	s.refine(1.7)
+	var crook := Curve3D.new()
+	crook.add_point(top, Vector3.ZERO, Vector3(0.02, 0.15, 0.0))
+	crook.add_point(top + Vector3(0.145, 0.25, -0.02), Vector3(-0.08, 0.0, 0.0), Vector3(0.08, 0.0, 0.0))
+	crook.add_point(top + Vector3(0.265, 0.12, -0.02), Vector3(0.01, 0.07, 0.0))
+	_add_curve(s, crook, 10, 0.050, 0.026)
 	s.paint(Surface.GLOW, ARCANE)
-	s.egg(Vector3(0.335, 1.90, 0.29), Vector3(0.045, 0.095, 0.045))
+	s.egg(top + Vector3(0.145, 0.095, 0.0), Vector3.ONE * 0.088)
+	s.refine(1.0)
 	s.stop_moving()
+
+
+func _add_curve(s: Sculpture, curve: Curve3D, steps: int, width: float, tip_width: float) -> void:
+	var points: Array[Vector3] = []
+	var radii: Array[float] = []
+	for step in steps + 1:
+		var share := step / float(steps)
+		points.append(curve.sample_baked(curve.get_baked_length() * share))
+		radii.append(lerpf(width, tip_width, share))
+	s.path(points, radii)

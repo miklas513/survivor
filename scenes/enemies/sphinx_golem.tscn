@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/enemies/enemy.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/enemies/desert/sphinx_golem.tres" id="2_definition"]
 [ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="3_body"]
-[ext_resource type="ArrayMesh" path="res://assets/models/sphinx_golem.res" id="5_model"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/creatures/sphinx_golem.res" id="5_model"]
 [ext_resource type="Material" path="res://assets/materials/aura_miniboss.tres" id="aura"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_warlord"]
@@ -46,7 +46,7 @@ cast_shadow = 0
 mesh = SubResource("PlaneMesh_aura")
 
 [node name="HealthBar" type="Node3D" parent="."]
-position = Vector3(0, 4.4, 0)
+position = Vector3(0, 5.74, 0)
 
 [node name="Bar" type="MeshInstance3D" parent="HealthBar"]
 mesh = SubResource("QuadMesh_health")

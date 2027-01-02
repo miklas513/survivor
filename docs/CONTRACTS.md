@@ -1,3 +1,5 @@
+> **Star Pirates copy:** the sculpted 3D look described here (recipes, baking, `tools/sculpt`, `assets/models`) is gone. Everything visible is drawn, see `docs/STYLE_LESSONS.md`. Rules about sizes, collision, fairness and layouts still hold. The old files are at the git tag `before-cleanup`.
+
 # Project Survivor — Shared Contracts
 
 Four agents work in parallel on separate file sets. **This file is the contract.** Do not change an API
@@ -501,7 +503,7 @@ How to give a whole map this look: `docs/MAP_LOOK_GUIDE.md`. `tools/capture/look
      `assets/models/sculpted/`; import them as VRAM compressed with mipmaps, without alpha border fix.
   3. `… build_sculptures.gd -- dress <names>` writes the material and puts it on the mesh. Commit recipe, `.res`, `.tres`, `.webp`, `.import`.
 - **Budgets:** hero 1850 triangles, gear 1900, pet 1200, common enemy 1000 to 1500, map boss 3300, projectile 350. Pictures: 512² for heroes, gear
-  and the shared projectile sheet, less for enemies and pets. Every creature stays one draw call plus its shadow. `tests/test_sculpted_models.tscn` checks this.
+  and the shared projectile sheet, less for enemies and pets. Every creature stays one draw call plus its shadow. `tests/test_models.tscn` checks this.
 - **Vertex data:** `UV.x` = step bob + 8 × packed depth of the joint, `UV.y` = flap, `UV2` = swing and joint height, `CUSTOM0` = picture
   coordinates, knee bend, knee height. `CUSTOM0.w = -1` marks headwear.
   Bosses only: `CUSTOM1` and `CUSTOM2` = share of the eight `Sculpture.Part`s (forearms, arms, wings, jaw, upper body), written by `dress`, read by the shaders
@@ -512,6 +514,9 @@ How to give a whole map this look: `docs/MAP_LOOK_GUIDE.md`. `tools/capture/look
   Collision sizes never follow the model: the test demands that a body touches the hero only where contact damage starts, and that no shot passes through it.
 - **Light on the hero:** the global shader parameter `hero_position` (set by the camera rig) lights ground and plants around the hero. Hero and gear
   materials get a brighter key and a rim light from `HERO_LOOK` in `tools/sculpt/sculpt_files.gd`.
+- **Clean heroes:** mage and knight use `creature_clean.gdshader` (flat colours, soft light, no received shadows) and the thin outline `clean_outline.tres` as `next_pass`, which costs one more draw call each for body and gear. Recipes ask for it
+  with `get_shader()`, `get_outline()` and `get_bake_look()`. New ones extend `tools/sculpt/parts/clean_hero.gd` (proportions, face, colours). Budget 5600 triangles (`CLEAN_HERO_BUDGETS` in the test). Mage gear is small golden accents, only the gems show the colour of the set, rarer gold is brighter. Their icons in `assets/icons`
+  are pictures of the models: `tools/capture/capture_portrait.tscn -- mage knight`, not `tools/pictures`.
 - **Hit flash:** all creature shaders share `hit_flash.gdshaderinc`: a red-orange tint that fades within 0.08 s.
 - **Projectiles, XP crystals, health orbs** share one picture. A material differs only in `tint`, `light` and `edge_glow`.
 - **Danger zones** use `danger.tres` (instance parameters `color`, `half_size`, `progress`, `is_round`): the fill reaches the edge when the blow lands. The size on screen is the size of the hit.
@@ -527,7 +532,7 @@ How to give a whole map this look: `docs/MAP_LOOK_GUIDE.md`. `tools/capture/look
 - **Ice lakes** are one plane with `ice_lake.tres` and a snow rim (`ice_rim.tres`) just below it, so overlapping lakes merge. The visible rim marks the sliding area.
 - **Swamp pools:** `mud_pool` and `toxic_pool` are one plane each with `swamp_pool.gdshader` (`swamp_mud.tres` matte brown = slows, `swamp_venom.tres` glowing = hurts). The liquid always reaches at least the zone radius and bulges up to 10 % outwards, so nobody is hurt outside the visible pool.
   Black ponds are painted by `map_floor` (`pond_shape.gdshaderinc`, shared with the shore reeds in `stonework`) and never have an effect.
-- **Lava river:** one plane with `lava_flow.gdshader`. The liquid is always at least 1.24 m wide on each side (burn zone 1.1 m, solid 1.2 m) and bulges only outwards; `test_sculpted_models` reads `LAVA_HALF_WIDTH`.
+- **Lava river:** one plane with `lava_flow.gdshader`. The liquid is always at least 1.24 m wide on each side (burn zone 1.1 m, solid 1.2 m) and bulges only outwards; `test_models` reads `LAVA_HALF_WIDTH`.
   Colour code of the map: yellow-orange with black plates = lava, hurts; pale stone = bridge, safe; red with rings or edges = danger zone. `lava_light.gdshader` paints the glow beside the river, `lava_bank.res` the stones. Neither has an effect.
 - **Spike trap:** the stone frame is wider than the blast radius (1.8 m), so nobody is hurt outside it. Ready = dark holes, warning = filling circle, out = bright steel tips.
 - **Sandstorm:** `sandstorm.gdshader` covers at most 52 % of the picture, less in the middle, so danger zones stay visible.
@@ -870,9 +875,10 @@ func apply_to(player, hero_id) -> void               # called by game.gd for the
   point, whatever the stat. An item is better when the rating of its changes is above 0.01.
 - **„Beste anlegen“:** `wear_best(hero_id)` puts on the combination with the highest rating including set bonuses, from the bag and
   the hero's own items, never from other heroes. It keeps only the best plan per combination of set pieces, so it is exact and fast.
+- **One look per class:** worn items never change the look of a hero, neither in the run nor in the equipment screen. The gear models below are kept, but nothing in the game shows them.
 - **On the model:** `CharacterDefinition.gear` is a mesh with one surface per slot, named after the slot id. `HeroOutfit.create_mesh()`
   merges the surfaces of the worn items into one mesh (one draw call, no shadow) and colours it; `CreatureBody.wear(mesh)` shows it and
-  passes walk phase, flash and tint on. `scenes/ui/hero_preview.tscn` (`HeroPreview`) shows the same in menus.
+  passes walk phase, flash and tint on. `scenes/ui/hero_preview.tscn` (`HeroPreview`) shows the hero in menus.
 - Gear recipes: `tools/models/gear/<hero>_gear.gd`, built with `-s res://tools/build_gear.gd` into `assets/models/gear/`. Their vertex
   colours are roles, not colours: red is brightness, green marks trim (rarity colour), blue marks glowing gems. Plates get
   `EquipmentCatalog.get_accent_color(item)` (the set's `accent_color`), times the rarity's `brightness`; `glow` lets the trim shine.

@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_wave")
 id = &"mine_miniboss"
-display_name = "Der Grubenwächter"
+display_name = "Der Stollenmeister"
 start_time = 480.0
 spawn_interval = 0.52
 max_alive = 100

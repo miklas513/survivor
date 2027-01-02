@@ -1,0 +1,1 @@
+{"kind":"creature","id":"yeti_chief","frames":8,"clips":{"walk":[0,8]},"shadow":[2.5,1.2],"faces":"right","layers":{"body":{"texture":"creatures/yeti_chief","cols":3,"rows":3,"rect":[-2.1582278481012658,-0.3241912798874825,4.833333333333333,3.888888888888889]}}}

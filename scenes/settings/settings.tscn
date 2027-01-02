@@ -92,7 +92,7 @@ layout_mode = 2
 
 [node name="MasterLabel" type="Label" parent="Margin/Root/Scroll/Content/AudioPanel/Audio/MasterRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.13, 0.075, 0.035, 1)
+theme_override_colors/font_color = Color(0.11, 0.09, 0.2, 1)
 theme_override_font_sizes/font_size = 18
 text = "Gesamtlautstärke"
 
@@ -102,7 +102,7 @@ size_flags_horizontal = 3
 
 [node name="MasterValueLabel" type="Label" parent="Margin/Root/Scroll/Content/AudioPanel/Audio/MasterRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.38, 0.03, 0.015, 1)
+theme_override_colors/font_color = Color(0.55, 0.07, 0.17, 1)
 theme_override_font_sizes/font_size = 18
 text = "100 %"
 horizontal_alignment = 2
@@ -119,7 +119,7 @@ layout_mode = 2
 
 [node name="MusicLabel" type="Label" parent="Margin/Root/Scroll/Content/AudioPanel/Audio/MusicRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.13, 0.075, 0.035, 1)
+theme_override_colors/font_color = Color(0.11, 0.09, 0.2, 1)
 theme_override_font_sizes/font_size = 18
 text = "Musik"
 
@@ -129,7 +129,7 @@ size_flags_horizontal = 3
 
 [node name="MusicValueLabel" type="Label" parent="Margin/Root/Scroll/Content/AudioPanel/Audio/MusicRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.38, 0.03, 0.015, 1)
+theme_override_colors/font_color = Color(0.55, 0.07, 0.17, 1)
 theme_override_font_sizes/font_size = 18
 text = "70 %"
 horizontal_alignment = 2
@@ -146,7 +146,7 @@ layout_mode = 2
 
 [node name="SfxLabel" type="Label" parent="Margin/Root/Scroll/Content/AudioPanel/Audio/SfxRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.13, 0.075, 0.035, 1)
+theme_override_colors/font_color = Color(0.11, 0.09, 0.2, 1)
 theme_override_font_sizes/font_size = 18
 text = "Soundeffekte"
 
@@ -156,7 +156,7 @@ size_flags_horizontal = 3
 
 [node name="SfxValueLabel" type="Label" parent="Margin/Root/Scroll/Content/AudioPanel/Audio/SfxRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.38, 0.03, 0.015, 1)
+theme_override_colors/font_color = Color(0.55, 0.07, 0.17, 1)
 theme_override_font_sizes/font_size = 18
 text = "100 %"
 horizontal_alignment = 2

@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_map")
 id = &"forgotten_mine"
-display_name = "Vergessene Mine"
-description = "Enge Stollen voller Golems und Spinnen. Sprengfässer treffen alle, auch dich."
+display_name = "Bohrinsel"
+description = "Enge Stollen voller Schuttbots und Bohrspinnen. Pulverfässer treffen alle, auch dich."
 icon = ExtResource("2_icon")
 sort_order = 20
 scene_path = "res://scenes/maps/forgotten_mine.tscn"
@@ -18,7 +18,7 @@ boss_id = &"crystal_queen"
 victory_text = "Die Kristallkönigin ist besiegt."
 victory_achievement = "Kristallkönigin besiegt"
 unlock_quest = &"forest_boss"
-unlock_text = "Besiege den Waldkönig."
+unlock_text = "Besiege den Waldkapitän."
 material_weights = Dictionary[StringName, float]({
 &"wood": 5.0,
 &"stone": 34.0,

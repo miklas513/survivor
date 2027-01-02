@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/hazards/ground_zone.gd" id="1_script"]
-[ext_resource type="Material" path="res://assets/materials/swamp_mud.tres" id="2_material"]
+[ext_resource type="Material" path="res://assets/materials/drawn_pool_mud.tres" id="2_material"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_surface"]
 material = ExtResource("2_material")

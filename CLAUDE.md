@@ -1,6 +1,8 @@
-# Project Survivor — Shadows of the Forgotten Realm
+# Star Pirates (working copy of Project Survivor)
 
-Top-down 3D Fantasy-Survivor-Roguelite (Vampire Survivors / Brotato), Android-first, iOS later.
+The look is hand-drawn: star pirates with ninja magic. Ids and save keys still use the old fantasy names. Read `docs/STYLE_LESSONS.md` before drawing or changing pictures.
+
+Top-down 2.5D pirate-Survivor-Roguelite (Vampire Survivors / Brotato), Android-first, iOS later.
 
 ## Stack
 
@@ -63,7 +65,7 @@ assets/           meshes, materials, effects, audio
 - **Data-driven content**: new weapons/upgrades/enemies are added as `Resource` files in `data/`, not hardcoded in scripts.
 - **Collision layers**: 1 world, 2 player, 3 enemies, 4 player_projectiles, 5 pickups.
 - **Auto-attack**: weapons acquire targets themselves; player only moves and dashes.
-- **Placeholder art**: Godot primitives (capsule/box/sphere) with flat colored materials until real low-poly assets exist.
+- **Art**: every figure, prop, icon and ground is drawn by a script in `tools/draw/subjects/` and built with `tools/draw/make.sh <name>`. No 3D models.
 - Keep the vertical slice runnable at all times; no half-finished scenes on `master`.
 
 ## Coding rules

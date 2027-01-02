@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://assets/models/thicket.res" id="model"]
-[ext_resource type="Material" path="res://assets/materials/forest_plants.tres" id="material"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/blocks/thicket.res" id="model"]
 [ext_resource type="Script" path="res://scripts/hazards/breakable.gd" id="script"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/shots/rubble_forest.res" id="rubble"]
 
 [sub_resource type="BoxShape3D" id="solid"]
 size = Vector3(5.0, 1.4, 1.1)
@@ -12,14 +12,13 @@ size = Vector3(5.4, 2.2, 1.7)
 
 [node name="Thicket" type="MeshInstance3D"]
 mesh = ExtResource("model")
-material_override = ExtResource("material")
 script = ExtResource("script")
 hits = 4
 reach = 0.8
 half_length = 2.0
 xp_value = 2
 health_orb_chance = 0.08
-rubble_color = Color(0.3, 0.42, 0.14, 1)
+rubble_mesh = ExtResource("rubble")
 
 [node name="Solid" type="StaticBody3D" parent="."]
 collision_mask = 0

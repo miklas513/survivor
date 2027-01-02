@@ -1,0 +1,1 @@
+{"kind":"creature","id":"skeleton","frames":8,"clips":{"walk":[0,8]},"shadow":[1.15,0.6],"faces":"left","layers":{"body":{"texture":"creatures/skeleton","cols":3,"rows":3,"rect":[-1.75,-0.1388888888888889,3.0555555555555554,2.0555555555555554]}}}

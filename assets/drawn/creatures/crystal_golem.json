@@ -1,0 +1,1 @@
+{"kind":"creature","id":"crystal_golem","frames":8,"clips":{"walk":[0,8]},"shadow":[2,0.95],"faces":"right","layers":{"body":{"texture":"creatures/crystal_golem","cols":3,"rows":3,"rect":[-1.1487341772151898,-0.15875527426160355,3.0555555555555554,2.8333333333333335]}}}

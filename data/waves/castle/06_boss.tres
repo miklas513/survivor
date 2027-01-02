@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_wave")
 id = &"castle_boss"
-display_name = "Der Vampirgraf"
+display_name = "Der Geisterkapitän"
 start_time = 600.0
 spawn_interval = 0.68
 max_alive = 88

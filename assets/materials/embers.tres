@@ -2,8 +2,10 @@
 
 [ext_resource type="Shader" path="res://assets/materials/wave.gdshader" id="1_shader"]
 [ext_resource type="Texture2D" path="res://assets/materials/effect_noise.tres" id="2_noise"]
+[ext_resource type="Texture2D" path="res://assets/drawn/effects/fumes.webp" id="3_picture"]
 
 [resource]
 shader = ExtResource("1_shader")
 shader_parameter/noise = ExtResource("2_noise")
-shader_parameter/crest_strength = 0.25
+shader_parameter/picture = ExtResource("3_picture")
+shader_parameter/crest_strength = 0.0

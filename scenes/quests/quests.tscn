@@ -89,13 +89,13 @@ theme_override_constants/separation = 12
 theme_type_variation = &"SubtitleLabel"
 layout_mode = 2
 autowrap_mode = 3
-text = "Die Hauptquest führt durch den Verfluchten Wald. Herausforderungen belohnen jeden Run."
+text = "Die Hauptquest führt durch den Wrackwald. Herausforderungen belohnen jeden Run."
 
 [node name="MainHeader" type="Label" parent="Margin/Root/Board/Scroll/Content"]
 theme_type_variation = &"SectionLabel"
 layout_mode = 2
 size_flags_horizontal = 0
-text = "Hauptquest · Verfluchter Wald"
+text = "Hauptquest · Wrackwald"
 
 [node name="MainQuests" type="GridContainer" parent="Margin/Root/Board/Scroll/Content"]
 unique_name_in_owner = true
@@ -136,7 +136,7 @@ visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.78, 0.5, 1)
 theme_override_font_sizes/font_size = 18
-text = "Vergessene Mine freigeschaltet."
+text = "Bohrinsel freigeschaltet."
 
 [node name="FooterLabel" type="Label" parent="Margin/Root"]
 theme_type_variation = &"HintLabel"

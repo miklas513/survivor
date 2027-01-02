@@ -1,11 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://assets/models/mine_lamp.res" id="1_model"]
-[ext_resource type="Material" path="res://assets/materials/lamp_glow.tres" id="2_glow"]
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_glow"]
-material = ExtResource("2_glow")
-size = Vector2(5, 5)
+[ext_resource type="ArrayMesh" path="res://assets/drawn/props/mine_lamp.res" id="1_model"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/flats/mine_glow.res" id="2_glow"]
 
 [node name="MineLamp" type="Node3D"]
 
@@ -16,5 +12,6 @@ mesh = ExtResource("1_model")
 
 [node name="Glow" type="MeshInstance3D" parent="."]
 position = Vector3(2.2, 0.05, -1.6)
+scale = Vector3(1, 1, 1)
 cast_shadow = 0
-mesh = SubResource("PlaneMesh_glow")
+mesh = ExtResource("2_glow")

@@ -123,7 +123,7 @@ func apply_to_player(player: Node) -> void:
 	player.set(
 		"armor", clampf(float(player.get("armor")) + definition.armor, 0.0, PlayerScript.MAX_ARMOR)
 	)
-	player.call("show_model", definition.model)
+	player.call("show_model", definition.model, definition.start_weapon)
 	_add_trait(player, definition)
 	player.set("health", player.get("max_health"))
 

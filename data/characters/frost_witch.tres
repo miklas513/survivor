@@ -2,21 +2,21 @@
 
 [ext_resource type="Script" path="res://data/characters/character_definition.gd" id="1_character"]
 [ext_resource type="Texture2D" path="res://assets/icons/frost_witch.webp" id="2_icon"]
-[ext_resource type="ArrayMesh" path="res://assets/models/frost_witch.res" id="3_model"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/creatures/frost_witch.res" id="3_model"]
 [ext_resource type="PackedScene" path="res://scenes/heroes/traits/frost_aura.tscn" id="4_trait"]
-[ext_resource type="ArrayMesh" path="res://assets/models/gear/frost_witch.res" id="gear"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/creatures/frost_witch_gear.res" id="gear"]
 
 [resource]
 script = ExtResource("1_character")
 id = &"frost_witch"
-display_name = "Frosthexe"
+display_name = "Nordlichthexe"
 title = "Herrin des Winters"
 description = "Wer ihr zu nahe kommt, erstarrt zu Eis."
 icon = ExtResource("2_icon")
 model = ExtResource("3_model")
 gear = ExtResource("gear")
 start_weapon = &"ice_shards"
-start_weapon_name = "Eissplitter"
+start_weapon_name = "Eisnadeln"
 trait_scene = ExtResource("4_trait")
 trait_text = "Ihre Aura bremst nahe Gegner und friert sie ein."
 health_mult = 0.9

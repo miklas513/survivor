@@ -6,7 +6,7 @@
 script = ExtResource("1_quest")
 id = &"shadow_boss"
 title = "Der Schattenlord"
-description = "Besiege den Schattenlord im Schattenreich."
+description = "Besiege den Schattenlord im Sternenloch."
 category = &"side"
 objective = &"defeat_boss"
 filter = &"shadow_lord"

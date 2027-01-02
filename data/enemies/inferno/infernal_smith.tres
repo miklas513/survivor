@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"infernal_smith"
-display_name = "Der Höllenschmied"
+display_name = "Der Schmiedemeister"
 max_health = 3200.0
 move_speed = 5.5
 contact_damage = 43.0

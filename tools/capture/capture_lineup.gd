@@ -1,14 +1,18 @@
 extends Node3D
 
 const OUTPUT := "res://out/"
-const MODEL_PATTERN := "res://assets/models/%s.res"
-const GEAR_PATTERN := "res://assets/models/gear/%s.res"
+const MODEL_PATTERNS: Array[String] = [
+	"res://assets/drawn/creatures/%s.res", "res://assets/models/%s.res"
+]
+const GEAR_PATTERNS: Array[String] = [
+	"res://assets/drawn/creatures/%s_gear.res", "res://assets/models/gear/%s.res"
+]
 const SCENE_PATTERNS: Array[String] = [
 	"res://scenes/enemies/%s.tscn", "res://scenes/bosses/%s.tscn", "res://scenes/game/%s.tscn",
 	"res://scenes/hazards/%s.tscn"
 ]
 const FLOOR_PATTERN := "res://assets/materials/%s.tres"
-const DEFAULTS := {"file": "lineup", "turns": "20", "size": "1.0", "gap": "1.4", "floor": "forest_floor", "stride": "0.45"}
+const DEFAULTS := {"file": "lineup", "turns": "20", "size": "1.0", "gap": "1.4", "floor": "forest_floor", "stride": "0.45", "swing": "-1", "stand": "0"}
 const FIELD_OF_VIEW := 22.0
 
 var _options := DEFAULTS.duplicate()
@@ -31,6 +35,8 @@ func _ready() -> void:
 		var body := _create(subjects[place / turns.size()])
 		body.position.x = (place - (count - 1) * 0.5) * float(_options.gap)
 		body.rotation_degrees.y = float(turns[place % turns.size()])
+		if body is CreatureBody:
+			body._look_around()
 	_add_camera(count)
 	for frame in 5:
 		await RenderingServer.frame_post_draw
@@ -44,12 +50,20 @@ func _create(subject: String) -> Node3D:
 		if ResourceLoader.exists(pattern % parts[0]):
 			return _create_from_scene(load(pattern % parts[0]))
 	var body := CreatureBody.new()
-	body.mesh = load(MODEL_PATTERN % parts[0])
+	body.mesh = load(_find(MODEL_PATTERNS, parts[0]))
 	add_child(body)
 	if parts.size() > 2:
 		_dress(body, parts)
 	_pose(body)
 	return body
+
+
+func _find(patterns: Array[String], subject: String) -> String:
+	for pattern in patterns:
+		if ResourceLoader.exists(pattern % subject):
+			return pattern % subject
+	push_error("capture_lineup: unknown subject %s" % subject)
+	return ""
 
 
 func _create_from_scene(scene: PackedScene) -> Node3D:
@@ -70,11 +84,13 @@ func _dress(body: CreatureBody, parts: PackedStringArray) -> void:
 		item.set_id = StringName(parts[1])
 		item.rarity = StringName(parts[2])
 		worn[slot.id] = item
-	body.wear(HeroOutfit.new(_catalog).create_mesh(load(GEAR_PATTERN % parts[0]), worn))
+	body.wear(HeroOutfit.new(_catalog).create_mesh(load(_find(GEAR_PATTERNS, parts[0])), worn))
 
 
 func _pose(body: CreatureBody) -> void:
 	body._show_walk_phase(float(_options.stride))
+	body._show(CreatureBody.SWING_PARAMETER, float(_options.swing))
+	body._show(CreatureBody.STANDING_PARAMETER, float(_options.stand))
 
 
 func _add_light() -> void:
@@ -85,7 +101,7 @@ func _add_light() -> void:
 	world.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	world.environment.ambient_light_color = Color(0.5, 0.6, 0.8)
 	world.environment.ambient_light_energy = 0.62
-	world.environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	world.environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	add_child(world)
 	var moon := DirectionalLight3D.new()
 	moon.rotation_degrees = Vector3(-50.0, -32.0, 0.0)

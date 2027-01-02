@@ -6,7 +6,7 @@ const MIN_BLAST_RADIUS := 0.5
 
 @export var speed: float = 14.0
 @export var lifetime: float = 3.0
-@export var explosion_color: Color = Color(1.0, 0.45, 0.1, 0.55)
+@export var explosion_color: Color = Color(0.95, 0.3, 0.42, 0.55)
 
 var damage: float = 18.0
 var blast_radius: float = 2.8

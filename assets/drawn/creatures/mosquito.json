@@ -1,0 +1,1 @@
+{"kind":"creature","id":"mosquito","frames":8,"clips":{"walk":[0,8]},"shadow":[0.8,0.4],"faces":"right","layers":{"body":{"texture":"creatures/mosquito","cols":3,"rows":3,"rect":[-1.0877371273712737,0.15006775067750647,2.0555555555555554,2.0555555555555554]}}}

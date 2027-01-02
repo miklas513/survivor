@@ -256,7 +256,7 @@ func _shoot_rubble(hero_id: String) -> void:
 	await _advance(6)
 	for breakable in Breakable.find_near(get_tree(), _hero.global_position, RUBBLE_REACH):
 		breakable.smash()
-	await _advance(RUBBLE_FRAMES)
+	await _advance(int(_options.get("after", RUBBLE_FRAMES)))
 	await _snap("rubble_" + hero_id)
 	await _stop()
 
@@ -331,8 +331,18 @@ func _shoot_preview(hero_id: String) -> void:
 	_dress(hero_id)
 	var menu := (load(EQUIPMENT_SCENE) as PackedScene).instantiate()
 	add_child(menu)
-	await _snap("preview_" + hero_id)
+	if _options.has("rarity"):
+		_dress_preview(menu.get_node("%HeroPreview").get_body(), hero_id)
+	await _snap("preview_%s%s" % [hero_id, _options.get("rarity", "")])
 	menu.free()
+
+
+func _dress_preview(body: CreatureBody, hero_id: String) -> void:
+	var catalog := EquipmentCatalog.new()
+	var hero := CharacterCatalog.new().get_definition(StringName(hero_id))
+	var set_id := StringName(_options.get("set", "guardian"))
+	var worn := _create_outfit(catalog, StringName(_options.rarity), set_id)
+	body.wear(HeroOutfit.new(catalog).create_mesh(hero.gear, worn))
 
 
 func _shoot_goals(hero_id: String) -> void:
@@ -450,4 +460,97 @@ func _shoot_marks(hero_id: String) -> void:
 		shot.process_mode = Node.PROCESS_MODE_DISABLED
 	await _advance(30)
 	await _snap("marks_" + hero_id)
+	await _stop()
+
+
+func _shoot_heroes(hero_id: String) -> void:
+	_start(hero_id, false)
+	_hide_overlays()
+	_hero.hide()
+	var catalog := EquipmentCatalog.new()
+	var outfit := HeroOutfit.new(catalog)
+	var heroes := CharacterCatalog.new().get_definitions()
+	for index in heroes.size():
+		var place := Vector3((index - 3) * 2.5, 0.0, -3.6)
+		_pose_hero(heroes[index], place, 0.9, [1.0, -1.0, 0.0])
+		_pose_hero(heroes[index], place + Vector3(0.6, 0.0, 2.7), PI, [0.0, -1.0, 0.0])
+		_pose_hero(heroes[index], place + Vector3(0.0, 0.0, 5.2), -0.9, [0.0, 0.5, 0.0])
+		var dressed := _pose_hero(heroes[index], place + Vector3(0.6, 0.0, 7.6), 0.9, [1.0, -1.0, 0.0])
+		var rarity := catalog.rarities[index % catalog.rarities.size()]
+		var set_id := catalog.sets[index % catalog.sets.size()].id
+		dressed.wear(outfit.create_mesh(heroes[index].gear, _create_outfit(catalog, rarity.id, set_id)))
+	await _advance(4)
+	await _snap("heroes")
+	await _stop()
+
+
+func _hide_overlays() -> void:
+	_game.get_node("HUD").hide()
+	_game.get_node("TouchControls").hide()
+
+
+func _pose_hero(
+	hero: CharacterDefinition, offset: Vector3, yaw: float, pose: Array[float]
+) -> CreatureBody:
+	var body := CreatureBody.new()
+	body.mesh = hero.model
+	_put(body, offset)
+	body.rotation.y = yaw
+	body._look_around()
+	body._show(CreatureBody.STANDING_PARAMETER, pose[0])
+	body._show(CreatureBody.SWING_PARAMETER, pose[1])
+	body._show(CreatureBody.DASHING_PARAMETER, pose[2])
+	return body
+
+
+func _create_outfit(
+	catalog: EquipmentCatalog, rarity: StringName, set_id: StringName
+) -> Dictionary[StringName, EquipmentItem]:
+	var worn: Dictionary[StringName, EquipmentItem] = {}
+	for slot in catalog.slots:
+		var item := EquipmentItem.new()
+		item.slot = slot.id
+		item.rarity = rarity
+		item.set_id = set_id
+		worn[slot.id] = item
+	return worn
+
+
+func _shoot_companions(hero_id: String) -> void:
+	_start(hero_id, false)
+	_hide_overlays()
+	var places := {
+		"pets/fox": Vector3(-4.0, 0.0, -1.5),
+		"pets/wolf": Vector3(-4.2, 0.0, 1.6),
+		"pets/owl": Vector3(-1.6, 0.0, 2.6),
+		"pets/fairy": Vector3(1.6, 0.0, 2.6),
+		"heroes/traits/bone_servant": Vector3(3.2, 0.0, -1.5),
+		"equipment/effects/shadow_twin": Vector3(4.0, 0.0, 1.6),
+	}
+	for scene: String in places:
+		var companion := (load("res://scenes/%s.tscn" % scene) as PackedScene).instantiate()
+		companion.process_mode = Node.PROCESS_MODE_DISABLED
+		_put(companion, places[scene])
+		companion.rotation.y = 0.9 if places[scene].x < 0.0 else -0.9
+		companion.get_node("Body").walk(0.2)
+	await _advance(4)
+	await _snap("companions")
+	await _stop()
+
+
+func _shoot_wardrobe(hero_id: String) -> void:
+	_start(hero_id, false)
+	_hide_overlays()
+	_hero.hide()
+	var catalog := EquipmentCatalog.new()
+	var outfit := HeroOutfit.new(catalog)
+	var hero := CharacterCatalog.new().get_definition(StringName(hero_id))
+	for row in catalog.sets.size():
+		for column in catalog.rarities.size():
+			var place := Vector3((column - 1.5) * 3.2, 0.0, row * 2.5 - 2.6)
+			var body := _pose_hero(hero, place, 0.9, [1.0, -1.0, 0.0])
+			var worn := _create_outfit(catalog, catalog.rarities[column].id, catalog.sets[row].id)
+			body.wear(outfit.create_mesh(hero.gear, worn))
+	await _advance(4)
+	await _snap("wardrobe_" + hero_id)
 	await _stop()

@@ -6,7 +6,14 @@ const EquipmentScreen := preload("res://scripts/ui/equipment.gd")
 const SHIFT_BESIDE_LOOT := 470.0
 const VICTORY_EMBLEM := "res://assets/icons/equipment/uniques/forest_crown.webp"
 const DEFEAT_EMBLEM := "res://assets/icons/skull.webp"
-const DEFEAT_COLOR := Color(0.93, 0.33, 0.22)
+const SHOWN_ACHIEVEMENTS: Dictionary[String, String] = {
+	"Waldkönig besiegt": "Waldkapitän besiegt",
+	"Pharao besiegt": "Sandkaiser besiegt",
+	"Vampirgraf besiegt": "Geisterkapitän besiegt",
+	"Höllenfürst besiegt": "Ofenfürst besiegt",
+	"Hydra besiegt": "Schlauchhydra besiegt"
+}
+const DEFEAT_COLOR := Color(1.0, 0.5, 0.36)
 
 var _result_shown: bool = false
 
@@ -130,7 +137,7 @@ func _format_achievements(raw: Variant) -> String:
 
 	var names := PackedStringArray()
 	for entry in list:
-		names.append(str(entry))
+		names.append(SHOWN_ACHIEVEMENTS.get(str(entry), str(entry)))
 	return "Erfolge: " + ", ".join(names)
 
 

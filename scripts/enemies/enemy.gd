@@ -23,6 +23,7 @@ const HEALTH_SHARE_PARAMETER := &"share"
 const HEALTH_ORB_OFFSET := Vector3(0.6, 0.0, 0.0)
 const PICKUP_SPAWN_HEIGHT := 0.55
 const SLOW_PER_CHILL := 0.1
+const BIG_PUFF := 1.9
 
 @export var definition: EnemyDefinition
 @export var max_health: float = 30.0
@@ -265,6 +266,7 @@ func _die() -> void:
 		AudioManager.play_sfx(&"boss_die", -2.0)
 	else:
 		AudioManager.play_sfx(&"enemy_die", -5.0, 0.08)
+	DeathPuffs.show_at(get_parent(), global_position, BIG_PUFF if is_in_group("miniboss") else 1.0)
 	_spawn_crystal()
 	if randf() < health_drop_chance:
 		_drop(HEALTH_ORB_SCENE, HEALTH_ORB_OFFSET)

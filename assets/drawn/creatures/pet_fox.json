@@ -1,0 +1,1 @@
+{"kind":"creature","id":"pet_fox","frames":12,"clips":{"stand":[0,4],"walk":[4,8]},"shadow":[1,0.4],"faces":"right","layers":{"body":{"texture":"creatures/pet_fox","cols":3,"rows":4,"rect":[-1.0588235294117647,-0.09281045751633978,2,1.3777777777777778]}}}

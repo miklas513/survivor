@@ -2,15 +2,13 @@ extends AutoWeapon
 
 const PLAYER_PROJECTILES_LAYER := 4
 const ENEMIES_LAYER := 3
-const BLADE_MESH: Mesh = preload("res://assets/models/orbit_blade.res")
 
 @export var base_orbit_radius: float = 2.2
 @export var orbit_radius_per_level: float = 0.2
 @export var base_orbit_speed: float = 2.4
 @export var orbit_speed_per_level: float = 0.25
 @export var blade_hit_radius: float = 0.5
-@export var blade_scale: float = 1.0
-@export var blade_material: Material = preload("res://assets/materials/projectile.tres")
+@export var blade_mesh: Mesh = preload("res://assets/drawn/shots/blade_star.res")
 
 var _orbit_angle: float = 0.0
 var _blades: Array[Area3D] = []
@@ -106,9 +104,7 @@ func _create_blade_shape() -> CollisionShape3D:
 
 func _create_blade_visual() -> MeshInstance3D:
 	var visual := MeshInstance3D.new()
-	visual.mesh = BLADE_MESH
-	visual.scale = Vector3.ONE * blade_scale
-	visual.material_override = blade_material
+	visual.mesh = blade_mesh
 	return visual
 
 

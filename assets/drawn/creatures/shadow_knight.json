@@ -1,0 +1,1 @@
+{"kind":"creature","id":"shadow_knight","frames":8,"clips":{"walk":[0,8]},"shadow":[1.8,0.85],"faces":"right","layers":{"body":{"texture":"creatures/shadow_knight","cols":4,"rows":2,"rect":[-1.2424698795180724,-0.22389558232931725,2.8333333333333335,3.3333333333333335]}}}

@@ -5,14 +5,14 @@
 [resource]
 script = ExtResource("1_quest")
 id = &"castle_boss"
-title = "Der Vampirgraf"
-description = "Besiege den Vampirgrafen im Geisterschloss."
+title = "Der Geisterkapitän"
+description = "Besiege den Geisterkapitän auf dem Geisterschiff."
 category = &"side"
 objective = &"defeat_boss"
 filter = &"vampire_count"
 target = 1
 reward_gold = 300
 sort_order = 130
-target_name = "Vampirgraf"
+target_name = "Geisterkapitän"
 prerequisite = &"inferno_boss"
-unlocked_map_name = "Schattenreich"
+unlocked_map_name = "Sternenloch"

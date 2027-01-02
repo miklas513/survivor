@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/pets/owl_pet.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="2_body"]
-[ext_resource type="ArrayMesh" path="res://assets/models/pet_owl.res" id="4_model"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/creatures/pet_owl.res" id="4_model"]
 [ext_resource type="Material" path="res://assets/materials/pet_ring.tres" id="5_ring"]
 [ext_resource type="Material" path="res://assets/materials/hunter_mark.tres" id="6_mark"]
 

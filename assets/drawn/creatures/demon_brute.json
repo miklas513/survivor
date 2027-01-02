@@ -1,0 +1,1 @@
+{"kind":"creature","id":"demon_brute","frames":8,"clips":{"walk":[0,8]},"shadow":[1.55,0.75],"faces":"right","layers":{"body":{"texture":"creatures/demon_brute","cols":3,"rows":3,"rect":[-1.199372759856631,-0.14695340501792092,2.5555555555555554,2.4444444444444446]}}}

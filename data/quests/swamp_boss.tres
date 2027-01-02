@@ -5,14 +5,14 @@
 [resource]
 script = ExtResource("1_quest")
 id = &"swamp_boss"
-title = "Die Hydra"
-description = "Besiege die Hydra im Giftsumpf."
+title = "Die Schlauchhydra"
+description = "Besiege die Schlauchhydra im Schrottsumpf."
 category = &"side"
 objective = &"defeat_boss"
 filter = &"hydra"
 target = 1
 reward_gold = 175
 sort_order = 110
-target_name = "Hydra"
+target_name = "Schlauchhydra"
 prerequisite = &"mine_boss"
-unlocked_map_name = "Wüstengräber"
+unlocked_map_name = "Riesengräber"

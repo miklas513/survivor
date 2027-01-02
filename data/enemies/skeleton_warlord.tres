@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"skeleton_warlord"
-display_name = "Skelett-Kriegsherr"
+display_name = "Der Smutje"
 max_health = 1792.0
 move_speed = 5.5
 contact_damage = 30.0

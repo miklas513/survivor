@@ -7,7 +7,7 @@
 script = ExtResource("1_weapon")
 id = &"ice_shards"
 display_name = "Ice Shards"
-description = "Eissplitter bremsen Gegner und frieren sie ein."
+description = "Eisnadeln bremsen Gegner und frieren sie ein."
 base_damage = 11.0
 damage_bonus_per_level = 0.15
 base_interval = 0.75

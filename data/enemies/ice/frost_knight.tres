@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"frost_knight"
-display_name = "Eisritter"
+display_name = "Eisbrecher"
 max_health = 310.0
 move_speed = 3.1
 contact_damage = 22.0

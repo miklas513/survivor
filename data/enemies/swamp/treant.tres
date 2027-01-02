@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"treant"
-display_name = "Baumhirte"
+display_name = "Mastwächter"
 max_health = 320.0
 move_speed = 3.0
 contact_damage = 23.0

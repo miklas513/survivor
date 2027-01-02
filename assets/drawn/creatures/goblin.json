@@ -1,0 +1,1 @@
+{"kind":"creature","id":"goblin","frames":8,"clips":{"walk":[0,8]},"shadow":[0.85,0.45],"faces":"left","layers":{"body":{"texture":"creatures/goblin","cols":3,"rows":3,"rect":[-0.8944444444444445,-0.12222222222222238,1.8333333333333333,1.7777777777777777]}}}

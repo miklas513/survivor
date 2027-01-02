@@ -1,0 +1,1 @@
+{"kind":"creature","id":"tomb_guard","frames":8,"clips":{"walk":[0,8]},"shadow":[1.7,0.8],"faces":"right","layers":{"body":{"texture":"creatures/tomb_guard","cols":4,"rows":2,"rect":[-1.1180555555555556,-0.2222222222222222,2.1666666666666665,2.611111111111111]}}}

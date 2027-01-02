@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_map")
 id = &"poison_swamp"
-display_name = "Giftsumpf"
-description = "Schlamm bremst dich und deine Gegner. Giftige Tümpel verletzen alle."
+display_name = "Schrottsumpf"
+description = "Ölschlamm bremst dich und deine Gegner. Giftige Tümpel verletzen alle."
 icon = ExtResource("2_icon")
 sort_order = 50
 scene_path = "res://scenes/maps/poison_swamp.tscn"
@@ -15,7 +15,7 @@ wave_directory = "res://data/waves/swamp"
 enemy_directory = "res://data/enemies/swamp"
 miniboss_id = &"elder_treant"
 boss_id = &"hydra"
-victory_text = "Die Hydra ist besiegt."
+victory_text = "Die Schlauchhydra ist besiegt."
 victory_achievement = "Hydra besiegt"
 unlock_quest = &"mine_boss"
 unlock_text = "Besiege die Kristallkönigin."

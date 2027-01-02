@@ -1,3 +1,5 @@
+> **Star Pirates copy:** the sculpted 3D look described here (recipes, baking, `tools/sculpt`, `assets/models`) is gone. Everything visible is drawn, see `docs/STYLE_LESSONS.md`. Rules about sizes, collision, fairness and layouts still hold. The old files are at the git tag `before-cleanup`.
+
 # How to give a map the dark medieval look
 
 For whoever does the next map. Goal: grim, detailed, medieval dark fantasy that reads on a phone. Never cute, never empty, never a flat colour.
@@ -126,7 +128,7 @@ In walls use a picture cell (`get_ore` in `mine_rock.gdshader`): a ragged pocket
 - An enemy must not have the colour of its ground (grey gargoyles on grey stone vanished, sandstone with ember cracks works).
 - Danger zones stay the brightest thing on screen. Red ground decoration must be darker and never round and bright.
 - Cover that does not block stays below 0.75 m, better 0.4 m, and must not look like an obstacle. Obstacles get pale tops.
-- The size a player sees must fit the collision: see `_check_is_fair` in `tests/test_sculpted_models.gd`. Wings do not count as body.
+- The size a player sees must fit the collision: see `_check_is_fair` in `tests/test_models.gd`. Wings do not count as body.
 
 ## Mistakes already made
 

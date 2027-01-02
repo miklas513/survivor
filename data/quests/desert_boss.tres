@@ -5,13 +5,13 @@
 [resource]
 script = ExtResource("1_quest")
 id = &"desert_boss"
-title = "Der Pharao"
-description = "Besiege den Pharao in den Wüstengräbern."
+title = "Der Sandkaiser"
+description = "Besiege den Sandkaiser in den Riesengräbern."
 category = &"side"
 objective = &"defeat_boss"
 filter = &"pharaoh"
 target = 1
 reward_gold = 225
 sort_order = 120
-target_name = "Pharao"
+target_name = "Sandkaiser"
 prerequisite = &"swamp_boss"

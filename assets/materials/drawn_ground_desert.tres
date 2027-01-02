@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/drawn_ground.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/drawn/grounds/desert.webp" id="2"]
+[ext_resource type="Texture2D" path="res://assets/drawn/grounds/desert_way.webp" id="3"]
+[ext_resource type="Texture2D" path="res://assets/drawn/grounds/noise.exr" id="4"]
+
+[resource]
+render_priority = -2
+shader = ExtResource("1")
+shader_parameter/sheet = ExtResource("2")
+shader_parameter/second = ExtResource("3")
+shader_parameter/noise = ExtResource("4")
+shader_parameter/dark_tint = Color(0.95, 0.92, 0.90, 1)

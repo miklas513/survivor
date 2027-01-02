@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"gargoyle"
-display_name = "Gargoyle"
+display_name = "Galionsfigur"
 max_health = 62.0
 move_speed = 4.4
 contact_damage = 11.0

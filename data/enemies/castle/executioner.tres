@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"executioner"
-display_name = "Der Henker"
+display_name = "Der Ankerhenker"
 max_health = 3520.0
 move_speed = 5.5
 contact_damage = 45.0

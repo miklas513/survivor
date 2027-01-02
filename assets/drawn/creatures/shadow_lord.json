@@ -1,0 +1,1 @@
+{"kind":"creature","id":"shadow_lord","frames":20,"clips":{"walk":[0,8],"blow":[8,4],"charge":[12,4],"cast":[16,4]},"shadow":[2.7,1.2],"faces":"right","layers":{"body":{"texture":"creatures/shadow_lord","cols":4,"rows":5,"rect":[-3.271100309323906,-0.4361467079098546,7.225806451612903,5.870967741935484]}}}

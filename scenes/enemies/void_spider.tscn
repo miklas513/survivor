@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/enemies/enemy.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/enemies/shadow/void_spider.tres" id="2_definition"]
 [ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="3_body"]
-[ext_resource type="ArrayMesh" path="res://assets/models/void_spider.res" id="5_model"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/creatures/void_spider.res" id="5_model"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_zombie"]
 radius = 0.45
@@ -36,7 +36,7 @@ script = ExtResource("3_body")
 stride_radians_per_meter = 3.4
 
 [node name="HealthBar" type="Node3D" parent="."]
-position = Vector3(0, 1.6, 0)
+position = Vector3(0, 2.46, 0)
 
 [node name="Bar" type="MeshInstance3D" parent="HealthBar"]
 mesh = SubResource("QuadMesh_health")

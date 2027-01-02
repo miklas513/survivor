@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"skeleton"
-display_name = "Skelett"
+display_name = "Kellenbot"
 max_health = 30.0
 move_speed = 4.0
 contact_damage = 8.0

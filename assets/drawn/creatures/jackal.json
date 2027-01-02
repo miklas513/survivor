@@ -1,0 +1,1 @@
+{"kind":"creature","id":"jackal","frames":8,"clips":{"walk":[0,8]},"shadow":[1.4,0.5],"faces":"right","layers":{"body":{"texture":"creatures/jackal","cols":3,"rows":3,"rect":[-1.0391414141414141,-0.1313131313131315,2.388888888888889,2.2222222222222223]}}}

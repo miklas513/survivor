@@ -4,8 +4,8 @@
 
 [resource]
 shader = ExtResource("1_shader")
-shader_parameter/color = Color(0.42, 0.40, 0.40, 1)
+shader_parameter/color = Color(0.50, 0.36, 0.45, 1)
 shader_parameter/wind = Vector3(1.6, -0.45, -0.5)
 shader_parameter/room = Vector3(34, 4.5, 28)
-shader_parameter/streak = 0.04
+shader_parameter/streak = 0.07
 shader_parameter/strength = 0.42

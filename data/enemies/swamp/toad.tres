@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"toad"
-display_name = "Giftkröte"
+display_name = "Taucherkröte"
 max_health = 32.0
 move_speed = 4.1
 contact_damage = 8.0

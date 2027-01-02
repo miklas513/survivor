@@ -34,7 +34,7 @@ func _ready() -> void:
 	_check(miniboss.is_in_group("miniboss"), "mini-boss must be in group miniboss")
 	_check(miniboss.is_in_group("boss"), "mini-boss must bind the boss HP bar")
 	_check(
-		str(miniboss.get("display_name")) == "Skelett-Kriegsherr",
+		str(miniboss.get("display_name")) == "Der Smutje",
 		"mini-boss should expose its display name"
 	)
 	_check(
@@ -55,7 +55,7 @@ func _ready() -> void:
 	var boss_bar := _hud.get_node_or_null("BossBox/BossBar") as ProgressBar
 	_check(boss_box != null and boss_box.visible, "HUD boss bar should show the mini-boss")
 	_check(
-		boss_name != null and boss_name.text == "Skelett-Kriegsherr",
+		boss_name != null and boss_name.text == "Der Smutje",
 		"HUD should name the mini-boss"
 	)
 	_check(

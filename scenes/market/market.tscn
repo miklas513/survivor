@@ -46,7 +46,7 @@ theme_override_constants/separation = 24
 [node name="Title" type="Label" parent="Margin/Root/Header"]
 theme_type_variation = &"TitleLabel"
 layout_mode = 2
-text = "Markt"
+text = "Schwarzmarkt"
 
 [node name="Stock" type="HBoxContainer" parent="Margin/Root/Header"]
 unique_name_in_owner = true

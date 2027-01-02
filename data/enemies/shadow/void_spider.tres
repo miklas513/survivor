@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"void_spider"
-display_name = "Leerenspinne"
+display_name = "Sternenspinne"
 max_health = 36.0
 move_speed = 4.6
 contact_damage = 9.0

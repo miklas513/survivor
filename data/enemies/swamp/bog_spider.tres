@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"bog_spider"
-display_name = "Moorspinne"
+display_name = "Netzspinne"
 max_health = 46.0
 move_speed = 4.4
 contact_damage = 10.0

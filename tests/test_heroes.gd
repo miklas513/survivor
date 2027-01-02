@@ -52,7 +52,7 @@ func _verify_catalog_and_locks() -> void:
 	var catalog: CharacterCatalog = _heroes.get_catalog()
 	_check(catalog.get_definitions().size() == 7, "seven character definitions")
 	_check(_heroes.get_card_count() == 7, "seven character cards")
-	_check(_label("Margin/Root/Header/SelectedLabel") == "Ausgewählt: Magier", "mage header")
+	_check(_label("Margin/Root/Header/SelectedLabel") == "Ausgewählt: Mondmagier", "mage header")
 	_check(catalog.get_selected_id() == &"mage", "mage is selected")
 
 	var mage := catalog.get_definition(&"mage")
@@ -78,7 +78,7 @@ func _verify_catalog_and_locks() -> void:
 		func(label: Label) -> String: return label.text
 	)
 	_check("???" in texts, "a hidden hero has no name")
-	_check(not "Druidin" in " ".join(texts), "a hidden hero keeps the secret")
+	_check(not "Mooshüterin" in " ".join(texts), "a hidden hero keeps the secret")
 	var mage_button: Button = _heroes.get_select_button(&"mage")
 	_check(mage_button != null and mage_button.disabled, "selected mage button is disabled")
 	_check(mage_button != null and mage_button.text == "Ausgewählt", "selected mage button text")

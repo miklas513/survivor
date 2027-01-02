@@ -205,7 +205,7 @@ func _check_lost_effect_warning() -> void:
 	inventory.add(other)
 	var screen := _open_equipment()
 	var texts := _get_texts(screen.get_node("%Items"))
-	_expect("Ersetzt den Effekt von: Dornenkrone" in texts, "a swap warns about the lost effect")
+	_expect("Ersetzt den Effekt von: Mastkrone" in texts, "a swap warns about the lost effect")
 	screen.free()
 
 
@@ -216,8 +216,8 @@ func _check_equipment_screen() -> void:
 	var texts := _get_texts(screen.get_node("%Items"))
 	var crown := EquipmentCatalog.new().get_unique(CROWN)
 	_expect(crown.effect_text in texts, "the effect is explained")
-	_expect(not "Ersetzt den Effekt von: Dornenkrone" in texts, "nothing worn, no warning")
-	_expect("Einzigartig · Boss: Waldkönig" in texts, "the boss is named")
+	_expect(not "Ersetzt den Effekt von: Mastkrone" in texts, "nothing worn, no warning")
+	_expect("Einzigartig · Boss: Waldkapitän" in texts, "the boss is named")
 	var button := screen.get_node("%Items").find_children("*", "ConfirmButton", true, false)[0]
 	button.pressed.emit()
 	button.pressed.emit()
@@ -244,10 +244,10 @@ func _check_collection() -> void:
 	_expect(collection.visible, "the collection opens")
 	var cards := collection.get_node("%Treasures")
 	_expect(cards.get_child_count() == 8, "all treasures are listed")
-	_expect("Dornenkrone" in _get_texts(cards.get_node("forest_crown")), "found ones are named")
+	_expect("Mastkrone" in _get_texts(cards.get_node("forest_crown")), "found ones are named")
 	_expect("Blutrubin (verkauft)" in _get_texts(cards.get_node("blood_ruby")), "sold ones too")
 	_expect(
-		_get_texts(cards.get_node("frost_fang")) == ["???", "Verborgen in: Eislande"],
+		_get_texts(cards.get_node("frost_fang")) == ["???", "Verborgen in: Frosthafen"],
 		"unknown ones name the map only"
 	)
 	collection.get_node("%CloseButton").pressed.emit()
@@ -270,7 +270,7 @@ func _check_run() -> void:
 	_expect(EquipmentInventory.new().owns_unique(&"hydra_claws"), "the map's boss drops its own")
 	RunManager.end_run(true)
 	var texts := _get_texts(game.get_node("GameOverScreen/LootPanel"))
-	_expect("Hydraklauen" in texts, "the result names the treasure")
+	_expect("Schlauchklauen" in texts, "the result names the treasure")
 	_expect(
 		inventory.catalog.get_unique(&"hydra_claws").effect_text in texts, "and explains its effect"
 	)

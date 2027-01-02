@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_wave")
 id = &"inferno_boss"
-display_name = "Der Höllenfürst"
+display_name = "Der Ofenfürst"
 start_time = 600.0
 spawn_interval = 0.68
 max_alive = 88

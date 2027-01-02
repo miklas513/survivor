@@ -2,13 +2,13 @@
 
 [ext_resource type="Script" path="res://data/characters/character_definition.gd" id="1_character"]
 [ext_resource type="Texture2D" path="res://assets/icons/rogue.webp" id="2_icon"]
-[ext_resource type="ArrayMesh" path="res://assets/models/rogue.res" id="3_model"]
-[ext_resource type="ArrayMesh" path="res://assets/models/gear/rogue.res" id="gear"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/creatures/rogue.res" id="3_model"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/creatures/rogue_gear.res" id="gear"]
 
 [resource]
 script = ExtResource("1_character")
 id = &"rogue"
-display_name = "Schurkin"
+display_name = "Segelschleicherin"
 title = "Schattenklinge"
 description = "Schnell, tödlich und auf präzise Treffer spezialisiert."
 icon = ExtResource("2_icon")

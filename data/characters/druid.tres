@@ -2,24 +2,24 @@
 
 [ext_resource type="Script" path="res://data/characters/character_definition.gd" id="1_character"]
 [ext_resource type="Texture2D" path="res://assets/icons/druid.webp" id="2_icon"]
-[ext_resource type="ArrayMesh" path="res://assets/models/druid.res" id="3_model"]
-[ext_resource type="ArrayMesh" path="res://assets/models/gear/druid.res" id="gear"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/creatures/druid.res" id="3_model"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/creatures/druid_gear.res" id="gear"]
 
 [resource]
 script = ExtResource("1_character")
 id = &"druid"
-display_name = "Druidin"
-title = "Naturhüterin"
-description = "Eine Hüterin des Waldes, die Heilung und Naturmagie beherrscht."
+display_name = "Mooshüterin"
+title = "Gärtnerin der Wracks"
+description = "Sie lässt auf alten Wracks Gärten wachsen und heilt sich dabei."
 icon = ExtResource("2_icon")
 model = ExtResource("3_model")
 gear = ExtResource("gear")
 start_weapon = &"nature_orb"
-start_weapon_name = "Naturkugel"
+start_weapon_name = "Glühsamen"
 healing_mult = 1.2
 poison_mult = 1.25
 unlock_kind = &"boss"
 unlock_value = 1
-unlock_text = "Besiege den Waldkönig."
+unlock_text = "Besiege den Waldkapitän."
 price = 1500
 sort_order = 40

@@ -13,7 +13,16 @@ func _process(delta: float) -> void:
 
 	_cooldown -= delta
 	if _cooldown <= 0.0:
-		_cooldown = _attack_interval() if _attack() else RETARGET_DELAY
+		if _attack():
+			_cooldown = _attack_interval()
+			_show_attack()
+		else:
+			_cooldown = RETARGET_DELAY
+
+
+func _show_attack() -> void:
+	if _player.has_method("show_attack"):
+		_player.call("show_attack", definition.id)
 
 
 func _attack() -> bool:

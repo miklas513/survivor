@@ -1,10 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://assets/models/spore_pod.res" id="model"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/props/spore_pod.res" id="model"]
 [ext_resource type="Script" path="res://scripts/hazards/bursting_obstacle.gd" id="script"]
 [ext_resource type="Script" path="res://scripts/hazards/blast.gd" id="blast"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/danger_circle.tscn" id="circle"]
-[ext_resource type="ArrayMesh" path="res://assets/models/pod_shred.res" id="shred"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/shots/pod_shred.res" id="shred"]
 
 [sub_resource type="CylinderShape3D" id="solid"]
 height = 1.4

@@ -13,6 +13,8 @@ const HEROES: Array[String] = ["mage", "knight", "rogue", "berserker", "druid", 
 const LOOK_METHOD := &"get_look"
 const SHADER_METHOD := &"get_shader"
 const STRIKES_METHOD := &"get_strikes"
+const OUTLINE_METHOD := &"get_outline"
+const BAKE_LOOK_METHOD := &"get_bake_look"
 const STRIKING_SHADERS := {"creature_sculpted": "creature_boss", "creature_spirit": "creature_boss_spirit"}
 const HERO_LOOK := {"brightness": 1.4, "rim_strength": 1.0, "rim_color": Color(0.86, 0.84, 0.80)}
 
@@ -52,10 +54,12 @@ static func get_material(subject: String) -> ShaderMaterial:
 			push_error("sculpt_files: bake %s first, then build it again" % texture_path)
 			return material
 		material.set_shader_parameter(map + "_map", load(texture_path))
-	if subject.trim_suffix(GEAR_SUFFIX) in HEROES:
+	var recipe := get_recipe(subject)
+	if subject.trim_suffix(GEAR_SUFFIX) in HEROES and not recipe.has_method(SHADER_METHOD):
 		for parameter: String in HERO_LOOK:
 			material.set_shader_parameter(parameter, HERO_LOOK[parameter])
-	var recipe := get_recipe(subject)
+	if recipe.has_method(OUTLINE_METHOD):
+		material.next_pass = load(recipe.call(OUTLINE_METHOD))
 	if not is_gear(subject) and recipe.has_method(LOOK_METHOD):
 		var look: Dictionary = recipe.call(LOOK_METHOD)
 		for parameter: String in look:

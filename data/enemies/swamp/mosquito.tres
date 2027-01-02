@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"mosquito"
-display_name = "Riesenmücke"
+display_name = "Pumpmücke"
 max_health = 22.0
 move_speed = 5.0
 contact_damage = 7.0

@@ -3,9 +3,8 @@
 [ext_resource type="Script" path="res://scripts/hazards/spike_trap.gd" id="script"]
 [ext_resource type="Script" path="res://scripts/hazards/blast.gd" id="blast"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/danger_circle.tscn" id="circle"]
-[ext_resource type="ArrayMesh" path="res://assets/models/spike_plate.res" id="plate"]
-[ext_resource type="ArrayMesh" path="res://assets/models/spikes.res" id="spikes"]
-[ext_resource type="Material" path="res://assets/materials/desert_stone.tres" id="material"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/flats/spike_plate.res" id="plate"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/props/gear_tooth.res" id="spikes"]
 
 [sub_resource type="CylinderShape3D" id="reserved"]
 height = 2.2
@@ -16,12 +15,50 @@ script = ExtResource("script")
 
 [node name="Plate" type="MeshInstance3D" parent="."]
 cast_shadow = 0
+sorting_offset = -50.0
 mesh = ExtResource("plate")
-material_override = ExtResource("material")
 
-[node name="Spikes" type="MeshInstance3D" parent="."]
+[node name="Spikes" type="Node3D" parent="."]
+
+[node name="Tooth1" type="MeshInstance3D" parent="Spikes"]
+position = Vector3(0.58, 0, 0.16)
+cast_shadow = 0
 mesh = ExtResource("spikes")
-material_override = ExtResource("material")
+
+[node name="Tooth2" type="MeshInstance3D" parent="Spikes"]
+position = Vector3(0.60, 0, 0.94)
+cast_shadow = 0
+mesh = ExtResource("spikes")
+
+[node name="Tooth3" type="MeshInstance3D" parent="Spikes"]
+position = Vector3(-0.12, 0, 0.62)
+cast_shadow = 0
+mesh = ExtResource("spikes")
+
+[node name="Tooth4" type="MeshInstance3D" parent="Spikes"]
+position = Vector3(-0.90, 0, 0.64)
+cast_shadow = 0
+mesh = ExtResource("spikes")
+
+[node name="Tooth5" type="MeshInstance3D" parent="Spikes"]
+position = Vector3(-0.58, 0, -0.08)
+cast_shadow = 0
+mesh = ExtResource("spikes")
+
+[node name="Tooth6" type="MeshInstance3D" parent="Spikes"]
+position = Vector3(-0.60, 0, -0.86)
+cast_shadow = 0
+mesh = ExtResource("spikes")
+
+[node name="Tooth7" type="MeshInstance3D" parent="Spikes"]
+position = Vector3(0.12, 0, -0.54)
+cast_shadow = 0
+mesh = ExtResource("spikes")
+
+[node name="Tooth8" type="MeshInstance3D" parent="Spikes"]
+position = Vector3(0.90, 0, -0.56)
+cast_shadow = 0
+mesh = ExtResource("spikes")
 
 [node name="Blast" type="Node3D" parent="."]
 script = ExtResource("blast")

@@ -18,7 +18,6 @@ static var _return_scene: String = MAIN_MENU_SCENE
 
 var _inventory := EquipmentInventory.new()
 var _advisor := EquipmentAdvisor.new(_inventory)
-var _outfit := HeroOutfit.new(_inventory.catalog)
 var _new_items := _inventory.get_new_items()
 var _characters := CharacterCatalog.new()
 var _hero_id: StringName = _characters.get_selected_id()
@@ -104,7 +103,7 @@ func _caption_tabs() -> void:
 
 func _show_hero() -> void:
 	var hero := _characters.get_definition(_hero_id)
-	_preview.show_hero(hero, _outfit.create_mesh(hero.gear, _inventory.get_worn(_hero_id)))
+	_preview.show_hero(hero)
 	var has_better := _advisor.has_better(_hero_id)
 	_best_button.disabled = not has_better
 	_best_button.text = "Beste anlegen" if has_better else "Beste angelegt"

@@ -67,7 +67,7 @@ colors = PackedColorArray(1, 0.72, 0.3, 1, 1, 0.25, 0.05, 0)
 
 [sub_resource type="Gradient" id="Gradient_bar"]
 offsets = PackedFloat32Array(0, 0.55, 1)
-colors = PackedColorArray(0.012, 0.014, 0.02, 0.93, 0.012, 0.014, 0.02, 0.72, 0.012, 0.014, 0.02, 0)
+colors = PackedColorArray(0.07, 0.08, 0.18, 0.93, 0.07, 0.08, 0.18, 0.72, 0.07, 0.08, 0.18, 0)
 
 [sub_resource type="GradientTexture2D" id="Texture_bar"]
 gradient = SubResource("Gradient_bar")
@@ -196,7 +196,7 @@ theme_type_variation = &"TitleLabel"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9, 0.77, 0.5, 1)
 theme_override_font_sizes/font_size = 27
-text = "PROJECT SURVIVOR"
+text = "STAR PIRATES"
 
 [node name="HintLabel" type="Label" parent="TopBar/Row/Titles"]
 theme_type_variation = &"HintLabel"

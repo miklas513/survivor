@@ -5,32 +5,31 @@
 [ext_resource type="PackedScene" path="res://scenes/game/snow_pine.tscn" id="snow_pine"]
 [ext_resource type="PackedScene" path="res://scenes/game/frozen_rock.tscn" id="frozen_rock"]
 [ext_resource type="PackedScene" path="res://scenes/game/ice_spire.tscn" id="ice_spire"]
-[ext_resource type="Material" path="res://assets/materials/ice_floor.tres" id="ground"]
-[ext_resource type="Material" path="res://assets/materials/ice_debris.tres" id="scenery"]
-[ext_resource type="Material" path="res://assets/materials/wind_snow.tres" id="wind"]
+[ext_resource type="Material" path="res://assets/materials/drawn_ground_ice.tres" id="ground"]
+[ext_resource type="Material" path="res://assets/materials/drawn_snow.tres" id="wind"]
 [ext_resource type="Script" path="res://scripts/visuals/wind_snow.gd" id="wind_script"]
 [ext_resource type="PackedScene" path="res://scenes/game/frozen_traveller.tscn" id="traveller"]
 [ext_resource type="Script" path="res://scripts/game/ground_cover.gd" id="cover"]
 [ext_resource type="Script" path="res://scripts/game/endless_map.gd" id="map"]
-[ext_resource type="ArrayMesh" path="res://assets/models/ice_floor_1.res" id="floor_1"]
-[ext_resource type="ArrayMesh" path="res://assets/models/ice_floor_2.res" id="floor_2"]
-[ext_resource type="ArrayMesh" path="res://assets/models/ice_floor_3.res" id="floor_3"]
-[ext_resource type="ArrayMesh" path="res://assets/models/ice_floor_4.res" id="floor_4"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/covers/ice_1.res" id="floor_1"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/covers/ice_2.res" id="floor_2"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/covers/ice_3.res" id="floor_3"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/covers/ice_4.res" id="floor_4"]
 
 [sub_resource type="Environment" id="Environment_frozen_lands"]
 background_mode = 1
-background_color = Color(0.15, 0.175, 0.21, 1)
+background_color = Color(0.78, 0.86, 0.93, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.56, 0.64, 0.78, 1)
 ambient_light_energy = 0.58
-tonemap_mode = 2
+tonemap_mode = 0
 fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.225, 0.255, 0.295, 1)
-fog_density = 0.68
+fog_light_color = Color(0.78, 0.86, 0.93, 1)
+fog_density = 0.4
 fog_sky_affect = 0.0
-fog_depth_begin = 15.0
-fog_depth_end = 42.0
+fog_depth_begin = 20.0
+fog_depth_end = 46.0
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
 material = ExtResource("ground")
@@ -50,7 +49,7 @@ environment = SubResource("Environment_frozen_lands")
 rotation_degrees = Vector3(-46, 34, 0)
 light_color = Color(0.86, 0.91, 1, 1)
 light_energy = 1.6
-shadow_enabled = true
+shadow_enabled = false
 shadow_opacity = 0.9
 directional_shadow_mode = 0
 directional_shadow_max_distance = 34.0
@@ -74,7 +73,6 @@ shape = SubResource("BoxShape3D_ground")
 [node name="Props" type="Node3D" parent="."]
 script = ExtResource("cover")
 chunk_meshes = Array[Mesh]([ExtResource("floor_1"), ExtResource("floor_2"), ExtResource("floor_3"), ExtResource("floor_4")])
-material = ExtResource("scenery")
 accent = ExtResource("traveller")
 accent_chance = 0.16
 

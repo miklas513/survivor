@@ -1,0 +1,1 @@
+{"kind":"creature","id":"bog_spider","frames":8,"clips":{"walk":[0,8]},"shadow":[1.5,0.7],"faces":"right","layers":{"body":{"texture":"creatures/bog_spider","cols":3,"rows":3,"rect":[-1.0640243902439024,-0.1084010840108402,2,1.3888888888888888]}}}

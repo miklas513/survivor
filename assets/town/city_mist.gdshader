@@ -1,7 +1,7 @@
 shader_type canvas_item;
 
 uniform sampler2D noise : repeat_enable, filter_linear;
-uniform vec3 mist_color : source_color = vec3(0.3, 0.37, 0.45);
+uniform vec3 mist_color : source_color = vec3(0.46, 0.4, 0.68);
 uniform float mist_strength = 0.2;
 
 void fragment() {

@@ -5,12 +5,12 @@
 [resource]
 script = ExtResource("1_quest")
 id = &"forest_skeletons"
-title = "Die Skelettplage"
-description = "Besiege 100 Skelette im Verfluchten Wald."
+title = "Die Kellenbot-Plage"
+description = "Besiege 100 Kellenbots im Wrackwald."
 category = &"main"
 objective = &"kill_enemy"
 filter = &"skeleton"
 target = 100
 reward_gold = 25
 sort_order = 20
-target_name = "Skelette"
+target_name = "Kellenbots"

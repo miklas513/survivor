@@ -36,6 +36,7 @@ func _is_in_arc(enemy: Node3D, direction: Vector3) -> bool:
 func _show_slash(direction: Vector3) -> void:
 	var slash := WeaponEffects.sector(SLASH_INNER_RATIO, _arc_degrees(), slash_color)
 	slash.basis = Basis.looking_at(direction).scaled(Vector3.ONE * _reach())
+	slash.look = WeaponEffects.SLASH_MATERIAL
 	slash.grow_from = 0.7
 	slash.duration = 0.22
 	add_child(slash)

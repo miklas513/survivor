@@ -1,0 +1,1 @@
+{"kind":"prop","id":"shadow_lantern","variants":1,"frames":2,"fps":3,"shadow":[1.5,0.75],"sway":0,"mirror":true,"layers":{"body":{"texture":"props/shadow_lantern","cols":2,"rows":1,"rect":[-0.578125,-0.25,1.625,2.6875]}}}

@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_wave")
 id = &"inferno_miniboss"
-display_name = "Der Höllenschmied"
+display_name = "Der Schmiedemeister"
 start_time = 480.0
 spawn_interval = 0.5
 max_alive = 100

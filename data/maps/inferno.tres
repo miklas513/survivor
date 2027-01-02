@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_map")
 id = &"inferno"
-display_name = "Inferno"
-description = "Dämonen zwischen Lavaflüssen. Nutze die Brücken oder spring mit dem Dash hinüber."
+display_name = "Glutfabrik"
+description = "Fabrikroboter zwischen Flüssen aus flüssigem Metall. Nutze die Brücken oder spring mit dem Dash hinüber."
 icon = ExtResource("2_icon")
 sort_order = 40
 scene_path = "res://scenes/maps/inferno.tscn"
@@ -15,7 +15,7 @@ wave_directory = "res://data/waves/inferno"
 enemy_directory = "res://data/enemies/inferno"
 miniboss_id = &"infernal_smith"
 boss_id = &"hell_lord"
-victory_text = "Der Höllenfürst ist besiegt."
+victory_text = "Der Ofenfürst ist besiegt."
 victory_achievement = "Höllenfürst besiegt"
 unlock_quest = &"ice_boss"
 unlock_text = "Besiege den Frostdrachen."

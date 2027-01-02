@@ -1,10 +1,17 @@
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
 
+#include "brush_mask.gdshaderinc"
+
 uniform vec4 color : source_color = vec4(0.45, 0.95, 0.25, 0.6);
+uniform sampler2D picture : filter_linear_mipmap, repeat_enable;
 uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
 uniform float crest_strength = 1.0;
 uniform float age : hint_range(0.0, 1.0) = 0.0;
+
+const float REPEATS = 3.0;
+const float CREST_DEPTH = 0.36;
+const float REDRAWS = 7.0;
 
 varying vec2 spot;
 
@@ -14,11 +21,17 @@ void vertex() {
 
 void fragment() {
 	float away = length(spot);
-	float smoke = texture(noise, spot * 0.42 + vec2(TIME * 0.05, -TIME * 0.07)).r * 0.6 + texture(noise, spot * 1.3 - vec2(TIME * 0.09, TIME * 0.04)).r * 0.4;
-	float crest = crest_strength * smoothstep(0.86, 0.965, away + (smoke - 0.5) * 0.20) * smoothstep(1.0, 0.985, away);
-	float torn = smoothstep(0.38 + age * 0.20, 0.60 + age * 0.20, smoke);
-	float body = COLOR.a * torn;
-	float heat = clamp(crest * 0.9 + smoothstep(0.56, 0.72, smoke) * 0.75, 0.0, 1.0);
-	ALBEDO = mix(color.rgb * 0.22, color.rgb * 1.15 + 0.04, heat);
-	ALPHA = clamp(color.a * 1.35, 0.0, 0.92) * clamp(crest + body * 0.75, 0.0, 1.0) * (1.0 - age * age);
+	float around = atan(spot.y, spot.x) / TAU;
+	float redraw = floor(TIME * REDRAWS);
+	float patches = texture(noise, spot * 0.45 + redraw * 0.013).r;
+	float left = step(age * 0.75 + 0.1, patches);
+	float depth = (1.0 - away) / CREST_DEPTH;
+	float detail = log2(max(length(dFdx(spot)), length(dFdy(spot))) * 1024.0 * REPEATS / TAU);
+	vec4 look = textureLod(picture, vec2(around * REPEATS + redraw * 0.006, clamp(depth, 0.004, 0.996)), max(detail, 0.0));
+	float crest = look.a * step(depth, 1.0) * step(0.0, depth) * step(0.5, crest_strength);
+	float streak = step(0.47, texture(noise, vec2(around * 12.0, away * 0.5 - TIME * 0.06)).r);
+	float ground = COLOR.a * step(away + (patches - 0.5) * 0.3, 0.9);
+	float wash = ground * mix(0.14, 0.34, streak);
+	ALBEDO = mix(color.rgb, get_painted(look.rgb, color.rgb), crest);
+	ALPHA = max(crest * 0.92, wash) * left * step(age, 0.985);
 }

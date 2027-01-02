@@ -1,0 +1,1 @@
+{"kind":"creature","id":"treant","frames":8,"clips":{"walk":[0,8]},"shadow":[1.5,0.8],"faces":"right","layers":{"body":{"texture":"creatures/treant","cols":4,"rows":2,"rect":[-1.3414082687338502,-0.2845607235142115,2.7222222222222223,3.4444444444444446]}}}

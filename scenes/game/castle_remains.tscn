@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://assets/models/castle_remains.res" id="1_model"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/props/castle_remains.res" id="1_model"]
 [ext_resource type="Material" path="res://assets/materials/candle_glow.tres" id="2_glow"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_glow"]

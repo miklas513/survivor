@@ -1,0 +1,1 @@
+{"kind":"creature","id":"bog_troll","frames":8,"clips":{"walk":[0,8]},"shadow":[1.35,0.7],"faces":"right","layers":{"body":{"texture":"creatures/bog_troll","cols":3,"rows":3,"rect":[-1.0448232323232325,-0.2954545454545452,2.1666666666666665,2.3333333333333335]}}}

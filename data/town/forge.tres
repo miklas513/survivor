@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_place")
 id = &"forge"
-display_name = "Schmiede"
+display_name = "Bordschmiede"
 purpose = "Ausrüstung"
 target_scene = "res://scenes/equipment/equipment.tscn"
 notice = &"new_items"

@@ -1,14 +1,12 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://assets/models/castle_wall.res" id="1_model"]
-[ext_resource type="Material" path="res://assets/materials/castle_stone.tres" id="2_material"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/blocks/castle_wall.res" id="1_model"]
 
 [sub_resource type="BoxShape3D" id="solid"]
 size = Vector3(10.2, 2.2, 1.1)
 
 [node name="CastleWall" type="MeshInstance3D"]
 mesh = ExtResource("1_model")
-material_override = ExtResource("2_material")
 
 [node name="Solid" type="StaticBody3D" parent="."]
 collision_mask = 0

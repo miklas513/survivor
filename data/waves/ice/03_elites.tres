@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_wave")
 id = &"ice_elites"
-display_name = "Eisritter"
+display_name = "Eisbrecher"
 start_time = 240.0
 spawn_interval = 0.64
 max_alive = 95

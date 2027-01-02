@@ -1,81 +1,90 @@
 extends "res://tools/sculpt/gear/gear_recipe.gd"
 
+const CleanMage := preload("res://tools/sculpt/parts/clean_mage.gd")
+const GOLD := Color("f0b23c")
+const GILDED := Color(1.0, 1.0, 0.0, 0.0)
+
 
 func _init() -> void:
-	hip_height = 0.9
-	knee_height = 0.48
-	shoulder_height = 1.4
-	leg_swing = 0.5
+	hip_height = CleanMage.HIP_HEIGHT
+	knee_height = 0.0
+	shoulder_height = CleanMage.SHOULDER_HEIGHT
+	leg_swing = CleanMage.LEG_SWING
 	knee_bend = 0.0
-	arm_swing = 0.3
+	arm_swing = CleanMage.ARM_SWING
+	staff_share = CleanMage.STAFF_ARM_SHARE
+
+
+func build(sculpture: Sculpture) -> void:
+	sculpture.scale_everything(CleanMage.SIZE)
+	super(sculpture)
+
+
+func get_shader() -> String:
+	return CleanMage.SHADER
+
+
+func get_outline() -> String:
+	return CleanMage.OUTLINE
+
+
+func get_bake_look() -> Dictionary:
+	return CleanMage.BAKE_LOOK
 
 
 func add_helmet() -> void:
-	start_plate(&"helmet", 130)
-	_s.skirt(Vector3(0.0, 1.765, 0.0), Vector3(0.0, 1.85, -0.008), 0.142, 0.124, 1.0, Vector2.ZERO)
-	start_trim(&"helmet", 110)
-	_s.hoop(Vector3(0.0, 1.768, 0.0), Vector2(0.143, 0.143), 0.014)
-	_s.hoop(Vector3(0.0, 1.85, -0.008), Vector2(0.123, 0.123), 0.012)
-	_s.egg(Vector3(0.0, 1.81, 0.14), Vector3(0.05, 0.056, 0.022))
-	start_gem(&"helmet")
-	_s.egg(Vector3(0.0, 1.81, 0.158), Vector3(0.028, 0.034, 0.018))
+	var base := CleanMage.HAT
+	start_gold(&"helmet", 260)
+	_s.hoop(base + CleanMage.get_hat_up() * 0.085, Vector2(0.272, 0.272), 0.054, CleanMage.HAT_TILT)
+	_s.egg(base + Vector3(0.0, 0.185, 0.278), Vector3(0.084, 0.106, 0.060))
+	start_gem(&"helmet", 90)
+	_s.egg(base + Vector3(0.0, 0.185, 0.322), Vector3(0.056, 0.074, 0.032))
 
 
 func add_chest() -> void:
-	start_plate(&"chest", 260)
-	_s.melt(0.02)
-	_s.egg(Vector3(0.0, 1.17, 0.03), Vector3(0.172, 0.155, 0.142))
-	_s.melt(0.0)
+	start_gold(&"chest", 320)
 	for side in SIDES:
-		_s.egg(Vector3(0.215 * side, 1.415, 0.0), Vector3(0.12, 0.07, 0.125), Vector3(0.0, 0.0, -26.0 * side))
-	start_trim(&"chest", 170)
+		on_arm(side, _get_share(side))
+		_s.egg(Vector3(0.235 * side, 0.800, 0.0), Vector3(0.130, 0.080, 0.130), Vector3(0.0, 0.0, -30.0 * side))
+	start_gold(&"chest", 240)
 	for side in SIDES:
-		_s.hoop(Vector3(0.225 * side, 1.39, 0.0), Vector2(0.117, 0.122), 0.014, Vector3(0.0, 0.0, -26.0 * side))
-	_s.hoop(Vector3(0.0, 1.06, 0.015), Vector2(0.162, 0.140), 0.014)
+		on_arm(side, _get_share(side))
+		_s.hoop(Vector3(0.250 * side, 0.775, 0.0), Vector2(0.128, 0.128), 0.020, Vector3(0.0, 0.0, -30.0 * side))
 
 
 func add_gloves() -> void:
-	start_plate(&"gloves", 130)
+	start_gold(&"gloves", 300)
 	for side in SIDES:
-		on_arm(side, 1.0 if side < 0.0 else 0.35)
-		_s.limb(Vector3(0.30 * side, 1.10, 0.04), Vector3(0.31 * side, 1.055, 0.15), 0.082, 0.099)
-		_s.egg(Vector3(0.322 * side, 1.04, 0.265), Vector3(0.048, 0.046, 0.054))
-	start_trim(&"gloves", 80)
-	for side in SIDES:
-		on_arm(side, 1.0 if side < 0.0 else 0.35)
-		_s.hoop(Vector3(0.311 * side, 1.045, 0.185), Vector2(0.094, 0.094), 0.014, Vector3(68.0, 0.0, 0.0))
+		on_arm(side, _get_share(side))
+		var wrist := CleanMage.get_wrist(side)
+		var along := (CleanMage.get_hand(side) - wrist).normalized()
+		_s.hoop(wrist + along * 0.03, Vector2.ONE * 0.116, 0.046, CleanMage.get_cuff_turn(side))
 
 
 func add_boots() -> void:
-	start_plate(&"boots", 120)
+	start_gold(&"boots", 220)
 	for side in SIDES:
 		on_leg(side)
-		_s.limb(Vector3(0.12 * side, 0.068, -0.035), Vector3(0.148 * side, 0.056, 0.23), 0.068, 0.048)
-	start_trim(&"boots", 70)
-	for side in SIDES:
-		on_leg(side)
-		_s.limb(Vector3(0.147 * side, 0.09, 0.19), Vector3(0.152 * side, 0.10, 0.275), 0.028, 0.012)
+		_s.egg(Vector3(0.181 * side, 0.104, 0.365), Vector3(0.106, 0.098, 0.085))
 
 
 func add_amulet() -> void:
-	start_trim(&"amulet", 110)
-	_s.hoop(Vector3(0.0, 1.36, 0.045), Vector2(0.155, 0.165), 0.013, Vector3(30.0, 0.0, 0.0))
-	_s.egg(Vector3(0.0, 1.10, 0.185), Vector3(0.044, 0.052, 0.02))
-	start_gem(&"amulet")
-	_s.egg(Vector3(0.0, 1.10, 0.202), Vector3(0.027, 0.034, 0.018))
+	start_gold(&"amulet", 110)
+	_s.egg(Vector3(0.0, 0.665, 0.425), Vector3(0.068, 0.068, 0.034))
+	start_gem(&"amulet", 70)
+	_s.egg(Vector3(0.0, 0.665, 0.450), Vector3(0.046, 0.046, 0.026))
 
 
 func add_weapon() -> void:
-	start_plate(&"weapon", 130)
-	on_arm(1.0, 0.35)
-	for side in SIDES:
-		_s.path([Vector3(0.335 + 0.07 * side, 1.76, 0.29), Vector3(0.335 + 0.145 * side, 1.90, 0.29), Vector3(0.335 + 0.115 * side, 2.08, 0.29)], [0.028, 0.024, 0.007])
-	_s.limb(Vector3(0.325, 1.12, 0.277), Vector3(0.318, 1.32, 0.279), 0.036, 0.036)
-	start_trim(&"weapon", 90)
-	on_arm(1.0, 0.35)
-	_s.hoop(Vector3(0.325, 1.12, 0.277), Vector2(0.037, 0.037), 0.013)
-	_s.hoop(Vector3(0.318, 1.32, 0.279), Vector2(0.037, 0.037), 0.013)
-	_s.hoop(Vector3(0.33, 1.72, 0.289), Vector2(0.044, 0.044), 0.016)
-	start_gem(&"weapon")
-	on_arm(1.0, 0.35)
-	_s.egg(Vector3(0.33, 1.72, 0.335), Vector3(0.024, 0.03, 0.02))
+	start_gold(&"weapon", 200)
+	on_arm(1.0, staff_share)
+	for share: float in [0.70, 0.96]:
+		_s.limb(CleanMage.get_staff_point(share), CleanMage.get_staff_point(share + 0.03), 0.066, 0.066)
+	start_gem(&"weapon", 60)
+	on_arm(1.0, staff_share)
+	_s.egg(CleanMage.get_staff_point(0.975) + Vector3(0.0, 0.0, 0.058), Vector3(0.034, 0.038, 0.026))
+
+
+func start_gold(slot: StringName, triangles: int) -> void:
+	_start(slot, GILDED, triangles)
+	_s.paint(Surface.VOID, GOLD)

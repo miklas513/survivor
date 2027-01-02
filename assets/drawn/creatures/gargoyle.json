@@ -1,0 +1,1 @@
+{"kind":"creature","id":"gargoyle","frames":8,"clips":{"walk":[0,8]},"shadow":[1.1,0.55],"faces":"right","layers":{"body":{"texture":"creatures/gargoyle","cols":3,"rows":3,"rect":[-0.9558080808080808,0.2790404040404041,1.9444444444444444,1.9444444444444444]}}}

@@ -8,6 +8,6 @@ script = ExtResource("1_upgrade")
 id = &"ice_shards"
 display_name = "Ice Shards"
 category = "Weapon"
-description = "Eissplitter bremsen Gegner und frieren sie ein."
+description = "Eisnadeln bremsen Gegner und frieren sie ein."
 icon = ExtResource("2_icon")
 weapon_node_name = "IceShards"

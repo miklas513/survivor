@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/weapons/axe_throw.tscn" id="w_axe_throw"]
 [ext_resource type="PackedScene" path="res://scenes/weapons/ice_shards.tscn" id="w_ice_shards"]
 [ext_resource type="PackedScene" path="res://scenes/weapons/soul_skull.tscn" id="w_soul_skull"]
-[ext_resource type="ArrayMesh" path="res://assets/models/mage.res" id="6_model"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/creatures/mage.res" id="6_model"]
 [ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="8_body"]
 
 [ext_resource type="PackedScene" path="res://scenes/weapons/sword_slash.tscn" id="w_sword_slash"]

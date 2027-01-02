@@ -1,0 +1,1 @@
+{"kind":"creature","id":"skeleton_warlord","frames":8,"clips":{"walk":[0,8]},"shadow":[2.3,1.1],"faces":"right","layers":{"body":{"texture":"creatures/skeleton_warlord","cols":3,"rows":3,"rect":[-1.7170138888888888,-0.17708333333333334,3.8333333333333335,3.7777777777777777]}}}

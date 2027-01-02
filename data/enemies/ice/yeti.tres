@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"yeti"
-display_name = "Yeti"
+display_name = "Pelzlader"
 max_health = 150.0
 move_speed = 2.7
 contact_damage = 15.0

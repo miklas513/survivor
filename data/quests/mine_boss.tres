@@ -6,7 +6,7 @@
 script = ExtResource("1_quest")
 id = &"mine_boss"
 title = "Die Kristallkönigin"
-description = "Besiege die Kristallkönigin in der Vergessenen Mine und schalte die Eislande frei."
+description = "Besiege die Kristallkönigin auf der Bohrinsel und schalte den Frosthafen frei."
 category = &"main"
 objective = &"defeat_boss"
 filter = &"crystal_queen"
@@ -15,4 +15,4 @@ reward_gold = 150
 sort_order = 50
 target_name = "Kristallkönigin"
 tracker_text = "Besiege die Kristallkönigin"
-unlocked_map_name = "Eislande und Giftsumpf"
+unlocked_map_name = "Frosthafen und Schrottsumpf"

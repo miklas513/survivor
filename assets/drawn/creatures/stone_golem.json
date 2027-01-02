@@ -1,0 +1,1 @@
+{"kind":"creature","id":"stone_golem","frames":8,"clips":{"walk":[0,8]},"shadow":[1.5,0.75],"faces":"right","layers":{"body":{"texture":"creatures/stone_golem","cols":3,"rows":3,"rect":[-1.2090840840840842,-0.1828078078078078,2.4444444444444446,2.1666666666666665]}}}

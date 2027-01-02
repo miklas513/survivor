@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_wave")
 id = &"desert_boss"
-display_name = "Der Pharao"
+display_name = "Der Sandkaiser"
 start_time = 600.0
 spawn_interval = 0.7
 max_alive = 88

@@ -1,0 +1,1 @@
+{"kind":"shot","id":"meteor","frames":3,"fps":10,"turns":false,"spin":0,"glow":0,"layer":3,"scattered":false,"layers":{"body":{"texture":"shots/meteor","cols":3,"rows":1,"rect":[-0.5357142857142857,-0.5404761904761906,1.380952380952381,2.0476190476190474]}}}

@@ -5,14 +5,14 @@
 [resource]
 script = ExtResource("1_quest")
 id = &"forest_boss"
-title = "Der Waldkönig"
-description = "Besiege den Waldkönig und schalte die Vergessene Mine frei."
+title = "Der Waldkapitän"
+description = "Besiege den Waldkapitän und schalte die Bohrinsel frei."
 category = &"main"
 objective = &"defeat_boss"
 filter = &"forest_king"
 target = 1
 reward_gold = 100
 sort_order = 40
-target_name = "Waldkönig"
-tracker_text = "Besiege den Waldkönig"
-unlocked_map_name = "Vergessene Mine"
+target_name = "Waldkapitän"
+tracker_text = "Besiege den Waldkapitän"
+unlocked_map_name = "Bohrinsel"

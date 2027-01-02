@@ -1,0 +1,1 @@
+{"kind":"creature","id":"elder_treant","frames":8,"clips":{"walk":[0,8]},"shadow":[2.5,1.2],"faces":"right","layers":{"body":{"texture":"creatures/elder_treant","cols":3,"rows":3,"rect":[-2.201388888888889,-0.4236111111111111,4.388888888888889,4.666666666666667]}}}

@@ -1,22 +1,25 @@
 shader_type spatial;
-render_mode unshaded, depth_draw_never, shadows_disabled;
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+
+#include "drawn.gdshaderinc"
+#include "brush_mask.gdshaderinc"
 
 uniform vec4 color : source_color = vec4(1.0, 0.5, 0.15, 0.6);
-uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
 uniform float age : hint_range(0.0, 1.0) = 0.0;
+uniform int frames = 6;
 
-varying vec3 spot;
+const float PICTURE_SHARE = 1.0435;
 
 void vertex() {
-	spot = VERTEX;
+	vec3 root = MODEL_MATRIX[3].xyz;
+	vec2 offset = VERTEX.xy * length(MODEL_MATRIX[0].xyz) * PICTURE_SHARE;
+	vec3 foot = vec3(root.x, 0.0, root.z);
+	POSITION = place_upright(face_camera(root, offset, INV_VIEW_MATRIX), foot, VIEW_MATRIX, PROJECTION_MATRIX, INV_VIEW_MATRIX);
+	UV = get_cell_uv(UV, min(int(age * float(frames)), frames - 1));
 }
 
 void fragment() {
-	float smoke = texture(noise, spot.xz * 0.45 + vec2(0.0, age * 0.15)).r * 0.55
-			+ texture(noise, spot.xy * 0.9 + spot.z * 0.4 - vec2(0.0, age * 0.25)).r * 0.45;
-	float torn = smoothstep(age * 0.55 + 0.22, age * 0.55 + 0.42, smoke);
-	float soft = smoothstep(0.05, 0.75, clamp(dot(NORMAL, VIEW), 0.0, 1.0));
-	float heat = smoothstep(0.42, 0.68, smoke) * (1.0 - age);
-	ALBEDO = mix(color.rgb * 0.30, color.rgb * 1.25, heat);
-	ALPHA = clamp(color.a * 1.5, 0.0, 0.9) * torn * soft * (1.0 - age * age);
+	vec4 look = texture(picture, UV);
+	ALBEDO = get_painted(look.rgb, color.rgb);
+	ALPHA = look.a * 0.95;
 }

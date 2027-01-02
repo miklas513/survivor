@@ -41,7 +41,4 @@ func _add_terrain(scene: PackedScene) -> void:
 
 
 func _equip(player: Node, hero: CharacterDefinition) -> void:
-	var inventory := EquipmentInventory.new()
-	inventory.apply_to(player, hero.id)
-	var outfit := HeroOutfit.new(inventory.catalog)
-	player.call("show_gear", outfit.create_mesh(hero.gear, inventory.get_worn(hero.id)))
+	EquipmentInventory.new().apply_to(player, hero.id)

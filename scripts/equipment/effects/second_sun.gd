@@ -1,9 +1,7 @@
 extends UniqueEffect
 
 const RAY_COUNT := 16
-const RAY_HEIGHT := 0.12
-const RAY_WIDTH := 0.07
-const RAY_LEAN := 0.35
+const RAY_HEIGHT := 0.24
 const GROW_FROM := 0.5
 const SHOW_SECONDS := 0.9
 const FLAME_MATERIAL: ShaderMaterial = preload("res://assets/materials/flame_spikes.tres")
@@ -14,7 +12,7 @@ const FLAME_MATERIAL: ShaderMaterial = preload("res://assets/materials/flame_spi
 @export var ray_color: Color = Color(1.0, 0.85, 0.35, 0.95)
 @export var glow_color: Color = Color(1.0, 0.7, 0.2, 0.6)
 
-var _rays := SpikeMesh.create_ring(RAY_COUNT, RAY_HEIGHT, RAY_WIDTH, RAY_LEAN)
+var _rays := SpikeMesh.create_ring(RAY_COUNT, RAY_HEIGHT)
 
 
 func _ready() -> void:

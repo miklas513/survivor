@@ -46,14 +46,14 @@ const RAGE_MOVE_SPEED_MULT := 1.4
 const RAGE_CONTACT_DAMAGE_MULT := 1.25
 const RAGE_CHARGE_SPEED_MULT := 1.15
 
-const SPIKE_MARKER_COLOR := Color(1.0, 0.16, 0.1, 0.35)
-const CHARGE_MARKER_COLOR := Color(1.0, 0.25, 0.05, 0.32)
+const SPIKE_MARKER_COLOR := Color("#ff5a2e")
+const CHARGE_MARKER_COLOR := Color("#ff5a2e")
 const SUMMON_MARKER_RADIUS := 2.4
-const RAGE_MARKER_COLOR := Color(1.0, 0.35, 0.05, 0.4)
+const RAGE_MARKER_COLOR := Color("#ff5a2e")
 const RAGE_MARKER_RADIUS := 2.8
 const RAGE_AURA_RADIUS := 2.2
 
-@export var display_name: String = "Der Waldkönig"
+@export var display_name: String = "Der Waldkapitän"
 @export var max_health: float = 4000.0
 @export var move_speed: float = 3.25
 @export var contact_damage: float = 25.0

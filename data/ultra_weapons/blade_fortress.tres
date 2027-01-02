@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://data/ultra_weapons/ultra_weapon_definition.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/icons/ultra/blade_fortress.webp" id="2_icon"]
-[ext_resource type="Material" path="res://assets/materials/ultra_projectile.tres" id="4_material"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/shots/blade_star_ultra.res" id="4_mesh"]
 
 [resource]
 script = ExtResource("1_script")
@@ -13,4 +13,4 @@ icon = ExtResource("2_icon")
 weapon = &"orbit_blades"
 passive = &"stone_skin"
 damage_factor = 2.5
-weapon_changes = {"base_orbit_radius": 2.1, "base_orbit_speed": 3.2, "blade_hit_radius": 0.95, "blade_material": ExtResource("4_material"), "blade_scale": 1.7, "extra_projectiles": 3}
+weapon_changes = {"base_orbit_radius": 2.1, "base_orbit_speed": 3.2, "blade_hit_radius": 0.95, "blade_mesh": ExtResource("4_mesh"), "extra_projectiles": 3}

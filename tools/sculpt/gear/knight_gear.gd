@@ -1,12 +1,12 @@
 extends "res://tools/sculpt/gear/gear_recipe.gd"
 
-const Knight := preload("res://tools/sculpt/subjects/knight.gd")
+const GreatHelm := preload("res://tools/sculpt/parts/great_helm.gd")
 
 
 func add_helmet() -> void:
 	start_plate(&"helmet", 330)
 	_s.refine(1.3)
-	Knight.add_great_helm(_s, WORN_METAL)
+	GreatHelm.add_great_helm(_s, WORN_METAL)
 	_s.paint(Surface.METAL, WORN_METAL)
 	_s.limb(Vector3(0.0, 1.50, 0.02), Vector3(0.0, 1.55, 0.015), 0.128, 0.118, 1.12)
 	start_trim(&"helmet", 130)
@@ -16,7 +16,7 @@ func add_helmet() -> void:
 	start_gem(&"helmet")
 	_s.egg(Vector3(0.0, 1.748, 0.166), Vector3(0.019, 0.024, 0.014))
 	start_own(&"helmet", 100)
-	Knight.add_plume(_s)
+	GreatHelm.add_plume(_s)
 	_s.refine(1.0)
 
 

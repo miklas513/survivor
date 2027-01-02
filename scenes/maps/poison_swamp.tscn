@@ -6,31 +6,30 @@
 [ext_resource type="PackedScene" path="res://scenes/game/mangrove.tscn" id="mangrove"]
 [ext_resource type="PackedScene" path="res://scenes/game/mossy_rock.tscn" id="mossy_rock"]
 [ext_resource type="PackedScene" path="res://scenes/game/sunken_boat.tscn" id="boat"]
-[ext_resource type="Material" path="res://assets/materials/swamp_floor.tres" id="ground"]
-[ext_resource type="Material" path="res://assets/materials/swamp_debris.tres" id="scenery"]
-[ext_resource type="Material" path="res://assets/materials/swamp_motes.tres" id="motes"]
+[ext_resource type="Material" path="res://assets/materials/drawn_ground_swamp.tres" id="ground"]
+[ext_resource type="Material" path="res://assets/materials/drawn_motes.tres" id="motes"]
 [ext_resource type="Script" path="res://scripts/visuals/wind_snow.gd" id="motes_script"]
 [ext_resource type="Script" path="res://scripts/game/ground_cover.gd" id="cover"]
 [ext_resource type="Script" path="res://scripts/game/endless_map.gd" id="map"]
-[ext_resource type="ArrayMesh" path="res://assets/models/swamp_floor_1.res" id="floor_1"]
-[ext_resource type="ArrayMesh" path="res://assets/models/swamp_floor_2.res" id="floor_2"]
-[ext_resource type="ArrayMesh" path="res://assets/models/swamp_floor_3.res" id="floor_3"]
-[ext_resource type="ArrayMesh" path="res://assets/models/swamp_floor_4.res" id="floor_4"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/covers/swamp_1.res" id="floor_1"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/covers/swamp_2.res" id="floor_2"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/covers/swamp_3.res" id="floor_3"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/covers/swamp_4.res" id="floor_4"]
 
 [sub_resource type="Environment" id="Environment_poison_swamp"]
 background_mode = 1
-background_color = Color(0.105, 0.118, 0.080, 1)
+background_color = Color(0.62, 0.68, 0.45, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.56, 0.63, 0.55, 1)
 ambient_light_energy = 0.56
-tonemap_mode = 2
+tonemap_mode = 0
 fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.150, 0.170, 0.115, 1)
-fog_density = 0.68
+fog_light_color = Color(0.62, 0.68, 0.45, 1)
+fog_density = 0.4
 fog_sky_affect = 0.0
-fog_depth_begin = 15.0
-fog_depth_end = 42.0
+fog_depth_begin = 20.0
+fog_depth_end = 46.0
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
 material = ExtResource("ground")
@@ -50,7 +49,7 @@ environment = SubResource("Environment_poison_swamp")
 rotation_degrees = Vector3(-48, -32, 0)
 light_color = Color(0.91, 0.94, 0.75, 1)
 light_energy = 1.55
-shadow_enabled = true
+shadow_enabled = false
 shadow_opacity = 0.9
 directional_shadow_mode = 0
 directional_shadow_max_distance = 42.0
@@ -74,7 +73,6 @@ shape = SubResource("BoxShape3D_ground")
 [node name="Props" type="Node3D" parent="."]
 script = ExtResource("cover")
 chunk_meshes = Array[Mesh]([ExtResource("floor_1"), ExtResource("floor_2"), ExtResource("floor_3"), ExtResource("floor_4")])
-material = ExtResource("scenery")
 accent = ExtResource("boat")
 accent_chance = 0.2
 

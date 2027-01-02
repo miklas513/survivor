@@ -1,6 +1,6 @@
 extends Node2D
 
-const COLOR := Color(0.015, 0.018, 0.025, 0.9)
+const COLOR := Color(0.11, 0.13, 0.25, 0.9)
 const WING_LINE_WIDTH := 1.8
 
 @export var center := Vector2.ZERO

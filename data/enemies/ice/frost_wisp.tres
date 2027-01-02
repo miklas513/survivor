@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"frost_wisp"
-display_name = "Frostgeist"
+display_name = "Frostlaterne"
 max_health = 24.0
 move_speed = 4.6
 contact_damage = 8.0

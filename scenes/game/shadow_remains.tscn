@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://assets/models/shadow_remains.res" id="1_model"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/props/shadow_remains.res" id="1_model"]
 
 [node name="ShadowRemains" type="Node3D"]
 

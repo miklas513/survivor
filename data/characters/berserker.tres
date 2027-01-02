@@ -2,21 +2,21 @@
 
 [ext_resource type="Script" path="res://data/characters/character_definition.gd" id="1_character"]
 [ext_resource type="Texture2D" path="res://assets/icons/berserker.webp" id="2_icon"]
-[ext_resource type="ArrayMesh" path="res://assets/models/berserker.res" id="3_model"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/creatures/berserker.res" id="3_model"]
 [ext_resource type="PackedScene" path="res://scenes/heroes/traits/berserker_rage.tscn" id="4_trait"]
-[ext_resource type="ArrayMesh" path="res://assets/models/gear/berserker.res" id="gear"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/creatures/berserker_gear.res" id="gear"]
 
 [resource]
 script = ExtResource("1_character")
 id = &"berserker"
-display_name = "Berserker"
-title = "Blutaxt"
+display_name = "Kesselberserker"
+title = "Schraubenaxt"
 description = "Je näher er dem Tod ist, desto wilder kämpft er."
 icon = ExtResource("2_icon")
 model = ExtResource("3_model")
 gear = ExtResource("gear")
 start_weapon = &"axe_throw"
-start_weapon_name = "Axtwurf"
+start_weapon_name = "Propellerwurf"
 trait_scene = ExtResource("4_trait")
 trait_text = "Bis zu 60 % mehr Schaden, je weniger Leben du hast."
 health_mult = 1.15

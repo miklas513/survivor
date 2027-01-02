@@ -372,3 +372,6 @@ Aussehen:
 1. **Schwere Stufen und Endlosmodus** — mehr Gegner, Mini-Boss-Schaden, geprüft mit voll ausgebautem Helden.
 2. **Knopf „Run beenden“ und Schmied als eigener Ort.**
 3. **Grafik-Durchgang** — danach Menge der Rohstoffe nachstellen.
+- [x] Magier als klares, rundes 3D-Modell; alles andere behält seinen Stil (P1)
+- [x] Ritter im selben klaren 3D-Stil (P1)
+- [x] Jede Klasse hat genau ein Aussehen, Ausrüstung ist am Helden nicht mehr sichtbar (P1)

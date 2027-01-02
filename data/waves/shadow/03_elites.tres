@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_wave")
 id = &"shadow_elites"
-display_name = "Schattenritter"
+display_name = "Finsterritter"
 start_time = 240.0
 spawn_interval = 0.62
 max_alive = 95

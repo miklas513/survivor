@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_wave")
 id = &"swamp_boss"
-display_name = "Die Hydra"
+display_name = "Die Schlauchhydra"
 start_time = 600.0
 spawn_interval = 0.7
 max_alive = 88

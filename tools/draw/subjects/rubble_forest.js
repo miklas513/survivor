@@ -1,0 +1,2 @@
+// what flies away when the rope hedge breaks: rope ends, thorns, leaves, splinters
+scrap('rubble_forest',{w:110,h:110,foot:[55,55],upm:150,frames:6,lw:1.2,draw:(g,i)=>{if(i==0)foRope(g,-34,34,x=>Math.sin(x/18)*9,10);if(i==1)foThorn(g,-4,24,.2,.9);if(i==2)foLeaf(g,0,24,.3,1.05);if(i==3)S(g,'M-36,-8 L-12,-12 L20,-8 L38,-14 L32,0 L40,8 L4,12 L-38,8 L-28,0 Z','#b59a80','#775f74',{lw:4.5});if(i==4)foRope(g,-20,24,x=>x*.5,10,'#bfa27f','#84697a');if(i==5)S(g,'M-20,14 L-10,-24 L2,-8 L12,-26 L22,12 Z','#6fa58f','#3f6f78',{lw:4.5})}});

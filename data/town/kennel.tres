@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_place")
 id = &"kennel"
-display_name = "Zwinger"
+display_name = "Tiergehege"
 purpose = "Haustiere"
 target_scene = "res://scenes/pets/pets.tscn"
 notice = &"new_pet"

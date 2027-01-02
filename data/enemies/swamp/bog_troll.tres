@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"bog_troll"
-display_name = "Sumpftroll"
+display_name = "Schlicktroll"
 max_health = 160.0
 move_speed = 2.7
 contact_damage = 16.0

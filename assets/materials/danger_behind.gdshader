@@ -9,6 +9,7 @@ uniform float cover = 0.55;
 void vertex() {
 	inside = VERTEX.xz / half_size;
 	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
+	reach = get_reach(MODEL_MATRIX);
 }
 
 void fragment() {

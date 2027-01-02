@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_quest")
 id = &"forest_enter"
-title = "Der Verfluchte Wald"
-description = "Betritt den Verfluchten Wald und beginne die Jagd."
+title = "Der Wrackwald"
+description = "Betritt den Wrackwald und beginne die Jagd."
 category = &"main"
 objective = &"enter_forest"
 target = 1

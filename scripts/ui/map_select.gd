@@ -1,10 +1,11 @@
 extends Control
 
+const PRESSED_LIGHTENING := 0.6
 const MAIN_MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
 const GAME_SCENE := "res://scenes/game/game.tscn"
 const PLAY_BUTTON_SIZE := Vector2(250.0, 60.0)
 const DIFFICULTY_BUTTON_SIZE := Vector2(130.0, 40.0)
-const LOCKED_TINT := Color(0.42, 0.4, 0.38)
+const LOCKED_TINT := Color(0.42, 0.42, 0.52)
 const PLAY_VARIATION := &"PrimaryButton"
 const SHOWN_MATERIALS := 3
 
@@ -104,7 +105,7 @@ func _create_difficulty_row(definition: MapDefinition) -> HBoxContainer:
 		button.button_pressed = difficulty.rank == 0
 		button.disabled = not _difficulties.is_unlocked(difficulty, definition)
 		button.add_theme_font_size_override("font_size", 16)
-		button.add_theme_color_override("font_pressed_color", difficulty.color)
+		button.add_theme_color_override("font_pressed_color", difficulty.color.lightened(PRESSED_LIGHTENING))
 		button.pressed.connect(choose_difficulty.bind(definition, difficulty))
 		row.add_child(button)
 	return row

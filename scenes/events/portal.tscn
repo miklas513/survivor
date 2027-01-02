@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://scripts/enemies/enemy.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/enemies/events/portal.tres" id="2_definition"]
 [ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="3_body"]
-[ext_resource type="Material" path="res://assets/materials/portal_rift.tres" id="4_rift"]
-[ext_resource type="ArrayMesh" path="res://assets/models/portal.res" id="5_model"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/shots/portal_rift.res" id="4_rift"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/props/portal.res" id="5_model"]
 [ext_resource type="PackedScene" path="res://scenes/events/goal_beacon.tscn" id="6_beacon"]
 [ext_resource type="Texture2D" path="res://assets/icons/goals/goal_portal.webp" id="7_icon"]
 
@@ -21,10 +21,6 @@ billboard_keep_scale = true
 [sub_resource type="QuadMesh" id="QuadMesh_health"]
 size = Vector2(1.1, 0.12)
 material = SubResource("StandardMaterial3D_health")
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_rift"]
-size = Vector2(2.1, 2.1)
-orientation = 2
 
 [node name="Portal" type="CharacterBody3D" groups=["enemies", "anchored", "mission_goals"]]
 collision_layer = 4
@@ -43,10 +39,8 @@ script = ExtResource("3_body")
 stride_radians_per_meter = 2.2
 
 [node name="Rift" type="MeshInstance3D" parent="Body"]
-position = Vector3(0, 1.35, 0)
 cast_shadow = 0
-mesh = SubResource("PlaneMesh_rift")
-material_override = ExtResource("4_rift")
+mesh = ExtResource("4_rift")
 
 [node name="HealthBar" type="Node3D" parent="."]
 position = Vector3(0, 3.2, 0)
@@ -56,4 +50,4 @@ mesh = SubResource("QuadMesh_health")
 
 [node name="GoalBeacon" parent="." instance=ExtResource("6_beacon")]
 icon = ExtResource("7_icon")
-color = Color(1, 0.45, 0.15, 1)
+color = Color(0.7, 0.38, 0.96, 1)

@@ -1,11 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://assets/models/rock_pillar.res" id="1_model"]
-[ext_resource type="Material" path="res://assets/materials/lamp_glow.tres" id="glow"]
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_glow"]
-material = ExtResource("glow")
-size = Vector2(6, 6)
+[ext_resource type="ArrayMesh" path="res://assets/drawn/props/rock_pillar.res" id="1_model"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/flats/mine_glow.res" id="glow"]
 
 [sub_resource type="CylinderShape3D" id="solid"]
 height = 2.2
@@ -16,8 +12,9 @@ mesh = ExtResource("1_model")
 
 [node name="Glow" type="MeshInstance3D" parent="."]
 position = Vector3(0.6, 0.05, 1.9)
+scale = Vector3(1.2, 1, 1.2)
 cast_shadow = 0
-mesh = SubResource("PlaneMesh_glow")
+mesh = ExtResource("glow")
 
 [node name="Solid" type="StaticBody3D" parent="."]
 collision_mask = 0

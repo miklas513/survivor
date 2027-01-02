@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_map")
 id = &"desert_tombs"
-display_name = "Wüstengräber"
-description = "Mumien, Skarabäen und Sandstürme. Locke deine Gegner in die Stachelfallen."
+display_name = "Riesengräber"
+description = "Kabelmumien, Schraubkäfer und Sandstürme. Locke deine Gegner in die Zahnradfallen."
 icon = ExtResource("2_icon")
 sort_order = 60
 scene_path = "res://scenes/maps/desert_tombs.tscn"
@@ -15,10 +15,10 @@ wave_directory = "res://data/waves/desert"
 enemy_directory = "res://data/enemies/desert"
 miniboss_id = &"sphinx_golem"
 boss_id = &"pharaoh"
-victory_text = "Der Pharao ist besiegt."
+victory_text = "Der Sandkaiser ist besiegt."
 victory_achievement = "Pharao besiegt"
 unlock_quest = &"swamp_boss"
-unlock_text = "Besiege die Hydra."
+unlock_text = "Besiege die Schlauchhydra."
 material_weights = Dictionary[StringName, float]({
 &"wood": 5.0,
 &"stone": 45.0,

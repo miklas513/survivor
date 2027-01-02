@@ -1,0 +1,1 @@
+{"kind":"creature","id":"frost_wisp","frames":8,"clips":{"walk":[0,8]},"shadow":[0.8,0.4],"faces":"right","layers":{"body":{"texture":"creatures/frost_wisp","cols":3,"rows":3,"rect":[-0.7781165311653115,0.23197831978319763,1.6111111111111112,1.6111111111111112]}}}

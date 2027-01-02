@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/heroes/bone_servant.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="2_body"]
-[ext_resource type="ArrayMesh" path="res://assets/models/mage.res" id="4_model"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/creatures/mage.res" id="4_model"]
 
 [node name="ShadowTwin" type="Node3D"]
 script = ExtResource("1_script")
@@ -15,5 +15,5 @@ lifetime = 3.5
 
 [node name="Body" type="MeshInstance3D" parent="."]
 mesh = ExtResource("4_model")
-instance_shader_parameters/tint = Color(0.42, 0.3, 0.9, 1)
+instance_shader_parameters/tint = Color(0.3, 0.16, 0.62, 1)
 script = ExtResource("2_body")

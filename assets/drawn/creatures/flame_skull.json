@@ -1,0 +1,1 @@
+{"kind":"creature","id":"flame_skull","frames":8,"clips":{"walk":[0,8]},"shadow":[0.95,0.45],"faces":"right","layers":{"body":{"texture":"creatures/flame_skull","cols":3,"rows":3,"rect":[-1.3499999999999999,0.25,1.9444444444444444,1.7777777777777777]}}}

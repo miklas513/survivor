@@ -12,7 +12,7 @@ script = ExtResource("1_script")
 [node name="Dim" type="ColorRect" parent="."]
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0, 0, 0, 0.72)
+color = Color(0.06, 0.07, 0.16, 0.74)
 
 [node name="Center" type="CenterContainer" parent="."]
 theme = ExtResource("theme")
@@ -128,8 +128,8 @@ text = "Nächster Run"
 [node name="HomeButton" type="Button" parent="Center/Panel/VBox" groups=["back_buttons"]]
 custom_minimum_size = Vector2(260, 48)
 theme_override_font_sizes/font_size = 20
-tooltip_text = "Permanente Verbesserungen in der Heimatbasis kaufen."
-text = "Zur Heimatbasis"
+tooltip_text = "Permanente Verbesserungen im Heimathafen kaufen."
+text = "Zum Heimathafen"
 
 [node name="HomeHint" type="Label" parent="Center/Panel/VBox"]
 theme_type_variation = &"HintLabel"

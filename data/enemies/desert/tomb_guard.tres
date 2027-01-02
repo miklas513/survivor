@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"tomb_guard"
-display_name = "Grabwächter"
+display_name = "Tresorwächter"
 max_health = 335.0
 move_speed = 3.1
 contact_damage = 24.0

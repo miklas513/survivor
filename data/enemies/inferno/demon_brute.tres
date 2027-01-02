@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"demon_brute"
-display_name = "Dämonenschläger"
+display_name = "Kesselschläger"
 max_health = 170.0
 move_speed = 2.7
 contact_damage = 17.0

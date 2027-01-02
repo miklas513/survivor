@@ -1,0 +1,1 @@
+{"kind":"creature","id":"ghoul","frames":8,"clips":{"walk":[0,8]},"shadow":[1.3,0.65],"faces":"right","layers":{"body":{"texture":"creatures/ghoul","cols":4,"rows":2,"rect":[-0.5542929292929293,-0.19065656565656594,1.5555555555555556,2.388888888888889]}}}

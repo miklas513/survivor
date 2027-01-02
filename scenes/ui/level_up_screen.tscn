@@ -11,7 +11,7 @@ script = ExtResource("1_levelup")
 [node name="Dim" type="ColorRect" parent="."]
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0, 0, 0, 0.65)
+color = Color(0.06, 0.07, 0.16, 0.68)
 
 [node name="Center" type="CenterContainer" parent="."]
 theme = ExtResource("2_theme")

@@ -1,29 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/weapons/meteor.tscn" id="1_base"]
-[ext_resource type="Material" path="res://assets/materials/ultra_projectile.tres" id="2_material"]
-[ext_resource type="Shader" path="res://assets/materials/halo.gdshader" id="3_halo"]
-[ext_resource type="Texture2D" path="res://assets/materials/effect_noise.tres" id="4_noise"]
-
-[sub_resource type="ShaderMaterial" id="glow"]
-shader = ExtResource("3_halo")
-shader_parameter/noise = ExtResource("4_noise")
-shader_parameter/color = Color(1, 0.3, 0.1, 0.2)
-
-[sub_resource type="SphereMesh" id="halo"]
-material = SubResource("glow")
-radius = 1.1
-height = 2.2
-radial_segments = 12
-rings = 6
+[ext_resource type="ArrayMesh" path="res://assets/drawn/shots/doom_meteor.res" id="2_model"]
 
 [node name="DoomMeteor" instance=ExtResource("1_base")]
-blast_color = Color(1, 0.25, 0.1, 0.7)
+blast_color = Color(0.72, 0.3, 0.95, 0.7)
 
 [node name="Mesh" parent="."]
-transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
-material_override = ExtResource("2_material")
-
-[node name="Halo" type="MeshInstance3D" parent="."]
-cast_shadow = 0
-mesh = SubResource("halo")
+mesh = ExtResource("2_model")

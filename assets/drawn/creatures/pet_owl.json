@@ -1,0 +1,1 @@
+{"kind":"creature","id":"pet_owl","frames":8,"clips":{"walk":[0,8]},"shadow":[0.8,0.4],"faces":"right","layers":{"body":{"texture":"creatures/pet_owl","cols":3,"rows":3,"rect":[-0.8191919191919192,0.8020202020202021,1.6444444444444444,1.2444444444444445]}}}

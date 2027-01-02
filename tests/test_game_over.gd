@@ -81,7 +81,7 @@ func _verify_victory() -> void:
 	)
 	_check(_screen.visible, "screen is visible after victory")
 	_check(_label("Title") == "Sieg!", "victory title")
-	_check(_label("Subtitle") == "Der Waldkönig ist gefallen.", "victory subtitle")
+	_check(_label("Subtitle") == "Der Waldkapitän ist gefallen.", "victory subtitle")
 	_check(_label("StatsBox/TimeLabel") == "Zeit: 10:00", "victory time")
 	_check(_label("StatsBox/KillsLabel") == "Kills: 50", "victory kills")
 	_check(_label("StatsBox/LevelLabel") == "Level: 12", "victory level")
@@ -90,7 +90,7 @@ func _verify_victory() -> void:
 	var achievements := _label("StatsBox/AchievementsLabel")
 	_check(achievements.contains("50 Kills"), "victory 50-kill achievement")
 	_check(achievements.contains("5 Minuten überlebt"), "victory survival achievement")
-	_check(achievements.contains("Waldkönig besiegt"), "victory boss achievement")
+	_check(achievements.contains("Waldkapitän besiegt"), "victory boss achievement")
 	_check(SaveManager.is_achievement_unlocked("50 Kills"), "victory 50-kill achievement persists")
 	_check(
 		SaveManager.is_achievement_unlocked("5 Minuten überlebt"),
@@ -115,7 +115,7 @@ func _verify_buttons() -> void:
 	var next_run := _screen.get_node_or_null("Center/Panel/VBox/NextRunButton") as Button
 	var home := _screen.get_node_or_null("Center/Panel/VBox/HomeButton") as Button
 	_check(next_run != null and next_run.text == "Nächster Run", "next-run button")
-	_check(home != null and home.text == "Zur Heimatbasis", "home button")
+	_check(home != null and home.text == "Zum Heimathafen", "home button")
 	_check(home != null and not home.disabled, "home button is enabled")
 	_check(home != null and home.pressed.get_connections().size() > 0, "home button is connected")
 	var hint := _screen.get_node_or_null("Center/Panel/VBox/HomeHint") as Label

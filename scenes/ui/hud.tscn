@@ -139,12 +139,13 @@ theme_override_constants/separation = 2
 [node name="BossName" type="Label" parent="BossBox"]
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 20
-text = "Der Waldkönig"
+text = "Der Waldkapitän"
 horizontal_alignment = 1
 
 [node name="BossBar" type="ProgressBar" parent="BossBox"]
+modulate = Color(1, 1, 1, 0.88)
 theme_type_variation = &"BossBar"
-custom_minimum_size = Vector2(520, 20)
+custom_minimum_size = Vector2(520, 12)
 max_value = 2500.0
 value = 2500.0
 show_percentage = false

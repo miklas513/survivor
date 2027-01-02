@@ -56,6 +56,7 @@ var _glide_left: float = 0.0
 var _speed_growth: float = 1.0
 var _start_speed_growth: float = 1.0
 var _regeneration_left: float = REGENERATION_INTERVAL
+var _own_weapon: StringName = &""
 
 @onready var _body: CreatureBody = $Body
 
@@ -85,6 +86,7 @@ func _physics_process(delta: float) -> void:
 		_recharge_dash(delta)
 		_walk(delta)
 
+	_body.show_dash(_dashing)
 	move_and_slide()
 	if _dashing:
 		Breakable.smash_touched_by(self)
@@ -231,12 +233,14 @@ func on_enemy_killed(_place: Vector3) -> void:
 	heal(kill_heal)
 
 
-func show_model(model: Mesh) -> void:
+func show_model(model: Mesh, own_weapon: StringName = &"") -> void:
 	_body.mesh = model
+	_own_weapon = own_weapon
 
 
-func show_gear(gear: Mesh) -> void:
-	_body.wear(gear)
+func show_attack(weapon: StringName) -> void:
+	if weapon == _own_weapon:
+		_body.swing()
 
 
 func apply_stat_bonus(stat: StringName, value: float) -> void:

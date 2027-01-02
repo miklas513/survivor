@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"cave_bat"
-display_name = "Höhlenfledermaus"
+display_name = "Grubenflatter"
 max_health = 20.0
 move_speed = 4.8
 contact_damage = 7.0

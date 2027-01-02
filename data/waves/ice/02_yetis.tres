@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_wave")
 id = &"ice_yetis"
-display_name = "Die Yetis kommen"
+display_name = "Die Pelzlader kommen"
 start_time = 120.0
 spawn_interval = 0.76
 max_alive = 95

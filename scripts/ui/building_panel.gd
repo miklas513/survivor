@@ -119,7 +119,7 @@ func _format(amount: float) -> String:
 
 func _describe_next_step(level: int) -> String:
 	if not _city.is_unlocked(building):
-		return "Baue zuerst die Burg auf Stufe %d aus." % building.needed_castle_level
+		return "Baue zuerst das Flaggschiff auf Stufe %d aus." % building.needed_castle_level
 	var unlocked := _city.buildings.filter(
 		func(other: CityBuildingDefinition) -> bool:
 			return building.id == City.CASTLE and other.needed_castle_level == level + 1

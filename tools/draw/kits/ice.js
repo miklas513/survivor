@@ -1,0 +1,43 @@
+// Frozen harbour: soft outlines, shaggy fur, pipes, ice, snow, eyes. Used by the ice and the swamp level. Every name starts with fh.
+const FH={steel:'#8f9dbd',steels:'#566090',navy:'#4a5a94',navys:'#2f3568',red:'#c9584c',reds:'#803656',wood:'#b58a62',woods:'#70505f',cream:'#efe3cf',creams:'#a99cc0',must:'#dfab45',musts:'#a06a4c',ice:'#d9f0f8',ices:'#8db2de',snow:'#fbfdff',snows:'#b4cbe8',brass:'#c9964f',brasss:'#80536a',dark:'#39335a',eye:'#ff5a2e'};
+const fhN=v=>(+v).toFixed(1),fhH=(i,s=1)=>{const v=Math.sin(i*127.1+s*311.7)*43758.5453;return v-Math.floor(v)};
+function fhSpline(P,closed=true,steps=8){const n=P.length,o=[],q=i=>closed?P[(i+n)%n]:P[Math.max(0,Math.min(n-1,i))];for(let i=0;i<(closed?n:n-1);i++){const a=q(i-1),b=q(i),c=q(i+1),d=q(i+2);for(let k=0;k<steps;k++){const t=k/steps,u=t*t,v=u*t;o.push([0,1].map(j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*u+(3*b[j]-a[j]-3*c[j]+d[j])*v)))}}if(!closed)o.push(P[n-1]);return o}
+const fhPath=(p,closed=true)=>p.map((q,i)=>(i?'L':'M')+fhN(q[0])+','+fhN(q[1])).join(' ')+(closed?' Z':'');
+// soft closed outline through points, soft open line through points
+const fhBlob=P=>fhPath(fhSpline(P));const fhCurve=P=>fhPath(fhSpline(P,false),false);
+// shaggy outline: tufts of len every gap units, hanging down and swept to the back (sweep < 0 = to the left)
+function fhShag(P,len=16,gap=26,sweep=-.25,salt=1){const p=fhSpline(P,true,10),n=p.length;let area=0;for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%n];area+=a[0]*b[1]-b[0]*a[1]}const side=area>0?1:-1,o=[];let run=0,k=0,from=p[0],next=gap*(.7+.6*fhH(0,salt));o.push(from);for(let i=1;i<=n;i++){const a=p[i-1],b=p[i%n],l=Math.hypot(b[0]-a[0],b[1]-a[1]);run+=l;if(run>=next||i===n){const dx=b[0]-from[0],dy=b[1]-from[1],d=Math.hypot(dx,dy)||1,nx=dy/d*side,ny=-dx/d*side,L=len*(.6+.8*fhH(k,salt+3));let tx=nx*.75+sweep,ty=ny*.55+.55;if(ny<-.6){tx=nx*.5+sweep*1.6;ty=ny*.5}const m=.62;o.push([from[0]+dx*.3+nx*3,from[1]+dy*.3+ny*3],[from[0]+dx*m+tx*L,from[1]+dy*m+ty*L],b);from=b;run=0;k++;next=gap*(.7+.6*fhH(k,salt))}}return fhPath(o)}
+// pipe, rope or chain arm with even thickness; c colour, s shade
+function fhTube(g,P,w,c,s,o={}){const p=wob(typeof P==='string'?sample(P,2):fhSpline(P,false,10),o.a??1),go=(W,C,dx=0,dy=0)=>{g.lineWidth=W;g.strokeStyle=C;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x+dx,y+dy):g.moveTo(x+dx,y+dy));g.stroke()};g.save();g.lineCap=o.cap||'round';g.lineJoin='round';const e=(o.lw??4.2)*LW;if(e)go(w+e*1.5,o.c||INK);go(w,c);if(s)go(w*.38,s,w*.2,w*.24);if(o.hi)go(Math.max(1.5,w*.12),o.hi,-w*.2,-w*.22);g.restore();if(o.rings){let run=0;for(let i=1;i<p.length-1;i++){run+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(run>o.rings){run=0;const dx=p[i+1][0]-p[i-1][0],dy=p[i+1][1]-p[i-1][1],l=Math.hypot(dx,dy)||1,X=-dy/l*w*.46,Y=dx/l*w*.46;line(g,`M${fhN(p[i][0]-X)},${fhN(p[i][1]-Y)} L${fhN(p[i][0]+X)},${fhN(p[i][1]+Y)}`,o.rw||2.6,{a:.4})}}}return p}
+// outline of a thick limb: shoulder, bend, hand with widths
+function fhLimbPoints(a,k,b,w){const p=[];for(let i=0;i<=4;i++){const t=i/4,u=1-t;p.push([a[0]*u*u+2*k[0]*u*t+b[0]*t*t,a[1]*u*u+2*k[1]*u*t+b[1]*t*t,w[0]*u*u+2*w[1]*u*t+w[2]*t*t])}const L=[],R=[];p.forEach((q,i)=>{const e=p[Math.max(0,i-1)],f=p[Math.min(4,i+1)],dx=f[0]-e[0],dy=f[1]-e[1],l=Math.hypot(dx,dy)||1;L.push([q[0]-dy/l*q[2],q[1]+dx/l*q[2]]);R.unshift([q[0]+dy/l*q[2],q[1]-dx/l*q[2]])});return[...L,...R]}
+// walking: two feet, up and down, sway. t = share of the cycle
+function fhGait(i,n=8,step=110,lift=36,bounce=9){const t=i/n;return{t,a:runFoot(t,step,lift),b:runFoot(t+.5,step,lift),by:-bounce*Math.abs(Math.sin(t*TAU)),s:Math.sin(t*TAU),c:Math.cos(t*TAU),s2:Math.sin(t*TAU*2)}}
+function fhLeg(g,hip,foot,l,w,c,s,boot,o={}){const b=[foot[0]+(o.x||0),foot[1]+(o.y||0)],an=[b[0],b[1]-(o.ankle||26)],k=joint(hip,an,l,o.dir||-1);if(o.fur)S(g,fhShag(fhLimbPoints(hip,[k[0]*1.4-(hip[0]+an[0])*.2,k[1]],[an[0],an[1]+6],w),o.fur,24,-.2,o.salt||5),c,s,{lw:5,sh:[-5,-6]});else limb(g,hip,k,[an[0],an[1]+6],w,c,s);g.save();g.translate(b[0],b[1]);g.rotate(foot[2]*.7);boot(g);g.restore()}
+const fhBoot=(c,s,k=1,sole=FH.dark)=>g=>at(g,0,0,k,h=>{S(h,'M-24,-36 L20,-38 C20,-20 46,-20 52,-6 C54,2 50,6 46,6 L-26,6 C-30,-8 -24,-20 -24,-36 Z',c,s,{lw:5,sh:[-6,-6]});line(h,'M-26,1 C0,-2 28,1 50,-1',5,{taper:0,c:sole});line(h,'M-25,-26 C-10,-22 6,-23 21,-27',2.6)});
+// small glowing eye in a dark hollow, angry lid
+function fhEye(g,x,y,r,o={}){const c=o.c||FH.eye;if(o.hollow!==0){g.fillStyle=o.hc||'#2f2148';g.beginPath();g.ellipse(x,y,r*1.65,r*1.4,o.a||0,0,7);g.fill()}glow(g,c,r*2.2,()=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,r,r*.86,.2,0,7);g.fill();g.fill()});g.fillStyle=o.hi||'#ffe2b0';g.beginPath();g.ellipse(x-r*.25,y-r*.25,r*.36,r*.28,-.4,0,7);g.fill();if(o.lid!==0)line(g,`M${x-r*1.9},${y-r*(o.lid||1.5)} Q${x},${y-r*1.5} ${x+r*1.9},${y-r*.35}`,(o.lw||5),{taper:0,heavy:0})}
+function fhRivets(g,L,r=2.8){g.fillStyle=INK;for(const[x,y]of L){g.beginPath();g.ellipse(x,y,r,r*.9,.3,0,7);g.fill()}}
+// icicles hanging from a line: x0..x1 at y
+function fhIcicles(g,L,o={}){for(const[x,y,l,w]of L)S(g,`M${x-w},${y-3} C${x-w*.5},${y+l*.3} ${x-w*.2},${y+l*.7} ${x+w*.1},${y+l} C${x+w*.35},${y+l*.6} ${x+w*.7},${y+l*.3} ${x+w},${y-3} Z`,o.c||FH.ice,o.s||FH.ices,{lw:o.lw??3.4,sh:[-w*.6,-4],wob:.8})}
+// heap of snow on top of something, from a list of points along its upper edge; drops hang below
+function fhSnow(g,P,o={}){S(g,fhBlob(P),o.c||FH.snow,o.s||FH.snows,{lw:o.lw??4.6,sh:o.sh||[-6,-8],wob:o.wob??2})}
+function fhShard(g,P,o={}){S(g,fhPath(P),o.c||FH.ice,o.s||FH.ices,{lw:o.lw||5,sh:o.sh||[-14,-6],wob:1.2,ang:-1.3,in:o.in})}
+// row of pointed teeth between two points, n teeth of length l (negative = upwards)
+function fhTeeth(g,a,b,n,l,o={}){for(let i=0;i<n;i++){const t=(i+.5)/n,w=Math.hypot(b[0]-a[0],b[1]-a[1])/n*.46,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,k=l*(.75+.5*fhH(i,o.salt||2));S(g,`M${fhN(x-w)},${fhN(y)} L${fhN(x+w*.1)},${fhN(y+k)} L${fhN(x+w)},${fhN(y)} Z`,o.c||'#f2e9d6',o.s||'#b3a6c0',{lw:o.lw||2.8,sh:[-2,-2],wob:.6})}}
+// things without collision: no ink, only a soft coloured line
+function fhSoft(g,d,f,s,c,o={}){S(g,d,f,s,{...o,lw:0});ink(g,wob(sample(d),1.2),o.lw||4,{c,heavy:0})}
+// hole in the ground with the night sky below. half width a, half height b (drawing units), edge draws the rim pieces. f = 0..2 twinkling
+function fhSkyHole(g,a,b,v,f,o){const P=[],n=13;for(let i=0;i<n;i++){const t=i/n*TAU,r=.9+.14*fhH(i,v+2);P.push([Math.cos(t)*a*r,Math.sin(t)*b*r])}const hole=fhPath(P.map(([x,y])=>[x,y]));
+ S(g,fhPath(P.map(([x,y],i)=>[x*(1.09+.05*fhH(i,9)),y*(1.1+.05*fhH(i,8))])),o.ground,o.grounds,{lw:5.5,sh:[-8,-10]});
+ const p=sample(hole);g.save();trace(g,p);g.clip();g.fillStyle='#2b2f6b';g.fillRect(-a*1.2,-b*1.2,a*2.4,b*2.4);
+ g.fillStyle='#46489a';trace(g,wob(sample(fhBlob([[-a,-b*.1],[-a*.3,b*.1],[a*.3,-b*.15],[a*1.1,b*.1],[a,b*1.2],[-a,b*1.2]])),3));g.fill();g.fillStyle='#8a6fc0';trace(g,wob(sample(fhBlob([[-a,b*.35],[-a*.2,b*.5],[a*.4,b*.3],[a*1.1,b*.5],[a,b*1.3],[-a,b*1.3]])),3));g.fill();
+ for(const[x,y,k]of[[-a*.35,b*.42,1],[a*.42,b*.62,.8],[a*.1,b*.05,.55]])for(const[c,q]of[['#c9a8dc',6],['#f3e3ea',0]]){g.fillStyle=c;trace(g,wob(sample(fhBlob([[x-58*k,y+q],[x-36*k,y-18*k+q],[x-8*k,y-28*k+q],[x+22*k,y-16*k+q],[x+56*k,y+q],[x+20*k,y+9*k+q],[x-24*k,y+8*k+q]])),1.5));g.fill()}
+ for(let i=0;i<11;i++){const x=(fhH(i,v+5)*2-1)*a*.85,y=(fhH(i,v+6)*1.1-.8)*b*.8,r=(i%3===f?8:4.5)+fhH(i,7)*3;g.fillStyle=i%4?'#fff3cf':'#d9c8ff';g.fill(new Path2D(star4(x,y,r)))}
+ // far wall of the broken ground
+ const W=P.filter(q=>q[1]<b*.12).sort((l,r)=>l[0]-r[0]);S(g,fhPath([...W.map(([x,y])=>[x*1.05,y-6]),...W.slice().reverse().map(([x,y],i)=>[x*.94,y+24+fhH(i,v+11)*26])]),o.wall,o.walls,{lw:5,sh:[-6,-10],ang:0});g.restore();
+ ink(g,wob(p,1),5);if(o.edge)o.edge(g,P)}
+// post with rope for the railing of a hole
+function fhPosts(g,L,o={}){for(let i=1;i<L.length;i++){const[a,b]=[L[i-1],L[i]];fhTube(g,[[a[0],a[1]-a[2]*.8],[(a[0]+b[0])/2,(a[1]+b[1])/2-a[2]*.8+18],[b[0],b[1]-b[2]*.8]],7,FH.cream,FH.creams,{lw:3.4})}for(const[x,y,h,t]of L){g.save();g.translate(x,y);g.rotate(t||0);S(g,`M-10,6 L-9,${-h} L10,${-h-4} L11,6 Z`,o.c||FH.wood,o.s||FH.woods,{lw:5,sh:[-6,-4]});if(o.snow)fhSnow(g,[[-13,-h+2],[-8,-h-12],[4,-h-14],[14,-h],[2,-h+4]],{lw:3.6});g.restore()}}
+// uneven drift of snow around the foot of something: half width a, half height b, no ink
+function fhDrift(g,a,b,salt=1,o={}){const P=[];for(let i=0;i<15;i++){const t=i/15*TAU,r=.84+.3*fhH(i,salt);P.push([Math.cos(t)*a*r,Math.sin(t)*b*r*(Math.sin(t)<0?.8:1)])}fhSoft(g,fhBlob(P),o.c||'#f8fcff',o.s||'#c0d4ec',o.l||'#9fb9dc',{lw:4,sh:[-10,-16]})}

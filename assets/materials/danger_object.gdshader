@@ -28,8 +28,9 @@ bool is_on_object() {
 
 void vertex() {
 	inside = VERTEX.xz / half_size;
+	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
+	reach = get_reach(MODEL_MATRIX);
 	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	place = world.xz;
 	spot = get_local(world, MODEL_MATRIX);
 	eye = get_local(CAMERA_POSITION_WORLD, MODEL_MATRIX);
 }

@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_map")
 id = &"cursed_forest"
-display_name = "Verfluchter Wald"
-description = "Skelette, Goblins und Zombies zwischen alten Bäumen. Dornenhecken kannst du zerschlagen."
+display_name = "Wrackwald"
+description = "Entlaufene Küchenroboter zwischen überwucherten Wracks. Dornige Tauhecken kannst du zerschlagen."
 icon = ExtResource("2_icon")
 sort_order = 10
 scene_path = "res://scenes/maps/cursed_forest.tscn"
@@ -15,7 +15,7 @@ wave_directory = "res://data/waves"
 enemy_directory = "res://data/enemies"
 miniboss_id = &"skeleton_warlord"
 boss_id = &"forest_king"
-victory_text = "Der Waldkönig ist gefallen."
+victory_text = "Der Waldkapitän ist gefallen."
 victory_achievement = "Waldkönig besiegt"
 material_weights = Dictionary[StringName, float]({
 &"wood": 42.0,

@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://scripts/bosses/boss_telegraphs.gd" id="2_telegraphs"]
 [ext_resource type="Script" path="res://scripts/visuals/creature_body.gd" id="3_body"]
 [ext_resource type="Script" path="res://scripts/visuals/attack_motion.gd" id="4_motion"]
-[ext_resource type="ArrayMesh" path="res://assets/models/shadow_lord.res" id="5_model"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/creatures/shadow_lord.res" id="5_model"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/shade.tscn" id="6_skeleton"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_boss"]

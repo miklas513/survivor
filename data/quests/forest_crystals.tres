@@ -6,7 +6,7 @@
 script = ExtResource("1_quest")
 id = &"forest_crystals"
 title = "Verfluchte Kristalle"
-description = "Sammle drei verfluchte Kristalle im Verfluchten Wald."
+description = "Sammle drei verfluchte Kristalle im Wrackwald."
 category = &"main"
 objective = &"collect_crystal"
 target = 3

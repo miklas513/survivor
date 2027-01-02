@@ -1,0 +1,1 @@
+{"kind":"creature","id":"hydra","frames":20,"clips":{"walk":[0,8],"blow":[8,4],"charge":[12,4],"cast":[16,4]},"shadow":[3.9,1.7],"faces":"right","layers":{"body":{"texture":"creatures/hydra","cols":4,"rows":5,"rect":[-3.1312071917808213,-0.40303938356164437,7.125,6.1875]}}}

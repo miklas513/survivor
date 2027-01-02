@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_wave")
 id = &"castle_miniboss"
-display_name = "Der Henker"
+display_name = "Der Ankerhenker"
 start_time = 480.0
 spawn_interval = 0.5
 max_alive = 100

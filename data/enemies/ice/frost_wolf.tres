@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"frost_wolf"
-display_name = "Frostwolf"
+display_name = "Kufenhund"
 max_health = 30.0
 move_speed = 4.3
 contact_damage = 7.0

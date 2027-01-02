@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://assets/models/frozen_rock.res" id="1_model"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/props/frozen_rock.res" id="1_model"]
 
 [sub_resource type="CylinderShape3D" id="solid"]
 height = 2.2

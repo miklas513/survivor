@@ -6,7 +6,7 @@ const EDGE_MARGIN := 7.0
 const PLAYER_MARKER_LENGTH := 7.0
 const PLAYER_MARKER_WIDTH := 5.0
 const PLAYER_OUTLINE := 3.0
-const PLAYER_OUTLINE_COLOR := Color(0.03, 0.018, 0.01)
+const PLAYER_OUTLINE_COLOR := Color(0.07, 0.08, 0.17)
 
 @export var view_radius: float = 32.0
 @export var layers: Array[MinimapLayer] = []

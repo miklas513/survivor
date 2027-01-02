@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://scripts/ui/menu_frame.gd" id="2_frame"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_shade"]
-bg_color = Color(0.01, 0.012, 0.02, 0.35)
+bg_color = Color(0.06, 0.07, 0.16, 0.45)
 
 [node name="BuildingPanel" type="Control"]
 visible = false

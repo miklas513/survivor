@@ -1,0 +1,1 @@
+{"kind":"creature","id":"haunted_armor","frames":8,"clips":{"walk":[0,8]},"shadow":[1.7,0.85],"faces":"right","layers":{"body":{"texture":"creatures/haunted_armor","cols":3,"rows":3,"rect":[-1.0826023391812865,-0.24122807017543874,2.9444444444444446,2.888888888888889]}}}

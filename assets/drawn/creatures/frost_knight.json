@@ -1,0 +1,1 @@
+{"kind":"creature","id":"frost_knight","frames":8,"clips":{"walk":[0,8]},"shadow":[1.5,0.8],"faces":"right","layers":{"body":{"texture":"creatures/frost_knight","cols":4,"rows":2,"rect":[-1.5563725490196079,-0.28921568627450966,2.8333333333333335,3.388888888888889]}}}

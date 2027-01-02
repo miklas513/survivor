@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://assets/models/rubble_stone.res" id="chunk"]
+[ext_resource type="ArrayMesh" path="res://assets/drawn/shots/rubble.res" id="chunk"]
 
 [node name="Rubble" type="CPUParticles3D"]
 emitting = false

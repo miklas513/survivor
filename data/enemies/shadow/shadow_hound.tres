@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"shadow_hound"
-display_name = "Schattenhund"
+display_name = "Nebelhund"
 max_health = 54.0
 move_speed = 4.8
 contact_damage = 11.0

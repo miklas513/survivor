@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"mummy"
-display_name = "Mumie"
+display_name = "Kabelmumie"
 max_health = 165.0
 move_speed = 2.7
 contact_damage = 17.0

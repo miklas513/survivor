@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"shadow_knight"
-display_name = "Schattenritter"
+display_name = "Finsterritter"
 max_health = 370.0
 move_speed = 3.2
 contact_damage = 26.0

@@ -1,0 +1,1 @@
+{"kind":"creature","id":"hell_knight","frames":8,"clips":{"walk":[0,8]},"shadow":[1.7,0.8],"faces":"right","layers":{"body":{"texture":"creatures/hell_knight","cols":4,"rows":2,"rect":[-1.0138888888888888,-0.20833333333333334,2.111111111111111,2.9444444444444446]}}}

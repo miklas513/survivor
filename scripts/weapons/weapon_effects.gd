@@ -4,7 +4,7 @@ class_name WeaponEffects
 const FULL_CIRCLE := 360.0
 const SECTOR_STEP_DEGREES := 12.0
 const FILLED_CENTER_SHARE := 0.6
-const BLAST_START_SCALE := 0.15
+const BLAST_START_SCALE := 0.6
 const LIGHTNING_WIDTH := 0.5
 const LIGHTNING_JITTER := 0.35
 const LIGHTNING_PIECES := 4
@@ -19,12 +19,9 @@ const LIGHTNING_MATERIAL: ShaderMaterial = preload("res://assets/materials/light
 
 
 static func blast(center: Vector3, radius: float, color: Color) -> FadingEffect:
-	var sphere := SphereMesh.new()
-	sphere.radius = 1.0
-	sphere.height = 2.0
-	sphere.radial_segments = 16
-	sphere.rings = 8
-	var effect := _create(sphere, color, BLAST_MATERIAL)
+	var picture := QuadMesh.new()
+	picture.size = Vector2.ONE * 2.0
+	var effect := _create(picture, color, BLAST_MATERIAL)
 	effect.position = center
 	effect.scale = Vector3.ONE * radius
 	effect.grow_from = BLAST_START_SCALE

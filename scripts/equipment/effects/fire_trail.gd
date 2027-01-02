@@ -1,9 +1,7 @@
 extends UniqueEffect
 
-const FLAME_COUNT := 8
-const FLAME_HEIGHT := 1.7
-const FLAME_WIDTH := 0.17
-const FLAME_LEAN := -0.45
+const FLAME_COUNT := 5
+const FLAME_HEIGHT := 1.4
 const FLAME_RING_RATIO := 0.6
 const PULSE_INTERVAL := 0.25
 const FLAME_MATERIAL: ShaderMaterial = preload("res://assets/materials/flame_spikes.tres")
@@ -14,14 +12,14 @@ const EMBER_MATERIAL: ShaderMaterial = preload("res://assets/materials/embers.tr
 @export var burning_seconds: float = 3.0
 @export var burn_damage_per_second: float = 2.5
 @export var burn_duration: float = 1.5
-@export var flame_color: Color = Color(1.0, 0.5, 0.12, 0.9)
-@export var glow_color: Color = Color(1.0, 0.42, 0.06, 0.5)
+@export var flame_color: Color = Color(0.95, 0.27, 0.42, 0.9)
+@export var glow_color: Color = Color(0.95, 0.27, 0.42, 0.5)
 
 var _places: Dictionary[Vector3, float] = {}
 var _is_dashing: bool = false
 var _last_place: Vector3 = Vector3.INF
 var _until_pulse: float = 0.0
-var _flames := SpikeMesh.create_ring(FLAME_COUNT, FLAME_HEIGHT, FLAME_WIDTH, FLAME_LEAN)
+var _flames := SpikeMesh.create_ring(FLAME_COUNT, FLAME_HEIGHT)
 
 
 func _ready() -> void:

@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"goblin"
-display_name = "Goblin"
+display_name = "Bürstling"
 max_health = 18.0
 move_speed = 6.25
 contact_damage = 6.0

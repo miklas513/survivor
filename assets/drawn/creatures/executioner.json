@@ -1,0 +1,1 @@
+{"kind":"creature","id":"executioner","frames":8,"clips":{"walk":[0,8]},"shadow":[2.6,1.2],"faces":"right","layers":{"body":{"texture":"creatures/executioner","cols":3,"rows":3,"rect":[-1.3383838383838382,-0.21717171717171782,3.6666666666666665,3.9444444444444446]}}}

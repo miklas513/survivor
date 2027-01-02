@@ -1,0 +1,1 @@
+{"kind":"creature","id":"frost_wolf","frames":8,"clips":{"walk":[0,8]},"shadow":[1.5,0.55],"faces":"right","layers":{"body":{"texture":"creatures/frost_wolf","cols":3,"rows":3,"rect":[-1.1921768707482994,-0.1660997732426303,2.3333333333333335,1.6666666666666667]}}}

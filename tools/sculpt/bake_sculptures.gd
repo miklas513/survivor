@@ -8,7 +8,7 @@ const DRAFT := "draft"
 const COLOR := 0
 const NORMAL := 1
 const MATTER := 2
-const SPREAD_STEPS := 6
+const SPREAD_STEPS := 14
 
 var _oversampling := 2
 
@@ -27,17 +27,19 @@ func _ready() -> void:
 func _bake(subject: String) -> void:
 	var started := Time.get_ticks_msec()
 	var sculpture := Sculpture.new()
-	SculptFiles.get_recipe(subject).build(sculpture)
+	var recipe := SculptFiles.get_recipe(subject)
+	recipe.build(sculpture)
+	var look: Dictionary = recipe.call(SculptFiles.BAKE_LOOK_METHOD) if recipe.has_method(SculptFiles.BAKE_LOOK_METHOD) else {}
 	var mesh := load(SculptFiles.get_mesh_path(subject)) as Mesh
 	var layers: Array[Image] = []
 	for layer: int in [COLOR, NORMAL, MATTER]:
-		layers.append(await _render(sculpture, mesh, layer))
+		layers.append(await _render(sculpture, mesh, layer, look))
 	_save(subject + "_color", layers[COLOR], layers[MATTER], 0)
 	_save(subject + "_form", layers[NORMAL], layers[MATTER], 1)
 	print("%s baked in %d ms" % [subject, Time.get_ticks_msec() - started])
 
 
-func _render(sculpture: Sculpture, mesh: Mesh, layer: int) -> Image:
+func _render(sculpture: Sculpture, mesh: Mesh, layer: int, look: Dictionary) -> Image:
 	var view := SubViewport.new()
 	view.size = Vector2i.ONE * sculpture.texture_size * _oversampling
 	view.own_world_3d = true
@@ -55,6 +57,8 @@ func _render(sculpture: Sculpture, mesh: Mesh, layer: int) -> Image:
 	material.set_shader_parameter("piece_count", sculpture.pieces.size())
 	material.set_shader_parameter("layer", layer)
 	material.set_shader_parameter("has_headwear", sculpture.headwear_triangles > 0)
+	for parameter: String in look:
+		material.set_shader_parameter(parameter, look[parameter])
 	body.material_override = material
 	view.add_child(body)
 	add_child(view)

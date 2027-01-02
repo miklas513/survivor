@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"ghost"
-display_name = "Geist"
+display_name = "Segelgeist"
 max_health = 32.0
 move_speed = 4.2
 contact_damage = 8.0

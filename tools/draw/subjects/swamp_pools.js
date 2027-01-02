@@ -1,0 +1,16 @@
+// toxic pool and oil mud, 4.8 m across, edge at 2 m; six pictures of slow bubbles
+const ring=(r,salt,j,n=18)=>{const p=[];for(let i=0;i<n;i++){const t=i/n*TAU,q=r*163*(1+j*(fhH(i,salt)-.5));p.push([Math.cos(t)*q,Math.sin(t)*q])}return p};
+function pools(path,paint,N=320){const s=N/(4.8*163),c=cv(N*3,N*2),g=c.getContext('2d');for(let i=0;i<6;i++){g.save();g.beginPath();g.rect(i%3*N,(i/3|0)*N,N,N);g.clip();g.translate(i%3*N+N/2,(i/3|0)*N+N/2);g.scale(s,s);LW=1.4;GB=s;seed=4711;part=0;paint(g,i/6);g.restore()}put('pools/'+path,c)}
+const fill=(g,d,c)=>{g.fillStyle=c;trace(g,sample(d,4));g.fill()};
+const bubble=(g,x,y,r,p,c,s,hi)=>{if(p>.86){for(let k=0;k<6;k++){const a=k*1.05;line(g,`M${x+Math.cos(a)*r*.8},${y+Math.sin(a)*r*.8} L${x+Math.cos(a)*r*1.35},${y+Math.sin(a)*r*1.35}`,6,{c:s})}return}const q=r*(.3+.8*p),O=[];for(let k=0;k<8;k++){const a=k*.785+.2;O.push([x+Math.cos(a)*q*(1+.08*fhH(k,r)),y+Math.sin(a)*q*.9])}S(g,fhBlob(O),c,s,{lw:0,sh:[-q*.3,-q*.35]});ink(g,wob(sample(fhBlob(O)),1),4.5,{c:s,heavy:0});g.fillStyle=hi;g.beginPath();g.ellipse(x-q*.35,y-q*.4,q*.22,q*.16,-.5,0,7);g.fill()};
+pools('toxic_pool',(g,t)=>{fill(g,fhBlob(ring(2.12,3,.12)),'#3f5f4c');g.save();g.translate(-7,-9);fill(g,fhBlob(ring(2.12-.05,3,.12)),'#5d7f43');g.restore();ink(g,sample(fhBlob(ring(2.12,3,.12)),4),8,{heavy:0});
+ const e=fhBlob(ring(1.86,4,.1));g.save();trace(g,sample(e,4));g.clip();g.fillStyle='#b9e03c';g.fillRect(-500,-500,1000,1000);
+ const a=Math.sin(t*TAU)*9,b=Math.cos(t*TAU)*9;fill(g,fhBlob([[-250+a,-60],[-120,-170+b],[60-a,-150],[200,-60+a],[120+b,40],[-60,60-a],[-190,40]]),'#d8f65c');fill(g,fhBlob([[-150,120+a],[0,90+b],[170-a,120],[120,200],[-60,220]]),'#9ccb33');
+ const curl=(x,y,r,c,w,f)=>{let d='';for(let k=0;k<=26;k++){const q=k/26,m=f*(q*7.5+.6),z=r*(.12+.88*q);d+=(k?'L':'M')+fhN(x+Math.cos(m)*z*1.35+a)+','+fhN(y+Math.sin(m)*z*.8+b)}line(g,d,w,{c})};curl(-80,-50,120,'#f2ffae',10,1);curl(110,80,90,'#86b52c',10,-1);curl(60,-130,50,'#f2ffae',8,-1);
+ g.restore();ink(g,sample(e,4),7,{c:'#557a2c',heavy:0});
+ for(const[x,y,r,p]of[[-110,-50,46,0],[60,30,60,.35],[140,-90,34,.7],[-60,130,40,.55],[-10,-150,30,.15]])bubble(g,x,y,r,(t+p)%1,'#d6f462','#6f9a2c','#fbffe0')});
+pools('mud_pool',(g,t)=>{fill(g,fhBlob(ring(2.1,7,.12)),'#948468');g.save();g.translate(-7,-9);fill(g,fhBlob(ring(2.1-.05,7,.12)),'#ab9a78');g.restore();
+ const e=fhBlob(ring(1.94,8,.12));g.save();trace(g,sample(e,4));g.clip();g.fillStyle='#8c7464';g.fillRect(-500,-500,1000,1000);const a=Math.sin(t*TAU)*7,b=Math.cos(t*TAU)*7;
+ fill(g,fhBlob([[-240,-40+a],[-100,-150],[90,-130+b],[220,-30],[110,50+a],[-90,40]]),'#9a8270');fill(g,fhBlob([[-130,110],[20,80+a],[160,120],[70,200],[-80,190+b]]),'#7d6659');
+ const curl=(x,y,r,c,w,f)=>{let d='';for(let k=0;k<=26;k++){const q=k/26,m=f*(q*7.5+.6),z=r*(.12+.88*q);d+=(k?'L':'M')+fhN(x+Math.cos(m)*z*1.35+a)+','+fhN(y+Math.sin(m)*z*.8+b)}line(g,d,w,{c})};curl(-70,-60,120,'#a58fa8',13,1);curl(-62,-52,100,'#94ab98',9,1);curl(110,70,86,'#665049',9,-1);curl(20,-130,54,'#a08078',8,-1);
+ g.restore();ink(g,sample(e,4),6,{c:'#665049',heavy:0});for(const[x,y,r,p]of[[-80,10,20,0],[100,70,25,.5],[30,-110,15,.75],[-120,-90,13,.3]])bubble(g,x,y,r,(t+p)%1,'#93766c','#665049','#d8c2ae')},448);

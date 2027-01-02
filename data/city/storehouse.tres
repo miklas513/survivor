@@ -63,7 +63,7 @@ smoke = PackedVector3Array(886, 580, 0.5)
 [resource]
 script = ExtResource("script")
 id = &"storehouse"
-display_name = "Lagerhaus"
+display_name = "Frachtlager"
 description = "Alle Betriebe arbeiten länger, bevor ihr Lager voll ist."
 sort_order = 4
 needed_castle_level = 2

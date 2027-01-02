@@ -1,21 +1,8 @@
 [gd_resource type="ShaderMaterial" format=3]
 
 [ext_resource type="Shader" path="res://assets/materials/lava_flow.gdshader" id="1_shader"]
-[ext_resource type="Texture2D" path="res://assets/materials/inferno/inferno_lava.webp" id="2_sheet"]
-
-[sub_resource type="FastNoiseLite" id="FastNoiseLite_shore"]
-seed = 41
-frequency = 0.02
-fractal_octaves = 3
-
-[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_shore"]
-width = 256
-height = 256
-generate_mipmaps = true
-seamless = true
-noise = SubResource("FastNoiseLite_shore")
+[ext_resource type="Texture2D" path="res://assets/drawn/grounds/lava.webp" id="2_sheet"]
 
 [resource]
 shader = ExtResource("1_shader")
 shader_parameter/sheet = ExtResource("2_sheet")
-shader_parameter/noise = SubResource("NoiseTexture2D_shore")

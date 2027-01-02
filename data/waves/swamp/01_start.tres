@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_wave")
 id = &"swamp_start"
-display_name = "Es quakt im Moor"
+display_name = "Es quakt im Öl"
 start_time = 0.0
 spawn_interval = 0.93
 max_alive = 66

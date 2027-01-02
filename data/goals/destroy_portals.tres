@@ -9,5 +9,5 @@ id = &"destroy_portals"
 hint_title = "Auftrag: Zerstöre die Portale"
 hint_text = "Folge den Pfeilen und zerstöre alle drei Portale, bevor die Zeit abläuft."
 icon = ExtResource("2_icon")
-color = Color(1, 0.45, 0.15, 1)
+color = Color(0.7, 0.38, 0.96, 1)
 always_announced = false

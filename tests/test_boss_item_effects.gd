@@ -129,7 +129,7 @@ func _check_venom_text() -> void:
 	var heads := claws.effect_scene.instantiate()
 	_expect("Alle %d Sekunden" % heads.interval in claws.effect_text, "the text names the interval")
 	_expect("%d Sekunden lang" % heads.poison_duration in claws.effect_text, "and the poison time")
-	_expect(heads.head_count == 2 and "zwei Giftköpfe" in claws.effect_text, "and the heads")
+	_expect(heads.head_count == 2 and "zwei Giftschläuche" in claws.effect_text, "and the heads")
 	heads.free()
 
 

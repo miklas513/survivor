@@ -77,4 +77,4 @@ func _describe_state(city: City) -> String:
 		return "Stufe %d" % level
 	if city.is_unlocked(building):
 		return "Bauplatz"
-	return "ab Burg %d" % building.needed_castle_level
+	return "ab Flaggschiff %d" % building.needed_castle_level

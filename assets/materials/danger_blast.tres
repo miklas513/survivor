@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/blast.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/drawn/effects/blast.webp" id="3_picture"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/accent = Color(1, 0.91, 0.62, 1)
+shader_parameter/picture = ExtResource("3_picture")
+shader_parameter/cells = Vector2i(3, 2)
+shader_parameter/layer = 4.0

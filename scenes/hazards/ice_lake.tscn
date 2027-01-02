@@ -1,16 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/hazards/ground_zone.gd" id="zone"]
-[ext_resource type="Material" path="res://assets/materials/ice_lake.tres" id="ice"]
-[ext_resource type="Material" path="res://assets/materials/ice_rim.tres" id="rim"]
+[ext_resource type="Material" path="res://assets/materials/drawn_pool_ice.tres" id="ice"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ice"]
 material = ExtResource("ice")
-size = Vector2(10.2, 10.2)
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_rim"]
-material = ExtResource("rim")
-size = Vector2(11.6, 11.6)
+size = Vector2(10.4, 10.4)
 
 [node name="IceLake" type="Node3D"]
 script = ExtResource("zone")
@@ -22,8 +17,3 @@ hero_glide_acceleration = 13.0
 position = Vector3(0, 0.03, 0)
 cast_shadow = 0
 mesh = SubResource("PlaneMesh_ice")
-
-[node name="Rim" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.012, 0)
-cast_shadow = 0
-mesh = SubResource("PlaneMesh_rim")

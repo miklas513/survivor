@@ -5,14 +5,14 @@
 [resource]
 script = ExtResource("1_quest")
 id = &"inferno_boss"
-title = "Der Höllenfürst"
-description = "Besiege den Höllenfürsten im Inferno."
+title = "Der Ofenfürst"
+description = "Besiege den Ofenfürsten in der Glutfabrik."
 category = &"main"
 objective = &"defeat_boss"
 filter = &"hell_lord"
 target = 1
 reward_gold = 250
 sort_order = 70
-target_name = "Höllenfürst"
-tracker_text = "Besiege den Höllenfürsten"
-unlocked_map_name = "Geisterschloss"
+target_name = "Ofenfürst"
+tracker_text = "Besiege den Ofenfürsten"
+unlocked_map_name = "Geisterschiff"
