@@ -1,6 +1,6 @@
 # Lessons and how-to for everybody who draws this game
 
-Read this fully, then the parts of `docs/STYLE_PLAN.md` about your subjects (section 2 "The look" is binding). Add what you learn at the end, under "Lessons", one line each, in your own branch.
+Read this fully. Add what you learn at the end, under "Lessons", one line each, in your own branch.
 
 ## Hard rules
 

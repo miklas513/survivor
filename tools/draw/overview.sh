@@ -19,6 +19,6 @@ document.title='done'})()</script>
 JS
 } >"$work/p.html"
 rows=0
-for id in "$@"; do f=$(grep -oE '"frames":[0-9]+' "assets/drawn/creatures/$id.json" | head -1 | cut -d: -f2); rows=$((rows + (f + 6) / 7 * 230 + 60)); done
+for id in "$@"; do f=$(grep -oE '"frames":[0-9]+' "assets/drawn/creatures/$id.json" | head -1 | cut -d: -f2); rows=$((rows + 230 * ((f + 6) / 7) + 60)); done
 timeout 100 "/c/Program Files/Google/Chrome/Application/chrome.exe" --headless=new --disable-gpu --allow-file-access-from-files --hide-scrollbars --user-data-dir="$(cygpath -w "$work/c")" --virtual-time-budget=20000 --window-size=2100,$rows --screenshot="$(cygpath -w "$out")" "file:///$(cygpath -m "$work/p.html" | sed 's/ /%20/g')" >/dev/null 2>&1
 rm -rf "$work"

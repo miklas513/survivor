@@ -22,5 +22,8 @@ draw_one() {
 }
 export -f draw_one
 export CHROME WORK
-if [ "${1:-}" = all ]; then set -- $(cd subjects && find . -name '*.js' | sed 's|^\./||; s|\.js$||' | sort); fi
+if [ "${1:-}" = all ]; then
+	mapfile -t names < <(cd subjects && find . -name '*.js' | sed 's|^\./||; s|\.js$||' | sort)
+	set -- "${names[@]}"
+fi
 printf '%s\n' "$@" | xargs -P "${DRAW_JOBS:-4}" -I{} bash -c 'draw_one {}'

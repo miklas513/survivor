@@ -53,7 +53,11 @@ func _create_drawn_mesh(gear: Mesh, worn: Dictionary[StringName, EquipmentItem])
 		var arrays := gear.surface_get_arrays(surface)
 		_dye(arrays, item)
 		mesh.add_surface_from_arrays(
-			Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, gear.surface_get_format(surface) & CUSTOM_FORMAT
+			Mesh.PRIMITIVE_TRIANGLES,
+			arrays,
+			[],
+			{},
+			gear.surface_get_format(surface) & CUSTOM_FORMAT
 		)
 		mesh.surface_set_material(mesh.get_surface_count() - 1, gear.surface_get_material(surface))
 	mesh.custom_aabb = (gear as ArrayMesh).custom_aabb
@@ -64,7 +68,9 @@ func _create_drawn_mesh(gear: Mesh, worn: Dictionary[StringName, EquipmentItem])
 
 func _dye(arrays: Array, item: EquipmentItem) -> void:
 	var rarity := _catalog.get_rarity(item.rarity)
-	var accent := _catalog.get_accent_color(item).srgb_to_linear() * rarity.brightness * DRAWN_ACCENT
+	var accent := (
+		_catalog.get_accent_color(item).srgb_to_linear() * rarity.brightness * DRAWN_ACCENT
+	)
 	accent.a = rarity.brightness * DRAWN_BRIGHTNESS
 	var trim := rarity.color.srgb_to_linear()
 	var colors := PackedColorArray()

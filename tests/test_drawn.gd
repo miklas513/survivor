@@ -8,9 +8,7 @@ const LEAST_WALK_FRAMES := 4
 const LEAST_HEIGHT_SHARE := 0.6
 const WIDEST_CREATURE := 8.0
 const BOSS_CLIPS: Array[String] = ["blow", "charge", "cast"]
-const HERO_CLIPS: Array[String] = [
-	"stand", "walk", "swing", "dash", "back_stand", "back_walk"
-]
+const HERO_CLIPS: Array[String] = ["stand", "walk", "swing", "dash", "back_stand", "back_walk"]
 
 var _failures: Array[String] = []
 var _checked := 0
@@ -35,7 +33,10 @@ func _ready() -> void:
 func _check_mesh(path: String) -> void:
 	var mesh := load(path) as ArrayMesh
 	_checked += 1
-	_expect(maxf(mesh.custom_aabb.size.length(), mesh.get_aabb().size.length()) > 0.1, "%s knows its size" % path)
+	_expect(
+		maxf(mesh.custom_aabb.size.length(), mesh.get_aabb().size.length()) > 0.1,
+		"%s knows its size" % path
+	)
 	for surface in mesh.get_surface_count():
 		var look := mesh.surface_get_material(surface) as ShaderMaterial
 		_expect(look != null, "%s has a material" % path)
@@ -44,7 +45,10 @@ func _check_mesh(path: String) -> void:
 		var picture := look.get_shader_parameter(&"picture") as Texture2D
 		_expect(picture != null, "%s has a picture" % path)
 		if picture != null:
-			_expect(maxi(picture.get_width(), picture.get_height()) <= LARGEST_TEXTURE, "%s is small" % path)
+			_expect(
+				maxi(picture.get_width(), picture.get_height()) <= LARGEST_TEXTURE,
+				"%s is small" % path
+			)
 
 
 func _check_creature(scene_path: String, is_boss: bool) -> void:
@@ -56,7 +60,9 @@ func _check_creature(scene_path: String, is_boss: bool) -> void:
 		_check_clips(body.mesh, clips, scene_path)
 		if is_boss:
 			_check_clips(body.mesh, BOSS_CLIPS, scene_path)
-		_expect(body.transform.basis.is_equal_approx(Basis.IDENTITY), "%s is not scaled" % scene_path)
+		_expect(
+			body.transform.basis.is_equal_approx(Basis.IDENTITY), "%s is not scaled" % scene_path
+		)
 		_check_size(creature, body, scene_path)
 	creature.free()
 
@@ -80,7 +86,9 @@ func _check_size(creature: Node, body: MeshInstance3D, scene_path: String) -> vo
 	_expect(room.size.x < WIDEST_CREATURE, "%s is not huge" % scene_path)
 	if capsule != null:
 		_expect(room.size.x >= capsule.radius * 2.0, "%s fills its width" % scene_path)
-		_expect(room.size.y >= capsule.height * LEAST_HEIGHT_SHARE, "%s fills its height" % scene_path)
+		_expect(
+			room.size.y >= capsule.height * LEAST_HEIGHT_SHARE, "%s fills its height" % scene_path
+		)
 
 
 func _expect(condition: bool, description: String) -> void:

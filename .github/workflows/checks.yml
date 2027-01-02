@@ -27,7 +27,7 @@ jobs:
       - run: pip install --quiet --requirement tools/requirements.txt
       - name: Formatting
         if: ${{ !cancelled() }}
-        run: gdformat --diff data scripts tests
+        run: gdformat --check data scripts tests
       - name: GDScript rules
         if: ${{ !cancelled() }}
         run: gdlint data scripts tests

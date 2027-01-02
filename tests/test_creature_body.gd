@@ -90,7 +90,10 @@ func _check_turning_in_place() -> void:
 		await get_tree().process_frame
 		await get_tree().process_frame
 		var mirror: Variant = body.get_instance_shader_parameter(CreatureBody.MIRROR_PARAMETER)
-		_expect(mirror == side or (mirror == null and side > 0.0), "a figure that turns in place looks there")
+		_expect(
+			mirror == side or (mirror == null and side > 0.0),
+			"a figure that turns in place looks there"
+		)
 	body.queue_free()
 
 
@@ -105,7 +108,11 @@ func _check_model(scene_path: String) -> void:
 
 
 func _get_room(body: MeshInstance3D) -> AABB:
-	return (body.mesh as ArrayMesh).custom_aabb if body.mesh.has_meta(HeroOutfit.DRAWN) else body.get_aabb()
+	return (
+		(body.mesh as ArrayMesh).custom_aabb
+		if body.mesh.has_meta(HeroOutfit.DRAWN)
+		else body.get_aabb()
+	)
 
 
 func _check_health_bars(scene_paths: Array[String]) -> void:

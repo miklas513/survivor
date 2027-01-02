@@ -39,7 +39,9 @@ func _check_tabs() -> void:
 	_expect(tabs.get_child_count() == 2, "only unlocked heroes have a tab")
 	_expect(tabs.get_node("knight").button_pressed, "the selected hero is shown first")
 	_expect(tabs.get_node("mage").text == "Mondmagier\n2/6", "tabs count the worn items")
-	_expect(screen.get_node("%Totals").text == "Ankerritter gesamt: keine Boni", "no gear, no bonus")
+	_expect(
+		screen.get_node("%Totals").text == "Ankerritter gesamt: keine Boni", "no gear, no bonus"
+	)
 	_expect(_has_text(screen, "Trägt gerade: Mondmagier"), "worn items show their wearer")
 	tabs.get_node("mage").pressed.emit()
 	_expect(screen.get_node("%Totals").text.begins_with("Mondmagier gesamt: +"), "totals follow")

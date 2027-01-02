@@ -54,10 +54,7 @@ func _ready() -> void:
 	var boss_name := _hud.get_node_or_null("BossBox/BossName") as Label
 	var boss_bar := _hud.get_node_or_null("BossBox/BossBar") as ProgressBar
 	_check(boss_box != null and boss_box.visible, "HUD boss bar should show the mini-boss")
-	_check(
-		boss_name != null and boss_name.text == "Der Smutje",
-		"HUD should name the mini-boss"
-	)
+	_check(boss_name != null and boss_name.text == "Der Smutje", "HUD should name the mini-boss")
 	_check(
 		boss_bar != null and absf(boss_bar.max_value - 5017.6) < 0.1,
 		"mini-boss HP bar should use scaled health"

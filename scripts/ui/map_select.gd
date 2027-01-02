@@ -105,7 +105,9 @@ func _create_difficulty_row(definition: MapDefinition) -> HBoxContainer:
 		button.button_pressed = difficulty.rank == 0
 		button.disabled = not _difficulties.is_unlocked(difficulty, definition)
 		button.add_theme_font_size_override("font_size", 16)
-		button.add_theme_color_override("font_pressed_color", difficulty.color.lightened(PRESSED_LIGHTENING))
+		button.add_theme_color_override(
+			"font_pressed_color", difficulty.color.lightened(PRESSED_LIGHTENING)
+		)
 		button.pressed.connect(choose_difficulty.bind(definition, difficulty))
 		row.add_child(button)
 	return row

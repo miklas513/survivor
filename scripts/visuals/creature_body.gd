@@ -139,7 +139,12 @@ func wear(gear: Mesh) -> void:
 	var covers_head: bool = gear != null and gear.has_meta(HeroOutfit.COVERS_HEAD)
 	set_instance_shader_parameter(BARE_HEAD_PARAMETER, 1.0 if covers_head else 0.0)
 	for parameter: StringName in [
-		FLASH_PARAMETER, WALK_PHASE_PARAMETER, TINT_PARAMETER, MIRROR_PARAMETER, AWAY_PARAMETER, STANDING_PARAMETER
+		FLASH_PARAMETER,
+		WALK_PHASE_PARAMETER,
+		TINT_PARAMETER,
+		MIRROR_PARAMETER,
+		AWAY_PARAMETER,
+		STANDING_PARAMETER
 	]:
 		var value: Variant = get_instance_shader_parameter(parameter)
 		if value != null:
